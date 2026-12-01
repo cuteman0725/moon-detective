@@ -204,10 +204,15 @@ function getCardLabel(item){
   if(item.card){
    var c = item.card;
    var subj = getSubjectName(c.s);
-   // 從 REVIEW_BANK.UNITS 找單元名稱
+   // 從 REVIEW_BANK.units 陣列找單元名稱（用 k === c.u）
    var unitName = '';
-   if(REVIEW_BANK && REVIEW_BANK.UNITS && REVIEW_BANK.UNITS[c.u]){
-    unitName = REVIEW_BANK.UNITS[c.u].name || '';
+   if(REVIEW_BANK && REVIEW_BANK.units){
+    for(var i = 0; i < REVIEW_BANK.units.length; i++){
+     if(REVIEW_BANK.units[i].k === c.u){
+      unitName = REVIEW_BANK.units[i].name || '';
+      break;
+     }
+    }
    }
    return subj + (unitName ? '・' + unitName : '');
   } else {
