@@ -39,7 +39,7 @@ main{max-width:1200px;margin:0 auto;padding:12px}
 .sealed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;margin:12px 0}
 .sealed-item{background:#fff;border:3px solid #d0bfff;border-radius:16px;padding:8px;text-align:center;min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 0 rgba(155,93,229,.15)}
 .sealed-item .emoji{font-size:32px;line-height:1}
-.sealed-item .label{font-size:12px;font-weight:800;color:#666}
+.sealed-item .label{font-size:12px;font-weight:800;color:#666;line-height:1.3;word-break:break-all}
 .monster-item{border-color:#ff6b9a;background:#fff5f8}
 .monster-item .emoji{filter:grayscale(.3)}
 .pbar{height:20px;border-radius:999px;background:#eef3f7;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.1);margin:12px 0}
@@ -111,7 +111,7 @@ footer{text-align:center;color:#888;font-size:14px;margin:24px 8px;line-height:1
 </main>
 <footer>
  錯題封印寶箱：記錄你的成長軌跡 🌱<br>
- 資料來源：「今天的複習」（studyReviewV1）與「錯題大挑戰」（mistakesV1）
+ 資料來源：「今天的複習」與「錯題大挑戰」
 </footer>
 
 <script src="../review/srs.js"></script>
@@ -134,21 +134,36 @@ function loadMistakes(){
 
 // 分析資料：已封印（精熟）vs 還沒封印（小怪物）
 function analyze(){
- var sealed = [];   // 已封印：studyReviewV1 中記牢了的 (box>=4) + mistakesV1 中「會了」的
+ var sealed = [];   // 已封印：真的答錯過但已打倒的
  var monsters = [];  // 還沒封印：當前是小怪物狀態的
 
  // 從 studyReviewV1 分析（今天的複習）
- if(REVIEW_BANK && REVIEW_BANK.cards){
-  var allMon = SRS.monsters(REVIEW_BANK, studyData);
-  monsters = monsters.concat(allMon.map(function(c){ return {id:c.id, type:'study', subject:c.s, card:c}; }));
+ // 遍歷所有在 studyData 中有紀錄且曾答錯的卡片
+ for(var cardId in studyData.cards){
+  var r = studyData.cards[cardId];
+  if(!r || r.ng === 0) continue; // 沒做過或從沒錯過的不算
   
-  // 已精熟的卡片（box>=4，且不是小怪物）
-  REVIEW_BANK.cards.forEach(function(c){
-   var r = studyData.cards[c.id];
-   if(r && r.b >= SRS.MASTER_BOX && r.res !== 'fail'){
-    sealed.push({id:c.id, type:'study', subject:c.s, card:c});
+  // 從 REVIEW_BANK 找對應的卡片資訊
+  var card = null;
+  if(REVIEW_BANK && REVIEW_BANK.cards){
+   for(var j = 0; j < REVIEW_BANK.cards.length; j++){
+    if(REVIEW_BANK.cards[j].id === cardId){
+     card = REVIEW_BANK.cards[j];
+     break;
+    }
    }
-  });
+  }
+  
+  // 如果找不到卡片或單元未啟用，跳過
+  if(card && card.u && !SRS.unitOn(studyData, card.u, card.later)) continue;
+  
+  if(r.res === 'fail'){
+   // 還沒封印的小怪物
+   monsters.push({id:cardId, type:'study', subject:(card?card.s:null), card:card, master: r.b >= SRS.MASTER_BOX});
+  } else if(r.ng > 0){
+   // 已打倒（曾經答錯但現在不是小怪物）
+   sealed.push({id:cardId, type:'study', subject:(card?card.s:null), card:card, master: r.b >= SRS.MASTER_BOX});
+  }
  }
 
  // 從 mistakesV1 分析（錯題大挑戰）
@@ -157,10 +172,13 @@ function analyze(){
   if(!item.a || !item.a.length) continue;
   
   var status = getMistakeStatus(item.a);
+  var subj = getMistakeSubject(id);
   if(status === 'm'){ // 會了（連續答對2次）
-   sealed.push({id:id, type:'mistake', subject:'mixed'});
+   sealed.push({id:id, type:'mistake', subject:subj, master:true});
   } else if(status === 'w'){ // 還要再練
-   monsters.push({id:id, type:'mistake', subject:'mixed'});
+   monsters.push({id:id, type:'mistake', subject:subj, master:false});
+  } else if(status === 'h'){ // 差1次就封印
+   monsters.push({id:id, type:'mistake', subject:subj, master:false, almostDone:true});
   }
  }
 
@@ -172,6 +190,42 @@ function getMistakeStatus(attempts){
  var streak = 0;
  for(var j = attempts.length - 1; j >= 0 && attempts[j][1]; j--) streak++;
  return streak === 0 ? 'w' : (streak >= 2 ? 'm' : 'h');
+}
+
+function getMistakeSubject(id){
+ if(id.indexOf('S') === 0) return 'so'; // 社會
+ if(id.indexOf('C') === 0) return 'cn'; // 國語
+ if(id.indexOf('M') === 0) return 'ma'; // 數學
+ return 'mixed';
+}
+
+function getCardLabel(item){
+ if(item.type === 'study'){
+  if(item.card){
+   var c = item.card;
+   var subj = getSubjectName(c.s);
+   // 從 REVIEW_BANK.UNITS 找單元名稱
+   var unitName = '';
+   if(REVIEW_BANK && REVIEW_BANK.UNITS && REVIEW_BANK.UNITS[c.u]){
+    unitName = REVIEW_BANK.UNITS[c.u].name || '';
+   }
+   return subj + (unitName ? '・' + unitName : '');
+  } else {
+   // 找不到卡片資訊，直接顯示 id（但這不該發生）
+   var subj = item.subject ? getSubjectName(item.subject) : '複習';
+   return subj + '題目';
+  }
+ } else if(item.type === 'mistake'){
+  var subj = getSubjectName(item.subject);
+  var num = item.id.replace(/[^\d]/g, '');
+  return subj + '錯題 #' + num;
+ }
+ return item.id;
+}
+
+function getSubjectName(s){
+ var map = { cn:'國語', ma:'數學', na:'自然', so:'社會', en:'英語', mixed:'錯題' };
+ return map[s] || s;
 }
 
 var data = analyze();
@@ -196,8 +250,8 @@ if(total === 0){
   
   var grid = '';
   data.sealed.forEach(function(item){
-   var emoji = item.type === 'study' ? getSubjectEmoji(item.subject) : '⭐';
-   var label = item.id;
+   var emoji = getSubjectEmoji(item.subject) + (item.master ? '⭐' : '');
+   var label = esc(getCardLabel(item));
    grid += '<div class="sealed-item"><div class="emoji">' + emoji + '</div><div class="label">' + label + '</div></div>';
   });
   document.getElementById('sealedGrid').innerHTML = grid;
@@ -210,7 +264,8 @@ if(total === 0){
   var mgrid = '';
   data.monsters.forEach(function(item){
    var emoji = '👾';
-   var label = item.id;
+   var label = esc(getCardLabel(item));
+   if(item.almostDone) label += '<br><span style="font-size:11px;color:#ff9f1c">差1次就封印！</span>';
    mgrid += '<div class="sealed-item monster-item"><div class="emoji">' + emoji + '</div><div class="label">' + label + '</div></div>';
   });
   document.getElementById('monsterGrid').innerHTML = mgrid;
@@ -218,8 +273,12 @@ if(total === 0){
 }
 
 function getSubjectEmoji(s){
- var map = { cn:'📖', ma:'🔢', na:'🔬', so:'🗺️', en:'🔤' };
+ var map = { cn:'📖', ma:'🔢', na:'🔬', so:'🗺️', en:'🔤', mixed:'⭐' };
  return map[s] || '⭐';
+}
+
+function esc(s){
+ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 })();
