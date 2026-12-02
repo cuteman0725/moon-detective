@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff6b9a">
+<title>語文天地三・四 🌳｜南一國語 4上</title>
+<style>
+:root{--ink:#2b2d42;--org:#ff9f1c;--sun:#ffd166;--pink:#ff6b9a;--blue:#4d96ff;--teal:#2a9d8f;--purple:#9b5de5;--green:#52b788}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#fff6f9;overflow-x:hidden}
+html,body{margin:0;padding:0}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(180deg,#ffd6e4 0,#fff6f9 260px);padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:rgba(255,107,154,.97);color:#fff}
+header h1{font-size:clamp(17px,4.6vw,26px);margin:0;flex:1;letter-spacing:1px;min-width:0}
+.back{color:#fff;text-decoration:none;font-weight:800;background:rgba(255,255,255,.25);border-radius:999px;padding:8px 12px;font-size:15px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+.score{background:#fff;color:#b0154a;font-weight:900;border-radius:999px;padding:6px 12px;font-size:17px;white-space:nowrap;box-shadow:0 3px 0 #c2185b}
+.score.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.3)}}
+main{max-width:1000px;margin:0 auto;padding:10px}
+.topnote{font-size:13px;color:#6b6b6b;margin:2px 4px 0;line-height:1.5}
+section.page{display:none}section.page.active{display:block;animation:fadein .3s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:#fff;border-radius:22px;padding:14px;margin:10px 0;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.card h2{margin:0 0 6px;font-size:clamp(20px,5vw,25px)}.card h3{margin:4px 0 6px;font-size:19px}
+.small{font-size:14px;color:#666;line-height:1.5}
+.lead{font-size:17px;line-height:1.75;margin:6px 0}
+.btn{appearance:none;border:none;border-radius:16px;padding:10px 14px;min-height:50px;font-size:17px;font-weight:800;cursor:pointer;background:var(--blue);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.22);font-family:inherit;touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.btn.org{background:var(--org)}.btn.pink{background:var(--pink)}.btn.teal{background:var(--teal)}.btn.purple{background:var(--purple)}.btn.gray{background:#8d99ae}.btn.green{background:var(--green)}
+.btn.white{background:#fff;color:var(--ink);border:3px solid #ffd0df}
+.btn.small{min-height:44px;font-size:15px;padding:6px 10px}
+.btn:disabled{opacity:.4}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}.cen{justify-content:center}
+.hidden{display:none!important}
+.fb{margin-top:8px;border-radius:14px;padding:8px 12px;font-size:17px;line-height:1.55;display:none}
+.fb.show{display:block}.fb.good{background:#d8f3dc}.fb.bad{background:#fff3cd}.fb.info{background:#f3e8ff}
+.done{background:linear-gradient(135deg,#d8f3dc,#fff1a8);border-radius:18px;padding:12px;font-size:18px;line-height:1.6;margin-top:10px}
+.tip{background:#fffbea;border:3px dashed var(--sun);border-radius:16px;padding:8px 12px;font-size:16px;line-height:1.6;margin-top:8px}
+.tip.more{background:#f3f7ff;border-color:#b9cdf5}
+.q{font-size:19px;line-height:1.6;font-weight:800;text-align:center;margin:6px 0;word-break:break-word}
+.q .neg,.neg{color:#c1121f;font-weight:900;text-decoration:underline;text-underline-offset:3px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
+.choices .btn{background:#fff;color:var(--ink);border:3px solid #d6e4ff;font-size:18px;min-height:58px;line-height:1.4}
+.choices .btn.ok{background:#d8f3dc;border-color:#2ec4b6}.choices .btn.no{background:#ffd6dc;border-color:#ff6b9a;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.prog{display:flex;gap:4px;justify-content:center;margin:4px 0;flex-wrap:wrap}
+.prog i{width:20px;height:10px;border-radius:6px;background:#eee;display:block}.prog i.ok{background:#2ec4b6}.prog i.no{background:#ff6b9a}.prog i.cur{background:var(--sun)}
+table.rec{border-collapse:collapse;width:100%;font-size:16px}
+table.rec td,table.rec th{padding:8px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat{background:#ffe6ef;border-radius:16px;padding:10px;text-align:center}.stat b{display:block;font-size:28px;color:#b0154a}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bdg{background:#eee;border-radius:14px;padding:6px 10px;font-weight:800;color:#777;font-size:15px}.bdg.got{background:linear-gradient(135deg,#ffd166,#ff9f1c);color:#5a3b00}
+.bdg small{display:block;font-weight:600;font-size:12px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;background:#fff;padding:6px 4px;padding-bottom:calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.15)}
+nav.tabs button{flex:1;min-width:0;border:none;background:none;font-family:inherit;font-size:13px;font-weight:800;color:#666;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;border-radius:14px;cursor:pointer;min-height:60px;touch-action:manipulation}
+nav.tabs button span{font-size:24px;line-height:1}nav.tabs button.on{background:#ffe0eb;color:#b0154a}
+.burst{position:fixed;z-index:99;pointer-events:none;font-size:30px;animation:fly 1.1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.info div{background:#fff0f5;border-radius:14px;padding:8px 10px;font-size:16px}.info b{display:block;font-size:13px;color:#b0154a}
+.part{border:3px solid #ffd0df;border-radius:18px;padding:10px 12px;margin:8px 0;background:#fffafc}
+.part h4{margin:0 0 4px;font-size:18px;line-height:1.7}
+.tag{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:2px 10px;font-size:14px;margin-right:6px;line-height:1.5;font-weight:800}
+.tag.t2{background:var(--teal)}.tag.t3{background:var(--purple)}.tag.t4{background:var(--org)}.tag.pn{background:#fff0f5;color:#b0154a}
+.part p{margin:4px 0;font-size:17px;line-height:1.7}
+.stepdone{list-style:none;margin:8px 0;padding:0}
+.stepdone li{background:#fff4c2;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:16px;font-weight:700;line-height:1.55}
+.stepdone li b{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:1px 10px;margin-right:8px;font-size:14px}
+.ohead{background:#f3e8ff;border-radius:14px;padding:8px 12px;font-size:16px;line-height:1.5;font-weight:700}
+.ohead .chip{background:#fff}
+.ocards{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ocards .btn{background:#fff;color:var(--ink);border:3px solid #d6e4ff;text-align:left;font-size:16.5px;line-height:1.55;font-weight:700;padding:10px 12px;min-height:56px;width:100%}
+.ocards .btn.no{animation:shake .4s;border-color:#ff6b9a;background:#fff0f5}
+.ocards .btn.ok{background:#d8f3dc;border-color:#2ec4b6}
+.ocards .btn .num{display:inline-block;background:#e6f0ff;border-radius:999px;min-width:28px;text-align:center;padding:0 6px;margin-right:8px;font-size:14px}
+.chip{display:inline-block;background:#e6f0ff;border-radius:999px;padding:3px 12px;margin:2px 4px 2px 0;font-weight:700;font-size:15px}
+.locbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.locbtns .btn{color:var(--ink);font-size:16px;min-height:68px;padding:6px 2px;line-height:1.3}
+.bins{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.bin{border-radius:14px;padding:6px 10px;font-size:14px;line-height:1.5;min-height:44px;border:3px solid #ffd0df;background:#fffafc}
+.bin b{display:block;font-size:15px}
+.route{display:flex;flex-wrap:wrap;gap:4px 2px;align-items:center;font-weight:800;font-size:15px;margin:6px 0}
+.route span{background:#fff0f5;border:2px solid #ffd0df;border-radius:999px;padding:2px 10px}
+.senses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.senses div{background:#fff0f5;border-radius:14px;padding:8px 4px;text-align:center;font-size:15px;line-height:1.4;font-weight:700}
+.senses div span{display:block;font-size:30px;line-height:1.2}
+.gain{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0}
+.gain div{border-radius:16px;padding:10px 12px;font-size:16px;line-height:1.6}
+.gain b{display:block;font-size:18px}
+.g1{background:#ffe6ef}.g2{background:#fff1d6}.g3{background:#e6f0ff}
+.sayd{background:#ffe0eb;border-radius:8px;padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sayn{background:#dbeafe;border-radius:8px;padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.story{background:#fffafc;border:3px solid #ffd0df;border-radius:16px;padding:10px 12px;font-size:17px;line-height:1.9}
+.openq{background:#f3f7ff;border-radius:16px;padding:10px 12px;font-size:17px;line-height:1.7}
+.openq ol{margin:6px 0;padding-left:1.4em}
+.sample{background:#fff4c2;border-radius:14px;padding:8px 12px;font-size:16px;line-height:1.6;margin-top:8px}
+a.go{color:#1d4ed8;font-weight:800}
+.nb{white-space:nowrap}
+@media (max-width:360px){.locbtns .btn{font-size:14px}.senses div{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../">← 國語</a>
+  <h1>🌳 語文天地三・四</h1>
+  <div class="score" id="score">⭐ 0</div>
+</header>
+<main>
+<p class="topnote">這一頁是依評量的重點整理做的，還沒有對過課本。</p>
+
+<!-- ============ 語文天地三：遊記 ============ -->
+<section class="page active" id="p-trip">
+  <div class="card">
+    <h2>🧳 遊記怎麼寫</h2>
+    <div class="info">
+      <div><b>單元</b>語文天地三（配第七～九課）</div>
+      <div><b>這一頁練什麼</b>遊記的三個部分、用感官寫</div>
+    </div>
+    <div id="kpTrip">
+      <p class="lead">一篇好的遊記，內容要完整，寫的時候也有清楚的原則。遊記的內容有三個部分：</p>
+      <div class="part"><h4><span class="tag">① 背景</span>為什麼出發</h4>
+        <p>這趟旅行的目的、出發前做了哪些準備，還有心裡的想像和期待。</p></div>
+      <div class="part"><h4><span class="tag t2">② 過程</span>一路上的事</h4>
+        <p>旅途中看到的景物、參加的活動，還有印象最深的體驗。</p></div>
+      <div class="part"><h4><span class="tag t3">③ 感想</span>帶回來什麼</h4>
+        <p>這趟旅行的收穫和心得。</p></div>
+    </div>
+    <div class="btns"><button class="btn white small" data-say="kpTrip">🔊 聽重點</button></div>
+    <div class="tip">📍 <b>第七課〈到此「藝」遊〉就是這樣寫的</b>：<br>背景：戶外教育日到了，心情很晴朗。<br>過程：在園區一站一站參觀。<br>感想：看到許多傳統文化，還想再來。<br>課本把這三個部分叫做「旅遊背景、旅遊過程、旅遊感想」（<a class="go" href="../lesson7-art-tour/">第七課的頁面</a>對過課本第 88 頁）。</div>
+  </div>
+
+  <div class="card">
+    <h3>✍️ 寫遊記的兩個原則</h3>
+    <div id="kpRule">
+      <div class="part"><h4><span class="tag t4">原則一</span>用不同的感官收集材料</h4>
+        <p>眼睛看到的、耳朵聽到的、皮膚感覺到的，都可以寫進去，還可以加上自己的看法。</p>
+        <div class="senses"><div><span>👀</span>視覺<br>用眼睛看</div><div><span>👂</span>聽覺<br>用耳朵聽</div><div><span>✋</span>觸覺<br>用皮膚感覺</div></div></div>
+      <div class="part"><h4><span class="tag t4">原則二</span>照一定的順序寫</h4>
+        <p>可以照<b>空間</b>的順序：從一個地方寫到下一個地方。<br>也可以照<b>時間</b>的順序：從早上寫到下午。</p></div>
+    </div>
+    <div class="btns"><button class="btn white small" data-say="kpRule">🔊 聽重點</button></div>
+    <div class="tip more">🔎 <b>延伸（評量的重點整理沒有列）</b>：鼻子聞到的味道（嗅覺）、嘴巴嘗到的味道（味覺），也是感官，寫遊記的時候一樣可以用。</div>
+  </div>
+
+  <div class="card">
+    <h3>🧩 遊記拼拼樂</h3>
+    <p class="small">兩篇小遊記的段落被風吹亂了！照「背景 ➜ 過程 ➜ 感想」的順序，一段一段點回來。（短文是自己編的）</p>
+    <div id="tripOrder"></div>
+  </div>
+
+  <div class="card">
+    <h3>🧱 遊記三部分分一分</h3>
+    <p class="small">這句話該放在遊記的哪個部分？（句子是自己編的，每次 6 題）</p>
+    <div id="tripPart"></div>
+  </div>
+
+  <div class="card">
+    <h3>🕵️ 感官偵探</h3>
+    <p class="small">這句話是用哪一種感官寫的？（有兩句是第七課的短語，其他是自己編的，每次 8 題）</p>
+    <div id="senseQ"></div>
+  </div>
+
+  <div class="card">
+    <h3>🗒️ 我的遊記小計畫</h3>
+    <p class="small">這一題沒有標準答案，不用打字，想好了說給爸媽聽就可以。</p>
+    <div id="tripPlan"></div>
+  </div>
+</section>
+
+<!-- ============ 語文天地三：段落 ============ -->
+<section class="page" id="p-para">
+  <div class="card">
+    <h2>🧭 段落怎麼安排</h2>
+    <div class="info">
+      <div><b>單元</b>語文天地三（配第七～九課）</div>
+      <div><b>這一頁練什麼</b>因果、時間、空間三種方式</div>
+    </div>
+    <div id="kpPara">
+      <p class="lead">動筆以前，先想好每一段要寫什麼，文章才會有條理。安排段落有三種方式：</p>
+      <div class="part"><h4><span class="tag">🔗 因果</span>起因 ➜ 經過 ➜ 結果</h4>
+        <p>照事情發生的順序，把來龍去脈說清楚，讀的人就知道事情是怎麼一步一步變成這樣的。</p></div>
+      <div class="part"><h4><span class="tag t2">⏰ 時間</span>先發生的先寫</h4>
+        <p>照時間的先後來寫，例如早上、中午、下午。</p></div>
+      <div class="part"><h4><span class="tag t3">📍 空間</span>跟著地點走</h4>
+        <p>照地點的移動來寫，從一個地方寫到下一個地方。</p></div>
+    </div>
+    <div class="btns"><button class="btn white small" data-say="kpPara">🔊 聽重點</button></div>
+    <div class="tip">🏷️ <b>名稱小提醒</b>：評量寫「因果分配、時間分配、空間分配」。課本寫「因果式、時間式、空間式」（第七～九課的頁面對過課本第 90～91 頁）。名字不一樣，意思一樣。</div>
+  </div>
+
+  <div class="card">
+    <h3>📚 三課各用哪一種？</h3>
+    <div class="part"><h4><span class="tag t3">📍 空間</span>第七課〈到此「藝」遊〉</h4>
+      <div class="route"><span>園區</span>➜<span>魯班街</span>➜<span>臨水劇場</span>➜<span>月河</span>➜<span>文昌街</span></div>
+      <p class="small">跟著參觀的地點，一站一站寫。<a class="go" href="../lesson7-art-tour/">到第七課練習 ➜</a></p></div>
+    <div class="part"><h4><span class="tag t2">⏰ 時間</span>第八課〈四季的頭髮〉</h4>
+      <div class="route"><span>夏</span>➜<span>秋</span>➜<span>冬</span>➜<span>春</span></div>
+      <p class="small">一個季節寫一節。<a class="go" href="../lesson8-seasons-hair/">到第八課練習 ➜</a></p></div>
+    <div class="part"><h4><span class="tag">🔗 因果</span>第九課〈阿白觀察記〉</h4>
+      <div class="route"><span>起因：被叫聲吵醒，很好奇</span>➜<span>經過：觀察阿白</span>➜<span>結果：阿白離開，很想念</span></div>
+      <p class="small">照起因、經過、結果寫。<a class="go" href="../lesson9-birding/">到第九課練習 ➜</a></p></div>
+    <p class="small">三課各用哪一種方式，是從第七～九課的頁面沿用的（那幾頁對過課本第 90～91 頁）。</p>
+  </div>
+
+  <div class="card">
+    <h3>🧭 哪一種安排方式？</h3>
+    <p class="small">看看這篇文章怎麼分段，是照時間、空間，還是因果？（每次 9 題，前 3 題是第七～九課，其他是自己編的）</p>
+    <div id="arrQ"></div>
+  </div>
+
+  <div class="card">
+    <h3>🚂 段落排排站</h3>
+    <p class="small">三篇短文各用一種方式安排段落。照提示的方式，把段落一段一段排好！（短文是自己編的）</p>
+    <div id="paraOrder"></div>
+  </div>
+</section>
+
+<!-- ============ 語文天地四：讀故事 ============ -->
+<section class="page" id="p-read">
+  <div class="card">
+    <h2>📖 讀故事有什麼收穫</h2>
+    <div class="info">
+      <div><b>單元</b>語文天地四（配第十～十二課）</div>
+      <div><b>這一頁練什麼</b>故事的轉折、故事的啟發</div>
+    </div>
+    <div id="kpRead">
+      <p class="lead">書裡有好多有趣的故事。讀故事可以帶來不同的體驗和收穫，讓我們的生活經驗和想法更豐富。</p>
+      <div class="gain">
+        <div class="g1"><b>🔀 情節有轉折</b>故事會轉彎，結局常常猜不到，讓人忍不住一頁接一頁讀下去。</div>
+        <div class="g2"><b>💡 能啟發人心</b>故事讓我們回頭想想自己的想法，更懂得生活裡的困難和美好。</div>
+        <div class="g3"><b>🌏 提供新知識</b>故事裡有新的知識，讓我們更認識這個世界。</div>
+      </div>
+    </div>
+    <div class="btns"><button class="btn white small" data-say="kpRead">🔊 聽重點</button></div>
+  </div>
+
+  <div class="card">
+    <h3>🗂️ 三個故事小檔案</h3>
+    <p class="small">「啟發」和「新知識」是從第十～十二課的頁面沿用的（對過課本第 122～123 頁）。第十、十一課的「轉折」是自己整理的，課本只畫了第十二課的轉折。</p>
+    <div class="part"><h4><span class="tag">第十課</span>🐭 老鼠嫁女兒（臺灣）</h4>
+      <p><b>🔀 轉折</b>：鼠爸鼠媽到處找最強的女婿。牆壁還沒回答，就被從牆洞鑽出來的鼠郎咬了一口！</p>
+      <p><b>💡 啟發</b>：天生我才必有用。</p></div>
+    <div class="part"><h4><span class="tag t2">第十一課</span>🥣 豆粥婆婆（韓國）</h4>
+      <p><b>🔀 轉折</b>：婆婆以為冬至就要被老虎吃掉，家裡的東西卻都說有辦法。</p>
+      <p><b>💡 啟發</b>：團結力量大。</p>
+      <p><b>🌏 新知識</b>：故事裡的韓國婆婆，冬至煮的是豆粥。</p></div>
+    <div class="part"><h4><span class="tag t3">第十二課</span>⛩️ 戴斗笠的地藏（日本）</h4>
+      <p><b>🔀 轉折</b>：斗笠一頂也沒賣掉。回家路上，老爺爺幫滿頭白雪的地藏戴上斗笠和頭巾。</p>
+      <p><b>💡 啟發</b>：善有善報。</p>
+      <p><b>🌏 新知識</b>：故事裡的日本老夫妻，過新年想吃年糕。</p></div>
+    <div class="tip">🏷️ <b>名稱小提醒</b>：評量寫「團結力量大」「善有善報」。課本第 122 頁寫的是「團結合作力量大」「心存善念有好報」。字不太一樣，意思一樣。</div>
+  </div>
+
+  <div class="card">
+    <h3>📚 故事排順序</h3>
+    <p class="small">三個故事的大事被打亂了！照「起因 ➜ 經過 ➜ 轉折 ➜ 結果」的順序點回來。（句子是用自己的話寫的）</p>
+    <div id="storyOrder"></div>
+  </div>
+
+  <div class="card">
+    <h3>🔀 轉折在哪裡？</h3>
+    <p class="small">轉折就是讓故事「轉彎」的那件事：有了它，結果和原來想的不一樣。點出每個小故事的轉折！（小故事是自己編的，每次 4 個）</p>
+    <div id="turnBox"></div>
+  </div>
+
+  <div class="card">
+    <h3>💡 啟發配一配</h3>
+    <p class="small">這件事最接近哪一句話？（每次 6 題：三個故事加三件生活裡的事，生活的例子是自己編的）</p>
+    <div id="lessonBox"></div>
+  </div>
+</section>
+
+<!-- ============ 語文天地四：說故事 ============ -->
+<section class="page" id="p-tell">
+  <div class="card">
+    <h2>🗣️ 故事可以怎麼說</h2>
+    <div class="info">
+      <div><b>單元</b>語文天地四（配第十～十二課）</div>
+      <div><b>這一頁練什麼</b>用對話說、用旁觀者的立場說</div>
+    </div>
+    <div id="kpTell">
+      <p class="lead">讀故事的時候，可以留意作者是怎麼說故事的。說的方式不一樣，特色也不一樣；看懂了，就更會欣賞故事。</p>
+      <div class="part"><h4><span class="tag">💬 用「對話」說</span></h4>
+        <p>把角色說的話寫出來。讀的人好像走進故事裡，感受到角色的心情，還像聽見他們的聲音，情節也更生動有趣。</p></div>
+      <div class="part"><h4><span class="tag t2">👀 用「旁觀者的立場」說</span></h4>
+        <p>像站在旁邊看的人，把發生的事說出來。讀的人知道事情怎麼發展，也能完整了解故事的背景和細節。</p></div>
+      <div class="part"><h4><span class="tag t3">🔁 兩種可以換著用</span></h4>
+        <p>作者不一定只用一種方式。兩種交錯著用，故事讀起來更豐富、更有變化。</p></div>
+    </div>
+    <div class="btns"><button class="btn white small" data-say="kpTell">🔊 聽重點</button></div>
+    <div class="tip">🏷️ <b>名稱小提醒</b>：評量寫用「對話」、用「旁觀者的立場」。課本叫「對話方式」和「敘述方式」（第十一、十二課的頁面對過課本第 124～125 頁）。</div>
+  </div>
+
+  <div class="card">
+    <h3>🎨 兩種換著用，長這樣</h3>
+    <p class="small">這個小故事是自己編的。<span class="sayn">藍底</span>是旁觀者的立場，<span class="sayd">粉紅底</span>是對話。</p>
+    <div class="story"><span class="sayn">森林裡下了一整夜的雨，小河的水漲得好高。小刺蝟站在岸邊，怎麼也過不去。</span><span class="sayd">「需要幫忙嗎？」一隻大烏龜慢慢游過來。</span><span class="sayd">「我想到對岸找奶奶。」小刺蝟小聲的說。</span><span class="sayn">烏龜讓小刺蝟爬到背上，穩穩的游向對岸。</span></div>
+  </div>
+
+  <div class="card">
+    <h3>🗣️ 哪一種說法？</h3>
+    <p class="small">這一句是用「對話」說，還是用「旁觀者的立場」說？（句子是自己編的，每次 8 題）</p>
+    <div id="tellQ"></div>
+  </div>
+
+  <div class="card">
+    <h3>🎤 變身說書人</h3>
+    <p class="small">這一題沒有標準答案，不用打字。把句子換一種方式，大聲說說看！</p>
+    <div id="tellOpen"></div>
+  </div>
+</section>
+
+<!-- ============ 小測驗 ============ -->
+<section class="page" id="p-quiz">
+  <div class="card">
+    <h2>📝 語文天地小測驗（10 題）</h2>
+    <p class="small">語文天地三、四的重點通通有。小心：有幾題問的是「<b class="neg">不是</b>」「<b class="neg">不正確</b>」「<b class="neg">沒有</b>」，看清楚再選！答對 9 題以上拿「測驗王」徽章。</p>
+    <div id="quizBox"></div>
+  </div>
+</section>
+
+<!-- ============ 紀錄 ============ -->
+<section class="page" id="p-rec">
+  <div class="card"><h2>🏆 我的紀錄</h2><div class="statgrid" id="stats"></div><div class="badges" id="badges"></div></div>
+  <div class="card"><h3>✅ 做過的活動</h3><div id="acts"></div></div>
+  <div class="card"><h3>🔎 常錯的地方</h3><div id="mist"></div></div>
+  <div class="card"><button class="btn gray" id="resetBtn">清除紀錄</button><p class="small">紀錄只存在這台平板的瀏覽器裡。</p>
+    <p class="small">資料來源：南版四上國語講義式評量「語文天地三」「語文天地四」的重點整理（只取重點，用自己的話寫）。課本的名稱和頁碼（第 88～91、122～125 頁），是從這個網站第七～十二課的頁面沿用的，這一頁本身還沒有對過課本。</p>
+    <p class="small">✏️ <b>自編說明：</b>所有的短文、小故事、例句和題目，都是為了練習自己編寫的，不是評量或課本的原文。第七、十～十二課的內容是用自己的話整理的，只引用短語。第十、十一課的「轉折」是自己判斷的。標「🔎 延伸」的內容評量沒有列，考試以課本和老師教的為主。</p></div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button class="on" data-p="p-trip"><span>🧳</span>遊記</button>
+  <button data-p="p-para"><span>🧭</span>段落</button>
+  <button data-p="p-read"><span>📖</span>讀故事</button>
+  <button data-p="p-tell"><span>🗣️</span>說故事</button>
+  <button data-p="p-quiz"><span>📝</span>測驗</button>
+  <button data-p="p-rec"><span>🏆</span>紀錄</button>
+</nav>
+
+<script id="core">
+var Core=(function(){
+"use strict";
+/* 重點出自評量「語文天地三、四」的重點整理（用自己的話寫）；下面所有短文、句子、題目都是自編的。
+   引用第七課的短語、第十～十二課的故事內容，是從各課頁面（對過課本）沿用的。 */
+
+/* ---------- 遊記拼拼樂：兩篇自編小遊記。n 是正確順序，lab 是遊記的部分，hint 是「輪到這一段卻點錯」時的提示 ---------- */
+var TRIP_SETS=[
+ {title:"海邊一日遊",mode:"⏰ 過程照時間寫",
+  cards:[
+   {n:1,lab:"背景",t:"暑假的星期六，爸爸說要帶全家去海邊。我前一晚就把泳衣和小水桶放進背包，興奮得睡不著。",hint:"遊記的開頭先寫「背景」：為什麼去、出發前準備了什麼、心裡有什麼期待。"},
+   {n:2,lab:"過程",t:"早上一到沙灘，我馬上脫掉鞋子。沙子踩起來又細又燙，我趕快跑向海水。",hint:"背景寫完，接著寫「過程」。這一篇的過程照時間寫，一天裡最早的是什麼時候？"},
+   {n:3,lab:"過程",t:"中午，我們坐在大樹下吃便當。海風吹過來，耳邊都是嘩啦嘩啦的浪聲。",hint:"早上之後是什麼時候？找找看表示時間的語詞。"},
+   {n:4,lab:"過程",t:"下午退潮了，我蹲在石頭邊，找到三隻小螃蟹。牠們橫著跑，一下子就躲進洞裡。",hint:"中午之後是什麼時候？「感想」要留到最後。"},
+   {n:5,lab:"感想",t:"回家的車上，我想著今天認識的小生物，覺得大海真是一座寶庫。這一天又累又開心，我好想再去一次。",hint:"最後寫「感想」：這趟旅行的收穫和心得。"}],
+  note:"背景（為什麼去、準備和期待）➜ 過程（早上 ➜ 中午 ➜ 下午）➜ 感想（收穫和心得）。"},
+ {title:"動物園校外教學",mode:"📍 過程照地點寫",
+  cards:[
+   {n:1,lab:"背景",t:"星期五是校外教學，我們要去動物園！老師提醒大家帶水壺和帽子，我最期待看到長頸鹿。",hint:"遊記的開頭先寫「背景」：為什麼去、出發前準備了什麼、心裡有什麼期待。"},
+   {n:2,lab:"過程",t:"走進大門，第一站是入口旁邊的鳥園。紅色的大鸚鵡叫得好大聲，把我嚇了一跳。",hint:"這一篇的過程照地點寫。一進大門，最先到哪裡？"},
+   {n:3,lab:"過程",t:"離開鳥園，沿著步道往上走，就到了非洲動物區。長頸鹿伸長脖子，慢慢的吃樹葉。",hint:"離開第一站以後，沿著步道會走到哪裡？"},
+   {n:4,lab:"過程",t:"最後一站是山坡最上面的企鵝館。裡面涼涼的，企鵝搖搖擺擺的走路，可愛極了。",hint:"找找看「最後一站」。「感想」要留到最後。"},
+   {n:5,lab:"感想",t:"坐上遊覽車，我的腳好痠，心裡卻很滿足。原來每種動物都有自己的本領，下次我想帶家人一起來。",hint:"最後寫「感想」：這趟旅行的收穫和心得。"}],
+  note:"背景（為什麼去、準備和期待）➜ 過程（鳥園 ➜ 非洲動物區 ➜ 企鵝館）➜ 感想（收穫和心得）。"}
+];
+
+/* ---------- 遊記三部分分一分（句子自編） ---------- */
+var PART_BINS=[{k:"bg",w:"背景",e:"🎒"},{k:"mid",w:"過程",e:"👣"},{k:"end",w:"感想",e:"💭"}];
+var PART_ITEMS=[
+ {t:"明天要去爬山，我先查好路線，還把雨衣放進背包。",k:"bg",why:"這是出發前的準備，屬於「背景」。"},
+ {t:"聽說那裡的日出很美，我一直好想親眼看看。",k:"bg",why:"這是出發前的想像和期待，屬於「背景」。"},
+ {t:"這次去臺南，是為了參加表哥的婚禮，順便逛逛老街。",k:"bg",why:"這是在說為什麼去（旅行的目的），屬於「背景」。"},
+ {t:"出發前，我在筆記本上寫下最想玩的三個地方。",k:"bg",why:"這是出發前的準備，屬於「背景」。"},
+ {t:"走進老街，我看到一整排紅磚房子，屋簷下掛著一串串燈籠。",k:"mid",why:"這是旅途中看到的景物，屬於「過程」。"},
+ {t:"我們坐上小火車，穿過一個又一個山洞。",k:"mid",why:"這是旅途中參加的活動，屬於「過程」。"},
+ {t:"我學著師傅的動作，親手捏了一個歪歪的陶杯。",k:"mid",why:"這是印象深刻的體驗，屬於「過程」。"},
+ {t:"到了山頂，白白的雲就在腳下飄來飄去。",k:"mid",why:"這是旅途中看到的景物，屬於「過程」。"},
+ {t:"這次爬山讓我知道，只要一步一步走，再高的山也到得了。",k:"end",why:"這是旅行後的心得，屬於「感想」。"},
+ {t:"我學到做陶杯要很有耐心，也更珍惜手工做的東西。",k:"end",why:"這是旅行的收穫，屬於「感想」。"},
+ {t:"回想這一天，我覺得和家人一起出門最快樂。",k:"end",why:"這是旅行後的心得，屬於「感想」。"},
+ {t:"這趟旅行讓我認識了老房子的故事，真是收穫滿滿。",k:"end",why:"這是旅行的收穫，屬於「感想」。"}
+];
+
+/* ---------- 感官偵探：src:"L7" 是第七課的短語（第七課頁面註明出自課本第 89 頁），其餘自編 ---------- */
+var SENSE_O=["👀 視覺（用眼睛看）","👂 聽覺（用耳朵聽）","✋ 觸覺（用皮膚感覺）"];
+var SENSE=[
+ {s:"岸邊金黃的落羽松",a:0,src:"L7",why:"看到落羽松是金黃色的，用的是眼睛，是視覺。（第七課的短語）"},
+ {s:"耳邊傳來同學的驚呼聲",a:1,src:"L7",why:"聽到驚呼聲，用的是耳朵，是聽覺。（第七課的短語）"},
+ {s:"我迎著清涼的風",a:2,src:"L7",why:"皮膚感覺到風涼涼的，是觸覺。（第七課的短語）"},
+ {s:"夕陽把整片海染成橘紅色。",a:0,why:"海變成橘紅色，是用眼睛看到的，是視覺。"},
+ {s:"山坡上開滿了白色的油桐花。",a:0,why:"看到花的顏色和樣子，是視覺。"},
+ {s:"彩色的熱氣球慢慢升上天空。",a:0,why:"看到熱氣球的顏色和動作，是視覺。"},
+ {s:"遠遠的山，一層比一層淡。",a:0,why:"看到山的顏色深淺，是視覺。"},
+ {s:"樹上的蟬「知了、知了」叫個不停。",a:1,why:"聽到蟬的叫聲，是聽覺。"},
+ {s:"火車進站了，傳來「噹噹噹」的鈴聲。",a:1,why:"聽到鈴聲，是聽覺。"},
+ {s:"瀑布嘩啦嘩啦，蓋過了大家說話的聲音。",a:1,why:"聽到瀑布的水聲，是聽覺。"},
+ {s:"夜市裡，到處都是老闆的叫賣聲。",a:1,why:"聽到叫賣聲，是聽覺。"},
+ {s:"溪水冰冰涼涼的，腳一伸進去就打了個冷顫。",a:2,why:"腳感覺到水很冰，是觸覺。"},
+ {s:"太陽晒過的石頭，摸起來燙燙的。",a:2,why:"用手摸到燙燙的，是觸覺。"},
+ {s:"小羊的毛摸起來又軟又蓬，像一團棉花。",a:2,why:"用手摸到軟軟的，是觸覺。"},
+ {s:"山上的風吹在臉上，刺刺的、冷冷的。",a:2,why:"臉上的皮膚感覺到刺和冷，是觸覺。"}
+];
+
+/* ---------- 哪一種安排方式（src 是課次；其餘自編） ---------- */
+var ARR_O=["⏰ 時間（照時間先後）","📍 空間（照地點移動）","🔗 因果（起因➜經過➜結果）"];
+var ARR=[
+ {d:"第七課〈到此「藝」遊〉：園區、魯班街、臨水劇場、月河、文昌街，一站一站寫。",a:1,src:"L7",why:"跟著參觀的地點寫，是空間。（評量叫「空間分配」，課本叫「空間式」）"},
+ {d:"第八課〈四季的頭髮〉：夏天、秋天、冬天、春天，一個季節寫一節。",a:0,src:"L8",why:"照季節的先後寫，是時間。（評量叫「時間分配」，課本叫「時間式」）"},
+ {d:"第九課〈阿白觀察記〉：被叫聲吵醒很好奇 ➜ 觀察阿白 ➜ 阿白離開，很想念。",a:2,src:"L9",why:"照起因、經過、結果寫，是因果。（評量叫「因果分配」，課本叫「因果式」）"},
+ {d:"第一段寫早上到農場擠牛奶，第二段寫中午自己做披薩，第三段寫下午餵小羊。",a:0,why:"早上、中午、下午，是照時間的先後安排。"},
+ {d:"先寫種子發芽，再寫長出葉子，最後寫開花結果。",a:0,why:"照植物長大的先後來寫，是時間。"},
+ {d:"春天插秧、夏天稻子長高、秋天收割，一段寫一個季節。",a:0,why:"照季節的先後來寫，是時間。"},
+ {d:"第一段寫校門口的老榕樹，第二段寫操場，第三段寫最裡面的圖書館。",a:1,why:"從校門口寫到最裡面，跟著地點走，是空間。"},
+ {d:"先寫山腳的茶園，再寫半山腰的涼亭，最後寫山頂的觀景臺。",a:1,why:"山腳、半山腰、山頂，是照地點的移動安排。"},
+ {d:"從客廳寫到廚房，再寫到我的房間，帶讀者逛我家。",a:1,why:"一個房間接一個房間，跟著地點走，是空間。"},
+ {d:"第一段寫我忘了帶傘，第二段寫放學時淋著雨跑回家，第三段寫我感冒了，決定以後每天看氣象。",a:2,why:"忘了帶傘是起因，淋雨是經過，感冒是結果，是因果。"},
+ {d:"先寫小狗為什麼會走失，再寫大家怎麼找，最後寫在公園找到牠。",a:2,why:"先寫事情怎麼開始，再寫經過和結果，把來龍去脈說清楚，是因果。"},
+ {d:"先寫班上為什麼要辦義賣，再寫準備和義賣的情形，最後寫募到的錢幫了誰。",a:2,why:"為什麼辦是起因，義賣是經過，幫了誰是結果，是因果。"}
+];
+
+/* ---------- 段落排排站：三篇自編短文，各用一種方式 ---------- */
+var PARA_SETS=[
+ {title:"校慶運動會",mode:"⏰ 時間",
+  cards:[
+   {n:1,lab:"早上八點",t:"早上八點，校長宣布運動會開始，各班舉著班牌進場。",hint:"照時間排：哪一段的時間最早？"},
+   {n:2,lab:"十點多",t:"十點多，趣味競賽登場，我們班玩「滾大球」，笑得東倒西歪。",hint:"早上八點之後，接著是幾點？"},
+   {n:3,lab:"中午",t:"中午，大家坐在樹下吃便當，順便幫下午的選手加油。",hint:"十點多之後是什麼時候？"},
+   {n:4,lab:"下午三點",t:"下午三點，最刺激的大隊接力開始，全場的加油聲好響亮。",hint:"最後一段的時間最晚。"}],
+  note:"這四段照時間的先後排：早上八點 ➜ 十點多 ➜ 中午 ➜ 下午三點。這是「時間」的安排方式。"},
+ {title:"逛逛我的學校",mode:"📍 空間",
+  cards:[
+   {n:1,lab:"校門口",t:"一進校門，就會看到一棵三層樓高的老榕樹，樹下是大家等家長的地方。",hint:"照地點排：從外面走進學校，最先到哪裡？"},
+   {n:2,lab:"操場",t:"繞過老榕樹往前走，是紅色跑道圍起來的大操場。",hint:"看到老榕樹之後，繞過它會走到哪裡？"},
+   {n:3,lab:"教室",t:"穿過操場，對面那棟白色大樓的二樓，就是我們四年級的教室。",hint:"哪一段是從操場接下去的？"},
+   {n:4,lab:"圖書館",t:"從教室再往上爬兩層樓，頂樓是圖書館，窗外看得到整個校園。",hint:"最後走到最高的地方。"}],
+  note:"這四段跟著地點走：校門口 ➜ 操場 ➜ 教室 ➜ 頂樓的圖書館。這是「空間」的安排方式。"},
+ {title:"小番茄不見了",mode:"🔗 因果",
+  cards:[
+   {n:1,lab:"起因",t:"星期一早上，我們發現班上種的小番茄少了好幾顆，大家都想知道是誰拿的。",hint:"因果先寫「起因」：事情是怎麼開始的？"},
+   {n:2,lab:"經過",t:"於是，我們排了輪值表，下課時輪流躲在窗邊偷偷觀察。",hint:"發現番茄不見以後，大家先做了什麼？"},
+   {n:3,lab:"經過",t:"觀察到第三天，終於看見一隻白頭翁飛到盆栽上，一口啄走紅番茄。",hint:"輪流觀察以後，看見了什麼？"},
+   {n:4,lab:"結果",t:"知道原因以後，我們幫盆栽罩上網子，剩下的番茄都平安變紅了。",hint:"最後寫「結果」：事情最後怎麼了？"}],
+  note:"這四段照起因 ➜ 經過 ➜ 結果排，把事情的來龍去脈說清楚。這是「因果」的安排方式。"}
+];
+
+/* ---------- 故事排順序：第十～十二課，用自己的話寫。
+   第十二課的五個部分（背景、起因、經過、轉折、結果）是從第十二課頁面沿用的（課本第 123 頁）；第十、十一課是自己判斷的。 ---------- */
+var H_BG="故事一開始，先說人物住在哪裡、過什麼樣的日子。",H_CAUSE="找「起因」：事情是怎麼開始的？",H_MID="找「經過」：事情開始以後，接著發生了什麼？",H_TURN="找「轉折」：哪一件事讓故事轉了彎？",H_END="最後是「結果」。";
+var STORY_SETS=[
+ {title:"第十課 老鼠嫁女兒",mode:"🐭 臺灣的故事",
+  cards:[
+   {n:1,lab:"起因",t:"鼠爸想幫女兒鼠妞找一個「世上最強」的女婿。",hint:H_CAUSE},
+   {n:2,lab:"經過",t:"鼠爸鼠媽一個一個問：太陽怕烏雲，烏雲怕風，風怕牆。",hint:H_MID},
+   {n:3,lab:"轉折",t:"牆壁還沒回答，就被從牆洞鑽出來的鼠郎咬了一口。",hint:H_TURN},
+   {n:4,lab:"結果",t:"鼠爸發現老鼠也很有本事，鼠妞嫁給了鼠郎。",hint:H_END}],
+  note:"原本大家以為牆壁最強，沒想到小小的老鼠能在牆上打洞。這個轉折讓鼠爸改變了想法。（第十課的轉折是自己判斷的）"},
+ {title:"第十一課 豆粥婆婆",mode:"🥣 韓國的故事",
+  cards:[
+   {n:1,lab:"起因",t:"婆婆在田裡遇到老虎，求牠等到冬至，讓她先喝一碗豆粥。",hint:H_CAUSE},
+   {n:2,lab:"經過",t:"冬至到了，豆粥煮好了，婆婆卻坐在草蓆上哭個不停。",hint:H_MID},
+   {n:3,lab:"轉折",t:"蛋、栗子、藍蟹、木背架……家裡的東西都說有辦法，商量好就躲起來。",hint:H_TURN},
+   {n:4,lab:"結果",t:"天黑後老虎來了，被大家合力趕得遠遠的，再也不敢來。",hint:H_END}],
+  note:"原本婆婆只能等老虎來，沒想到家裡的東西都來幫忙。這個轉折讓結果完全不一樣。（第十一課的轉折是自己判斷的）"},
+ {title:"第十二課 戴斗笠的地藏",mode:"⛩️ 日本的故事",
+  cards:[
+   {n:1,lab:"背景",t:"很窮的老夫妻住在深山裡。",hint:H_BG},
+   {n:2,lab:"起因",t:"老婆婆想吃年糕，可是家裡沒有錢。",hint:H_CAUSE},
+   {n:3,lab:"經過",t:"老爺爺去賣斗笠，一頂也沒賣掉。",hint:H_MID},
+   {n:4,lab:"轉折",t:"老爺爺幫滿頭白雪的地藏戴上斗笠和頭巾。",hint:H_TURN},
+   {n:5,lab:"結果",t:"老夫妻收到地藏送來的禮物和年糕。",hint:H_END}],
+  note:"照原來的路走，老婆婆吃不到年糕。老爺爺幫地藏擋雪，是讓故事轉彎的那件事。（五個部分是從第十二課的頁面沿用的）"}
+];
+
+/* ---------- 轉折在哪裡：自編小故事。turn 是轉折那一句的位置（從 0 算起） ---------- */
+var TURNS=[
+ {title:"下雨的運動會",s:["運動會那天早上，天空下起了大雨。","大家看著溼答答的操場，以為比賽泡湯了。","這時，校長宣布：比賽改到體育館，項目換成趣味競賽！","結果，大家在體育館裡玩得比往年還開心。"],turn:2,
+  why:"原本以為比賽辦不成，校長一宣布改到體育館，事情就轉彎了。"},
+ {title:"迷路的小狗",s:["小狗追著蝴蝶跑，跑進一條沒去過的巷子。","牠東聞西聞，怎麼也找不到回家的路。","天色暗了，牠又餓又怕，縮在牆角發抖。","忽然，遠遠傳來垃圾車的音樂，那是每天經過家門口的聲音。","小狗跟著音樂跑，終於回到了家。"],turn:3,
+  why:"原本小狗找不到路，聽見熟悉的音樂以後，事情就轉彎了。"},
+ {title:"破掉的花瓶",s:["弟弟在客廳玩球，不小心撞破了媽媽最愛的花瓶。","他很害怕，心想媽媽一定會大發脾氣。","沒想到，媽媽蹲下來，先問他有沒有受傷。","弟弟鼻子一酸，主動說對不起，還幫忙把碎片掃乾淨。"],turn:2,
+  why:"原本以為會被罵，媽媽卻先關心他，事情就轉彎了。"},
+ {title:"第一次上臺",s:["輪到小哲上臺說故事，他緊張得把內容全忘了。","就在這時，臺下的好朋友對他比了一個「加油」的手勢。","小哲深深吸了一口氣，慢慢想起故事的開頭。","他順利把故事說完，全班都為他鼓掌。"],turn:1,
+  why:"原本小哲腦中一片空白，看到好朋友的加油手勢以後，事情就轉彎了。"},
+ {title:"不發芽的向日葵",s:["小芸種了向日葵，天天澆水，卻一直沒有發芽。","她難過的把花盆搬到陽臺角落，不想再管它。","過了一個星期，她去收衣服，竟然看到土裡冒出兩片小綠葉。","小芸又開始細心照顧，夏天時，向日葵開出了大大的花。"],turn:2,
+  why:"原本以為種不出來，沒想到小綠葉冒出來，事情就轉彎了。"}
+];
+
+/* ---------- 啟發配一配：三句話用評量的寫法；src 是課次，其餘生活例子自編 ---------- */
+var LESSON_BINS=[{k:"use",w:"天生我才<br>必有用",p:"天生我才必有用",e:"🌟"},{k:"team",w:"團結<br>力量大",p:"團結力量大",e:"🤝"},{k:"good",w:"善有<br>善報",p:"善有善報",e:"💝"}];
+var LESSON_ITEMS=[
+ {t:"〈老鼠嫁女兒〉：老鼠雖然小，卻會打洞，連牆都擋不住牠。",k:"use",src:"L10",why:"每個人都有自己的本事，就像小老鼠會打洞。這是「天生我才必有用」。"},
+ {t:"〈豆粥婆婆〉：栗子、蛋、年糕、藍蟹……大家一起出力，把老虎趕走了。",k:"team",src:"L11",why:"一個一個都很小，合起來卻趕走了老虎。這是「團結力量大」。"},
+ {t:"〈戴斗笠的地藏〉：老爺爺好心幫地藏擋雪，後來收到了年糕和禮物。",k:"good",src:"L12",why:"做了好事，後來得到好的回報。這是「善有善報」。"},
+ {t:"小安跑步不快，可是很會畫畫，班上的海報都靠他。",k:"use",why:"小安有自己的長處，這是「天生我才必有用」。"},
+ {t:"小螞蟻力氣小，可是牠能鑽進大象進不去的小洞。",k:"use",why:"小螞蟻也有別人比不上的本事，這是「天生我才必有用」。"},
+ {t:"阿嬤不會用電腦，可是她包的粽子，全家沒有人比得上。",k:"use",why:"阿嬤有自己拿手的事，這是「天生我才必有用」。"},
+ {t:"大隊接力時，每個人都把棒子穩穩交出去，我們班拿到第一名。",k:"team",why:"靠每個人合作才拿到第一名，這是「團結力量大」。"},
+ {t:"一根筷子一折就斷，一把筷子怎麼折也折不斷。",k:"team",why:"合在一起就變得很強，這是「團結力量大」。"},
+ {t:"全班一起動手，十分鐘就把亂七八糟的教室打掃乾淨了。",k:"team",why:"大家一起做，事情很快就完成，這是「團結力量大」。"},
+ {t:"小美常常把點心分給同學。有一天她忘了帶便當，好幾個同學都分菜給她。",k:"good",why:"小美平常對人好，後來別人也對她好，這是「善有善報」。"},
+ {t:"阿明把撿到的錢包送到警察局，失主特地寫了一張卡片謝謝他。",k:"good",why:"阿明做了好事，得到好的回報，這是「善有善報」。"},
+ {t:"哥哥扶跌倒的老爺爺起來。後來他的腳踏車壞了，老爺爺主動幫他修好。",k:"good",why:"哥哥幫助別人，後來自己也得到幫助，這是「善有善報」。"}
+];
+
+/* ---------- 哪一種說法（句子自編；TELL_C 是重點題） ---------- */
+var TELL_O=["💬 用「對話」說","👀 用「旁觀者的立場」說"];
+var TELL=[
+ {s:"「等等我！」小兔子邊跑邊喊，「我的鞋子掉了！」",a:0,why:"「」裡是小兔子說的話，這是用對話說。"},
+ {s:"「這是誰的鉛筆盒？」老師舉起手問。「我的！」小凱趕快跑上前。",a:0,why:"把老師和小凱說的話直接寫出來，這是用對話說。"},
+ {s:"烏龜抬起頭說：「我雖然慢，可是我不會停下來。」",a:0,why:"「」裡是烏龜說的話，好像聽得見牠的聲音，這是用對話說。"},
+ {s:"「哇，好香喔！」妹妹吸了吸鼻子，「你在煮什麼？」",a:0,why:"「」裡是妹妹說的話，這是用對話說。"},
+ {s:"小兔子跑得太急，鞋子掉了一隻，只好停下來撿。",a:1,why:"沒有寫出誰說的話，只把發生的事說出來，這是旁觀者的立場。"},
+ {s:"老師撿到一個鉛筆盒，小凱認出是自己的，趕快去領回來。",a:1,why:"只說發生了什麼事，沒有寫出兩個人說的話，這是旁觀者的立場。"},
+ {s:"森林的東邊有一條小河，河邊住著一隻愛唱歌的青蛙。",a:1,why:"這一句在介紹故事的背景，沒有人在說話，這是旁觀者的立場。"},
+ {s:"那年冬天特別冷，村子裡的人早早就關上了門窗。",a:1,why:"這一句在說明當時的情形，沒有人在說話，這是旁觀者的立場。"}
+];
+var TELL_C=[
+ {q:"哪一種說法，會讓人好像聽見角色的聲音？",a:0,why:"用對話說，把角色的話寫出來，讀的人像走進故事裡，情節也更生動。"},
+ {q:"哪一種說法，能讓人完整了解故事的背景和細節？",a:1,why:"用旁觀者的立場說，可以把事情怎麼發展、背景和細節都交代清楚。"}
+];
+
+/* ---------- 變身說書人、遊記小計畫（開放題，不判對錯） ---------- */
+var TELL_OPEN=[
+ {from:"👀 旁觀者的立場",to:"💬 對話",s:"小明向小華借橡皮擦，小華很樂意的借給他。",eg:"「小華，橡皮擦可以借我嗎？」「當然可以，拿去用吧！」"},
+ {from:"👀 旁觀者的立場",to:"💬 對話",s:"媽媽叫弟弟起床，弟弟說想再睡五分鐘。",eg:"「起床囉，太陽晒屁股了！」「再讓我睡五分鐘嘛……」"},
+ {from:"👀 旁觀者的立場",to:"💬 對話",s:"阿公問我今天在學校開不開心，我說最開心的是體育課。",eg:"「今天在學校開心嗎？」「開心！我最喜歡今天的體育課。」"},
+ {from:"💬 對話",to:"👀 旁觀者的立場",s:"「下雨了，快把衣服收進來！」「好，我馬上去！」",eg:"下雨了，媽媽要我把衣服收進來，我馬上跑去陽臺。"},
+ {from:"💬 對話",to:"👀 旁觀者的立場",s:"「這題我不會，你可以教我嗎？」「好啊，我們一起想。」",eg:"小芳有一題不會，請同學教她，同學很樂意和她一起想。"}
+];
+var PLACES=["🏖️ 海邊","🌃 夜市","🦁 動物園","🏡 阿公阿嬤家","⛰️ 山上","🏛️ 博物館","🌳 公園","🚂 搭火車去的地方","🎡 遊樂園","📚 圖書館"];
+
+/* ---------- 小測驗（題目自編）。neg:true 是問「不是、不正確、沒有」的題目，否定的字用 <b class="neg"> 標粗 ---------- */
+var QUIZ=[
+ {q:"遊記的內容有哪三個部分？",a:"背景、過程、感想",o:["背景、過程、感想","起因、經過、結果","時間、空間、因果"],tip:"遊記寫背景（為什麼去）、過程（一路上的事）、感想（收穫和心得）。"},
+ {q:"「出發前我查了地圖，好期待看到大海。」<br>這句話適合放在遊記的哪個部分？",a:"背景",o:["背景","過程","感想"],tip:"出發前的準備和期待，屬於背景。"},
+ {q:"「海風吹在臉上，涼涼的、黏黏的。」<br>這句話主要用了哪一種感官？",a:"觸覺（用皮膚感覺）",o:["觸覺（用皮膚感覺）","視覺（用眼睛看）","聽覺（用耳朵聽）"],tip:"臉上的皮膚感覺到涼和黏，是觸覺。"},
+ {q:"「先寫山腳的吊橋，再寫半山腰的茶園，最後寫山頂的涼亭。」<br>這是哪一種安排段落的方式？",a:"空間",o:["空間","時間","因果"],tip:"山腳、半山腰、山頂，是跟著地點移動，所以是空間。"},
+ {q:"第八課〈四季的頭髮〉一個季節寫一節。<br>這是哪一種安排段落的方式？",a:"時間",o:["時間","空間","因果"],tip:"夏、秋、冬、春，是照時間的先後。"},
+ {q:"照「起因、經過、結果」來寫，可以把事情的什麼說清楚？",a:"來龍去脈",o:["來龍去脈","顏色和形狀","路線和地點"],tip:"因果的安排方式，能讓人清楚事情是怎麼發生、怎麼結束的。"},
+ {q:"故事裡的「轉折」是什麼？",a:"讓故事轉彎、結果變得不一樣的那件事",o:["讓故事轉彎、結果變得不一樣的那件事","故事一開始介紹的人物和地點","故事最後的結局"],tip:"有了轉折，結局常常讓人猜不到，所以故事讀起來很有趣。"},
+ {q:"〈豆粥婆婆〉裡，家裡的東西一起出力趕走老虎。<br>最接近哪一句話？",a:"團結力量大",o:["團結力量大","天生我才必有用","善有善報"],tip:"大家合作，才打敗了又大又凶的老虎。"},
+ {q:"「別怕，我來幫你！」小象伸出長鼻子說。<br>這是用哪一種方式說故事？",a:"用「對話」說",o:["用「對話」說","用「旁觀者的立場」說"],tip:"「」裡是小象說的話，把角色的話寫出來，是用對話說。"},
+ {q:"用「旁觀者的立場」說故事，有什麼好處？",a:"能完整了解故事的背景和細節",o:["能完整了解故事的背景和細節","好像聽見角色的聲音","故事一定會變得比較短"],tip:"旁觀者的立場可以把背景、細節和事情的發展說清楚。「好像聽見角色的聲音」是對話的特色。"},
+ {q:"〈戴斗笠的地藏〉的轉折是哪一件事？",a:"老爺爺幫地藏戴上斗笠和頭巾",o:["老爺爺幫地藏戴上斗笠和頭巾","老婆婆想吃年糕","老爺爺到村子裡賣斗笠"],tip:"老婆婆想吃年糕是起因，賣斗笠是經過。幫地藏擋雪才讓結果變得不一樣。"},
+ {neg:true,q:"下面哪一個<b class=\"neg\">不是</b>遊記「過程」要寫的內容？",a:"這趟旅行的收穫和心得",o:["這趟旅行的收穫和心得","一路上看到的景物","印象深刻的活動"],tip:"收穫和心得要寫在「感想」。景物和活動才是「過程」。"},
+ {neg:true,q:"關於寫遊記，哪一個說法<b class=\"neg\">不正確</b>？",a:"想到哪裡就寫到哪裡，不用管順序",o:["想到哪裡就寫到哪裡，不用管順序","可以用不同的感官收集材料","可以加上自己的看法"],tip:"遊記要照一定的時間或空間順序寫，讀的人才看得懂。"},
+ {neg:true,q:"下面哪一個<b class=\"neg\">不是</b>讀故事可以得到的收穫？",a:"不用練習，就能把字寫得很漂亮",o:["不用練習，就能把字寫得很漂亮","得到啟發","學到新知識"],tip:"讀故事的收穫是：享受有轉折的情節、得到啟發、學到新知識。寫字還是要自己練習。"},
+ {neg:true,q:"哪一句<b class=\"neg\">沒有</b>用「對話」來說故事？",a:"小松鼠把橡果藏進樹洞裡。",o:["小松鼠把橡果藏進樹洞裡。","「快來幫忙！」小松鼠大叫。","松鼠媽媽問：「你藏在哪裡？」"],tip:"這一句沒有寫出誰說的話，是用旁觀者的立場說。"},
+ {neg:true,q:"關於說故事的方式，哪一個說法<b class=\"neg\">不正確</b>？",a:"一個故事只能用一種方式說",o:["一個故事只能用一種方式說","兩種方式可以交錯著用","用對話說，情節會更生動"],tip:"作者不一定只用一種方式，兩種交錯著用，故事更豐富。"},
+ {neg:true,q:"哪一組<b class=\"neg\">不是</b>照「時間」的順序排的？",a:"校門口 ➜ 操場 ➜ 圖書館",o:["校門口 ➜ 操場 ➜ 圖書館","早上 ➜ 中午 ➜ 下午","春天 ➜ 夏天 ➜ 秋天"],tip:"校門口、操場、圖書館是地點，這是照「空間」的順序。"}
+];
+
+function shuffle(a,rnd){rnd=rnd||Math.random;var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;}return b;}
+function pick(a,n,rnd){return shuffle(a,rnd).slice(0,n);}
+/* 打亂順序卡：不要剛好排成正確順序 */
+function scramble(cards,rnd){var s=shuffle(cards,rnd),ok=true,i;for(i=0;i<s.length;i++)if(s[i].n!==i+1){ok=false;break;}
+ if(ok&&s.length>1){var t=s[0];s[0]=s[1];s[1]=t;}return s;}
+function orderCheck(done,n){return n===done+1;}
+function byA(arr,a,n,rnd){return pick(arr.filter(function(x){return x.a===a&&!x.src;}),n,rnd);}
+/* 遊記三部分：每個部分各抽 2 句 */
+function makeParts(rnd){var out=[];PART_BINS.forEach(function(b){out=out.concat(pick(PART_ITEMS.filter(function(x){return x.k===b.k;}),2,rnd));});return shuffle(out,rnd);}
+/* 感官：第七課短語抽 2 句，自編每種各 2 句，共 8 題 */
+function makeSense(rnd){var out=pick(SENSE.filter(function(x){return x.src;}),2,rnd);[0,1,2].forEach(function(a){out=out.concat(byA(SENSE,a,2,rnd));});
+ return shuffle(out,rnd).map(function(x){return {type:"sense",q:"「"+x.s+"」<br>這是用哪一種感官？",a:SENSE_O[x.a],o:SENSE_O.slice(),tip:x.why};});}
+/* 安排方式：先出三課，再出自編每種各 2 題，共 9 題 */
+function makeArr(rnd){var out=ARR.filter(function(x){return x.src;}),rest=[];[0,1,2].forEach(function(a){rest=rest.concat(byA(ARR,a,2,rnd));});
+ return out.concat(shuffle(rest,rnd)).map(function(x){return {type:"arr",q:x.d+"<br>這是用哪一種方式安排段落？",a:ARR_O[x.a],o:ARR_O.slice(),tip:x.why};});}
+/* 啟發：三個故事加三件生活的事（每句話各一件） */
+function makeLessons(rnd){var out=LESSON_ITEMS.filter(function(x){return x.src;});LESSON_BINS.forEach(function(b){out=out.concat(pick(LESSON_ITEMS.filter(function(x){return x.k===b.k&&!x.src;}),1,rnd));});return shuffle(out,rnd);}
+/* 說故事的方式：2 題重點加每種各 3 句，共 8 題 */
+function makeTell(rnd){var a=byA(TELL,0,3,rnd).concat(byA(TELL,1,3,rnd));
+ return TELL_C.map(function(x){return {type:"tell",q:x.q,a:TELL_O[x.a],o:TELL_O.slice(),tip:x.why};}).concat(shuffle(a,rnd).map(function(x){return {type:"tell",q:x.s+"<br>這是哪一種說法？",a:TELL_O[x.a],o:TELL_O.slice(),tip:x.why};}));}
+function makeTurns(rnd){return pick(TURNS,4,rnd);}
+/* 小測驗：10 題，其中 3 題是否定題 */
+function makeQuiz(rnd){var neg=pick(QUIZ.filter(function(x){return x.neg;}),3,rnd),pos=pick(QUIZ.filter(function(x){return !x.neg;}),7,rnd);
+ return shuffle(neg.concat(pos),rnd).map(function(x){return {type:"quiz",q:x.q,a:x.a,o:shuffle(x.o,rnd),tip:x.tip,neg:!!x.neg};});}
+function stars(correct,total){if(!total)return 0;var r=correct/total;return r>=1?3:r>=0.7?2:r>=0.4?1:0;}
+var ACTS=[
+ {id:"tripOrder",n:"🧩 遊記拼拼樂"},{id:"tripPart",n:"🧱 遊記三部分分一分"},{id:"sense",n:"🕵️ 感官偵探"},{id:"tripPlan",n:"🗒️ 我的遊記小計畫",open:1},
+ {id:"arr",n:"🧭 哪一種安排方式"},{id:"paraOrder",n:"🚂 段落排排站"},
+ {id:"storyOrder",n:"📚 故事排順序"},{id:"turn",n:"🔀 轉折在哪裡"},{id:"lesson",n:"💡 啟發配一配"},
+ {id:"tell",n:"🗣️ 哪一種說法"},{id:"tellOpen",n:"🎤 變身說書人",open:1},{id:"quiz",n:"📝 小測驗"}
+];
+var BADGES=[
+ {id:"trip",n:"🧳 遊記小作家",d:"完成遊記拼拼樂和三部分分一分"},
+ {id:"sense",n:"🕵️ 感官偵探",d:"感官偵探全對"},
+ {id:"arr",n:"🧭 段落指揮家",d:"「哪一種安排方式」全對"},
+ {id:"para",n:"🚂 排隊高手",d:"段落排排站一次排對"},
+ {id:"story",n:"📚 故事通",d:"三個故事一次排對"},
+ {id:"turn",n:"🔀 轉折獵人",d:"轉折全部一次找到"},
+ {id:"lesson",n:"💡 啟發收藏家",d:"啟發配一配全對"},
+ {id:"tell",n:"🗣️ 小小說書人",d:"「哪一種說法」全對"},
+ {id:"champ",n:"🏆 測驗王",d:"小測驗答對 9 題以上"},
+ {id:"all",n:"🌟 全部闖關",d:"12 個活動都做過一次"}
+];
+function badges(st){
+ var g={};st=st||{};var d=st.done||{},p=st.perfect||{};
+ if(d.tripOrder>=1&&d.tripPart>=1)g.trip=1;
+ if(p.sense)g.sense=1;if(p.arr)g.arr=1;if(p.paraOrder)g.para=1;if(p.storyOrder)g.story=1;if(p.turn)g.turn=1;if(p.lesson)g.lesson=1;if(p.tell)g.tell=1;
+ if(st.quizBest>=9)g.champ=1;
+ if(ACTS.every(function(a){return d[a.id]>=1;}))g.all=1;
+ return g;
+}
+function lcg(seed){var s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+return {TRIP_SETS:TRIP_SETS,PART_BINS:PART_BINS,PART_ITEMS:PART_ITEMS,SENSE_O:SENSE_O,SENSE:SENSE,ARR_O:ARR_O,ARR:ARR,PARA_SETS:PARA_SETS,STORY_SETS:STORY_SETS,
+ TURNS:TURNS,LESSON_BINS:LESSON_BINS,LESSON_ITEMS:LESSON_ITEMS,TELL_O:TELL_O,TELL:TELL,TELL_C:TELL_C,TELL_OPEN:TELL_OPEN,PLACES:PLACES,QUIZ:QUIZ,ACTS:ACTS,BADGES:BADGES,
+ shuffle:shuffle,pick:pick,scramble:scramble,orderCheck:orderCheck,makeParts:makeParts,makeSense:makeSense,makeArr:makeArr,makeLessons:makeLessons,makeTell:makeTell,
+ makeTurns:makeTurns,makeQuiz:makeQuiz,stars:stars,badges:badges,lcg:lcg};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=Core;
+</script>
+<script src="app.js"></script>
+</body>
+</html>
