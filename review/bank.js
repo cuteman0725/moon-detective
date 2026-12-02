@@ -2412,7 +2412,8 @@
     { k: 'ma8', s: 'ma', boss: '括號大王', em: '( )', parts: [['選選看', 3, ['ma:ordFirst', 'ma:ordSame', 'ma:ordWrite', 'ma:ordPuzzle']], ['算算看', 5, ['ma:ordAS', 'ma:ordMD', 'ma:ordMix', 'ma:ordMixP', 'ma:ordSteps']], ['找錯', 1, ['ma:spotOrd']], ['應用題', 3, ['ma:ordWord', 'ma:ordWrite']]] },
     { k: 'ma9', s: 'ma', boss: '披薩分分怪', em: '🍕', parts: [['選選看', 2, ['ma:fracKind', 'ma:fracCmp']], ['填填看', 3, ['ma:fracPic', 'ma:mixToImp', 'ma:impToMix']], ['算算看', 4, ['ma:fracAdd', 'ma:fracAddMix', 'ma:fracSub', 'ma:fracSubB', 'ma:fracMul', 'ma:fracMulMix']], ['找錯', 1, ['ma:spotFrac']], ['應用題', 2, ['ma:fracWord']]] },
     { k: 'ma10', s: 'ma', boss: '長條圖巨人', em: '📊', parts: [['圖示和長條圖', 5, ['ma:picRead', 'ma:picMake', 'ma:barRead', 'ma:scaleUnit', 'ma:barMaxMin', 'ma:barCalc', 'ma:barHoriz']], ['畫統計圖', 2, ['ma:barDraw', 'ma:scalePick']], ['折線圖', 3, ['ma:lineRead', 'ma:lineTrend', 'ma:unitRead', 'ma:twoSeries']], ['找錯', 1, ['ma:spotChart']]] },
-    { k: 'maX', s: 'ma', final: true, boss: '數學大魔王', em: '👑', n: 15 },
+    // mix：期末大魔王每一層出幾題。照評量「期末成績考查」的配分（三角形 24、小數 13、四則 22、分數 23、統計圖 18 分）換算成 15 題
+    { k: 'maX', s: 'ma', final: true, boss: '數學大魔王', em: '👑', n: 15, mix: { ma6: 4, ma7: 2, ma8: 3, ma9: 3, ma10: 3 } },
     { k: 'cn7', s: 'cn', boss: '捏麵怪', em: '🎭', parts: [['寫國字', 2, ['cn:*']], ['選注音', 1, ['cnz:7']], ['改錯字', 2, ['cnx7:*']], ['選詞填寫', 3, ['cnf7:*']], ['多音字', 1, ['cnp7:*']], ['語詞和課文', 3, ['cnw7:*', 'cnr7:*']]] },
     { k: 'cn8', s: 'cn', boss: '亂髮風怪', em: '🍃', parts: [['寫國字', 2, ['cn:*']], ['選注音', 1, ['cnz:8']], ['改錯字', 2, ['cnx8:*']], ['選詞填寫', 3, ['cnf8:*']], ['形近字和連連看', 2, ['cnp8:*', 'cnd8:wind']], ['語詞和課文', 2, ['cnw8:*', 'cnr8:*']]] },
     { k: 'cn9', s: 'cn', boss: '白頭翁隊長', em: '🐦', parts: [['寫國字', 4, ['cn:*']], ['選注音', 2, ['cnz:9']], ['改錯字', 3, ['cnx9:*']], ['部件拼字', 2, ['cnd:*']]] },
