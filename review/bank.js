@@ -1240,6 +1240,319 @@
       var sa = a.reduce(function (x, y) { return x + y; }), sb = b.reduce(function (x, y) { return x + y; }); if (sa === sb) return GEN.twoSeries();
       return { q: '把每一種加起來，甲班和乙班的人數<b>相差</b>幾人？<div class="qimg">' + svg + '</div>', fields: [{ pre: '相差', unit: '人' }], ans: [Math.abs(sa - sb)], ex: '甲班 ' + a.join(' ＋ ') + ' ＝ ' + sa + ' 人，乙班 ' + b.join(' ＋ ') + ' ＝ ' + sb + ' 人，' + (sa > sb ? '甲' : '乙') + '班多 <b>' + Math.abs(sa - sb) + ' 人</b>。' };
     },
+    /* ===== 2026/12 講義式評量（第 8～10 單元）有、題庫原本沒有的題型：題目都是自己出的（數字、情境、人名都換過），不是評量原題 ===== */
+    // --- 第 8 單元：價目表情境題、倍數、誰比誰多（要反推）、折價和特價、先扣掉再求單價、選算式再算、連續題 ---
+    priceTable: function () {
+      var T = price8();
+      return { kind: 'pick', q: '看價目表回答：' + T.tab + T.q + '<br>把問題用<b>一個算式</b>記下來，下面哪一個是對的？', opts: [T.right].concat(T.wrong), a: 0,
+        ex: '可以寫成 <b>' + T.right + '</b>' + (T.alt ? '（也可以寫成 ' + T.alt + '）' : '') + '，答案是 ' + T.ans + ' 元。' + T.note };
+    },
+    priceCalc: function () { var T = price8(); return word8(T, '看價目表回答：' + T.tab + T.q); },
+    ordTimes: function () { return word8(story8b('times')); },
+    ordReverse: function () { return word8(story8b('rev')); },
+    ordSale: function () { return word8(story8b('sale')); },
+    ordUnitPrice: function () { return word8(story8b('unit')); },
+    ordChoose: function () {
+      var r = Math.random(), T = r < .3 ? story8() : r < .5 ? price8() : story8b();
+      var w = M8shuffle(T.wrong).filter(function (x) { return calc8(x) !== T.ans; })[0];
+      if (!w) return GEN.ordChoose();
+      var pos = ri(0, 1), two = pos ? [w, T.right] : [T.right, w];
+      return { q: (T.tab ? '看價目表回答：' + T.tab : '') + T.q + '<br>① <b class="num">' + two[0] + '</b><br>② <b class="num">' + two[1] + '</b><br>哪一個算式是對的（填 1 或 2）？再算出答案。',
+        fields: [{ pre: '對的是', unit: '', sm: true }, { pre: '答案', unit: T.unit, sm: true }], ans: [pos + 1, T.ans], ansText: '第 ' + (pos + 1) + ' 個算式，答案 ' + T.ans + ' ' + T.unit,
+        ex: '第 ' + (pos + 1) + ' 個算式是對的：<b>' + T.right + '</b> ＝ ' + T.ans + '。' + (T.note || ''),
+        dg: function (v) {
+          if (v[0] !== pos + 1) return '再讀一次題目，想想哪一步要先算，那一步在算式裡是不是真的會先算。';
+          if (v[1] === T.mid) return '算式選對了！不過這是第一步的答案，題目還要再算一步。';
+          return '算式選對了！答案再算一次：' + T.right + '。';
+        } };
+    },
+    ordChain: function () {
+      var S = pick([['蘋果', '水梨', '顆'], ['饅頭', '肉包', '個'], ['綠茶', '奶茶', '杯'], ['鉛筆', '原子筆', '枝']]), u = S[2], a, n, m, p, g = 0;
+      do { a = ri(10, 30); n = ri(3, 9); m = ri(2, n - 1); p = a * n / m; g++; } while ((p % 1 || p > 60) && g < 500);
+      if (p % 1 || p > 60) { a = 12; n = 6; m = 4; p = 18; }
+      var k = ri(2, 5), tot = a + p * k;
+      return { q: S[0] + '一' + u + ' <b>' + a + ' 元</b>。買 <b>' + n + ' ' + u + '</b>' + S[0] + '的錢，剛好可以買 <b>' + m + ' ' + u + '</b>' + S[1] + '。<br>(1) 一' + u + S[1] + '幾元？<br>(2) 接 (1)，買 1 ' + u + S[0] + '和 <b>' + k + ' ' + u + '</b>' + S[1] + '，一共要多少元？',
+        fields: [{ pre: '(1)', unit: '元', sm: true }, { pre: '(2)', unit: '元', sm: true }], ans: [p, tot],
+        ex: '(1) 先算 ' + n + ' ' + u + S[0] + '的錢，再平分成 ' + m + ' ' + u + S[1] + '：' + a + ' × ' + n + ' ÷ ' + m + ' ＝ ' + (a * n) + ' ÷ ' + m + ' ＝ <b>' + p + '</b>（元）。<br>(2) 用 (1) 的答案：' + a + ' ＋ ' + p + ' × ' + k + ' ＝ ' + a + ' ＋ ' + (p * k) + ' ＝ <b>' + tot + '</b>（元）。',
+        dg: function (v) {
+          if (v[0] !== p) {
+            if (v[0] === a * n) return '(1) ' + (a * n) + ' 元是 ' + n + ' ' + u + S[0] + '的錢，還要平分成 ' + m + ' ' + u + S[1] + '。';
+            if (v[1] === a + v[0] * k) return '(2) 的算法是對的，可是 (1) 算錯了，(2) 就跟著錯。(1) 要先算 ' + a + ' × ' + n + '，再 ÷ ' + m + '。';
+            return '(1) 先算 ' + n + ' ' + u + S[0] + '一共多少元（' + a + ' × ' + n + '），再 ÷ ' + m + '。';
+          }
+          if (v[1] === (a + p) * k) return '(1) 對了！(2) 只有' + S[1] + '買 ' + k + ' ' + u + '：先算 ' + p + ' × ' + k + '，再加 ' + a + '。';
+          if (v[1] === p * k) return '(1) 對了！(2) 還要加上 1 ' + u + S[0] + '的 ' + a + ' 元。';
+          return '(1) 對了！(2) 再算一次：' + a + ' ＋ ' + p + ' × ' + k + '。';
+        } };
+    },
+    // --- 第 9 單元：讀法和寫法、幾個幾分之一、分類、排大小、量杯、帶分數加假分數、兩步驟應用題 ---
+    fracRead: function () {
+      var d = ri(3, 15), t = ri(0, 2), R = readNum, w, n, g = 0;
+      do { w = ri(1, 9); n = ri(1, d - 1); g++; } while ((w === n || w === d) && g < 80);
+      var rd = R(w) + '又' + R(d) + '分之' + R(n);
+      if (t === 0) return { kind: 'pick', q: mx(w, n, d) + ' 要怎麼讀？', opts: [rd, R(w) + '又' + R(n) + '分之' + R(d), R(d) + '分之' + R(n) + '又' + R(w)], a: 0,
+        ex: '帶分數先讀整數，再讀「又」；分數的部分<b>先讀分母、再讀分子</b>。所以讀作「' + rd + '」。' };
+      if (t === 1) return { kind: 'pick', q: '「' + rd + '」寫成分數是哪一個？', opts: [mx(w, n, d), mx(w, d, n), mx(n, w, d)], a: 0,
+        ex: '「又」前面的 ' + w + ' 是整數；「' + R(d) + '分之' + R(n) + '」先讀的是分母：分母是 ' + d + '、分子是 ' + n + '。寫成 ' + mx(w, n, d) + '。' };
+      var imp = Math.random() < .55, N = imp ? ri(d + 1, 3 * d) : ri(2, d - 1), k1 = imp ? '假分數' : '真分數', k2 = imp ? '真分數' : '假分數';
+      return { kind: 'pick', q: '「' + R(d) + '分之' + R(N) + '」是哪一個分數？它是哪一種分數？', opts: [fq(N, d) + '，' + k1, fq(d, N) + '，' + k2, fq(N, d) + '，' + k2, fq(d, N) + '，' + k1], a: 0,
+        ex: '「' + R(d) + '分之' + R(N) + '」先讀的是<b>分母</b>：分母是 ' + d + '、分子是 ' + N + '，寫成 ' + fq(N, d) + '。分子比分母' + (imp ? '大' : '小') + '，是<b>' + k1 + '</b>。' };
+    },
+    fracUnits: function () {
+      var d = ri(3, 12), r = Math.random(), w = ri(1, 6), n = ri(1, d - 1), N = w * d + n;
+      if (r < .5) { var imp = r < .15; if (!imp && Math.random() < .2) N = (w + 1) * d;
+        return fracQ('<b>' + N + ' 個</b> ' + fq(1, d) + ' 合起來是多少？（用' + (imp ? '假分數' : '帶分數或整數') + '回答）', N, d, '',
+          N + ' 個 ' + fq(1, d) + ' 是 ' + fq(N, d) + (imp ? '：幾個 ' + fq(1, d) + '，分子就是幾。' : '。每 ' + d + ' 個 ' + fq(1, d) + ' 合成 1：' + N + ' ÷ ' + d + ' ＝ ' + Math.floor(N / d) + (N % d ? '…' + (N % d) : '') + '，所以是 ' + mx(Math.floor(N / d), N % d, d) + '。'),
+          function (x, v) { if (!imp && v.length === 2 && v[1] === N) return '分子寫 ' + N + ' 的話是假分數 ' + fq(N, d) + '，前面不能再寫整數。每 ' + d + ' 個 ' + fq(1, d) + ' 合成 1，用除法找整數。'; return ''; }, imp); }
+      if (r < .85) return { q: mx(w, n, d) + ' 是幾個 ' + fq(1, d) + '？', fields: [{ pre: '', unit: '個' }], ans: [N],
+        ex: '1 是 ' + d + ' 個 ' + fq(1, d) + '，' + w + ' 就是 ' + d + ' × ' + w + ' ＝ ' + (d * w) + ' 個；再加上分子的 ' + n + ' 個：' + (d * w) + ' ＋ ' + n + ' ＝ <b>' + N + ' 個</b>（也就是 ' + fq(N, d) + '）。',
+        dg: function (v) { v = v[0]; if (v === n) return '整數 ' + w + ' 也要換：1 是 ' + d + ' 個 ' + fq(1, d) + '。'; if (v === w + n) return '1 是 ' + d + ' 個 ' + fq(1, d) + '，整數 ' + w + ' 要先算 ' + d + ' × ' + w + '。'; if (v === d * w) return '整數換好了，別忘了再加上分子的 ' + n + ' 個。'; return ''; } };
+      w = ri(2, 9);
+      return { q: '<b>' + w + '</b> 是幾個 ' + fq(1, d) + '？', fields: [{ pre: '', unit: '個' }], ans: [w * d],
+        ex: '1 是 ' + d + ' 個 ' + fq(1, d) + '（' + fq(d, d) + ' ＝ 1），' + w + ' 就是 ' + d + ' × ' + w + ' ＝ <b>' + (w * d) + ' 個</b>。',
+        dg: function (v) { v = v[0]; if (v === w || v === d) return '1 是 ' + d + ' 個 ' + fq(1, d) + '，' + w + ' 個 1 要算 ' + d + ' × ' + w + '。'; if (v === w + d) return '要用乘的：' + d + ' × ' + w + '。'; return ''; } };
+    },
+    fracSort: function () {
+      var d = ri(4, 12), kinds = M8shuffle([0, 1, 2, pick([0, 1]), pick([1, 2]), pick([0, 1, 2])]), one = Math.random() < .55, seen = {}, list = [], cnt = [0, 0, 0], names = [[], [], []];
+      if (one) kinds[kinds.indexOf(1)] = 3; // 分子和分母一樣大，也是假分數
+      kinds.forEach(function (kd) {
+        var key, html, g = 0, a, b;
+        do { g++;
+          if (kd === 3) { key = 'e'; html = fq(d, d); }
+          else if (kd === 0) { a = ri(1, d - 1); key = 'p' + a; html = fq(a, d); }
+          else if (kd === 2) { a = ri(1, 5); b = ri(1, d - 1); key = 'm' + a + '_' + b; html = mx(a, b, d); }
+          else { a = ri(d + 1, 4 * d); key = 'i' + a; html = fq(a, d); }
+        } while (seen[key] && g < 80);
+        seen[key] = 1; list.push(html); var c = kd === 3 ? 1 : kd; cnt[c]++; names[c].push(html);
+      });
+      return { q: '下面有 6 個分數。<b>真</b>分數、<b>假</b>分數、<b>帶</b>分數各有幾個？<div class="q2">' + list.join('　') + '</div>',
+        fields: [{ pre: '真', unit: '', sm: true }, { pre: '假', unit: '', sm: true }, { pre: '帶', unit: '', sm: true }], ans: cnt, ansText: '真分數 ' + cnt[0] + ' 個，假分數 ' + cnt[1] + ' 個，帶分數 ' + cnt[2] + ' 個',
+        ex: '真分數（分子比分母小）有 ' + cnt[0] + ' 個：' + names[0].join('、') + '。<br>假分數（分子比分母大，或和分母一樣大）有 ' + cnt[1] + ' 個：' + names[1].join('、') + '。<br>帶分數（整數和真分數合在一起）有 ' + cnt[2] + ' 個：' + names[2].join('、') + '。',
+        dg: function (v) {
+          if (v[0] + v[1] + v[2] !== 6) return '一共有 6 個分數，每一個都要分到其中一種，三格加起來要是 6。';
+          if (one && v[0] === cnt[0] + 1 && v[1] === cnt[1] - 1) return fq(d, d) + ' 的分子和分母一樣大，剛好等於 1，它是<b>假分數</b>，不是真分數。';
+          if (v[0] === cnt[0]) return '帶分數前面有整數；假分數沒有整數，只是分子比分母大（或一樣大）。';
+          return '真分數的分子比分母小。一個一個看分子和分母誰比較大。';
+        } };
+    },
+    fracRank: function () {
+      var d = ri(4, 12), w = ri(1, 3), asc = Math.random() < .6, sign = asc ? ' ＜ ' : ' ＞ ', H = function (x) { return x.h; }, items, right, w1, w2, ok, g = 0;
+      do { g++;
+        var W = w + ri(0, 1), n = ri(1, d - 1), vB = ri(Math.max(d + 1, (w - 1) * d + 1), (w + 2) * d), vC = ri(Math.max(2, (w - 1) * d + 1), (w + 2) * d), W2 = w + ri(0, 2), W3 = w + ri(0, 1), n3 = ri(1, d - 1);
+        items = [{ v: W * d + n, h: mx(W, n, d), key: n }, { v: vB, h: fq(vB, d), key: vB }, { v: vC, h: vC + ' 個 ' + fq(1, d), key: vC }, Math.random() < .5 ? { v: W2 * d, h: String(W2), key: W2 } : { v: W3 * d + n3, h: mx(W3, n3, d), key: n3 }];
+        var sorted = items.slice().sort(function (p, q) { return asc ? p.v - q.v : q.v - p.v; });
+        right = sorted.map(H).join(sign); w1 = sorted.slice().reverse().map(H).join(sign);
+        w2 = items.slice().sort(function (p, q) { return (asc ? p.key - q.key : q.key - p.key) || p.v - q.v; }).map(H).join(sign); // 只看分子（或個數）來比
+        if (w2 === right || w2 === w1) { var sw = sorted.slice(), z = ri(0, 2), tmp = sw[z]; sw[z] = sw[z + 1]; sw[z + 1] = tmp; w2 = sw.map(H).join(sign); }
+        ok = new Set(items.map(function (x) { return x.v; })).size === 4 && new Set([right, w1, w2]).size === 3;
+      } while (!ok && g < 300);
+      if (!ok) return GEN.fracRank();
+      return { kind: 'pick', q: '把下面 4 個數<b>' + (asc ? '由小到大' : '由大到小') + '</b>排，哪一個是對的？<div class="q2">' + M8shuffle(items).map(H).join('　') + '</div>', opts: [right, w1, w2], a: 0,
+        ex: '都換成假分數（幾個 ' + fq(1, d) + '）再比：' + items.map(function (x) { return x.h === fq(x.v, d) ? x.h : x.h + ' ＝ ' + fq(x.v, d); }).join('、') + '。分母一樣，分子大的就比較大。題目要' + (asc ? '由小到大' : '由大到小') + '排：<b>' + right + '</b>。' };
+    },
+    fracCup: function () {
+      var d = pick([4, 5, 6, 8, 10]), k = ri(1, 3), r = ri(1, d - 1), tot = k * d + r, imp = Math.random() < .5;
+      if (Math.random() < .45) return fracQ('每個量杯都平分成 <b>' + d + ' 格</b>，裝滿是 1 杯。下面一共有幾杯水？用<b>' + (imp ? '假分數' : '帶分數') + '</b>表示。<div class="qimg">' + cupSVG(k, r, d, k + 1) + '</div>', tot, d, '杯',
+        '裝滿的有 ' + k + ' 杯，最後一杯裝了 ' + r + ' 格（每格是 ' + fq(1, d) + ' 杯）：帶分數是 ' + mx(k, r, d) + ' 杯；一共 ' + d + ' × ' + k + ' ＋ ' + r + ' ＝ ' + tot + ' 格，假分數是 ' + fq(tot, d) + ' 杯。',
+        function (x, v) { if (v.length === 2 && v[1] === tot) return '裝滿的已經寫成整數了，分子只數最後一杯裝了幾格。'; if (imp && x === r) return '裝滿的也要算進去：1 杯有 ' + d + ' 格，' + k + ' 杯是 ' + (k * d) + ' 格。'; if (x === k * d + (d - r)) return '數的是有水的格子，不是空的格子。'; return ''; }, imp);
+      return { q: '要量出 ' + (imp ? fq(tot, d) : mx(k, r, d)) + ' 杯水。每個量杯都平分成 <b>' + d + ' 格</b>（裝滿是 1 杯），要先裝滿幾杯，最後一杯再裝幾格？<div class="qimg">' + cupSVG(0, 0, d, 4) + '</div>',
+        fields: [{ pre: '裝滿', unit: '杯', sm: true }, { pre: '再裝', unit: '格', sm: true }], ans: [k, r],
+        ex: (imp ? '先換成帶分數：' + tot + ' ÷ ' + d + ' ＝ ' + k + '…' + r + '，' + fq(tot, d) + ' ＝ ' + mx(k, r, d) + '。' : '') + '整數 ' + k + ' 就是裝滿 <b>' + k + ' 杯</b>；' + fq(r, d) + ' 杯是把 1 杯平分成 ' + d + ' 格裡的 <b>' + r + ' 格</b>。',
+        dg: function (v) {
+          if (v[0] * d + v[1] === tot) return '水量對了，可是滿 ' + d + ' 格就是 1 杯，要算在「裝滿」的杯數裡。';
+          if (v[0] === r && v[1] === k) return '兩格填反了：整數是裝滿的杯數，分子是最後一杯的格數。';
+          if (imp && v[1] === tot) return fq(tot, d) + ' 是 ' + tot + ' 格，每 ' + d + ' 格裝滿 1 杯：用 ' + tot + ' ÷ ' + d + ' 找出裝滿幾杯。';
+          if (imp) return '先把 ' + fq(tot, d) + ' 換成帶分數：' + tot + ' ÷ ' + d + ' 的商是整數，餘數是分子。';
+          return '';
+        } };
+    },
+    fracAddImp: function () {
+      var d = ri(3, 12), w1 = ri(1, 6), n1 = ri(1, d - 1), A = w1 * d + n1, B; do { B = ri(d + 1, 3 * d); } while (B % d === 0);
+      var tot = A + B, sa = mx(w1, n1, d), sb = fq(B, d), bm = mx(Math.floor(B / d), B % d, d), flip = Math.random() < .5;
+      return fracQ((flip ? sb + ' ＋ ' + sa : sa + ' ＋ ' + sb) + ' ＝ ？（用帶分數或整數回答）', tot, d, '',
+        '先換成同一種：' + sb + ' ＝ ' + bm + '，再整數加整數、分數加分數（滿 ' + d + ' 份要換成 1）；也可以都換成假分數：' + fq(A, d) + ' ＋ ' + fq(B, d) + ' ＝ ' + fq(tot, d) + '。答案是 ' + mx(Math.floor(tot / d), tot % d, d) + '。',
+        function (x, v) { if (x === tot - d) return '分數部分滿 ' + d + ' 份時，要換成 1，整數要多 1。'; if (v.length === 2 && v[0] === w1 && v[1] >= d) return '假分數 ' + sb + ' 裡面還藏著整數（' + sb + ' ＝ ' + bm + '），要換出來加到整數。'; return ''; });
+    },
+    fracWord2: function () {
+      var t = ri(0, 5), d = ri(3, 10), M = function (v) { return mx(Math.floor(v / d), v % d, d); }, R = function (lo, hi) { var v, g = 0; do { v = ri(lo, hi); } while (v % d === 0 && g++ < 60); return v; }, nm = M8shuffle(KID8), A, K, n, tot, q, unit, ex, dg; // R：不要剛好是整數
+      if (t === 0) { unit = '公里'; A = R(d + 2, 4 * d); K = R(1, Math.min(A - 1, d + 2)); tot = 2 * A - K;
+        q = nm[0] + '昨天跑了 ' + M(A) + ' 公里，昨天比今天<b>多跑</b> ' + M(K) + ' 公里。兩天一共跑了幾公里？';
+        ex = '昨天比今天多，所以今天比較少：' + M(A) + ' － ' + M(K) + ' ＝ ' + M(A - K) + '（公里）。兩天一共：' + M(A) + ' ＋ ' + M(A - K) + ' ＝ <b>' + M(tot) + ' 公里</b>。';
+        dg = function (x) { if (x === A - K) return '這只是今天跑的，題目問的是兩天一共。'; if (x === 2 * A + K || x === A + K) return '「昨天比今天多」，所以今天比較<b>少</b>：今天是 ' + M(A) + ' － ' + M(K) + '。'; return ''; }; }
+      else if (t === 1) { unit = '公升'; A = R(d + 1, 2 * d + 2); K = ri(1, d - 1); tot = 2 * A + K;
+        q = nm[0] + '今天喝了 ' + M(A) + ' 公升的水，' + nm[1] + '比' + nm[0] + '<b>多喝</b> ' + M(K) + ' 公升。兩人一共喝了幾公升？';
+        ex = '先算' + nm[1] + '：' + M(A) + ' ＋ ' + M(K) + ' ＝ ' + M(A + K) + '（公升）。兩人一共：' + M(A) + ' ＋ ' + M(A + K) + ' ＝ <b>' + M(tot) + ' 公升</b>。';
+        dg = function (x) { if (x === A + K) return '這只是' + nm[1] + '喝的，題目問的是兩人一共。'; if (x === 2 * A - K) return nm[1] + '比' + nm[0] + '「多」，要用加的。'; return ''; }; }
+      else if (t === 2) { unit = '公尺'; K = ri(2, d - 1); n = ri(2, 5); var L = Math.max(3, Math.floor(K * n / d) + ri(1, 4)); tot = L * d - K * n;
+        q = '一條緞帶長 <b>' + L + ' 公尺</b>。做一個蝴蝶結要用 ' + fq(K, d) + ' 公尺，做了 <b>' + n + ' 個</b>以後，緞帶還剩幾公尺？';
+        ex = '先算用掉的：' + fq(K, d) + ' × ' + n + ' ＝ ' + fq(K * n, d) + ' ＝ ' + M(K * n) + '（公尺）。再算剩下的：' + L + ' － ' + M(K * n) + ' ＝ <b>' + M(tot) + ' 公尺</b>。';
+        dg = function (x) { if (x === K * n) return '這是用掉的，題目問的是「還剩」多少。'; if (x === L * d - K) return '做了 ' + n + ' 個，要先算 ' + n + ' 個一共用掉多少。'; return ''; }; }
+      else if (t === 3) { unit = '公升'; A = ri(d + 1, 2 * d - 1); n = ri(2, 5); K = R(2, 2 * d - 1); tot = A * n - K;
+        q = '一瓶果汁有 ' + M(A) + ' 公升。買了 <b>' + n + ' 瓶</b>，喝掉 ' + M(K) + ' 公升以後，還剩幾公升？';
+        ex = '先算一共有多少：' + M(A) + ' × ' + n + ' ＝ ' + fq(A * n, d) + ' ＝ ' + M(A * n) + '（公升）。再減掉喝掉的：' + M(A * n) + ' － ' + M(K) + ' ＝ <b>' + M(tot) + ' 公升</b>。';
+        dg = function (x) { if (x === A * n) return '這是 ' + n + ' 瓶一共有的，還要減掉喝掉的。'; if (x === A - K) return '買了 ' + n + ' 瓶，要先算 ' + n + ' 瓶一共有多少。'; return ''; }; }
+      else if (t === 4) { unit = '公里'; A = R(2, 2 * d - 1); K = ri(1, d - 1); tot = (A + K) * 7;
+        q = nm[0] + '每天早上跑 ' + M(A) + ' 公里，傍晚再跑 ' + M(K) + ' 公里。每天都這樣跑，<b>一星期</b>一共跑幾公里？';
+        ex = '一天跑 ' + M(A) + ' ＋ ' + M(K) + ' ＝ ' + M(A + K) + '（公里）。一星期有 <b>7 天</b>：' + M(A + K) + ' × 7 ＝ ' + fq(tot, d) + ' ＝ <b>' + M(tot) + ' 公里</b>。';
+        dg = function (x) { if (x === A + K) return '這是一天跑的。題目問一星期，一星期有 7 天。'; if (x === (A + K) * 5 || x === (A + K) * 6) return '一星期有 7 天，每天都跑。'; if (x === A * 7 + K || x === A + K * 7) return '早上和傍晚都是每天跑：先算一天一共跑多少，再 × 7。'; return ''; }; }
+      else { unit = '公尺'; A = R(2 * d + 1, 5 * d); K = R(d + 1, A - 1); tot = (A + K) * 2;
+        q = '長方形菜園的長是 ' + M(A) + ' 公尺，寬是 ' + M(K) + ' 公尺。沿著菜園的邊走一圈，是幾公尺？';
+        ex = '走一圈是周長，長方形有 2 個長、2 個寬：長 ＋ 寬 ＝ ' + M(A) + ' ＋ ' + M(K) + ' ＝ ' + M(A + K) + '（公尺），再 × 2 ＝ <b>' + M(tot) + ' 公尺</b>。';
+        dg = function (x) { if (x === A + K) return '這只有 1 個長和 1 個寬，走一圈有 2 個長、2 個寬。'; if (x === A * 2 + K || x === A + K * 2) return '長和寬都各有 2 個。'; return ''; }; }
+      return fracQ(q, tot, d, unit, ex, dg);
+    },
+    // --- 第 10 單元：兩條折線、看圖判斷說法（有的圖上看不出來）、上升下降最多的一段、持續上升和沒有變化、省略符號、長條圖少寫了什麼 ---
+    twoLineRead: function () {
+      var kind = ri(0, 1), D = twoLine10(kind), n = D.cats.length, t = ri(0, 2), k = ri(0, n - 1), s = ri(0, 1), img = '<div class="qimg">' + D.svg + '</div>';
+      var key = '先看圖例：紅色圓點的線是' + D.nm[0] + '，綠色三角形的線是' + D.nm[1] + '。', bn = D.base ? '縱軸有 ≈，要從標好的刻度 ' + D.base + ' 開始讀。' : '';
+      if (t === 0) { var val = (s ? D.b : D.a)[k], oth = (s ? D.a : D.b)[k];
+        return { q: '看折線圖，<b>' + D.lab(k) + '</b>' + (kind ? '，<b>' + D.nm[s] + '</b>的氣溫' : '的<b>' + D.nm[s] + '</b>') + '是幾度？' + img, fields: [{ pre: '', unit: '°C' }], ans: [val],
+          ex: key + '在橫軸找到' + spc(D.lab(k)) + '，往上對到' + (s ? '綠色三角形' : '紅色圓點') + '，再往左看縱軸：<b>' + val + '°C</b>。' + bn,
+          dg: function (v) { v = v[0]; if (v === oth && oth !== val) return key + '題目問的是' + D.nm[s] + '。'; if (D.base && v === val - D.base) return '≈ 表示中間省略了，要從標好的刻度 ' + D.base + ' 開始讀，不能從 0 開始數格子。'; if ((s ? D.b : D.a).indexOf(v) >= 0) return '先在橫軸找到' + spc(D.lab(k)) + '，再往上直直對到點。'; return ''; } }; }
+      if (t === 1) { for (var g = 0; g < 30 && D.a[k] === D.b[k]; g++) k = ri(0, n - 1); if (D.a[k] === D.b[k]) return GEN.twoLineRead();
+        var hi = Math.max(D.a[k], D.b[k]), lo = Math.min(D.a[k], D.b[k]);
+        return { q: '看折線圖，<b>' + D.lab(k) + '</b>' + (kind ? '甲地和乙地的氣溫' : '的最高氣溫和最低氣溫') + '<b>相差</b>幾度？' + img, fields: [{ pre: '相差', unit: '°C' }], ans: [hi - lo],
+          ex: key + D.lab(k) + '：' + D.nm[0] + ' ' + D.a[k] + '°C，' + D.nm[1] + ' ' + D.b[k] + '°C。相差用大的減小的：' + hi + ' － ' + lo + ' ＝ <b>' + (hi - lo) + '°C</b>。',
+          dg: function (v) { v = v[0]; if (v === hi + lo) return '「相差」要用大的減小的。'; if (v === hi || v === lo) return '這是其中一條線的讀數，還要和另一條線比：' + hi + ' － ' + lo + '。'; return ''; } }; }
+      var top = Math.max.apply(null, D.a), bot = Math.min.apply(null, D.b);
+      return { q: '看折線圖，' + (kind ? '這 6 個月裡，' : '這一星期裡，') + '<b>' + D.nm[0] + '</b>最高是幾度？<b>' + D.nm[1] + '</b>最低是幾度？' + img, fields: [{ pre: kind ? '甲地' : '最高', unit: '°C', sm: true }, { pre: kind ? '乙地' : '最低', unit: '°C', sm: true }], ans: [top, bot], ansText: D.nm[0] + '最高 ' + top + '°C，' + D.nm[1] + '最低 ' + bot + '°C',
+        ex: key + '紅色的線最高的點是 <b>' + top + '°C</b>（' + D.lab(D.a.indexOf(top)) + '）；綠色的線最低的點是 <b>' + bot + '°C</b>（' + D.lab(D.b.indexOf(bot)) + '）。' + bn,
+        dg: function (v) { if (v[0] === Math.max.apply(null, D.b) || v[1] === Math.min.apply(null, D.a)) return key + '兩條線不要看錯。'; if (D.base && (v[0] === top - D.base || v[1] === bot - D.base)) return '≈ 表示中間省略了，要從標好的刻度 ' + D.base + ' 開始讀。'; return ''; } };
+    },
+    twoLineCmp: function () {
+      for (var g = 0; g < 80; g++) {
+        var kind = ri(0, 1), D = twoLine10(kind), n = D.cats.length, t = ri(0, 2), img = '<div class="qimg">' + D.svg + '</div>', i, j, s = ri(0, 1), arr = s ? D.b : D.a, idx;
+        var others = function (kk, m) { var r = []; for (var q = 0; q < n; q++) if (q !== kk) r.push(q); return M8shuffle(r).slice(0, m).concat([kk]).sort(function (x, y) { return x - y; }); };
+        if (t === 0) { // 兩條線相差最多
+          var dif = D.a.map(function (x, q) { return Math.abs(x - D.b[q]); }), m = Math.max.apply(null, dif); if (dif.filter(function (x) { return x === m; }).length !== 1) continue;
+          var kk = dif.indexOf(m); idx = others(kk, 3);
+          return { kind: 'pick', q: (kind ? '哪一個月，甲地和乙地的氣溫' : '哪一天的最高氣溫和最低氣溫') + '<b>相差最多</b>？' + img, opts: idx.map(D.lab), a: idx.indexOf(kk),
+            ex: '兩個點上下離得最遠的是' + (kind ? ' ' : '') + '<b>' + D.lab(kk) + '</b>：' + Math.max(D.a[kk], D.b[kk]) + ' － ' + Math.min(D.a[kk], D.b[kk]) + ' ＝ ' + m + '（度）。' + idx.filter(function (q) { return q !== kk; }).map(function (q) { return D.lab(q) + '相差 ' + dif[q] + ' 度'; }).join('，') + '。' }; }
+        if (t === 1) { // 哪兩天（哪兩個月）一樣
+          var same = [], un = [], oth = s ? D.a : D.b; for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) (arr[i] === arr[j] ? same : un).push([i, j]);
+          if (same.length !== 1) continue;
+          var trap = un.filter(function (p) { return oth[p[0]] === oth[p[1]]; }), rest = un.filter(function (p) { return oth[p[0]] !== oth[p[1]]; });
+          var ws = M8shuffle(trap).slice(0, 1).concat(M8shuffle(rest)).slice(0, 2), P = function (p) { return D.lab(p[0]) + '和' + spc(D.lab(p[1])); };
+          return { kind: 'pick', q: (kind ? '哪兩個月，<b>' + D.nm[s] + '</b>的氣溫一樣？' : '哪兩天的<b>' + D.nm[s] + '</b>一樣？') + img, opts: [P(same[0])].concat(ws.map(P)), a: 0,
+            ex: '看' + (s ? '綠色三角形' : '紅色圓點') + '的線（' + D.nm[s] + '）：' + P(same[0]) + '的點一樣高，都是 ' + arr[same[0][0]] + '°C。要先看圖例，兩條線不要看錯。' }; }
+        if (kind === 1) { // 哪幾個月甲地比乙地高
+          if (D.a.some(function (x, q) { return x === D.b[q]; })) continue;
+          var up = [], dn = []; for (i = 0; i < n; i++) (D.a[i] > D.b[i] ? up : dn).push(i);
+          if (!up.length || !dn.length) continue;
+          var S3 = function (a3) { return a3.map(function (q) { return D.cats[q]; }).join('、') + ' 月'; }, alt = up.length > 1 ? up.slice(0, -1) : up.concat([dn[0]]).sort(function (x, y) { return x - y; });
+          return { kind: 'pick', q: '哪幾個月，<b>甲地</b>的氣溫比<b>乙地</b>高？' + img, opts: [S3(up), S3(dn), S3(alt)], a: 0,
+            ex: '甲地是紅色圓點的線。紅點在綠色三角形<b>上面</b>的月分，就是甲地比較高：<b>' + S3(up) + '</b>。' + S3(dn) + '是乙地比較高。' }; }
+        var tg = s ? Math.min.apply(null, arr) : Math.max.apply(null, arr); if (arr.filter(function (x) { return x === tg; }).length !== 1) continue;
+        var kt = arr.indexOf(tg); idx = others(kt, 3);
+        return { kind: 'pick', q: '哪一天的<b>' + D.nm[s] + '</b>' + (s ? '最低' : '最高') + '？' + img, opts: idx.map(D.lab), a: idx.indexOf(kt),
+          ex: '看' + (s ? '綠色三角形' : '紅色圓點') + '的線（' + D.nm[s] + '），找' + (s ? '最低' : '最高') + '的點：<b>' + D.lab(kt) + '</b>，' + tg + '°C。' };
+      }
+      return GEN.twoLineCmp();
+    },
+    chartTF: function () {
+      var kind = ri(0, 1), want = pick([0, 0, 1, 1, 2]), D = kind ? libLine10() : twoLine10(0), n = D.cats.length, S = null, g = 0, L = kind ? function (q) { return D.cats[q] + ' 月'; } : D.lab;
+      while (!S && g++ < 100) {
+        var ty = ri(0, 3), s = kind ? 0 : ri(0, 1), arr = kind ? D.vals : (s ? D.b : D.a), nm = kind ? '借書人數' : D.nm[s], u = kind ? ' 人' : ' 度', st = kind ? 5 : 1, i = ri(0, n - 1), j = ri(0, n - 1), x;
+        if (want === 2) {
+          if (i === j) continue;
+          x = kind ? pick([[L(i) + '借出去的書一共有 ' + (arr[i] * 2) + ' 本', '圖上畫的是借書的「人數」，沒有畫借了幾本書'], [L(i) + '借書的人，女生比男生多', '圖上只有全部的借書人數，沒有分男生和女生'], ['明年 1 月的借書人數會比 12 月多', '圖上只畫到 12 月，以後的事圖上沒有']])
+            : pick([[L(i) + '下了一整天的雨', '圖上只有最高氣溫和最低氣溫，沒有畫有沒有下雨'], [L(i) + '的最高氣溫出現在下午 2 時', '圖上只有每一天的最高氣溫是幾度，沒有畫是幾時'], ['下星期一的最高氣溫是 ' + D.a[0] + ' 度', '圖上只畫這一星期，下星期的氣溫圖上沒有'], [L(i) + '的風比' + L(j) + '大', '圖上只有氣溫，沒有畫風的大小']]);
+          S = { s: x[0], why: x[1] };
+        } else if (ty === 0) { x = want === 0 ? arr[i] : arr[i] + st * pick([-2, -1, 1, 2]); S = { s: L(i) + '的' + nm + '是 ' + x + u, why: L(i) + '的' + nm + '是 ' + arr[i] + u };
+        } else if (ty === 1) { if (i === j || arr[i] === arr[j]) continue; if ((arr[i] > arr[j]) !== (want === 0)) { x = i; i = j; j = x; }
+          S = { s: L(i) + '的' + nm + '比' + spc(L(j)) + (kind ? '多' : '高'), why: L(i) + '是 ' + arr[i] + u + '，' + L(j) + '是 ' + arr[j] + u };
+        } else if (ty === 2) { if (!kind && s) continue; var top = Math.max.apply(null, arr); if (arr.filter(function (v) { return v === top; }).length !== 1) continue; var kt = arr.indexOf(top); if (want === 0) i = kt; else if (i === kt) continue;
+          S = { s: nm + '最' + (kind ? '多' : '高') + '的是' + spc(L(i)), why: nm + '最' + (kind ? '多' : '高') + '的是' + spc(L(kt)) + '（' + top + u + '）' };
+        } else { if (i === n - 1 || arr[i] === arr[i + 1]) continue; var down = arr[i] > arr[i + 1], dv = Math.abs(arr[i] - arr[i + 1]), W = kind ? ['增加', '減少'] : ['上升', '下降'], sayDown = down, sayN = dv;
+          if (want === 1) { if (Math.random() < .5) sayDown = !down; else { sayN = dv + st * pick([-1, 1, 2]); if (sayN <= 0) sayN = dv + st; } }
+          S = { s: '從' + spc(L(i)) + '到' + spc(L(i + 1)) + '，' + nm + W[sayDown ? 1 : 0] + '了 ' + sayN + u, why: L(i) + '是 ' + arr[i] + u + '，' + L(i + 1) + '是 ' + arr[i + 1] + u + '，' + W[down ? 1 : 0] + '了 ' + dv + u }; }
+      }
+      if (!S) return GEN.chartTF();
+      return { kind: 'pick', q: '看圖判斷下面這句話：<br><b>「' + S.s + '。」</b><div class="qimg">' + D.svg + '</div>', opts: ['對', '不對', '圖上看不出來'], a: want,
+        ex: S.why + '，' + ['所以這句話是<b>對</b>的。', '所以這句話<b>不對</b>。', '所以<b>圖上看不出來</b>。不是圖上畫的事，就不能說它對或不對。'][want] };
+    },
+    lineDrop: function () {
+      var kind = ri(0, 1), up = Math.random() < .4, n = 6, cats = [], vals, diffs, best, lo, hi, i, g = 0, m0 = ri(1, 7), U = kind ? '月' : '時', sc = kind ? 10 : 1, bad;
+      for (i = 0; i < n; i++) cats.push(String(kind ? m0 + i : 6 + i * 2));
+      do { g++; vals = [kind ? ri(32, 52) * 10 : ri(15, 24)];
+        for (i = 1; i < n; i++) vals.push(vals[i - 1] + sc * pick([-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]));
+        diffs = vals.slice(1).map(function (x, q) { return x - vals[q]; }); best = up ? Math.max.apply(null, diffs) : Math.min.apply(null, diffs);
+        lo = Math.min.apply(null, vals); hi = Math.max.apply(null, vals);
+        bad = (kind ? lo < 210 || hi - lo > 200 : lo < 8 || hi > 33) || (up ? best <= 0 : best >= 0) || diffs.filter(function (x) { return x === best; }).length !== 1;
+      } while (bad && g < 500);
+      if (bad) return GEN.lineDrop();
+      var base = kind ? Math.floor((lo - 10) / 50) * 50 : 0, k = diffs.indexOf(best), amt = Math.abs(best), W = kind ? ['增加', '減少'] : ['上升', '下降'], word = W[up ? 0 : 1], what = kind ? '借書人數' : '氣溫', uu = kind ? '人' : '°C';
+      var svg = lineSVG(kind ? { cats: cats, vals: vals, step: 10, per: 5, grids: Math.ceil((hi - base) / 50) * 5, base: base, yName: '人數(人)', xName: '月分(月)', title: '某國小圖書館每月借書人數折線圖' }
+        : { cats: cats, vals: vals, step: 1, per: 5, grids: Math.ceil(hi / 5) * 5 + 5, yName: '氣溫(°C)', xName: '時刻(時)', title: '某日氣溫紀錄折線圖' });
+      var opp = up ? Math.min.apply(null, diffs) : Math.max.apply(null, diffs), oi = (up ? opp < 0 : opp > 0) ? diffs.indexOf(opp) : -1;
+      return { q: '看折線圖，' + what + '<b>' + word + '最多</b>的是哪兩個' + (kind ? '月' : '時刻') + '之間？' + word + '了多少？<div class="qimg">' + svg + '</div>',
+        fields: [{ pre: '從', unit: U, sm: true }, { pre: '到', unit: U, sm: true }, { pre: '這一段' + word + '了', unit: uu, sm: true }], ans: [+cats[k], +cats[k + 1], amt],
+        ansText: '從 ' + cats[k] + ' ' + U + '到 ' + cats[k + 1] + ' ' + U + '，' + word + ' ' + amt + (kind ? ' 人' : '°C'),
+        ex: '一段一段看：' + diffs.map(function (x, q) { return cats[q] + '→' + cats[q + 1] + ' ' + U + (x > 0 ? W[0] : W[1]) + ' ' + Math.abs(x); }).join('、') + '。' + word + '最多的是 <b>' + cats[k] + ' ' + U + '到 ' + cats[k + 1] + ' ' + U + '</b>：' + Math.max(vals[k], vals[k + 1]) + ' － ' + Math.min(vals[k], vals[k + 1]) + ' ＝ <b>' + amt + (kind ? ' 人' : '°C') + '</b>。' + (base ? '縱軸有 ≈，每一小格是 10 人，要從標好的刻度開始讀。' : ''),
+        dg: function (v) {
+          var q = cats.indexOf(String(v[0]));
+          if (q === k && v[1] === +cats[k + 1]) return kind && v[2] * 10 === amt ? '這一段找對了！縱軸每一小格是 10 人，不是 1 人。' : '這一段找對了！' + word + '多少再算一次：' + Math.max(vals[k], vals[k + 1]) + ' － ' + Math.min(vals[k], vals[k + 1]) + '。';
+          if (q < 0 || v[1] !== +cats[q + 1]) return '要找<b>相鄰</b>的兩個' + (kind ? '月' : '時刻') + '（中間只有一段線）。';
+          if (q === oi) return '題目問的是「' + word + '」最多：' + word + '是線往' + (up ? '上' : '下') + '走的那幾段。';
+          return word + '最多，是看哪一段線往' + (up ? '上' : '下') + '走得最多（最陡），不是看最高或最低的點。';
+        } };
+    },
+    lineSpan: function () {
+      var t = ri(0, 1), n = 7, cats = [], vals, i, g = 0, lo, hi, s, p; for (i = 0; i < n; i++) cats.push(String(6 + i * 2));
+      var draw = function () { return '<div class="qimg">' + lineSVG({ cats: cats, vals: vals, step: 1, per: 5, grids: Math.ceil(hi / 5) * 5 + 5, yName: '氣溫(°C)', xName: '時刻(時)', title: '某日氣溫紀錄折線圖' }) + '</div>'; };
+      if (t === 0) { // 哪一段沒有變化（可能連著兩段）
+        s = ri(0, n - 2); var len = Math.random() < .3 && s + 2 <= n - 1 ? 2 : 1;
+        do { g++; vals = [ri(14, 22)]; for (i = 1; i < n; i++) vals.push(i > s && i <= s + len ? vals[i - 1] : vals[i - 1] + pick([-4, -3, -2, 2, 3, 4])); lo = Math.min.apply(null, vals); hi = Math.max.apply(null, vals); } while ((lo < 8 || hi > 33) && g < 300);
+        if (lo < 8 || hi > 33) return GEN.lineSpan();
+        return { q: '看折線圖，氣溫<b>沒有變化</b>的是從幾時到幾時？' + draw(), fields: [{ pre: '從', unit: '時', sm: true }, { pre: '到', unit: '時', sm: true }], ans: [+cats[s], +cats[s + len]],
+          ansText: '從 ' + cats[s] + ' 時到 ' + cats[s + len] + ' 時',
+          ex: '沒有變化的地方，線是<b>平的</b>：' + cats[s] + ' 時到 ' + cats[s + len] + ' 時都是 ' + vals[s] + '°C。',
+          dg: function (v) {
+            var a = cats.indexOf(String(v[0])), b = cats.indexOf(String(v[1]));
+            if (len === 2 && a >= s && b <= s + len && b === a + 1) return '這一段是平的，可是' + (a === s ? '後面' : '前面') + '還有一段也是平的，要連起來一起看。';
+            if (a >= 0 && b > a && vals[a] === vals[b]) return '這兩個時刻的氣溫一樣，可是中間有變化。沒有變化是指線一直是平的。';
+            if (a >= 0 && b === a + 1) return cats[a] + ' 時是 ' + vals[a] + '°C，' + cats[b] + ' 時是 ' + vals[b] + '°C，氣溫有變。找線是平的那一段。';
+            return '找線是平的那一段，看它從幾時開始、到幾時結束。';
+          } }; }
+      var up = Math.random() < .6, sg = up ? 1 : -1; // 持續上升（下降）到幾時
+      do { g++; s = ri(0, 2); p = ri(s + 2, Math.min(n - 2, s + 4)); vals = []; vals[s] = up ? ri(10, 16) : ri(24, 30);
+        for (i = s + 1; i <= p; i++) vals[i] = vals[i - 1] + sg * ri(1, 4);
+        vals[p + 1] = vals[p] - sg * ri(0, 3); for (i = p + 2; i < n; i++) vals[i] = vals[i - 1] + pick([-3, -2, -1, 0, 1, 2]);
+        for (i = s - 1; i >= 0; i--) vals[i] = vals[i + 1] + sg * ri(i === s - 1 ? 1 : 0, 3);
+        lo = Math.min.apply(null, vals); hi = Math.max.apply(null, vals);
+      } while ((lo < 6 || hi > 33) && g < 300);
+      if (lo < 6 || hi > 33) return GEN.lineSpan();
+      var wd = up ? '上升' : '下降';
+      return { q: '看折線圖，從 <b>' + cats[s] + ' 時</b>開始，氣溫<b>持續' + wd + '</b>到幾時？' + draw(), fields: [{ pre: '到', unit: '時' }], ans: [+cats[p]],
+        ex: '從 ' + cats[s] + ' 時開始，線一直往' + (up ? '上' : '下') + '走到 <b>' + cats[p] + ' 時</b>（' + vals[p] + '°C）。' + cats[p] + ' 時到 ' + cats[p + 1] + ' 時' + (vals[p + 1] === vals[p] ? '線變成平的（沒有變化）' : '線變成往' + (up ? '下' : '上') + '走') + '，就不是持續' + wd + '了。',
+        dg: function (v) {
+          var a = cats.indexOf(String(v[0]));
+          if (a > s && a < p) return cats[a] + ' 時以後，線還在繼續往' + (up ? '上' : '下') + '走，再往後看。';
+          if (a > p) return cats[p] + ' 時以後，線就不是往' + (up ? '上' : '下') + '走了。「持續」是指中間沒有停、也沒有反過來。';
+          return '';
+        } };
+    },
+    waveMark: function () {
+      var D = libLine10(), t = ri(0, 2), k = ri(0, 5), b = D.base, img = '<div class="qimg">' + D.svg + '</div>';
+      if (t === 0) return { kind: 'pick', q: '這張折線圖的縱軸，在 0 和 ' + b + ' 中間有一個 <b>≈</b> 記號。它表示什麼？' + img, opts: ['0 到 ' + b + ' 之間的刻度省略，沒有畫出來', '0 到 ' + b + ' 之間的資料不見了', '有幾個月的借書人數是 0 人'], a: 0,
+        ex: '≈ 是<b>省略符號</b>：每個月的借書人數都比 ' + b + ' 人多，0 到 ' + b + ' 之間用不到，就把這一段省略不畫。' };
+      if (t === 1) return { kind: 'pick', q: '這張折線圖的縱軸有 <b>≈</b>。要讀 <b>' + D.cats[k] + ' 月</b>的借書人數，應該怎麼讀？' + img, opts: ['從標好的刻度（' + b + '、' + (b + 10) + '……）對過去讀', '從 0 開始，一格一格往上數', '先照標好的刻度讀，再減掉 ' + b], a: 0,
+        ex: '有 ≈ 的時候，0 到 ' + b + ' 之間省略了，<b>不能從 0 開始數格子</b>，要從標好的刻度開始讀。' + D.cats[k] + ' 月是 <b>' + D.vals[k] + ' 人</b>，讀出來就是答案，不用再加或減。' };
+      return { kind: 'pick', q: '這張折線圖<b>為什麼</b>要用 ≈ 把縱軸下面省略？' + img, opts: ['每個月都比 ' + b + ' 人多，省略下面空白的部分，變化看得比較清楚', '因為月分太多，橫軸畫不下', '因為比 ' + b + ' 人少的月分不重要，所以不畫'], a: 0,
+        ex: '如果從 0 開始一格一格畫，折線會擠在上面，幾乎是平的。把下面用不到的部分用 ≈ 省略，<b>變化就看得比較清楚</b>。' };
+    },
+    barFinish: function () {
+      var C = pickCats(4), step = pick([1, 2, 5]), per = step === 2 ? 5 : 2, vals = barData(C.cats.length, step), g = Math.ceil(Math.max.apply(null, vals) / step / per) * per + per, t = ri(0, 3);
+      var yN = C.info[2] + '(' + C.info[3] + ')', xN = C.info[1], ti = C.info[0] + C.info[2] + '長條圖';
+      var svg = barSVG({ cats: C.cats, vals: vals, step: step, per: per, grids: g, yName: t < 3 ? '（甲）' : yN, xName: t < 3 ? '（乙）' : xN, title: t < 3 ? '（丙）' : '某國小四年甲班' + ti }).replace(/fill="#2b2d42" font-weight="800">（/g, 'fill="#c2362a" font-weight="800">（');
+      if (t < 3) return { kind: 'pick', q: '小安畫了一張長條圖，還有紅色的（甲）、（乙）、（丙）三個地方沒寫。<b>' + ['標題「' + ti + '」', '「' + yN + '」', '「' + xN + '」'][t] + '</b>要寫在哪裡？<div class="qimg">' + svg + '</div>',
+        opts: ['（甲）縱軸的上面', '（乙）橫軸的右邊', '（丙）圖的正下方'], a: [2, 0, 1][t],
+        ex: '照課本的畫法：<b>標題</b>寫在圖的正下方（丙）；<b>縱軸</b>表示什麼和單位（' + yN + '）寫在縱軸的上面（甲）；<b>橫軸</b>表示什麼（' + xN + '）寫在橫軸的右邊（乙）。' };
+      var L = per * step, mi = ri(1, Math.min(3, g / per)), val = mi * L, prev = val - L, ws = [prev + step, prev + per, val + step, val - 1].filter(function (x, q, a) { return x !== val && x > 0 && a.indexOf(x) === q; }).slice(0, 2);
+      svg = svg.replace('fill="#555">' + val + '</text>', 'fill="#c2362a" font-weight="800">？</text>');
+      return { kind: 'pick', q: '小安畫長條圖，縱軸有一個數字還沒寫（紅色的 ？）。那裡要寫多少？<div class="qimg">' + svg + '</div>', opts: [String(val)].concat(ws.map(String)), a: 0,
+        ex: '看已經寫好的數字：每隔 ' + per + ' 小格標一個數字，一次多 ' + L + '（0、' + L + '、' + (2 * L) + '……）。所以 ？ 是 <b>' + val + '</b>。' };
+    },
     spotChart: function () {
       var t = ri(0, 2);
       if (t === 2) { var g2 = ri(9, 16); return { kind: 'spot', block: true, q: '縱軸數字每 10 標一次，中間分成 5 小格。小明讀「香蕉有幾人」，他第一個錯的是哪一步？', parts: ['① 縱軸每一小格表示 10 人', '② 香蕉的長條到第 ' + g2 + ' 小格', '③ 所以香蕉有 ' + (g2 * 10) + ' 人'], bad: 0, fix: '① 數字每 10 標一次，中間分成 5 小格，每小格是 10 ÷ 5 ＝ 2 人', ex: '香蕉有 <b>' + (g2 * 2) + ' 人</b>。' }; }
@@ -1354,6 +1667,135 @@
     if (t === 8) { x = ri(40, 80); y = ri(15, 35); n = ri(2, 4); return { q: '動物園的成人票 <b>' + x + ' 元</b>，兒童票 <b>' + y + ' 元</b>。買 1 張成人票和 <b>' + n + ' 張</b>兒童票，一共要多少元？', right: x + ' ＋ ' + y + ' × ' + n, wrong: ['(' + x + ' ＋ ' + y + ') × ' + n, x + ' × ' + y + ' ＋ ' + n], ans: x + y * n, mid: y * n, unit: '元', wv: [(x + y) * n], wtip: '成人票只買 1 張：先算兒童票 ' + y + ' × ' + n + '，再加成人票。', note: '先乘後加，可以不加括號。' }; }
     P = pick([500, 1000]); x = ri(45, 230); n = ri(2, 4); if (x * n >= P) x = Math.floor((P - 20) / n);
     return { q: '用 <b>' + P + ' 元</b>買 <b>' + n + ' 個</b> <b>' + x + ' 元</b>的便當，會找回多少元？', right: P + ' － ' + x + ' × ' + n, wrong: ['(' + P + ' － ' + x + ') × ' + n, x + ' × ' + n + ' － ' + P], ans: P - x * n, mid: x * n, unit: '元', wv: [(P - x) * n], wtip: '先算 ' + n + ' 個便當一共多少元，再用 ' + P + ' 去減。', note: '先乘後減，可以不加括號。' };
+  }
+  /* ---------------- 2026/12 照講義式評量第 8～10 單元補的題型用的小工具（題目都是自己出的） ---------------- */
+  var KID8 = ['小安', '小宇', '小晴', '小杰', '小樂', '小芸'];
+  function calc8(e) { return Function('return ' + e.replace(/×/g, '*').replace(/÷/g, '/').replace(/＋/g, '+').replace(/－/g, '-'))(); } // 算出算式的值（檢查選項用）
+  function bill8(c) { return [100, 200, 500, 1000].filter(function (p) { return p > c; })[0]; } // 付得起的最小整鈔
+  // 應用題 → 填答案的題目。T.tips＝[[常見的錯答案, 提示]…]，T.mid＝第一步的答案
+  function word8(T, q) {
+    return { q: q || T.q, fields: [{ pre: '', unit: T.unit }], ans: [T.ans], ex: '列成一個算式：<b>' + T.right + '</b> ＝ ' + T.ans + '。' + (T.note || ''),
+      dg: function (v) { for (var i = 0; i < (T.tips || []).length; i++) if (T.tips[i][0] === v[0]) return T.tips[i][1]; return v[0] === T.mid ? '這是第一步的答案，題目還要再算一步。' : ''; } };
+  }
+  // 價目表情境題：一張 4 樣東西的價目表，配一個兩步驟的問題。[表名, [[品名, 量詞, 最低價, 最高價]…], 價錢是不是都取 5 的倍數]
+  var SHOP8 = [['文具店價目表', [['鉛筆盒', '個', 85, 150], ['彩色筆', '盒', 60, 120], ['筆記本', '本', 20, 45], ['膠水', '瓶', 15, 30], ['剪刀', '把', 35, 60]], 0],
+    ['早餐店價目表', [['蛋餅', '份', 30, 45], ['三明治', '個', 25, 40], ['飯糰', '個', 30, 50], ['豆漿', '杯', 15, 25], ['奶茶', '杯', 20, 35]], 1],
+    ['園遊會玩具攤價目表', [['布偶', '個', 60, 120], ['彈力球', '顆', 10, 25], ['拼圖', '盒', 80, 150], ['陀螺', '個', 30, 55], ['貼紙', '張', 5, 15]], 0],
+    ['水果攤價目表', [['蘋果', '顆', 20, 35], ['水梨', '顆', 40, 60], ['鳳梨', '顆', 65, 95], ['香蕉', '串', 30, 50], ['哈密瓜', '顆', 100, 150]], 1]];
+  function price8() {
+    var S = pick(SHOP8), its = M8shuffle(S[1]).slice(0, 4), pr, g = 0, who = pick(KID8), t = ri(0, 4), n = ri(2, 5), o = M8shuffle([0, 1, 2, 3]), i = o[0], j = o[1], x, y, k, P, R;
+    do { pr = its.map(function (z) { return S[2] ? ri(Math.ceil(z[2] / 5), Math.floor(z[3] / 5)) * 5 : ri(z[2], z[3]); }); g++; } while (new Set(pr).size < 4 && g < 200);
+    var tab = '<table class="qtab"><caption>' + S[0] + '</caption><tr><th>品名</th><th>價錢</th></tr>' + its.map(function (z, q) { return '<tr><td>' + z[0] + '</td><td>1 ' + z[1] + ' ' + pr[q] + ' 元</td></tr>'; }).join('') + '</table>';
+    if (t === 2) { // 幾個人合買、平分：找一組加起來可以整除的
+      k = pick([2, 2, 3, 4]); var ok = [], find = function () { ok = []; for (x = 0; x < 4; x++) for (y = x + 1; y < 4; y++) if ((pr[x] + pr[y]) % k === 0) ok.push([x, y]); };
+      find(); if (!ok.length) { k = 2; find(); } if (!ok.length) return price8();
+      x = pick(ok); i = x[0]; j = x[1];
+    }
+    if (t === 4 && pr[i] < pr[j]) { x = i; i = j; j = x; }
+    var a = pr[i], b = pr[j], A = its[i][0], B = its[j][0], ua = its[i][1], ub = its[j][1], na = '<b>' + A + '</b>', nb = '<b>' + B + '</b>';
+    if (t === 0) { P = bill8(a + b);
+      R = { q: who + '帶了 <b>' + P + ' 元</b>，買 1 ' + ua + na + '和 1 ' + ub + nb + '，還剩多少元？', right: P + ' － (' + a + ' ＋ ' + b + ')', alt: P + ' － ' + a + ' － ' + b, wrong: [P + ' － ' + a + ' ＋ ' + b, a + ' ＋ ' + b + ' － ' + P], ans: P - a - b, mid: a + b,
+        tips: [[P - a + b, '兩樣都要扣掉：先算兩樣一共多少元（用括號包起來），再用 ' + P + ' 去減。'], [P - a, '還有' + B + '的 ' + b + ' 元也要扣掉。'], [P - b, '還有' + A + '的 ' + a + ' 元也要扣掉。']], note: '先算兩樣一共 ' + a + ' ＋ ' + b + ' ＝ ' + (a + b) + '（元）。' }; }
+    else if (t === 1) {
+      R = { q: who + '買了 <b>' + n + ' ' + ua + '</b>' + na + '和 1 ' + ub + nb + '，一共要付多少元？', right: a + ' × ' + n + ' ＋ ' + b, alt: b + ' ＋ ' + a + ' × ' + n, wrong: ['(' + a + ' ＋ ' + b + ') × ' + n, a + ' ＋ ' + b + ' × ' + n], ans: a * n + b, mid: a * n,
+        tips: [[(a + b) * n, B + '只買 1 ' + ub + '：先算 ' + a + ' × ' + n + '，再加 ' + b + '。'], [a + b * n, '買 ' + n + ' ' + ua + '的是' + A + '，不是' + B + '。'], [a + b, A + '買了 ' + n + ' ' + ua + '，要先算 ' + a + ' × ' + n + '。']], note: '先乘後加，可以不加括號。' }; }
+    else if (t === 2) {
+      R = { q: '<b>' + k + ' 個人</b>合買 1 ' + ua + na + '和 1 ' + ub + nb + '，每個人出一樣多的錢。每個人要出多少元？', right: '(' + a + ' ＋ ' + b + ') ÷ ' + k, wrong: [a + ' ＋ ' + b + ' ÷ ' + k, a + ' ÷ ' + k + ' ＋ ' + b], ans: (a + b) / k, mid: a + b,
+        tips: [[a + b, '這是兩樣一共的錢，還要平分給 ' + k + ' 個人。']], note: '先算兩樣一共 ' + a + ' ＋ ' + b + ' ＝ ' + (a + b) + '（元），要用括號包起來，再平分。' }; }
+    else if (t === 3) { while (a * n >= 1000) n--; P = bill8(a * n);
+      R = { q: who + '買了 <b>' + n + ' ' + ua + '</b>' + na + '，付 <b>' + P + ' 元</b>，可以找回多少元？', right: P + ' － ' + a + ' × ' + n, wrong: ['(' + P + ' － ' + a + ') × ' + n, a + ' × ' + n + ' － ' + P], ans: P - a * n, mid: a * n,
+        tips: [[(P - a) * n, '先算 ' + n + ' ' + ua + '一共多少元（' + a + ' × ' + n + '），再用 ' + P + ' 去減。'], [P - a, '買了 ' + n + ' ' + ua + '，不是 1 ' + ua + '。']], note: '先乘後減，可以不加括號。' }; }
+    else {
+      R = { q: '買 <b>' + n + ' ' + ua + '</b>' + na + '，比買 <b>' + n + ' ' + ub + '</b>' + nb + '多付多少元？', right: '(' + a + ' － ' + b + ') × ' + n, alt: a + ' × ' + n + ' － ' + b + ' × ' + n, wrong: [a + ' － ' + b + ' × ' + n, a + ' × ' + n + ' － ' + b], ans: (a - b) * n, mid: a - b,
+        tips: [[a - b, '這是各買 1 個時多付的錢，買了 ' + n + ' 個要再 × ' + n + '。'], [a * n - b, '兩種都買 ' + n + ' 個：' + B + '也要 × ' + n + '。']], note: '先算 1 個差多少元（' + a + ' － ' + b + ' ＝ ' + (a - b) + '），要用括號包起來，再 × ' + n + '。' }; }
+    R.tab = tab; R.unit = '元'; return R;
+  }
+  // 第 8 單元評量常考、story8 沒有的兩步驟應用題：times 倍數、rev 誰比誰多（要反推）、sale 折價和特價、unit 先扣掉一樣再求單價
+  function story8b(kind) {
+    var nm = M8shuffle(KID8), A = nm[0], B = nm[1], C = nm[2], t, a, k, m, n, x, y, d, P, T, it, u;
+    kind = kind || pick(['times', 'rev', 'sale', 'unit']);
+    if (kind === 'times') {
+      t = ri(0, 4);
+      if (t === 0) { a = ri(12, 45); k = ri(2, 4); it = pick([['水果店', '顆', '芒果'], ['麵包店', '個', '紅豆麵包'], ['書店', '本', '故事書']]);
+        return { q: it[0] + '上午賣了 <b>' + a + ' ' + it[1] + '</b>' + it[2] + '，下午賣的數量是上午的 <b>' + k + ' 倍</b>。這一天一共賣了幾' + it[1] + it[2] + '？', right: a + ' ＋ ' + a + ' × ' + k, wrong: [a + ' × ' + k, '(' + a + ' ＋ ' + a + ') × ' + k], ans: a + a * k, mid: a * k, unit: it[1],
+          tips: [[a * k, '這只是下午賣的。題目問的是一整天，還要加上午的 ' + a + ' ' + it[1] + '。'], [a + k, '「' + k + ' 倍」要用乘的：下午賣了 ' + a + ' × ' + k + '。'], [a * 2 * k, '只有下午是上午的 ' + k + ' 倍：先算 ' + a + ' × ' + k + '，再加上午的。']], note: '先算下午賣的：' + a + ' × ' + k + ' ＝ ' + (a * k) + '，再加上午的 ' + a + '。' }; }
+      if (t === 1) { a = ri(6, 25); k = ri(2, 4); m = ri(2, 3);
+        return { q: A + '有 <b>' + a + ' 張</b>貼紙，' + B + '的貼紙是' + A + '的 <b>' + k + ' 倍</b>，' + C + '的貼紙是' + B + '的 <b>' + m + ' 倍</b>。' + C + '有幾張貼紙？', right: a + ' × ' + k + ' × ' + m, wrong: [a + ' × (' + k + ' ＋ ' + m + ')', a + ' × ' + k + ' ＋ ' + m], ans: a * k * m, mid: a * k, unit: '張',
+          tips: [[a * k, '這是' + B + '的貼紙，' + C + '是' + B + '的 ' + m + ' 倍，還要再乘一次。'], [a * (k + m), '倍數的倍數要<b>連乘</b>，不是把 ' + k + ' 和 ' + m + ' 加起來。'], [a * m, C + '是' + B + '的 ' + m + ' 倍，要先算' + B + '有幾張。']], note: '先算' + B + '：' + a + ' × ' + k + ' ＝ ' + (a * k) + '，再算' + C + '。' }; }
+      if (t === 2) { x = ri(15, 48); k = ri(2, 5); y = x * k; m = ri(4, x - 6);
+        return { q: '黃緞帶長 <b>' + y + ' 公分</b>，黃緞帶的長度是紅緞帶的 <b>' + k + ' 倍</b>。藍緞帶比紅緞帶短 <b>' + m + ' 公分</b>，藍緞帶長幾公分？', right: y + ' ÷ ' + k + ' － ' + m, wrong: [y + ' × ' + k + ' － ' + m, y + ' ÷ ' + k + ' ＋ ' + m], ans: x - m, mid: x, unit: '公分',
+          tips: [[y * k - m, '黃緞帶是紅緞帶的 ' + k + ' 倍，所以紅緞帶比較<b>短</b>：紅緞帶是 ' + y + ' ÷ ' + k + '。'], [x + m, '藍緞帶比紅緞帶「短」，要用減的。'], [x, '這是紅緞帶的長度，題目問的是藍緞帶。'], [y - m, '藍緞帶是和<b>紅</b>緞帶比，要先算紅緞帶多長。']], note: '先反推紅緞帶：' + y + ' ÷ ' + k + ' ＝ ' + x + '（公分）。' }; }
+      if (t === 3) { do { a = ri(8, 12); k = ri(3, 4); } while (a * k < 30 || a * k > 45); m = ri(22, 30);
+        return { q: A + '今年 <b>' + a + ' 歲</b>，媽媽的年齡是' + A + '的 <b>' + k + ' 倍</b>，奶奶比媽媽大 <b>' + m + ' 歲</b>。奶奶今年幾歲？', right: a + ' × ' + k + ' ＋ ' + m, wrong: [a + ' × (' + k + ' ＋ ' + m + ')', a + ' ＋ ' + k + ' ＋ ' + m], ans: a * k + m, mid: a * k, unit: '歲',
+          tips: [[a * k, '這是媽媽的年齡，奶奶比媽媽大 ' + m + ' 歲。'], [a + m, '奶奶是和<b>媽媽</b>比，要先算媽媽幾歲：' + a + ' × ' + k + '。']], note: '先算媽媽：' + a + ' × ' + k + ' ＝ ' + (a * k) + '（歲）。' }; }
+      a = ri(25, 60); k = ri(2, 4);
+      return { q: '四年甲班收集了 <b>' + a + ' 個</b>瓶蓋，四年乙班收集的數量是甲班的 <b>' + k + ' 倍</b>。乙班比甲班多收集幾個瓶蓋？', right: a + ' × ' + k + ' － ' + a, wrong: [a + ' × ' + k + ' ＋ ' + a, a + ' × ' + k], ans: a * k - a, mid: a * k, unit: '個',
+        tips: [[a * k, '這是乙班收集的數量。題目問的是「多幾個」，還要減掉甲班的。'], [a * k + a, '問「多幾個」要用減的，不是把兩班加起來。']], note: '先算乙班：' + a + ' × ' + k + ' ＝ ' + (a * k) + '（個），再減甲班的。' };
+    }
+    if (kind === 'rev') {
+      it = pick([['彈珠', '顆', '有'], ['貼紙', '張', '有'], ['郵票', '張', '收集了'], ['', '元', '存了']]); u = it[1]; a = ri(60, 180); k = ri(12, 48);
+      var f = pick([0, 0, 1, 1, 2, 3]), more = f === 0 || f === 3, Bv = more ? a + k : a - k, wB = more ? a - k : a + k, cmp = u === '元' ? ['少存', '多存'] : ['少', '多'], op = more ? ' ＋ ' : ' － ', wop = more ? ' － ' : ' ＋ ';
+      var ph = f < 2 ? A + '比' + B + '<b>' + cmp[f] + '</b>' : B + '比' + A + '<b>' + cmp[f - 2] + '</b>';
+      var tip = (f < 2 ? '再讀一次：「' + A + '比' + B + cmp[f] + '」，反過來就是' + B + '比' + A + cmp[1 - f] + '。' : B + '比' + A + cmp[f - 2] + '。') + B + '是 ' + a + op + k + '。';
+      return { q: A + it[2] + ' <b>' + a + ' ' + u + '</b>' + it[0] + '，' + ph + ' <b>' + k + ' ' + u + '</b>。兩人一共' + it[2] + (u === '元' ? '多少元' : '幾' + u + it[0]) + '？', right: a + ' ＋ (' + a + op + k + ')', alt: a + ' ＋ ' + a + op + k, wrong: [a + ' ＋ (' + a + wop + k + ')', a + op + k], ans: a + Bv, mid: Bv, unit: u,
+        tips: [[a + wB, tip], [wB, tip], [Bv, '這只是' + B + '的，題目問的是兩人一共。']], note: (f < 2 ? '「' + A + '比' + B + cmp[f] + '」，反過來就是' + B + '比' + A + cmp[1 - f] + '。' : '') + '先算' + B + '：' + a + op + k + ' ＝ ' + Bv + '。' };
+    }
+    if (kind === 'sale') {
+      t = ri(0, 3);
+      if (t === 0) { x = ri(25, 60); d = ri(3, 9); k = pick([2, 2, 3]); T = (x - d) * k;
+        return { q: '一瓶果汁原價 <b>' + x + ' 元</b>，今天特價 <b>' + k + ' 瓶 ' + T + ' 元</b>。買特價的，每瓶比原價便宜多少元？', right: x + ' － ' + T + ' ÷ ' + k, wrong: [x + ' × ' + k + ' － ' + T, T + ' ÷ ' + k], ans: d, mid: T / k, unit: '元',
+          tips: [[x * k - T, '這是 ' + k + ' 瓶一共便宜的錢，題目問的是「每瓶」便宜多少。'], [T / k, '這是特價時 1 瓶的價錢，還要和原價 ' + x + ' 元比。']], note: '先算特價 1 瓶幾元：' + T + ' ÷ ' + k + ' ＝ ' + (T / k) + '，再和原價比。先除後減，可以不加括號。' }; }
+      if (t === 1) { x = ri(35, 75); y = x - ri(5, 15); n = ri(3, 8);
+        return { q: '一杯奶茶原價 <b>' + x + ' 元</b>，今天特價一杯 <b>' + y + ' 元</b>。今天買 <b>' + n + ' 杯</b>，一共可以省多少元？', right: '(' + x + ' － ' + y + ') × ' + n, alt: x + ' × ' + n + ' － ' + y + ' × ' + n, wrong: [x + ' － ' + y + ' × ' + n, x + ' × ' + n + ' － ' + y], ans: (x - y) * n, mid: x - y, unit: '元',
+          tips: [[x - y, '這是 1 杯省的錢，買了 ' + n + ' 杯要再 × ' + n + '。'], [x * n - y, '原價和特價都要算 ' + n + ' 杯。'], [y * n, '這是今天要付的錢，題目問的是「省」多少。']], note: '先算 1 杯省多少元（' + x + ' － ' + y + ' ＝ ' + (x - y) + '），要用括號包起來。' }; }
+      if (t === 2) { x = ri(45, 95); n = ri(3, 6); d = pick(x < 65 ? [20, 30] : [20, 30, 50]);
+        return { q: '一盒餅乾 <b>' + x + ' 元</b>，買 <b>' + n + ' 盒</b>。結帳時用了一張折 <b>' + d + ' 元</b>的折價券，要付多少元？', right: x + ' × ' + n + ' － ' + d, wrong: ['(' + x + ' － ' + d + ') × ' + n, x + ' × ' + n + ' ＋ ' + d], ans: x * n - d, mid: x * n, unit: '元',
+          tips: [[(x - d) * n, '折價券只用一張，一共只少 ' + d + ' 元，不是每一盒都少 ' + d + ' 元。'], [x * n + d, '折價是少付錢，要用減的。'], [x * n, '還沒用折價券，要再減 ' + d + ' 元。']], note: '先算 ' + n + ' 盒一共多少元，再減折價的 ' + d + ' 元。先乘後減，可以不加括號。' }; }
+      x = ri(260, 880); d = pick([30, 50, 100]); P = x - d < 500 ? 500 : 1000;
+      return { q: '一雙球鞋 <b>' + x + ' 元</b>，結帳時用了一張折 <b>' + d + ' 元</b>的折價券。付 <b>' + P + ' 元</b>，可以找回多少元？', right: P + ' － (' + x + ' － ' + d + ')', wrong: [P + ' － ' + x + ' － ' + d, P + ' － ' + x], ans: P - (x - d), mid: x - d, unit: '元',
+        tips: [[P - x - d, '折價是少付 ' + d + ' 元：先算折價後要付多少（' + x + ' － ' + d + '），用括號包起來。']], note: '先算折價後要付的錢：' + x + ' － ' + d + ' ＝ ' + (x - d) + '（元）。' };
+    }
+    t = ri(0, 2);
+    if (t === 0) { n = pick([6, 12, 24]); x = ri(12, 25); y = ri(6, 18) * 10; T = n * x + y;
+      it = ['一箱果汁有 <b>' + n + ' 瓶</b>。買一箱果汁和一個 <b>' + y + ' 元</b>的蛋糕，一共付了 <b>' + T + ' 元</b>。一瓶果汁幾元？', '蛋糕']; }
+    else if (t === 1) { x = ri(12, 35); n = ri(3, 8); T = bill8(x * n); y = T - x * n;
+      it = ['用 <b>' + T + ' 元</b>買 <b>' + n + ' 枝</b>一樣的原子筆，找回 <b>' + y + ' 元</b>。一枝原子筆幾元？', '找回']; }
+    else { n = ri(3, 8); x = ri(18, 45); y = ri(60, 150); T = n * x + y;
+      it = ['買 <b>' + n + ' 本</b>一樣的筆記本和一個 <b>' + y + ' 元</b>的鉛筆盒，一共付了 <b>' + T + ' 元</b>。一本筆記本幾元？', '鉛筆盒']; }
+    return { q: it[0], right: '(' + T + ' － ' + y + ') ÷ ' + n, wrong: [T + ' － ' + y + ' ÷ ' + n, T + ' ÷ ' + n + ' － ' + y], ans: x, mid: T - y, unit: '元',
+      tips: [[T - y, '這是' + (t === 1 ? n + ' 枝原子筆' : t === 0 ? '一箱果汁' : n + ' 本筆記本') + '一共的錢，還要 ÷ ' + n + '。']], note: '先把' + it[1] + '的 ' + y + ' 元扣掉：' + T + ' － ' + y + ' ＝ ' + (T - y) + '（元），要用括號包起來，再 ÷ ' + n + '。' };
+  }
+  // 量杯：每個平分成 d 格，前 k 個裝滿，下一個裝 r 格，一共畫 n 個
+  function cupSVG(k, r, d, n) {
+    var cw = 46, ch = 100, gap = 16, top = 10, W = n * cw + (n - 1) * gap + 8, H = ch + top + 6, h = '';
+    for (var i = 0; i < n; i++) {
+      var x = 4 + i * (cw + gap), f = i < k ? d : i === k ? r : 0, fh = ch * f / d;
+      if (f) h += '<rect class="water" x="' + x + '" y="' + (top + ch - fh).toFixed(1) + '" width="' + cw + '" height="' + fh.toFixed(1) + '" fill="#8ecae6"/>';
+      for (var j = 1; j <= d; j++) { var y = (top + ch - ch * j / d).toFixed(1); h += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + cw) + '" y2="' + y + '" stroke="#5b6b8c" stroke-width="' + (j === d ? 1.6 : 1) + '"/>'; }
+      h += '<path d="M' + x + ' 2 V' + (top + ch) + ' H' + (x + cw) + ' V2" fill="none" stroke="#2b2d42" stroke-width="2.5" stroke-linejoin="round"/>';
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="每個量杯平分成 ' + d + ' 格">' + h + '</svg>';
+  }
+  // 兩條折線的圖。kind 0：一星期的最高、最低氣溫；kind 1：甲、乙兩地 1～6 月的月平均氣溫（兩條線可能交叉）
+  function twoLine10(kind) {
+    var a = [], b = [], cats, i, v, w, o;
+    if (!kind) { cats = ['一', '二', '三', '四', '五', '六', '日']; v = ri(24, 30);
+      for (i = 0; i < 7; i++) { if (i) v = Math.max(21, Math.min(34, v + pick([-3, -2, -1, 0, 1, 2, 3]))); a.push(v); b.push(v - ri(4, 9)); }
+      o = { nm: ['最高氣溫', '最低氣溫'], x: '星期', title: '某地一星期最高、最低氣溫折線圖', lab: function (q) { return '星期' + cats[q]; } }; }
+    else { cats = ['1', '2', '3', '4', '5', '6']; v = ri(15, 19); w = ri(9, 15);
+      for (i = 0; i < 6; i++) { if (i) { v = Math.min(33, v + ri(0, 3)); w = Math.min(33, w + ri(1, 5)); } a.push(v); b.push(w); }
+      o = { nm: ['甲地', '乙地'], x: '月分(月)', title: '甲、乙兩地月平均氣溫折線圖', lab: function (q) { return cats[q] + ' 月'; } }; }
+    var all = a.concat(b), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), base = Math.floor((lo - 1) / 5) * 5; if (base < 10) base = 0;
+    o.cats = cats; o.a = a; o.b = b; o.base = base;
+    o.svg = lineSVG({ cats: cats, vals: a, vals2: b, step: 1, per: 5, grids: Math.ceil((hi - base + 1) / 5) * 5, base: base, yName: '氣溫(°C)', xName: o.x, title: o.title, legend: o.nm });
+    return o;
+  }
+  // 一條折線（縱軸有 ≈）：某圖書館 7～12 月的借書人數，每一小格 5 人
+  function spc(t) { return /^\d/.test(t) ? ' ' + t : t; } // 「1 月」接在國字後面時，前面空一格
+  function libLine10() {
+    var cats = ['7', '8', '9', '10', '11', '12'], vals = [], v = ri(26, 36) * 5;
+    for (var i = 0; i < 6; i++) { if (i) v = Math.max(110, Math.min(195, v + 5 * pick([-4, -3, -2, -1, 1, 2, 3, 4]))); vals.push(v); }
+    return { cats: cats, vals: vals, base: 100, svg: lineSVG({ cats: cats, vals: vals, step: 5, per: 2, grids: 20, base: 100, yName: '人數(人)', xName: '月分(月)', title: '某圖書館每月借書人數折線圖' }) };
   }
   /* ---------------- 第 7 單元 小數：用「幾個 0.01」的整數來算，避免小數誤差 ---------------- */
   // h：百分之幾的整數（2.34 → 234）
@@ -1786,6 +2228,13 @@
    ['ma10', 'picRead', '讀圖示統計圖'], ['ma10', 'picMake', '圖示要怎麼畫'], ['ma10', 'barRead', '讀長條圖'], ['ma10', 'scaleUnit', '每一小格表示多少'], ['ma10', 'barMaxMin', '長條圖最多、最少、一樣多'],
    ['ma10', 'barCalc', '從長條圖算多幾、一共'], ['ma10', 'barHoriz', '橫式長條圖'], ['ma10', 'barDraw', '長條要畫幾格'], ['ma10', 'scalePick', '刻度要怎麼定'], ['ma10', 'lineRead', '讀折線圖'],
    ['ma10', 'lineTrend', '折線上升、下降、不變'], ['ma10', 'unitRead', '單位是千人的統計圖'], ['ma10', 'twoSeries', '兩組資料的長條圖'],
+   // 2026/12 照講義式評量第 8～10 單元補的題型（題目自己出）
+   ['ma8', 'priceTable', '看價目表選算式'], ['ma8', 'priceCalc', '看價目表算一算'], ['ma8', 'ordTimes', '倍數的兩步驟'], ['ma8', 'ordReverse', '誰比誰多的兩步驟'], ['ma8', 'ordSale', '折價和特價'],
+   ['ma8', 'ordUnitPrice', '一共多少元，求一個幾元'], ['ma8', 'ordChoose', '選算式再算答案'], ['ma8', 'ordChain', '連續題（接上一題）'],
+   ['ma9', 'fracRead', '分數的讀法和寫法'], ['ma9', 'fracUnits', '幾個幾分之一'], ['ma9', 'fracSort', '分數分類數一數'], ['ma9', 'fracRank', '分數排大小'], ['ma9', 'fracCup', '量杯和分數'],
+   ['ma9', 'fracAddImp', '帶分數加假分數'], ['ma9', 'fracWord2', '分數兩步驟應用題'],
+   ['ma10', 'twoLineRead', '讀兩條折線的圖'], ['ma10', 'twoLineCmp', '比較兩條折線'], ['ma10', 'chartTF', '看圖判斷說法'], ['ma10', 'lineDrop', '上升、下降最多的一段'], ['ma10', 'lineSpan', '持續上升和沒有變化'],
+   ['ma10', 'waveMark', '省略符號 ≈'], ['ma10', 'barFinish', '長條圖少寫了什麼'],
    // 找錯小偵探：看小明的算法，點出第一個錯的那一步
    ['ma6', 'spotEqui', '找錯：畫正三角形'], ['ma1', 'spotBig', '找錯：大數寫成數字'], ['ma2', 'spotMul', '找錯：乘法直式'], ['ma3', 'spotAngle', '找錯：平角計算'], ['ma5', 'spotKm', '找錯：公里換公尺'], ['ma7', 'spotDecAdd', '找錯：小數加法'], ['ma7', 'spotDecSub', '找錯：小數減法補 0'], ['ma8', 'spotOrd', '找錯：遞等式'], ['ma9', 'spotFrac', '找錯：分數'], ['ma10', 'spotChart', '找錯：讀統計圖']
   ].forEach(function (x) { var g = GEN[x[1]]; cards.push({ id: 'ma:' + x[1], s: 'ma', u: x[0], type: g().kind || 'num', gen: x[1], label: x[2] }); });
@@ -2620,9 +3069,9 @@
     { k: 'ma6', s: 'ma', boss: '三角尖尖龍', em: '🔺', parts: [['選選看', 3, ['ma:triAngle', 'ma:triSide', 'ma:triLook', 'ma:isoParts', 'ma:isoRight']], ['填填看', 3, ['ma:triIso', 'ma:triEqui', 'ma:foldCut']], ['全等三角形', 3, ['ma:congJudge', 'ma:congCorr']], ['畫圖和找錯', 2, ['ma:equiDraw', 'ma:spotEqui', 'ma:spotFormat']], ['分類', 1, ['mad:tri']]] },
     { k: 'ma7', s: 'ma', boss: '小數點點怪', em: '0.1', parts: [['選選看', 3, ['ma:decName', 'ma:decRead', 'ma:decLongest', 'ma:decAlign', 'ma:decCmp', 'ma:decBetween']], ['填填看', 4, ['ma:decSeq', 'ma:decPlace', 'ma:decBuild', 'ma:decCount', 'ma:decCm', 'ma:decM', 'ma:decFill', 'mad:decOrder', 'ma:decPuzzle']],
       ['用直式算算看', 2, ['ma:decAdd', 'ma:decSub']], ['直式填空', 1, ['ma:decVert']], ['應用題', 2, ['ma:decWord', 'ma:decWord2', 'ma:decTable']]] },
-    { k: 'ma8', s: 'ma', boss: '括號大王', em: '( )', parts: [['選選看', 3, ['ma:ordFirst', 'ma:ordSame', 'ma:ordWrite', 'ma:ordPuzzle']], ['算算看', 5, ['ma:ordAS', 'ma:ordMD', 'ma:ordMix', 'ma:ordMixP', 'ma:ordSteps']], ['找錯', 1, ['ma:spotOrd']], ['應用題', 3, ['ma:ordWord', 'ma:ordWrite']]] },
-    { k: 'ma9', s: 'ma', boss: '披薩分分怪', em: '🍕', parts: [['選選看', 2, ['ma:fracKind', 'ma:fracCmp']], ['填填看', 3, ['ma:fracPic', 'ma:mixToImp', 'ma:impToMix']], ['算算看', 4, ['ma:fracAdd', 'ma:fracAddMix', 'ma:fracSub', 'ma:fracSubB', 'ma:fracMul', 'ma:fracMulMix']], ['找錯', 1, ['ma:spotFrac']], ['應用題', 2, ['ma:fracWord']]] },
-    { k: 'ma10', s: 'ma', boss: '長條圖巨人', em: '📊', parts: [['圖示和長條圖', 5, ['ma:picRead', 'ma:picMake', 'ma:barRead', 'ma:scaleUnit', 'ma:barMaxMin', 'ma:barCalc', 'ma:barHoriz']], ['畫統計圖', 2, ['ma:barDraw', 'ma:scalePick']], ['折線圖', 3, ['ma:lineRead', 'ma:lineTrend', 'ma:unitRead', 'ma:twoSeries']], ['找錯', 1, ['ma:spotChart']]] },
+    { k: 'ma8', s: 'ma', boss: '括號大王', em: '( )', parts: [['選選看', 2, ['ma:ordFirst', 'ma:ordSame', 'ma:ordPuzzle']], ['算算看', 3, ['ma:ordAS', 'ma:ordMD', 'ma:ordMix', 'ma:ordMixP', 'ma:ordSteps']], ['找錯', 1, ['ma:spotOrd']], ['選算式再算答案', 1, ['ma:ordChoose', 'ma:ordWrite']], ['應用題', 3, ['ma:ordWord', 'ma:ordTimes', 'ma:ordReverse', 'ma:ordSale', 'ma:ordUnitPrice']], ['情境素養題', 2, ['ma:priceTable', 'ma:priceCalc', 'ma:ordChain']]] },
+    { k: 'ma9', s: 'ma', boss: '披薩分分怪', em: '🍕', parts: [['選選看', 3, ['ma:fracKind', 'ma:fracRead', 'ma:fracCmp', 'ma:fracRank']], ['填填看', 3, ['ma:fracPic', 'ma:fracCup', 'ma:fracUnits', 'ma:fracSort', 'ma:mixToImp', 'ma:impToMix']], ['算算看', 3, ['ma:fracAdd', 'ma:fracAddMix', 'ma:fracAddImp', 'ma:fracSub', 'ma:fracSubB', 'ma:fracMul', 'ma:fracMulMix']], ['找錯', 1, ['ma:spotFrac']], ['應用題', 2, ['ma:fracWord', 'ma:fracWord2']]] },
+    { k: 'ma10', s: 'ma', boss: '長條圖巨人', em: '📊', parts: [['圖示和長條圖', 3, ['ma:picRead', 'ma:picMake', 'ma:barRead', 'ma:scaleUnit', 'ma:barMaxMin', 'ma:barCalc', 'ma:barHoriz']], ['畫長條圖', 2, ['ma:barDraw', 'ma:scalePick', 'ma:barFinish']], ['折線圖', 3, ['ma:lineRead', 'ma:lineTrend', 'ma:lineDrop', 'ma:lineSpan', 'ma:waveMark', 'ma:unitRead']], ['兩組資料的圖', 2, ['ma:twoSeries', 'ma:twoLineRead', 'ma:twoLineCmp']], ['看圖判斷', 1, ['ma:chartTF']], ['找錯', 1, ['ma:spotChart']]] },
     // mix：期末大魔王每一層出幾題。照評量「期末成績考查」的配分（三角形 24、小數 13、四則 22、分數 23、統計圖 18 分）換算成 15 題
     { k: 'maX', s: 'ma', final: true, boss: '數學大魔王', em: '👑', n: 15, mix: { ma6: 4, ma7: 2, ma8: 3, ma9: 3, ma10: 3 } },
     { k: 'cn7', s: 'cn', boss: '捏麵怪', em: '🎭', parts: [['寫國字', 2, ['cn:*']], ['選注音、部首和筆畫', 2, ['cnz:7', 'cnb:7']], ['改錯字', 2, ['cnx7:*']], ['選詞填寫', 2, ['cnf7:*']], ['多音字', 1, ['cnp7:*']], ['句型和寫作', 1, ['cnj7:*']], ['語詞和成語', 2, ['cnw7:*', 'cns7:*', 'cni7:*']], ['課文和「不」的題目', 1, ['cnr7:*', 'cnn7:*']]] },
