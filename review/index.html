@@ -1393,7 +1393,8 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   function twQueue(f) {
     if (f.final) {
       var fl = twFloors(f.s), per = Math.ceil(f.n / fl.length), all = [];
-      fl.forEach(function (x) { S.shuffle(twQueue(x)).slice(0, per).forEach(function (it) { all.push({ c: it.c, part: twName(x) }); }); });
+      // 有寫 mix（每一層出幾題，照期末考的配分）就照 mix，沒寫就平均分
+      fl.forEach(function (x) { S.shuffle(twQueue(x)).slice(0, (f.mix && f.mix[x.k]) || per).forEach(function (it) { all.push({ c: it.c, part: twName(x) }); }); });
       return S.shuffle(all).slice(0, f.n);
     }
     var q = [];
@@ -1445,7 +1446,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   function twHome() { renderHome(); show('vHome'); var el = $('twCard'); if (el) window.scrollTo(0, Math.max(0, el.offsetTop - 70)); }
   function twIntro(f) {
     var r = S.tw(st).f[f.k], n = twCount(f);
-    var parts = f.final ? '<p class="lead">' + SUB[f.s].name + '塔每一層的題目混在一起出，共 <b>' + n + '</b> 題。</p>'
+    var parts = f.final ? '<p class="lead">' + SUB[f.s].name + '塔每一層的題目混在一起出，共 <b>' + n + '</b> 題。</p>' + (f.mix ? '<p class="small" style="margin:0 0 6px">照期末考的配分出題：' + twFloors(f.s).map(function (x) { return esc(twName(x)) + ' ' + (f.mix[x.k] || 0) + ' 題'; }).join('、') + '。</p>' : '')
       : '<p class="lead">這一層像一張考卷，共 <b>' + n + '</b> 題：</p><ol class="twparts">' + f.parts.map(function (p) { return '<li>' + esc(p[0]) + '　' + p[1] + ' 題</li>'; }).join('') + '</ol>';
     $('doneCard').innerHTML = '<div class="twhero">' + bossSVG(f, 120) + '<h2>' + esc(f.boss) + '</h2><p class="small" style="margin:0">' + SUB[f.s].icon + ' ' + esc(f.final ? SUB[f.s].name + '塔・期末大魔王' : UNIT[f.k].name) + '</p></div>' + parts
       + '<ul class="twrule"><li>答對一題，打魔王一下。把魔王的血打完就贏了！</li><li>答錯一題，少一顆心 ❤️，那一題等一下會再出現。</li><li>三顆心都用完就要重來。<b>連對 ' + REGEN + ' 題</b>可以補回一顆心。</li><li>可以用草稿紙。慢慢想，不用趕。</li></ul>'
