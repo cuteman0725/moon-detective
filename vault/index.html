@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#9b5de5">
+<title>🏺 錯題封印寶箱｜瑄瑄的學習樂園</title>
+<style>
+:root{--purple:#9b5de5;--gold:#ffd700;--silver:#c0c0c0;--bronze:#cd7f32;--ink:#2b2d42}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#f3e8ff;overflow-x:hidden}
+html,body{margin:0;padding:0}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden;
+ background:radial-gradient(circle at 20% 10%,rgba(155,93,229,.15) 0,transparent 50%),linear-gradient(180deg,#e6dcff 0,#f3e8ff 300px);
+ padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));
+ background:rgba(155,93,229,.97);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+header h1{font-size:clamp(18px,5vw,26px);margin:0;letter-spacing:1px;flex:1;min-width:0}
+.back{color:#fff;text-decoration:none;font-weight:800;background:rgba(255,255,255,.22);border-radius:999px;padding:10px 12px;font-size:15px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+main{max-width:1200px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.card h2{margin:0 0 10px;font-size:clamp(21px,5.4vw,28px)}
+.lead{font-size:18px;line-height:1.7;margin:8px 0}
+.small{font-size:15px;color:#666;line-height:1.6}
+.tip{background:#fff7d6;border-left:6px solid #ffa94d;border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.6;margin:10px 0}
+.tip.purple{background:#f3e8ff;border-color:var(--purple)}
+.btn{appearance:none;border:none;border-radius:16px;padding:12px 16px;min-height:52px;font-size:18px;font-weight:800;cursor:pointer;
+ background:var(--purple);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.22);font-family:inherit;touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.btn.white{background:#fff;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.vault-container{display:grid;grid-template-columns:1fr;gap:16px;margin:16px 0}
+@media (min-width:700px){.vault-container{grid-template-columns:1fr 1fr}}
+.vault-box{background:linear-gradient(135deg,#fff 0,#f8f4ff 100%);border:4px solid var(--purple);border-radius:24px;padding:16px;box-shadow:0 6px 0 rgba(155,93,229,.3)}
+.vault-box h3{margin:0 0 10px;font-size:22px;display:flex;align-items:center;gap:6px}
+.vault-box .count{font-size:46px;font-weight:900;text-align:center;margin:12px 0;color:var(--purple)}
+.vault-box .desc{font-size:15px;color:#666;text-align:center;line-height:1.5}
+.sealed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;margin:12px 0}
+.sealed-item{background:#fff;border:3px solid #d0bfff;border-radius:16px;padding:8px;text-align:center;min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 0 rgba(155,93,229,.15)}
+.sealed-item .emoji{font-size:32px;line-height:1}
+.sealed-item .label{font-size:12px;font-weight:800;color:#666;line-height:1.3;word-break:break-all}
+.monster-item{border-color:#ff6b9a;background:#fff5f8}
+.monster-item .emoji{filter:grayscale(.3)}
+.pbar{height:20px;border-radius:999px;background:#eef3f7;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.1);margin:12px 0}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b5de5,#b197fc);border-radius:999px;transition:width .6s}
+.empty-state{text-align:center;padding:30px 16px;color:#888}
+.empty-state .big-emoji{font-size:64px;margin:16px 0}
+footer{text-align:center;color:#888;font-size:14px;margin:24px 8px;line-height:1.7}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <a class="back" href="../">← 樂園</a>
+ <h1>🏺 錯題封印寶箱</h1>
+</header>
+<main>
+ <div class="card">
+  <h2>🏺 你的錯題封印寶箱</h2>
+  <p class="lead">這裡收藏所有你打倒並封印的錯題小怪物！每打倒一題就能封印進寶箱，見證自己的成長。</p>
+  <div class="tip purple">
+   <b>✨ 成長的見證</b><br>
+   封印的錯題越多，代表你學會的東西越多！這些都是你努力克服的里程碑。
+  </div>
+ </div>
+
+ <div class="vault-container">
+  <div class="vault-box">
+   <h3>📦 已封印的錯題</h3>
+   <div class="count" id="sealedCount">0</div>
+   <div class="desc">恭喜！你已經把這些錯題都打倒並封印了</div>
+  </div>
+  
+  <div class="vault-box">
+   <h3>👾 還沒封印的小怪物</h3>
+   <div class="count" id="monsterCount">0</div>
+   <div class="desc">加油！去複習頁或錯題大挑戰把它們打倒吧</div>
+  </div>
+ </div>
+
+ <div class="card" id="sealedSection" style="display:none">
+  <h2>⭐ 已封印的錯題（精熟）</h2>
+  <div class="pbar"><i id="sealedBar"></i></div>
+  <p class="small" id="sealedText">已封印 0 題</p>
+  <div class="sealed-grid" id="sealedGrid"></div>
+ </div>
+
+ <div class="card" id="monsterSection" style="display:none">
+  <h2>👾 還沒封印的小怪物</h2>
+  <p class="small">這些錯題還在等你去打倒：</p>
+  <div class="sealed-grid" id="monsterGrid"></div>
+  <div class="btns">
+   <button class="btn" type="button" onclick="location.href='../review/'">📚 去今天的複習</button>
+   <button class="btn white" type="button" onclick="location.href='../mistakes/'">🏝️ 去錯題大挑戰</button>
+  </div>
+ </div>
+
+ <div class="card" id="emptyState">
+  <div class="empty-state">
+   <div class="big-emoji">🌟</div>
+   <p class="lead"><b>你還沒有錯題紀錄</b></p>
+   <p class="small">去「今天的複習」或「錯題大挑戰」開始練習，答錯的題目會自動出現在這裡。<br>打倒它們就能封印進寶箱囉！</p>
+   <div class="btns" style="justify-content:center;margin-top:20px">
+    <button class="btn" type="button" onclick="location.href='../review/'">📚 今天的複習</button>
+    <button class="btn white" type="button" onclick="location.href='../mistakes/'">🏝️ 錯題大挑戰</button>
+   </div>
+  </div>
+ </div>
+
+</main>
+<footer>
+ 錯題封印寶箱：記錄你的成長軌跡 🌱<br>
+ 資料來源：「今天的複習」與「錯題大挑戰」
+</footer>
+
+<script src="../review/srs.js"></script>
+<script src="../review/bank.js"></script>
+<script>
+(function(){
+'use strict';
+
+// 只讀：從 studyReviewV1 和 mistakesV1 讀取資料
+var studyData = SRS.load();
+var mistakesData = loadMistakes();
+
+function loadMistakes(){
+ var o = null;
+ try { o = JSON.parse(localStorage.getItem('mistakesV1')||'null'); } catch(e){ o = null; }
+ if(!o || typeof o !== 'object') o = { v:1, items:{} };
+ if(!o.items || typeof o.items !== 'object') o.items = {};
+ return o;
+}
+
+// 分析資料：已封印（精熟）vs 還沒封印（小怪物）
+function analyze(){
+ var sealed = [];   // 已封印：真的答錯過但已打倒的
+ var monsters = [];  // 還沒封印：當前是小怪物狀態的
+
+ // 從 studyReviewV1 分析（今天的複習）
+ // 遍歷所有在 studyData 中有紀錄且曾答錯的卡片
+ for(var cardId in studyData.cards){
+  var r = studyData.cards[cardId];
+  if(!r || r.ng === 0) continue; // 沒做過或從沒錯過的不算
+  
+  // 從 REVIEW_BANK 找對應的卡片資訊
+  var card = null;
+  if(REVIEW_BANK && REVIEW_BANK.cards){
+   for(var j = 0; j < REVIEW_BANK.cards.length; j++){
+    if(REVIEW_BANK.cards[j].id === cardId){
+     card = REVIEW_BANK.cards[j];
+     break;
+    }
+   }
+  }
+  
+  // 如果找不到卡片或單元未啟用，跳過
+  if(card && card.u && !SRS.unitOn(studyData, card.u, card.later)) continue;
+  
+  if(r.res === 'fail'){
+   // 還沒封印的小怪物
+   monsters.push({id:cardId, type:'study', subject:(card?card.s:null), card:card, master: r.b >= SRS.MASTER_BOX});
+  } else if(r.ng > 0){
+   // 已打倒（曾經答錯但現在不是小怪物）
+   sealed.push({id:cardId, type:'study', subject:(card?card.s:null), card:card, master: r.b >= SRS.MASTER_BOX});
+  }
+ }
+
+ // 從 mistakesV1 分析（錯題大挑戰）
+ for(var id in mistakesData.items){
+  var item = mistakesData.items[id];
+  if(!item.a || !item.a.length) continue;
+  
+  var status = getMistakeStatus(item.a);
+  var subj = getMistakeSubject(id);
+  if(status === 'm'){ // 會了（連續答對2次）
+   sealed.push({id:id, type:'mistake', subject:subj, master:true});
+  } else if(status === 'w'){ // 還要再練
+   monsters.push({id:id, type:'mistake', subject:subj, master:false});
+  } else if(status === 'h'){ // 差1次就封印
+   monsters.push({id:id, type:'mistake', subject:subj, master:false, almostDone:true});
+  }
+ }
+
+ return { sealed: sealed, monsters: monsters };
+}
+
+function getMistakeStatus(attempts){
+ if(!attempts || !attempts.length) return 'n';
+ var streak = 0;
+ for(var j = attempts.length - 1; j >= 0 && attempts[j][1]; j--) streak++;
+ return streak === 0 ? 'w' : (streak >= 2 ? 'm' : 'h');
+}
+
+function getMistakeSubject(id){
+ if(id.indexOf('S') === 0) return 'so'; // 社會
+ if(id.indexOf('C') === 0) return 'cn'; // 國語
+ if(id.indexOf('M') === 0) return 'ma'; // 數學
+ return 'mixed';
+}
+
+function getCardLabel(item){
+ if(item.type === 'study'){
+  if(item.card){
+   var c = item.card;
+   var subj = getSubjectName(c.s);
+   // 從 REVIEW_BANK.units 陣列找單元名稱（用 k === c.u）
+   var unitName = '';
+   if(REVIEW_BANK && REVIEW_BANK.units){
+    for(var i = 0; i < REVIEW_BANK.units.length; i++){
+     if(REVIEW_BANK.units[i].k === c.u){
+      unitName = REVIEW_BANK.units[i].name || '';
+      break;
+     }
+    }
+   }
+   return subj + (unitName ? '・' + unitName : '');
+  } else {
+   // 找不到卡片資訊，直接顯示 id（但這不該發生）
+   var subj = item.subject ? getSubjectName(item.subject) : '複習';
+   return subj + '題目';
+  }
+ } else if(item.type === 'mistake'){
+  var subj = getSubjectName(item.subject);
+  var num = item.id.replace(/[^\d]/g, '');
+  return subj + '錯題 #' + num;
+ }
+ return item.id;
+}
+
+function getSubjectName(s){
+ var map = { cn:'國語', ma:'數學', na:'自然', so:'社會', en:'英語', mixed:'錯題' };
+ return map[s] || s;
+}
+
+var data = analyze();
+
+// 顯示統計
+document.getElementById('sealedCount').textContent = data.sealed.length;
+document.getElementById('monsterCount').textContent = data.monsters.length;
+
+var total = data.sealed.length + data.monsters.length;
+
+if(total === 0){
+ // 完全空狀態
+ document.getElementById('emptyState').style.display = 'block';
+} else {
+ document.getElementById('emptyState').style.display = 'none';
+ 
+ // 已封印區
+ if(data.sealed.length > 0){
+  document.getElementById('sealedSection').style.display = 'block';
+  document.getElementById('sealedBar').style.width = Math.round(data.sealed.length * 100 / total) + '%';
+  document.getElementById('sealedText').textContent = '已封印 ' + data.sealed.length + ' 題（共 ' + total + ' 題）';
+  
+  var grid = '';
+  data.sealed.forEach(function(item){
+   var emoji = getSubjectEmoji(item.subject) + (item.master ? '⭐' : '');
+   var label = esc(getCardLabel(item));
+   grid += '<div class="sealed-item"><div class="emoji">' + emoji + '</div><div class="label">' + label + '</div></div>';
+  });
+  document.getElementById('sealedGrid').innerHTML = grid;
+ }
+ 
+ // 小怪物區
+ if(data.monsters.length > 0){
+  document.getElementById('monsterSection').style.display = 'block';
+  
+  var mgrid = '';
+  data.monsters.forEach(function(item){
+   var emoji = '👾';
+   var label = esc(getCardLabel(item));
+   if(item.almostDone) label += '<br><span style="font-size:11px;color:#ff9f1c">差1次就封印！</span>';
+   mgrid += '<div class="sealed-item monster-item"><div class="emoji">' + emoji + '</div><div class="label">' + label + '</div></div>';
+  });
+  document.getElementById('monsterGrid').innerHTML = mgrid;
+ }
+}
+
+function getSubjectEmoji(s){
+ var map = { cn:'📖', ma:'🔢', na:'🔬', so:'🗺️', en:'🔤', mixed:'⭐' };
+ return map[s] || '⭐';
+}
+
+function esc(s){
+ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+})();
+</script>
+</body>
+</html>
