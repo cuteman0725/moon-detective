@@ -24,8 +24,9 @@
     { k: 'cn6', s: 'cn', name: '第 6 課 臺灣的驕傲', href: 'chinese/lesson6-taiwan-pride/' },
     { k: 'cn7', s: 'cn', name: '第 7 課 到此「藝」遊', href: 'chinese/lesson7-art-tour/' },
     { k: 'cn8', s: 'cn', name: '第 8 課 四季的頭髮', href: 'chinese/lesson8-seasons-hair/' },
-    // 第 9～12 課學校還沒教（2026/11 的考卷範圍到第 8 課）：標 later，預設不出題，教到時爸媽在「給爸媽」打勾
-    { k: 'cn9', s: 'cn', name: '第 9 課 阿白觀察記', href: 'chinese/lesson9-birding/', later: true },
+    // 第 9 課：2026/12/01 的評量她已經寫完綜合練習，表示學校教到了，拿掉 later（預設出題；不想出可以在「給爸媽」關掉）
+    { k: 'cn9', s: 'cn', name: '第 9 課 阿白觀察記', href: 'chinese/lesson9-birding/' },
+    // 第 10～12 課學校還沒教：標 later，預設不出題，教到時爸媽在「給爸媽」打勾
     { k: 'cn10', s: 'cn', name: '第 10 課 老鼠嫁女兒', href: 'chinese/lesson10-mouse-wedding/', later: true },
     { k: 'cn11', s: 'cn', name: '第 11 課 豆粥婆婆', href: 'chinese/lesson11-porridge-grandma/', later: true },
     { k: 'cn12', s: 'cn', name: '第 12 課 戴斗笠的地藏', href: 'chinese/lesson12-jizo-hats/', later: true },
@@ -38,7 +39,7 @@
     { k: 'ma5', s: 'ma', name: '公里', href: 'math/kilometers/' },
     { k: 'ma6', s: 'ma', name: '三角形', href: 'math/triangles/' },
     // later：學校還沒教的單元，預設關掉，爸媽在「給爸媽」打勾才出題
-    { k: 'ma7', s: 'ma', name: '小數', href: 'math/decimals/', later: true },
+    { k: 'ma7', s: 'ma', name: '小數', href: 'math/decimals/' }, // 2026/12/01 的評量她已經寫完第 7 單元，拿掉 later
     { k: 'ma8', s: 'ma', name: '整數四則計算', href: 'math/mixed-ops/', later: true },
     { k: 'ma9', s: 'ma', name: '分數', href: 'math/fractions/', later: true },
     { k: 'ma10', s: 'ma', name: '統計圖', href: 'math/charts/', later: true },
@@ -754,7 +755,7 @@
         dg: function (v) { for (var j = 0; j < 2; j++) if (v[j] !== ans[j] && v[j] === carryless[j]) return names[j] + '這一位要注意' + (add ? '右邊進上來的 1' : '有沒有被右邊借走 1') + '。'; return v[0] === ans[1] && v[1] === ans[0] ? '甲和乙填反了，看清楚哪一格是甲、哪一格是乙。' : ''; } };
     },
     decWord2: function () {
-      var t = ri(0, 5), h, q, ex, u, trap, tip;
+      var t = ri(0, 6), h, q, ex, u, trap, tip, trap2 = -1;
       if (t === 0) { var a0 = ri(120, 160), d0 = ri(6, 28); u = '公尺'; h = a0 - d0; trap = a0 + d0;
         q = '哥哥的身高是 <b>' + fmtD(a0) + ' 公尺</b>，哥哥比妹妹高 <b>' + fmtD(d0) + ' 公尺</b>。妹妹的身高是幾公尺？';
         ex = '哥哥比較高，妹妹比較矮，所以用減的：' + fmtD(a0) + ' － ' + fmtD(d0) + ' ＝ <b>' + fmtD(h) + ' 公尺</b>。'; tip = '「哥哥比妹妹高」，所以妹妹比哥哥矮，要用減法。'; }
@@ -773,10 +774,13 @@
           + '<path d="M10 52 H' + (10 + W) + '" stroke="#555" stroke-width="1.5"/><path d="M10 47 V57 M' + (10 + W) + ' 47 V57" stroke="#555" stroke-width="1.5"/><text x="150" y="63" text-anchor="middle" font-size="11" fill="#333">全長 ' + fmtD(all4) + ' 公分</text><text x="' + (10 + x2 + ov * s4 / 2).toFixed(1) + '" y="11" text-anchor="middle" font-size="11" fill="#c2362a">？</text></svg>';
         q = '把一條長 <b>' + fmtD(p4) + ' 公分</b>的黃紙條，和一條長 <b>' + fmtD(q4) + ' 公分</b>的藍紙條黏在一起，黏好後全長 <b>' + fmtD(all4) + ' 公分</b>。重疊（黏住）的地方是幾公分？<div class="qimg">' + fig + '</div>';
         ex = '兩條直接加起來是 ' + fmtD(p4) + ' ＋ ' + fmtD(q4) + ' ＝ ' + fmtD(p4 + q4) + '（公分），比黏好的全長多出來的，就是重疊的地方：' + fmtD(p4 + q4) + ' － ' + fmtD(all4) + ' ＝ <b>' + fmtD(h) + ' 公分</b>。'; tip = fmtD(p4 + q4) + ' 公分是兩條加起來的長度，還要減掉黏好後的全長。'; }
+      else if (t === 6) { var p6 = ri(105, 185), q6 = ri(30, 75), o6 = ri(12, 28); u = '公尺'; h = p6 + q6 - o6; trap = p6 + q6 + o6; trap2 = p6 + q6;
+        q = '掃把的握桿長 <b>' + fmtD(p6) + ' 公尺</b>，刷頭長 <b>' + fmtD(q6) + ' 公尺</b>。把握桿插進刷頭裡，有 <b>' + fmtD(o6) + ' 公尺</b>重疊在一起。接好以後，掃把全長幾公尺？';
+        ex = '兩段直接加起來是 ' + fmtD(p6) + ' ＋ ' + fmtD(q6) + ' ＝ ' + fmtD(p6 + q6) + '（公尺），重疊的地方被算了兩次，要減掉一次：' + fmtD(p6 + q6) + ' － ' + fmtD(o6) + ' ＝ <b>' + fmtD(h) + ' 公尺</b>。'; tip = '重疊的地方要<b>減掉</b>：兩段接在一起會變短，不是再加上去。'; }
       else { var cap = ri(2, 5) * 100, got = ri(105, cap - 15); if (got % 10 === 0) got += 4; u = '公升'; h = cap - got; trap = cap + got;
         q = '水桶裝滿是 <b>' + fmtD(cap) + ' 公升</b>，現在已經裝了 <b>' + fmtD(got) + ' 公升</b>。再倒進幾公升的水，就剛好裝滿？';
         ex = '還差多少用減法，' + fmtD(cap) + ' 想成 ' + fmtD(cap) + '.00：' + fmtD(cap) + ' － ' + fmtD(got) + ' ＝ <b>' + fmtD(h) + ' 公升</b>。'; tip = '問「還差多少才裝滿」，要用減法。'; }
-      return decQ(q, h, u, ex, function (r) { return r === trap ? tip : ''; });
+      return decQ(q, h, u, ex, function (r) { return r === trap || r === trap2 ? tip : ''; });
     },
     decTable: function () {
       var S = pick([['四種水果的重量', '公斤', '重', [['西瓜', 280, 520], ['鳳梨', 120, 240], ['哈密瓜', 150, 290], ['木瓜', 60, 140]]],
@@ -794,6 +798,93 @@
       else { h = vals[i] + vals[j]; trap = Math.abs(vals[i] - vals[j]); q = names[i] + '和' + names[j] + (S[2] === '遠' ? '的成績' : '') + '合起來是幾' + u + '？';
         ex = '合起來用加法：' + fmtD(vals[i]) + ' ＋ ' + fmtD(vals[j]) + ' ＝ <b>' + fmtD(h) + ' ' + u + '</b>。'; }
       return decQ('看表格回答：' + tab + q, h, u, ex, function (r) { return r === trap ? (t === 2 ? '「合起來」要用加法。' : '「相差」「比……多」要用減法。') : ''; });
+    },
+    /* ===== 2026/12 評量錯題補的題型（第 6 單元全等和等腰、第 7 單元定位板）：題目自己出，不是評量原題 ===== */
+    /* 全等圖形：疊在一起能完全重疊才是全等。轉個方向、翻面還是全等；形狀一樣但大小不同不是 */
+    congJudge: function () {
+      var t = pick([0, 0, 1, 2, 2, 3, 4]), a = pick([[40, 60, 80], [35, 65, 80], [40, 50, 90], [30, 50, 100]]), A = triPts(a), Bp, ans, why;
+      if (t === 0) { Bp = moveTri(A, pick([70, 110, 160, 200, 250]), false); ans = 0; why = '右邊只是把左邊的三角形<b>轉了方向</b>，形狀和大小都沒變，疊在一起可以完全重疊，所以是全等。'; }
+      else if (t === 1) { Bp = moveTri(A, pick([0, 90, 180]), true); ans = 0; why = '右邊是把左邊的三角形<b>翻面</b>，形狀和大小都沒變，疊在一起可以完全重疊，所以是全等。'; }
+      else if (t === 2) { Bp = moveTri(A, pick([0, 0, 180]), false).map(function (p) { return [p[0] * .6, p[1] * .6]; }); ans = 1; why = '兩個三角形形狀一樣，但是<b>一大一小</b>，疊在一起不能完全重疊，所以不是全等。'; }
+      else if (t === 3) { A = [[0, 0], [1, 0], [1, 1], [0, 1]]; Bp = A.map(function (p) { return [p[0] * .62, p[1] * .62]; }); ans = 1; why = '兩個都是正方形，形狀一樣，但是<b>一大一小</b>，疊在一起不能完全重疊，所以不是全等。'; }
+      else { var b; do { b = pick([[40, 60, 80], [35, 55, 90], [30, 50, 100], [60, 60, 60]]); } while (b[0] === a[0] && b[2] === a[2]); Bp = moveTri(triPts(b), pick([0, 180]), false); ans = 2; why = '兩個三角形的<b>形狀不一樣</b>（角的大小不同），疊在一起不能完全重疊，所以不是全等。'; }
+      return { kind: 'pick', q: '下面這兩個圖形是不是<b>全等</b>？<div class="qimg">' + triPair([{ pts: A, cap: '甲' }, { pts: Bp, cap: '乙' }]) + '</div>',
+        opts: ['全等：疊在一起可以完全重疊', '不全等：形狀一樣，但是大小不同', '不全等：形狀不一樣'], a: ans, ex: why + '全等要「形狀一樣、大小也一樣」。' };
+    },
+    /* 全等三角形的對應頂點、對應角、對應邊：看角的大小找對應；邊要用兩個頂點來說 */
+    congCorr: function () {
+      var a = pick([[40, 60, 80], [35, 65, 80], [45, 60, 75], [40, 50, 90], [35, 55, 90], [40, 45, 95]]).slice().sort(function () { return Math.random() - .5; });
+      var A = triPts(a), Bp = moveTri(A, pick([60, 100, 150, 180, 210, 260]), Math.random() < .5);
+      var N1 = ['A', 'B', 'C'], N2 = ['ㄅ', 'ㄆ', 'ㄇ'], perm = [0, 1, 2].sort(function () { return Math.random() - .5; });
+      // 甲的第 i 個頂點，對應到乙的 N2[perm[i]]；畫乙的時候把名字和角度照這個對應放上去
+      var names2 = [], i; for (i = 0; i < 3; i++) names2[i] = N2[perm[i]];
+      var fig = '<div class="qimg">' + triPair([{ pts: A, names: N1, ang: a, cap: '甲' }, { pts: Bp, names: names2, ang: a, cap: '乙' }]) + '</div>';
+      var t = ri(0, 2), k = ri(0, 2), k2 = (k + 1 + ri(0, 1)) % 3, side = function (x, y) { return [x, y].sort(function (m, n) { return N2.indexOf(m) - N2.indexOf(n); }).join(''); };
+      var head = '甲和乙是<b>全等</b>三角形（角的度數寫在圖上）。' + fig, tip = '全等三角形疊在一起時，重疊的頂點是對應頂點，重疊的角是對應角，重疊的邊是對應邊。先看角的大小：一樣大的角互相對應。';
+      if (t === 0) return { kind: 'pick', q: head + '頂點 <b>' + N1[k] + '</b> 的對應頂點是哪一個？', opts: N2.slice(), a: perm[k], ex: tip + '頂點 ' + N1[k] + ' 的角是 ' + a[k] + '°，乙裡面 ' + a[k] + '° 的頂點是 <b>' + names2[k] + '</b>。對應頂點要寫<b>另一個三角形</b>的頂點。' };
+      if (t === 1) return { kind: 'pick', q: head + '<b>∠' + N1[k] + '</b> 的對應角是哪一個？', opts: N2.map(function (x) { return '∠' + x; }), a: perm[k], ex: tip + '∠' + N1[k] + ' 是 ' + a[k] + '°，乙裡面一樣大的角是 <b>∠' + names2[k] + '</b>。寫角的時候，前面要加「∠」。' };
+      var opts = ['ㄅㄆ', 'ㄆㄇ', 'ㄅㄇ'], right = side(names2[k], names2[k2]);
+      return { kind: 'pick', q: head + '邊 <b>' + [N1[k], N1[k2]].sort().join('') + '</b> 的對應邊是哪一條？', opts: opts, a: opts.indexOf(right),
+        ex: tip + N1[k] + ' 對應 ' + names2[k] + '、' + N1[k2] + ' 對應 ' + names2[k2] + '，所以邊 ' + [N1[k], N1[k2]].sort().join('') + ' 的對應邊是 <b>' + right + '</b>。邊要用<b>兩個頂點</b>來寫，不能只寫一個字母。' };
+    },
+    /* 等腰三角形的部位名稱：兩條一樣長的邊叫「腰」，另一條叫「底邊」；兩腰夾的角是「頂角」，底邊兩端的角是「底角」 */
+    isoParts: function () {
+      var k = ri(0, 3), rot = pick([0, 0, 90, 180, 270]), ap = pick([40, 50, 70, 90]), h = Math.min(90, 45 / Math.tan(ap / 2 * Math.PI / 180)), w = h * Math.tan(ap / 2 * Math.PI / 180);
+      var P = [[0, -h * .6], [-w, h * .4], [w, h * .4]].map(function (p) { var r = rot * Math.PI / 180; return [80 + p[0] * Math.cos(r) - p[1] * Math.sin(r), 62 + p[0] * Math.sin(r) + p[1] * Math.cos(r)]; });
+      var f = function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }, mid = function (p, q, s) { return [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s]; };
+      var wedge = function (v, p, q) { var a1 = mid(v, p, 22 / Math.hypot(p[0] - v[0], p[1] - v[1])), a2 = mid(v, q, 22 / Math.hypot(q[0] - v[0], q[1] - v[1])); return '<path d="M' + f(v) + ' L' + f(a1) + ' L' + f(a2) + 'Z" fill="#e5484d"/>'; };
+      var tick = function (p, q) { var m = mid(p, q, .5), dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy); return '<path d="M' + (m[0] - dy / d * 5).toFixed(1) + ' ' + (m[1] + dx / d * 5).toFixed(1) + ' L' + (m[0] + dy / d * 5).toFixed(1) + ' ' + (m[1] - dx / d * 5).toFixed(1) + '" stroke="#2b2d42" stroke-width="2"/>'; };
+      var red = k === 0 ? wedge(P[0], P[1], P[2]) : k === 1 ? wedge(P[1], P[0], P[2]) : k === 2 ? '<path d="M' + f(P[0]) + ' L' + f(P[2]) + '" stroke="#e5484d" stroke-width="6" stroke-linecap="round"/>' : '<path d="M' + f(P[1]) + ' L' + f(P[2]) + '" stroke="#e5484d" stroke-width="6" stroke-linecap="round"/>';
+      var svg = '<svg viewBox="0 0 160 124" width="176" height="136" aria-hidden="true"><polygon points="' + P.map(f).join(' ') + '" fill="#fff3d6" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"/>' + red + tick(P[0], P[1]) + tick(P[0], P[2]) + '</svg>';
+      var NM = ['頂角', '底角', '腰', '底邊'];
+      return { kind: 'pick', q: '這是等腰三角形（畫小短線的兩條邊一樣長）。<b>紅色</b>的地方叫做什麼？<div class="qimg">' + svg + '</div>', opts: NM, a: k,
+        ex: '一樣長的兩條邊叫<b>腰</b>，另一條叫<b>底邊</b>；兩條腰夾的角是<b>頂角</b>，底邊兩端的角是<b>底角</b>（兩個底角一樣大）。三角形轉了方向，名稱還是照「哪兩條邊一樣長」來看，不是看哪個角在上面。' };
+    },
+    isoRight: function () {
+      var t = ri(0, 3);
+      if (t === 0) return { kind: 'pick', q: '有一個角是直角，而且有兩條邊一樣長的三角形，叫做什麼？', opts: ['等腰直角三角形', '正三角形', '鈍角三角形'], a: 0, ex: '有直角是「直角三角形」，兩邊一樣長是「等腰三角形」，兩個都符合就叫<b>等腰直角三角形</b>。' };
+      if (t === 1) return { kind: 'pick', q: '等腰直角三角形的頂角是 90°，它的一個<b>底角</b>是幾度？', opts: ['45°', '60°', '90°'], a: 0, ex: '三個角合起來是 180°，頂角用掉 90°，剩下 90° 平分給兩個一樣大的底角，一個是 <b>45°</b>。' };
+      if (t === 2) return { kind: 'pick', q: '一副三角板有兩塊。哪一塊是<b>等腰直角三角形</b>？', opts: ['角是 45°、45°、90° 的那一塊', '角是 30°、60°、90° 的那一塊', '兩塊都是'], a: 0, ex: '45°、45°、90° 那一塊有兩個角一樣大，所以有兩條邊一樣長，是等腰直角三角形。30°、60°、90° 那一塊三條邊都不一樣長。' };
+      return { kind: 'pick', q: '三角形甲乙丙，甲乙 ＝ 甲丙，∠甲 ＝ 90°。這是什麼三角形？', opts: ['等腰直角三角形', '正三角形', '等腰銳角三角形'], a: 0, ex: '兩條邊一樣長是等腰三角形，又有一個 90° 的角，所以是<b>等腰直角三角形</b>。' };
+    },
+    /* 對摺剪紙：靠摺線的角攤開後變成兩倍 */
+    foldCut: function () {
+      var a = pick([20, 25, 30, 30, 35, 40, 50]), hgt = 86, w = hgt * Math.tan(a * Math.PI / 180), x0 = 50;
+      var svg = '<svg viewBox="0 0 220 124" width="220" height="124" aria-hidden="true"><rect x="' + x0 + '" y="8" width="' + Math.max(w + 24, 70).toFixed(0) + '" height="108" fill="#fff8e6" stroke="#d9c489" stroke-width="1.5"/>'
+        + '<path d="M' + x0 + ' 4 V120" stroke="#3a7bd5" stroke-width="2" stroke-dasharray="5 4"/><text x="' + (x0 - 6) + '" y="64" text-anchor="end" font-size="11" fill="#3a7bd5">摺線</text>'
+        + '<path d="M' + x0 + ' 18 L' + (x0 + w).toFixed(1) + ' ' + (18 + hgt) + ' L' + x0 + ' ' + (18 + hgt) + '" fill="#ffe0e0" stroke="#e5484d" stroke-width="2.5" stroke-linejoin="round"/>'
+        + '<text x="' + (x0 + 26 * Math.tan(a * Math.PI / 180) + 6).toFixed(1) + '" y="42" font-size="11" font-weight="800" fill="#c2362a">' + a + '°</text><path d="M' + x0 + ' ' + (18 + hgt - 9) + ' h9 v9" fill="none" stroke="#333" stroke-width="1.2"/></svg>';
+      return { q: '色紙對摺以後，沿著<b>紅線</b>剪下一個直角三角形（藍色虛線是摺線，靠摺線的角是 ' + a + '°）。把剪下來的紙<b>攤開</b>，會是一個等腰三角形。<div class="qimg">' + svg + '</div>它的頂角和底角各是幾度？',
+        fields: [{ pre: '頂角', unit: '度', sm: true }, { pre: '底角', unit: '度', sm: true }], ans: [2 * a, 90 - a],
+        ex: '攤開以後，摺線兩邊各有一個 ' + a + '° 的角合在一起，所以頂角是 ' + a + ' × 2 ＝ <b>' + (2 * a) + '°</b>；底角就是剪下來那個直角三角形的另一個角：90 － ' + a + ' ＝ <b>' + (90 - a) + '°</b>。' + (a === 30 ? '三個角都是 60°，所以攤開是<b>正三角形</b>。' : ''),
+        dg: function (v) { if (v[0] === a) return '靠摺線的角攤開後會變成兩倍：摺線兩邊各有一個 ' + a + '°。'; if (v[1] === a || v[1] === 2 * a) return '底角是剪下來的直角三角形裡，不靠摺線的那個角：90 － ' + a + '。'; return ''; } };
+    },
+    /* 找錯：答案沒有寫完整（°、∠、單位、邊要寫兩個頂點）。她的觀念是對的，常常是這些地方被扣分 */
+    spotFormat: function () {
+      var V = [
+        [['量一量，正三角形的每一個角都是', '60', '。'], 1, '角度後面要寫「°」：<b>60°</b>（60 度）。只寫 60，看不出是 60 度還是 60 公分。'],
+        [['甲和乙全等，∠A 的對應角是', 'ㄅ', '。'], 1, '寫角的時候前面要加「∠」：<b>∠ㄅ</b>。只寫 ㄅ 是頂點，不是角。'],
+        [['甲和乙全等，邊 AB 的對應邊是', 'ㄅ', '。'], 1, '邊要用<b>兩個頂點</b>來寫，例如 <b>ㄅㄆ</b>。只寫一個字母是頂點，不是邊。'],
+        [['一瓶果汁有 1.8 公升，喝掉 0.96 公升，還剩幾公升？', '1.8 － 0.96 ＝ 0.84', '答：0.84'], 2, '答案要寫單位：<b>答：0.84 公升</b>。'],
+        [['等腰三角形 ABC，AB ＝ AC。', '頂角是 ∠A。', '底角是 B 和 C。'], 2, '角前面要加「∠」：底角是 <b>∠B 和 ∠C</b>。'],
+        [['兩條繩子共長幾公尺？', '2.35 ＋ 1.8 ＝ 4.15', '答：4.15'], 2, '答案要寫單位：<b>答：4.15 公尺</b>。'],
+        [['畫一個直角三角形，並標出直角。', '畫好三條邊，其中兩條互相垂直。', '直角的地方沒有畫記號就交卷了。'], 2, '題目說「標出直角」，要在直角的地方畫上<b>直角記號（∟）</b>。寫完要回頭看題目要求了什麼。']
+      ], v = pick(V);
+      return { kind: 'spot', block: true, q: '小明的觀念都對，但是有一個地方<b>沒寫完整</b>，會被扣分。是哪裡？', parts: v[0], bad: v[1], fix: v[2], ex: '寫完答案檢查三件事：角度有沒有「°」、角有沒有「∠」、應用題的答有沒有單位。' };
+    },
+    /* 定位板猜小數：□ 可以填 0～9，最大、最小的二位小數是多少；十分位是 0 的時候是 0 個 0.1 */
+    decPuzzle: function () {
+      var w = ri(1, 9), h = ri(1, 9), big = Math.random() < .5, val = w * 100 + (big ? 90 : 0) + h;
+      return { q: '<b class="num">' + w + '.<span class="blank">□</span>' + h + '</b> 是一個二位小數，□ 可以填 0～9 的任何一個數字。<br>這個小數<b>最' + (big ? '大' : '小') + '</b>是多少？',
+        fields: [{ pre: '最' + (big ? '大' : '小') + '是', unit: '' }], ans: [val / 100], dec: true,
+        ex: '要讓這個數最' + (big ? '大，□ 填最大的 9' : '小，□ 填最小的 0') + '，所以是 <b>' + fmtD(val) + '</b>。□ 在十分位，表示有 <b>' + (big ? 9 : 0) + ' 個 0.1</b>' + (big ? '' : '（十分位是 0，就是 0 個 0.1，但是這個 0 不能省略）') + '。',
+        dg: function (v) { if (v[0] === (big ? 9 : 0) || v[0] === h || v[0] === w) return '題目問的是「這個小數」是多少，要把整個數寫出來，例如 ' + fmtD(val) + '，不是只寫 □ 裡的數字。'; if (Math.round(v[0] * 100) === w * 100 + (big ? 0 : 90) + h) return '看清楚題目問的是最' + (big ? '大' : '小') + '。'; return ''; } };
+    },
+    decBetween: function () {
+      var a = ri(2, 5), b = a + ri(2, 3), h = ri(1, 9), ok = [], d; for (d = a; d < b; d++) ok.push(d);
+      var s = function (x) { return x.join('、'); };
+      return { kind: 'pick', q: '<b class="num">0.<span class="blank">□</span>' + h + '</b> 比 0.' + a + ' 大，又比 0.' + b + ' 小。□ 可以填哪些數字？', opts: [s(ok), s(ok.slice(1)), s(ok.concat([b]))], a: 0,
+        ex: '把 0.' + a + ' 想成 0.' + a + '0、0.' + b + ' 想成 0.' + b + '0。□ 填 ' + a + ' 的時候是 0.' + a + h + '，比 0.' + a + '0 大，<b>可以</b>；□ 填 ' + b + ' 的時候是 0.' + b + h + '，比 0.' + b + '0 大，不行。所以是 <b>' + s(ok) + '</b>。題目問的是「數字」，寫 ' + ok[0] + '，不是寫 0.' + ok[0] + '。' };
     },
     /* ===== 第 8 單元 整數四則計算（課本 p.99～114）：有括號先算括號；只有加減或只有乘除，由左往右；混合時先乘除後加減 ===== */
     ordAS: function () {
@@ -1319,6 +1410,28 @@
     var row = function (lead, r) { return cell(lead) + padL(r).map(function (x) { return cell(x); }).join(''); };
     return '<span class="vform" style="grid-template-columns:repeat(' + (n + 1) + ',1.3em)">' + row('', top) + row(op, bot) + '<span class="vline"></span>' + (res ? row('', res) : '') + '</span>';
   }
+  /* 三角形的三個頂點（照三個角的度數畫，第一條邊長 1；第 i 個頂點的角就是 a[i]）。moveTri：轉 deg 度、要不要翻面（頂點順序不變） */
+  function triPts(a) { var A = a[0] * Math.PI / 180, Bg = a[1] * Math.PI / 180, C = Math.PI - A - Bg, b = Math.sin(Bg) / Math.sin(C); return [[0, 0], [1, 0], [b * Math.cos(A), -b * Math.sin(A)]]; }
+  function moveTri(pts, deg, flip) { var r = deg * Math.PI / 180; return pts.map(function (p) { var x = flip ? -p[0] : p[0]; return [x * Math.cos(r) - p[1] * Math.sin(r), x * Math.sin(r) + p[1] * Math.cos(r)]; }); }
+  /* 兩個圖形並排（全等用）：用同一個比例畫，大小才比得出來。list＝[{ pts, names（頂點名稱）, ang（每個頂點的角度）, cap（圖的名字） }] */
+  function triPair(list) {
+    var W = 150, H = 124, out = '', sc = Infinity;
+    var box = function (pts) { var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }); return [Math.min.apply(null, xs), Math.max.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, ys)]; };
+    list.forEach(function (t) { var b = box(t.pts); sc = Math.min(sc, 96 / (b[1] - b[0]), 70 / (b[3] - b[2])); });
+    list.forEach(function (t, k) {
+      var b = box(t.pts), ox = k * W + (W - (b[1] - b[0]) * sc) / 2, oy = 26 + (74 - (b[3] - b[2]) * sc) / 2;
+      var P = t.pts.map(function (p) { return [ox + (p[0] - b[0]) * sc, oy + (p[1] - b[2]) * sc]; });
+      var cx = P.reduce(function (m, p) { return m + p[0]; }, 0) / P.length, cy = P.reduce(function (m, p) { return m + p[1]; }, 0) / P.length;
+      out += '<polygon points="' + P.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="' + (k ? '#dff1ff' : '#fff3d6') + '" stroke="' + (k ? '#3a7bd5' : '#c98a00') + '" stroke-width="2" stroke-linejoin="round"/>';
+      P.forEach(function (p, i) {
+        var dx = p[0] - cx, dy = p[1] - cy, d = Math.hypot(dx, dy) || 1, far = t.ang && t.ang[i] < 45 ? 27 : 20;
+        if (t.names) out += '<text x="' + (p[0] + dx / d * 11).toFixed(1) + '" y="' + (p[1] + dy / d * 11 + 4.5).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#2b2d42">' + t.names[i] + '</text>';
+        if (t.ang) out += '<text x="' + (p[0] - dx / d * far).toFixed(1) + '" y="' + (p[1] - dy / d * far + 3.5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#444">' + t.ang[i] + '°</text>';
+      });
+      if (t.cap) out += '<text x="' + (k * W + W / 2) + '" y="13" text-anchor="middle" font-size="12" font-weight="800" fill="#666">' + t.cap + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + (W * list.length) + ' ' + H + '" width="' + (W * list.length) + '" height="' + H + '" aria-hidden="true">' + out + '</svg>';
+  }
   function decQ(q, h, unit, ex, dg) { return { q: q, fields: [{ pre: '', unit: unit || '' }], ans: [h / 100], dec: true, ex: ex, dg: function (v) { return (dg && dg(Math.round(v[0] * 100), v[0])) || decHint(v[0], h); } }; }
   /* 乘數是二位數的直式：第一行幾個一、第二行幾個十（課本 p.22～28） */
   function mulTwo(a, b) {
@@ -1650,6 +1763,8 @@
    ['ma7', 'decAdd', '小數加法'], ['ma7', 'decSub', '小數減法'], ['ma7', 'decWord', '小數應用題'],
    ['ma7', 'decName', '小數的位名'], ['ma7', 'decLongest', '哪一個長度最長'], ['ma7', 'decAlign', '小數直式怎麼對齊'], ['ma7', 'decFill', '□ 可以填哪些數字'],
    ['ma7', 'decVert', '直式填空'], ['ma7', 'decWord2', '小數兩步驟應用題'], ['ma7', 'decTable', '看表格算小數'],
+   ['ma6', 'congJudge', '全等圖形'], ['ma6', 'congCorr', '全等三角形的對應'], ['ma6', 'isoParts', '等腰三角形的部位名稱'], ['ma6', 'isoRight', '等腰直角三角形'], ['ma6', 'foldCut', '對摺剪出三角形'],
+   ['ma6', 'spotFormat', '找錯：答案寫完整'], ['ma7', 'decPuzzle', '定位板猜小數'], ['ma7', 'decBetween', '□ 可以填哪些數字（兩個條件）'],
    ['ma8', 'ordAS', '加減兩步驟的併式'], ['ma8', 'ordMD', '乘除兩步驟的併式'], ['ma8', 'ordMix', '先乘除後加減'], ['ma8', 'ordMixP', '有括號先算括號'], ['ma8', 'ordSteps', '遞等式一步一步算'],
    ['ma8', 'ordFirst', '先算哪一段'], ['ma8', 'ordSame', '拿掉括號答案相同嗎'], ['ma8', 'ordWrite', '把問題用一個算式記下來'], ['ma8', 'ordWord', '兩步驟應用題'], ['ma8', 'ordPuzzle', '三個數字填符號'],
    ['ma9', 'fracPic', '看圖寫帶分數、假分數'], ['ma9', 'fracKind', '真分數、假分數、帶分數'], ['ma9', 'mixToImp', '帶分數換成假分數'], ['ma9', 'impToMix', '假分數換成帶分數'], ['ma9', 'fracCmp', '分數比大小'],
@@ -2291,8 +2406,8 @@
      出的都是題庫裡自己出的同類型題目（數字、句子每次會換），不是把考卷照抄上來。
      還沒教的單元（later）要等爸媽在「給爸媽」打勾才會開；同一科全部打倒，才會出現 final 的期末大魔王。 */
   var TOWER = [
-    { k: 'ma6', s: 'ma', boss: '三角尖尖龍', em: '🔺', parts: [['選選看', 4, ['ma:triAngle', 'ma:triSide', 'ma:triLook']], ['填填看', 4, ['ma:triIso', 'ma:triEqui']], ['畫圖和找錯', 2, ['ma:equiDraw', 'ma:spotEqui']], ['分類', 1, ['mad:tri']]] },
-    { k: 'ma7', s: 'ma', boss: '小數點點怪', em: '0.1', parts: [['選選看', 3, ['ma:decName', 'ma:decRead', 'ma:decLongest', 'ma:decAlign', 'ma:decCmp']], ['填填看', 4, ['ma:decSeq', 'ma:decPlace', 'ma:decBuild', 'ma:decCount', 'ma:decCm', 'ma:decM', 'ma:decFill', 'mad:decOrder']],
+    { k: 'ma6', s: 'ma', boss: '三角尖尖龍', em: '🔺', parts: [['選選看', 3, ['ma:triAngle', 'ma:triSide', 'ma:triLook', 'ma:isoParts', 'ma:isoRight']], ['填填看', 3, ['ma:triIso', 'ma:triEqui', 'ma:foldCut']], ['全等三角形', 3, ['ma:congJudge', 'ma:congCorr']], ['畫圖和找錯', 2, ['ma:equiDraw', 'ma:spotEqui', 'ma:spotFormat']], ['分類', 1, ['mad:tri']]] },
+    { k: 'ma7', s: 'ma', boss: '小數點點怪', em: '0.1', parts: [['選選看', 3, ['ma:decName', 'ma:decRead', 'ma:decLongest', 'ma:decAlign', 'ma:decCmp', 'ma:decBetween']], ['填填看', 4, ['ma:decSeq', 'ma:decPlace', 'ma:decBuild', 'ma:decCount', 'ma:decCm', 'ma:decM', 'ma:decFill', 'mad:decOrder', 'ma:decPuzzle']],
       ['用直式算算看', 2, ['ma:decAdd', 'ma:decSub']], ['直式填空', 1, ['ma:decVert']], ['應用題', 2, ['ma:decWord', 'ma:decWord2', 'ma:decTable']]] },
     { k: 'ma8', s: 'ma', boss: '括號大王', em: '( )', parts: [['選選看', 3, ['ma:ordFirst', 'ma:ordSame', 'ma:ordWrite', 'ma:ordPuzzle']], ['算算看', 5, ['ma:ordAS', 'ma:ordMD', 'ma:ordMix', 'ma:ordMixP', 'ma:ordSteps']], ['找錯', 1, ['ma:spotOrd']], ['應用題', 3, ['ma:ordWord', 'ma:ordWrite']]] },
     { k: 'ma9', s: 'ma', boss: '披薩分分怪', em: '🍕', parts: [['選選看', 2, ['ma:fracKind', 'ma:fracCmp']], ['填填看', 3, ['ma:fracPic', 'ma:mixToImp', 'ma:impToMix']], ['算算看', 4, ['ma:fracAdd', 'ma:fracAddMix', 'ma:fracSub', 'ma:fracSubB', 'ma:fracMul', 'ma:fracMulMix']], ['找錯', 1, ['ma:spotFrac']], ['應用題', 2, ['ma:fracWord']]] },
@@ -2331,7 +2446,9 @@
   var LATER = {}; UNITS.forEach(function (u) { if (u.later) LATER[u.k] = true; });
   cards.forEach(function (c) { if (LATER[c.u]) c.later = true; });
   // 考卷錯題：一定要先複習（排程會排在最前面，不受每天新卡張數的限制；第一次答對也隔天再考）
-  var MUST = { 'ma:triLook': 1, 'ma:equiDraw': 1, 'ma:spotEqui': 1 };
+  // 2026/12 講義式評量（第 6、7 單元）的錯題：全等的對應、等腰的名稱、對摺、答案沒寫完整、定位板、直式填空（借位）、兩步驟和重疊、補 0 連續借位
+  var MUST = { 'ma:triLook': 1, 'ma:equiDraw': 1, 'ma:spotEqui': 1, 'ma:congJudge': 1, 'ma:congCorr': 1, 'ma:isoParts': 1, 'ma:isoRight': 1, 'ma:foldCut': 1, 'ma:spotFormat': 1,
+    'ma:decPuzzle': 1, 'ma:decBetween': 1, 'ma:decVert': 1, 'ma:decWord2': 1, 'ma:decSub': 1 };
   cards.forEach(function (c) { if (MUST[c.id]) c.must = true; });
 
   root.REVIEW_BANK = { tower: TOWER, renamed: RENAMED, subjects: SUBJECTS, units: UNITS, cards: cards, make: make, readNum: readNum, moonSVG: moonSVG, GEN: GEN, fmtD: fmtD, readD: readD, gridSVG: gridSVG, protSVG: protSVG, triLookSVG: triLookSVG, fq: fq, mx: mx, fracBars: fracBars, barSVG: barSVG, lineSVG: lineSVG, pictoHTML: pictoHTML, barChart: barChart };
