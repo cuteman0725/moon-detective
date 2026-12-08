@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>一年級學習樂園 🌱</title>
+<link rel="stylesheet" href="g1.css">
+</head>
+<body class="g1">
+<!-- 一年級首頁：科目和頁面清單寫在 pages.js，這一頁不用改 -->
+<header class="g1-hero">
+  <h1 data-zy>🌱 一(ㄧ)年(ㄋㄧㄢˊ)級(ㄐㄧˊ)學(ㄒㄩㄝˊ)習(ㄒㄧˊ)樂(ㄌㄜˋ)園(ㄩㄢˊ)</h1>
+  <p data-zy>選(ㄒㄩㄢˇ)一(ㄧˋ)科(ㄎㄜ)，開(ㄎㄞ)始(ㄕˇ)玩(ㄨㄢˊ)吧(˙ㄅㄚ)！</p>
+</header>
+<main class="g1-main">
+  <div class="g1-mystars"><span data-zy>我(ㄨㄛˇ)的(˙ㄉㄜ)星(ㄒㄧㄥ)星(˙ㄒㄧㄥ)</span><b>⭐ <span data-g1-stars>0</span></b><span data-zy>顆(ㄎㄜ)</span></div>
+  <div id="subjects"></div>
+  <div class="g1-foot">
+    <a class="g1-btn g1-white" href="../" id="toG4" data-zy>🏠 回(ㄏㄨㄟˊ)四(ㄙˋ)年(ㄋㄧㄢˊ)級(ㄐㄧˊ)首(ㄕㄡˇ)頁(ㄧㄝˋ)</a>
+    <p class="g1-adult">⭐ 一年級的星星和紀錄只記在這台裝置上，而且和四年級的紀錄分開存放。</p>
+  </div>
+</main>
+<script src="g1.js"></script>
+<script src="pages.js"></script>
+<script>
+/* 把 pages.js 的清單畫出來：有頁面的科目可以點，下面列出做好的頁面；還沒有頁面的科目顯示「快好了」。 */
+(function () {
+  var SOON = "🚧 快(ㄎㄨㄞˋ)好(ㄏㄠˇ)了(˙ㄌㄜ)";
+  var COUNT = "{n} 課(ㄎㄜˋ) ➜";
+  var html = "";
+  Object.keys(G1_PAGES).forEach(function (key) {
+    var s = G1_PAGES[key], ready = s.pages.length > 0, st = 'style="--c:' + s.color + ";--bg:" + s.bg + '"';
+    var inner = '<div class="g1-ico">' + s.icon + '</div><div class="g1-tilebody"><h2>' + G1.zy(s.name) + "</h2><p>" +
+      G1.zy(ready ? COUNT.replace("{n}", s.pages.length) : SOON) + "</p></div>";
+    html += '<section class="g1-card" id="sub-' + key + '">';
+    html += ready ? '<a class="g1-tile" ' + st + ' href="' + s.href + '">' + inner + "</a>"
+                  : '<div class="g1-tile g1-soon" ' + st + ' aria-disabled="true">' + inner + "</div>";
+    if (ready) {
+      html += '<ul class="g1-sub">';
+      s.pages.forEach(function (p) {
+        var info = G1.pageInfo(p.id);
+        html += '<li><a href="' + p.href + '"><span>' + p.icon + "</span><span>" + G1.zy(p.lesson + "　" + p.title) + "</span>" +
+          '<span class="g1-go">' + (info.stars ? "⭐ " + info.stars + " " : "") + "➜</span></a></li>";
+      });
+      html += "</ul>";
+    }
+    html += "</section>";
+  });
+  document.getElementById("subjects").innerHTML = html;
+})();
+</script>
+</body>
+</html>
