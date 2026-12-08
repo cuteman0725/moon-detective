@@ -277,11 +277,11 @@
     },
     /* 七巧板：正方形版本（7 塊：5 個三角形、1 正方形、1 平行四邊形） */
     tangram: function () {
-      var svg = '<svg viewBox="0 0 200 200" width="220" height="220" style="max-width:min(220px,70vw)"><polygon points="10,10 100,10 10,100" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/><polygon points="10,100 100,10 100,100" fill="#ffa500" stroke="#2b2d42" stroke-width="2"/><polygon points="100,10 190,10 145,55" fill="#ffd700" stroke="#2b2d42" stroke-width="2"/><polygon points="145,55 190,10 190,100 145,145" fill="#2a9d8f" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,55 145,145" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,145 100,190" fill="#9b5de5" stroke="#2b2d42" stroke-width="2"/><polygon points="10,100 100,100 100,190 10,190" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var svg = '<svg viewBox="0 0 220 220" width="220" height="220" style="max-width:min(220px,70vw)"><polygon points="10,10 190,10 100,100" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/><polygon points="10,10 10,190 100,100" fill="#ffa500" stroke="#2b2d42" stroke-width="2"/><polygon points="190,10 190,100 145,55" fill="#ffd700" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,55 190,100 145,145" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,145 100,190 55,145" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/><polygon points="10,190 100,190 55,145" fill="#9b5de5" stroke="#2b2d42" stroke-width="2"/><polygon points="190,100 190,190 100,190 145,145" fill="#2a9d8f" stroke="#2b2d42" stroke-width="2"/></svg>';
       var questions = [
         ['三角形', 5, '七巧板有 <b>5 個</b>三角形（2 個大、1 個中、2 個小），都是等腰直角三角形。'],
-        ['正方形', 1, '七巧板有 <b>1 個</b>正方形（左下角那塊）。'],
-        ['平行四邊形', 1, '七巧板有 <b>1 個</b>平行四邊形（右邊斜的那塊）。']
+        ['正方形', 1, '七巧板有 <b>1 個</b>正方形（藍色那塊）。'],
+        ['平行四邊形', 1, '七巧板有 <b>1 個</b>平行四邊形（青綠色那塊）。']
       ];
       var q = questions[ri(0, questions.length - 1)];
       var opts, aIdx;
@@ -311,7 +311,7 @@
         if (right > overlap && left > overlap && right < total && left < total) break;
       }
       var scale = 0.6, leftPx = left * scale, overlapPx = overlap * scale, rightPx = right * scale, totalPx = total * scale;
-      var svg = '<svg viewBox="0 0 ' + (totalPx + 20) + ' 65" width="' + Math.min(360, totalPx + 20) + '" height="65" style="max-width:min(' + Math.floor(totalPx + 20) + 'px,90vw);height:auto"><rect x="10" y="12" width="' + leftPx + '" height="14" fill="#d4a574" stroke="#8b5a3c" stroke-width="2"/><rect x="' + (10 + leftPx - overlapPx) + '" y="30" width="' + rightPx + '" height="14" fill="#b8956a" stroke="#8b5a3c" stroke-width="2"/><text x="' + (10 + leftPx / 2) + '" y="10" text-anchor="middle" font-size="12" fill="#2b2d42">左 ' + left + 'cm</text><text x="' + (10 + leftPx - overlapPx + rightPx / 2) + '" y="60" text-anchor="middle" font-size="12" fill="#2b2d42">右 ？cm</text><line x1="' + (10 + leftPx - overlapPx) + '" y1="48" x2="' + (10 + leftPx) + '" y2="48" stroke="#e5484d" stroke-width="2.5"/><text x="' + (10 + leftPx - overlapPx / 2) + '" y="57" text-anchor="middle" font-size="11" fill="#e5484d" font-weight="800">重疊 ' + overlap + 'cm</text></svg>';
+      var svg = '<svg viewBox="0 0 ' + (totalPx + 20) + ' 70" width="' + Math.min(360, totalPx + 20) + '" height="70" style="max-width:min(' + Math.floor(totalPx + 20) + 'px,90vw);height:auto"><rect x="10" y="12" width="' + leftPx + '" height="14" fill="#d4a574" stroke="#8b5a3c" stroke-width="2"/><rect x="' + (10 + leftPx - overlapPx) + '" y="35" width="' + rightPx + '" height="14" fill="#b8956a" stroke="#8b5a3c" stroke-width="2"/><text x="' + (10 + leftPx / 2) + '" y="10" text-anchor="middle" font-size="12" fill="#2b2d42">左 ' + left + 'cm</text><text x="' + (10 + leftPx - overlapPx + rightPx / 2) + '" y="65" text-anchor="middle" font-size="12" fill="#2b2d42">右 ？cm</text><line x1="' + (10 + leftPx - overlapPx) + '" y1="28" x2="' + (10 + leftPx) + '" y2="28" stroke="#e5484d" stroke-width="2.5"/><text x="' + (10 + leftPx - overlapPx / 2) + '" y="32" text-anchor="middle" font-size="10" fill="#e5484d" font-weight="800">重疊 ' + overlap + 'cm</text></svg>';
       return { q: '兩根竹竿接在一起，接好後全長是 <b>' + total + ' 公分</b>，重疊的部分是 <b>' + overlap + ' 公分</b>。如果左邊那根竹竿是 <b>' + left + ' 公分</b>，右邊那根竹竿是幾公分？', img: svg,
         fields: [{ unit: '公分' }], ans: [right],
         ex: '接好的全長 ＝ 左邊 ＋ 右邊 － 重疊。所以右邊 ＝ 全長 － 左邊 ＋ 重疊 ＝ ' + total + ' － ' + left + ' ＋ ' + overlap + ' ＝ <b>' + right + ' 公分</b>。',
