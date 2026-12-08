@@ -373,6 +373,8 @@ G1M.drill("wordBox", function () {
 })();
 
 /* ---------------- 遊戲：算式配對（減法，答案相同） ---------------- */
+/* 配對卡只顯示算式本身，不印出答案（不改 G1M.eqText，回饋仍可用完整算式） */
+function eqFace(q) { return q.a + " " + G1M.SYM[q.op] + " " + q.b; }
 function pickEqMatchCards(n) {
   var by = {}, c, pool = G1M.poolSub({}), out = [], sums = [], pair;
   pool.forEach(function (q) {
@@ -400,7 +402,7 @@ function pickEqMatchCards(n) {
     prog = []; for (var k = 0; k < pack.n; k++) prog.push({ ok: null });
     box.innerHTML = '<div class="em-prog"></div><div class="g1-qrow"><div class="g1-qt">' + zy(EM_Q) + "</div>" + G1.sayBtn(EM_Q, "念題目") + "</div>" +
       '<div class="em-cards">' + cards.map(function (c, k) {
-        return '<button type="button" class="g1m-card em-card" data-k="' + k + '"><span class="g1m-fbeq">' + G1M.eqText(c.q) + "</span></button>";
+        return '<button type="button" class="g1m-card em-card" data-k="' + k + '"><span class="g1m-fbeq">' + eqFace(c.q) + "</span></button>";
       }).join("") + '</div><div class="g1-fb" aria-live="polite"></div>' +
       '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next g1-hidden">' + zy(G1.T.seeResult) + "</button></div>";
     G1.each(box.querySelectorAll(".em-card"), function (b) { b.addEventListener("click", function () { tap(+b.getAttribute("data-k")); }); });
