@@ -140,7 +140,13 @@
 .zy-pcard.try{animation:g1shake .4s}
 .zy-pcard.dim{opacity:.4}
 .zy-pcard:disabled{cursor:default;color:var(--g1-ink)}
-.zy-pcard.zy-half{font-size:.88em;line-height:1.55;padding:10px 6px;min-height:88px;text-align:center;white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+.zy-pcard.zy-half{font-size:.9em;line-height:1.55;padding:10px 10px;min-height:72px;text-align:center;white-space:normal;overflow-wrap:anywhere;width:100%}
+.zy-pair.zy-halfpair{grid-template-columns:1fr;gap:14px}
+.zy-halfpair .zy-paircol{gap:8px}
+.zy-halflab{font-size:.86em;font-weight:800;line-height:1.5;text-align:center;margin:0 0 2px;color:#666}
+@media (min-width:520px){
+  .zy-pair.zy-halfpair{grid-template-columns:1fr 1fr;gap:10px}
+}
 .zy-blankline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:1.15em;font-weight:900;line-height:1.8;margin:6px 0;min-height:2.8em}
 </style>
 </head>

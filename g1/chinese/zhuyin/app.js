@@ -997,10 +997,10 @@ var actHalf = (function () {
   function draw() {
     box.innerHTML = '<div class="ten-prog">' + G1.progHTML(prog, made) + "</div>" +
       '<div class="g1-qrow"><div class="g1-qt">' + G1.zy(TXT_SENT.halfQ) + "</div>" + G1.sayBtn(TXT_SENT.halfQ) + "</div>" +
-      '<div class="zy-pair"><div class="zy-paircol" data-side="L">' + board.left.map(function (x, k) {
+      '<div class="zy-pair zy-halfpair"><div class="zy-paircol" data-side="L"><div class="zy-halflab">' + G1.zy("前(ㄑㄧㄢˊ)半(ㄅㄢˋ)句(ㄐㄩˋ)") + "</div>" + board.left.map(function (x, k) {
         return '<button type="button" class="zy-pcard zy-half" data-side="L" data-k="' + k + '"' + (x.done ? " disabled" : "") + ">" +
           (x.done ? (x.s.pic + " " + G1.zy(x.s.a + x.s.b)) : G1.zy(x.a)) + "</button>";
-      }).join("") + '</div><div class="zy-paircol" data-side="R">' + board.right.map(function (t, k) {
+      }).join("") + '</div><div class="zy-paircol" data-side="R"><div class="zy-halflab">' + G1.zy("後(ㄏㄡˋ)半(ㄅㄢˋ)句(ㄐㄩˋ)") + "</div>" + board.right.map(function (t, k) {
         return '<button type="button" class="zy-pcard zy-half" data-side="R" data-k="' + k + '"' + (board.rightDone && board.rightDone[k] ? " disabled" : "") + ">" + G1.zy(t) + "</button>";
       }).join("") + '</div></div><div class="g1-fb" aria-live="polite"></div>' +
       '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next g1-hidden">' + G1.zy(G1.T.seeResult) + "</button></div>";
