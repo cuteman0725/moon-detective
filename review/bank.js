@@ -230,6 +230,157 @@
           ex: names[per] + '有 ' + it[1][0] + ' ' + data[0][per] + ' ' + it[2][0] + '、' + it[1][1] + ' ' + data[1][per] + ' ' + it[2][1] + '、' + it[1][2] + ' ' + data[2][per] + ' ' + it[2][2] + '，一共 ' + data[0][per] + ' ＋ ' + data[1][per] + ' ＋ ' + data[2][per] + ' ＝ <b>' + tot + '</b> ' + it[2][0] + '。' };
       }
     },
+    /* 等腰三角形：給一個底角，問另一個底角（不用 180°） */
+    isoAngle3: function () {
+      var base = ri(20, 70);
+      return { q: '等腰三角形的兩個<b>底角</b>一樣大。如果<b>其中一個底角</b>是 <b>' + base + '°</b>，請問<b>另一個底角</b>是幾度？',
+        fields: [{ unit: '度' }], ans: [base],
+        ex: '等腰三角形的兩個底角一樣大。一個底角是 ' + base + '°，另一個底角也是 <b>' + base + '°</b>。' };
+    },
+    /* 圓上三點連三角形：用畫好的圖選（真三角形 vs 不是或沒用圓上的點） */
+    circleTriangle: function () {
+      var cx = 90, cy = 90, r = 60;
+      var angles = [[0, 100, 200], [30, 150, 270]][ri(0, 1)];
+      var pts = angles.map(function (a) {
+        var rad = (a - 90) * Math.PI / 180;
+        return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+      });
+      var correct = '<svg viewBox="0 0 180 180" width="150" height="150" style="max-width:min(150px,28vw)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#4d96ff" stroke-width="2"/>';
+      pts.forEach(function (p) { correct += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#ff6b9a"/>'; });
+      correct += '<polygon points="' + pts[0][0] + ',' + pts[0][1] + ' ' + pts[1][0] + ',' + pts[1][1] + ' ' + pts[2][0] + ',' + pts[2][1] + '" fill="none" stroke="#2b2d42" stroke-width="2.5"/></svg>';
+      var wrong1 = '<svg viewBox="0 0 180 180" width="150" height="150" style="max-width:min(150px,28vw)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#4d96ff" stroke-width="2"/><circle cx="30" cy="90" r="4" fill="#ff6b9a"/><circle cx="' + cx + '" cy="30" r="4" fill="#ff6b9a"/><circle cx="150" cy="90" r="4" fill="#ff6b9a"/><line x1="30" y1="90" x2="' + cx + '" y2="30" stroke="#2b2d42" stroke-width="2.5"/><line x1="' + cx + '" y1="30" x2="150" y2="90" stroke="#2b2d42" stroke-width="2.5"/></svg>';
+      var wrong2 = '<svg viewBox="0 0 180 180" width="150" height="150" style="max-width:min(150px,28vw)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#4d96ff" stroke-width="2"/><circle cx="' + (cx - 30) + '" cy="' + (cy - 20) + '" r="4" fill="#ff6b9a"/><circle cx="' + (cx + 30) + '" cy="' + (cy - 20) + '" r="4" fill="#ff6b9a"/><circle cx="' + cx + '" cy="' + (cy + 40) + '" r="4" fill="#ff6b9a"/><polygon points="' + (cx - 30) + ',' + (cy - 20) + ' ' + (cx + 30) + ',' + (cy - 20) + ' ' + cx + ',' + (cy + 40) + '" fill="none" stroke="#2b2d42" stroke-width="2.5"/></svg>';
+      return { kind: 'pick', q: '圓周上的<b>任意三個點</b>都可以連成三角形。下面哪一張圖是用圓周上的三個點連成的三角形？',
+        opts: [correct, wrong1, wrong2], a: 0,
+        ex: '三個點都要在圓周上，而且要連成三角形（有三條邊、三個角）。<b>第一張圖</b>符合。第二張沒有三條邊，第三張的點不在圓周上。' };
+    },
+    /* 畫等腰或正三角形：選擇題（問要量幾度、畫幾公分） */
+    drawIsoEqui: function () {
+      var t = ri(0, 1), len = ri(3, 7);
+      if (t === 0) {
+        return { kind: 'pick', q: '要畫一個腰長 <b>' + len + ' 公分</b>的等腰三角形。先畫出一條 ' + len + ' 公分的邊當作腰，接下來要怎麼做？',
+          opts: ['用量角器量出一個角，沿著角的另一邊再畫 ' + len + ' 公分，把兩個端點連起來', 
+                 '再畫一條 ' + len + ' 公分的邊，角度隨便量都可以', 
+                 '直接用尺量 60°，再畫 ' + len + ' 公分'], 
+          a: 0,
+          ex: '等腰三角形的兩條腰一樣長。先畫一條腰（' + len + ' 公分），用量角器量一個角，沿著角的另一邊再畫 ' + len + ' 公分（另一條腰），最後把兩個端點連起來就是底邊。角度可以自己決定（不要太小或太大）。'
+        };
+      } else {
+        return { kind: 'pick', q: '要畫一個邊長 <b>' + len + ' 公分</b>的正三角形。先畫出一條 ' + len + ' 公分的邊，接下來要怎麼做？',
+          opts: ['用量角器在一端量出 60° 的角，沿著角的另一邊畫 ' + len + ' 公分，把兩個端點連起來', 
+                 '用量角器在一端量出 90° 的角，沿著角的另一邊畫 ' + len + ' 公分', 
+                 '再畫兩條 ' + len + ' 公分的邊，角度隨便都可以'], 
+          a: 0,
+          ex: '正三角形三條邊一樣長，三個角都是 60°。① 畫一條 ' + len + ' 公分的邊 ② 用量角器量出 <b>60°</b> 的角 ③ 沿著角的另一邊畫 ' + len + ' 公分 ④ 把兩個端點連起來。'
+        };
+      }
+    },
+    /* 七巧板：正方形版本（7 塊：5 個三角形、1 正方形、1 平行四邊形） */
+    tangram: function () {
+      var svg = '<svg viewBox="0 0 200 200" width="220" height="220" style="max-width:min(220px,70vw)"><polygon points="10,10 100,100 10,100" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/><polygon points="10,10 100,10 100,100" fill="#ffa500" stroke="#2b2d42" stroke-width="2"/><polygon points="100,10 190,10 100,100" fill="#ffd700" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,55 190,100" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/><path d="M100,100 L145,55 L145,145 L100,145 Z" fill="#2a9d8f" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 55,145 100,145" fill="#9b5de5" stroke="#2b2d42" stroke-width="2"/><polygon points="10,100 55,145 10,190 100,145" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var questions = [
+        ['三角形', 5, '七巧板有 <b>5 個</b>三角形（2 個大、1 個中、2 個小），都是等腰直角三角形。'],
+        ['正方形', 1, '七巧板有 <b>1 個</b>正方形（中間那塊）。'],
+        ['平行四邊形', 1, '七巧板有 <b>1 個</b>平行四邊形（斜的那塊）。'],
+        ['總共幾塊', 7, '七巧板有 7 塊：5 個三角形、1 個正方形、1 個平行四邊形。']
+      ];
+      var q = questions[ri(0, questions.length - 1)];
+      var opts = [(q[1] - 1) + ' 個', q[1] + ' 個', (q[1] + 1) + ' 個'];
+      if (q[1] === 1) opts = ['0 個', '1 個', '2 個'];
+      return { kind: 'pick', img: svg, q: '下面是一副七巧板（正方形拼成）。七巧板裡有幾個<b>' + q[0] + '</b>？',
+        opts: opts, a: q[1] === 1 ? 1 : 1,
+        ex: q[2]
+      };
+    },
+    /* 竹竿重疊：已知接好的全長和重疊長度，求其中一根 */
+    bambooOverlap: function () {
+      var total, overlap, left, right;
+      for (var t = 0; t < 50; t++) {
+        total = ri(400, 600);
+        overlap = ri(50, Math.min(90, Math.floor(total / 4)));
+        left = ri(Math.max(overlap + 20, 180), Math.min(240, total - overlap - 20));
+        right = total - left + overlap;
+        if (right > overlap && left > overlap && right < total && left < total) break;
+      }
+      var scale = 0.6, leftPx = left * scale, overlapPx = overlap * scale, rightPx = right * scale, totalPx = total * scale;
+      var svg = '<svg viewBox="0 0 ' + (totalPx + 20) + ' 60" width="' + Math.min(360, totalPx + 20) + '" height="60" style="max-width:min(' + Math.floor(totalPx + 20) + 'px,90vw);height:auto"><rect x="10" y="15" width="' + leftPx + '" height="12" fill="#d4a574" stroke="#8b5a3c" stroke-width="2"/><rect x="' + (10 + leftPx - overlapPx) + '" y="33" width="' + rightPx + '" height="12" fill="#b8956a" stroke="#8b5a3c" stroke-width="2"/><text x="' + (10 + leftPx / 2) + '" y="13" text-anchor="middle" font-size="12" fill="#2b2d42">左 ' + left + 'cm</text><text x="' + (10 + leftPx - overlapPx + rightPx / 2) + '" y="55" text-anchor="middle" font-size="12" fill="#2b2d42">右 ？cm</text><line x1="' + (10 + leftPx - overlapPx) + '" y1="23" x2="' + (10 + leftPx) + '" y2="23" stroke="#e5484d" stroke-width="2"/><text x="' + (10 + leftPx - overlapPx / 2) + '" y="22" text-anchor="middle" font-size="11" fill="#e5484d">重疊 ' + overlap + 'cm</text></svg>';
+      return { q: '兩根竹竿接在一起，接好後全長是 <b>' + total + ' 公分</b>，重疊的部分是 <b>' + overlap + ' 公分</b>。如果左邊那根竹竿是 <b>' + left + ' 公分</b>，右邊那根竹竿是幾公分？', img: svg,
+        fields: [{ unit: '公分' }], ans: [right],
+        ex: '接好的全長 ＝ 左邊 ＋ 右邊 － 重疊。所以右邊 ＝ 全長 － 左邊 ＋ 重疊 ＝ ' + total + ' － ' + left + ' ＋ ' + overlap + ' ＝ <b>' + right + ' 公分</b>。',
+        dg: function (v) {
+          if (v[0] === total - left) return '不要忘了加上重疊的部分。重疊的那一段在兩根竹竿都算了。';
+          if (v[0] === total - left - overlap) return '重疊的部分要「加」，不是減。';
+          return '';
+        }
+      };
+    },
+    /* 分數畫斜線：選擇題（給分數，選正確的圖） */
+    fractionShade: function () {
+      var n = ri(1, 5), d = ri(n + 1, 6), boxes = d;
+      if (ri(0, 1) === 1) { var w = ri(1, 2); n = w * d + ri(1, d - 1); boxes = Math.ceil(n / d) * d; }
+      var ans = [], opts = [];
+      for (var i = 0; i < boxes; i++) ans.push(i < n ? 1 : 0);
+      opts.push(ans.slice());
+      var wrong1 = ans.slice(); var idx1 = ri(0, boxes - 1); wrong1[idx1] = wrong1[idx1] ? 0 : 1; opts.push(wrong1);
+      var wrong2 = []; for (var i = 0; i < boxes; i++) wrong2.push(i < n - 1 ? 1 : 0); opts.push(wrong2);
+      var sz = Math.min(50, Math.floor(320 / d));
+      var optHTML = opts.map(function (o, idx) {
+        var rows = Math.ceil(o.length / d), svg = '';
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < d; c++) {
+            var i = r * d + c;
+            if (i < o.length) {
+              svg += '<rect x="' + (c * sz) + '" y="' + (r * sz) + '" width="' + (sz - 1) + '" height="' + (sz - 1) + '" fill="#fff" stroke="#666"/>';
+              if (o[i] === 1) svg += '<line x1="' + (c * sz) + '" y1="' + (r * sz) + '" x2="' + ((c + 1) * sz - 1) + '" y2="' + ((r + 1) * sz - 1) + '" stroke="#ffa500" stroke-width="2"/><line x1="' + ((c + 1) * sz - 1) + '" y1="' + (r * sz) + '" x2="' + (c * sz) + '" y2="' + ((r + 1) * sz - 1) + '" stroke="#ffa500" stroke-width="2"/>';
+            }
+          }
+        }
+        return '<svg width="' + (d * sz) + '" height="' + (rows * sz) + '" viewBox="0 0 ' + (d * sz) + ' ' + (rows * sz) + '" style="max-width:min(' + (d * sz) + 'px,90vw);height:auto;display:inline-block;margin:5px">' + svg + '</svg>';
+      });
+      return { kind: 'pick', q: '下面哪一張圖畫出了 <b>' + (n > d ? Math.floor(n / d) + '又' : '') + (n % d) + '/' + d + '</b>？（畫斜線的格子）',
+        opts: optHTML, a: 0,
+        ex: (n > d ? Math.floor(n / d) + ' 盒全部畫滿，再加上 ' + (n % d) + '/' + d + ' 盒。' : '') + '總共要畫 <b>' + n + '</b> 格斜線。'
+      };
+    },
+    /* 文字寫的分數比大小 */
+    fractionTextCompare: function () {
+      var d = ri(5, 12), n1, n2, rel = ri(0, 2);
+      if (rel === 2) { n1 = n2 = ri(1, d * 2); }
+      else { n1 = ri(1, d * 2); n2 = ri(1, d * 2); while (n1 === n2) n2 = ri(1, d * 2); if (rel === 0 && n1 < n2) { var tmp = n1; n1 = n2; n2 = tmp; } else if (rel === 1 && n1 > n2) { var tmp = n1; n1 = n2; n2 = tmp; } }
+      var txt = readNum(d) + '分之' + readNum(n1);
+      var num = n2 + '/' + d;
+      var ans = n1 > n2 ? '＞' : n1 < n2 ? '＜' : '＝';
+      var aIdx = ans === '＞' ? 0 : ans === '＜' ? 1 : 2;
+      return { kind: 'pick', q: '比大小：「<b>' + txt + '</b>」 □ <b>' + num + '</b>',
+        opts: ['＞', '＜', '＝'], a: aIdx,
+        ex: txt + ' 寫成數字是 <b>' + n1 + '/' + d + '</b>。分母一樣，分子 ' + n1 + ' ' + ans + ' ' + n2 + '，所以答案是 <b>' + ans + '</b>。'
+      };
+    },
+    /* 兩個倍數比大小 */
+    multipleCompare: function () {
+      var small = ri(150, 250), big = ri(400, 600), n1 = ri(5, 9), n2 = ri(2, 4);
+      var total1 = n1 * small, total2 = n2 * big;
+      var ans = total1 > total2 ? '小瓶' : total1 < total2 ? '大瓶' : '一樣多';
+      return { kind: 'pick', q: '小瓶果汁一瓶 <b>' + small + ' 毫升</b>，大瓶果汁一瓶 <b>' + big + ' 毫升</b>。<b>' + n1 + ' 瓶</b>小瓶和 <b>' + n2 + ' 瓶</b>大瓶，哪一個比較多？',
+        opts: ['小瓶', '大瓶', '一樣多'], a: ans === '小瓶' ? 0 : ans === '大瓶' ? 1 : 2,
+        ex: '小瓶：' + n1 + ' × ' + small + ' ＝ ' + total1 + ' 毫升；大瓶：' + n2 + ' × ' + big + ' ＝ ' + total2 + ' 毫升。<b>' + ans + '</b>。'
+      };
+    },
+    /* 橫軸代表什麼：選擇題 */
+    chartAxisX: function () {
+      var types = [['最喜歡的水果', '人數', '水果種類', ['蘋果', '香蕉', '芒果'], [8, 12, 5]], ['上學方式', '人數', '交通方式', ['走路', '騎車', '坐車'], [15, 6, 9]], ['喜歡的運動', '人數', '運動項目', ['籃球', '跑步', '游泳'], [10, 7, 13]]];
+      var t = types[ri(0, types.length - 1)];
+      var svg = '<svg viewBox="0 0 280 180" width="280" height="180" style="max-width:min(280px,90vw)"><line x1="40" y1="140" x2="260" y2="140" stroke="#666" stroke-width="2"/><line x1="40" y1="30" x2="40" y2="140" stroke="#666" stroke-width="2"/>';
+      for (var i = 0; i < 3; i++) {
+        var x = 70 + i * 70, h = t[4][i] * 6;
+        svg += '<rect x="' + (x - 20) + '" y="' + (140 - h) + '" width="40" height="' + h + '" fill="#4d96ff" stroke="#2b2d42"/><text x="' + x + '" y="155" text-anchor="middle" font-size="13" fill="#2b2d42">' + t[3][i] + '</text>';
+      }
+      svg += '<text x="150" y="172" text-anchor="middle" font-size="14" font-weight="800" fill="#2b2d42">' + t[2] + '</text><text x="15" y="85" text-anchor="middle" font-size="14" font-weight="800" fill="#2b2d42" transform="rotate(-90 15 85)">' + t[1] + '</text></svg>';
+      return { kind: 'pick', img: svg, q: '下面是「' + t[0] + '」統計圖。<b>橫軸</b>代表什麼？',
+        opts: [t[2], t[1], '圖的名稱'], a: 0,
+        ex: '橫軸（左右方向）代表<b>' + t[2] + '</b>，縱軸（上下方向）代表' + t[1] + '。圖的名稱寫在圖的下方或上方。'
+      };
+    },
     /* 國語：部首和筆畫。每次從這一課的生字抽一個字，問「部首是哪一個」或「總共幾畫」（資料是生字表的 bs、tot）。
        部首的錯選項寫在 CN_B（這個字裡看得到、容易弄錯的部件）；CN_B 沒有列的字只問筆畫。筆畫的錯選項是差 1、2 畫。 */
     bushou: function (card) {
@@ -3248,8 +3399,17 @@
   // 第 10 課：部首配對拖曳卡
   cards.push({ id: 'cnd10:bushou', s: 'cn', u: 'cn10', type: 'drag', gen: 'radicalMatch10', label: '部首配對' });
   // 數學新題型
+  cards.push({ id: 'ma6:isoAngle3', s: 'ma', u: 'ma6', type: 'num', gen: 'isoAngle3', label: '等腰三角形求底角' });
+  cards.push({ id: 'ma6:circleTriangle', s: 'ma', u: 'ma6', type: 'pick', gen: 'circleTriangle', label: '圓上連三角形' });
+  cards.push({ id: 'ma6:drawIsoEqui', s: 'ma', u: 'ma6', type: 'pick', gen: 'drawIsoEqui', label: '畫等腰或正三角形' });
+  cards.push({ id: 'ma6:tangram', s: 'ma', u: 'ma6', type: 'pick', gen: 'tangram', label: '七巧板' });
+  cards.push({ id: 'ma6:bambooOverlap', s: 'ma', u: 'ma6', type: 'num', gen: 'bambooOverlap', label: '竹竿重疊' });
   cards.push({ id: 'ma6:congMatch', s: 'ma', u: 'ma6', type: 'drag', gen: 'congMatch', label: '全等圖形配對' });
+  cards.push({ id: 'ma9:fractionShade', s: 'ma', u: 'ma9', type: 'pick', gen: 'fractionShade', label: '分數畫斜線' });
+  cards.push({ id: 'ma9:fractionTextCompare', s: 'ma', u: 'ma9', type: 'pick', gen: 'fractionTextCompare', label: '文字分數比大小' });
+  cards.push({ id: 'ma9:multipleCompare', s: 'ma', u: 'ma9', type: 'pick', gen: 'multipleCompare', label: '倍數比大小' });
   cards.push({ id: 'ma9:fracMatch', s: 'ma', u: 'ma9', type: 'drag', gen: 'fracMatch', label: '分數配對' });
+  cards.push({ id: 'ma10:chartAxisX', s: 'ma', u: 'ma10', type: 'pick', gen: 'chartAxisX', label: '橫軸代表什麼' });
   cards.push({ id: 'ma10:threeLineRead', s: 'ma', u: 'ma10', type: 'num', gen: 'threeLineRead', label: '三條折線圖' });
   cards.push({ id: 'ma10:stackedBarRead', s: 'ma', u: 'ma10', type: 'num', gen: 'stackedBarRead', label: '疊起來的長條圖' });
 
