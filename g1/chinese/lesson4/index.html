@@ -132,6 +132,15 @@
     <h2 data-zy>👂 聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)，選(ㄒㄩㄢˇ)一(ㄧˋ)選(ㄒㄩㄢˇ)</h2>
     <div id="listenBox"></div>
   </div>
+  <div class="g1-card">
+    <h2 data-zy>👀 看(ㄎㄢˋ)國(ㄍㄨㄛˊ)字(ㄗˋ)選(ㄒㄩㄢˇ)注(ㄓㄨˋ)音(ㄧㄣ)</h2>
+    <div id="zyPickBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✏️ 幾(ㄐㄧˇ)畫(ㄏㄨㄚˋ)？</h2>
+    <div id="strokesBox"></div>
+  </div>
+
 </section>
 
 <!-- ========== 分頁三：語詞 ========== -->
@@ -145,6 +154,11 @@
     <h2 data-zy>🖼️ 看(ㄎㄢˋ)圖(ㄊㄨˊ)選(ㄒㄩㄢˇ)語(ㄩˇ)詞(ㄘˊ)</h2>
     <div id="picBox"></div>
   </div>
+  <div class="g1-card">
+    <h2 data-zy>🧩 選(ㄒㄩㄢˇ)詞(ㄘˊ)填(ㄊㄧㄢˊ)空(ㄎㄨㄥˋ)</h2>
+    <div id="fillBox"></div>
+  </div>
+
   <div class="g1-card">
     <h2 data-zy>🔍 比(ㄅㄧˇ)一(ㄧˋ)比(ㄅㄧˇ)：「找(ㄓㄠˇ)」和(ㄏㄢˋ)「我(ㄨㄛˇ)」</h2>
     <div class="l4-cmp" id="cmpBox"></div>
@@ -203,7 +217,21 @@
     </div>
     <div class="g1-tip g1-sayrow">
       <div id="puncEg" data-zy>我(ㄨㄛˇ)喜(ㄒㄧˇ)歡(ㄏㄨㄢ)青(ㄑㄧㄥ)蛙(ㄨㄚ)，哥(ㄍㄜ)哥(˙ㄍㄜ)也(ㄧㄝˇ)喜(ㄒㄧˇ)歡(ㄏㄨㄢ)青(ㄑㄧㄥ)蛙(ㄨㄚ)。</div>
-      <button type="button" class="g1-say" data-say-el="puncEg" aria-label="念出來">🔊</button>
+      <div class="l4-punc">
+      <b aria-hidden="true">？</b>
+      <div data-zy>問(ㄨㄣˋ)號(ㄏㄠˋ)：在(ㄗㄞˋ)問(ㄨㄣˋ)別(ㄅㄧㄝˊ)人(ㄖㄣˊ)的(˙ㄉㄜ)時(ㄕˊ)候(ㄏㄡˋ)用(ㄩㄥˋ)。</div>
+      <button type="button" class="g1-say" data-say="問號：在問別人的時候用。" aria-label="念出來">🔊</button>
+    </div>
+    <div class="l4-punc">
+      <b class="l4-dot" aria-hidden="true">！</b>
+      <div data-zy>驚(ㄐㄧㄥ)嘆(ㄕㄥ)號(ㄏㄠˋ)：很(ㄏㄣˇ)開(ㄎㄞ)心(ㄒㄧㄣ)或(ㄏㄨㄛˋ)很(ㄏㄣˇ)驚(ㄐㄧㄥ)訝(ㄧㄚˋ)的(˙ㄉㄜ)時(ㄕˊ)候(ㄏㄡˋ)用(ㄩㄥˋ)。</div>
+      <button type="button" class="g1-say" data-say="驚嘆號：很開心或很驚訝的時候用。" aria-label="念出來">🔊</button>
+    </div>
+    <div class="g1-card" style="margin-top:10px;border:none;box-shadow:none;padding:0">
+      <h2 data-zy>🏷️ 句(ㄐㄩˋ)尾(ㄨㄟˇ)放(ㄈㄤˋ)哪(ㄋㄚˇ)個(˙ㄍㄜ)標(ㄅㄧㄠ)點(ㄉㄧㄢˇ)？</h2>
+      <div id="puncBox"></div>
+    </div>
+    <button type="button" class="g1-say" data-say-el="puncEg" aria-label="念出來">🔊</button>
     </div>
   </div>
 </section>
