@@ -44,6 +44,12 @@
 .u6-opts.u6-n2{grid-template-columns:repeat(2,1fr)}
 .u6-opts.u6-n3.u6-numopts{grid-template-columns:repeat(3,1fr)}
 .u6-numopts .g1-opt{font-size:1.9em;min-height:88px;line-height:1.2}
+/* 排排看 */
+.u6-sortrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0;min-height:76px}
+.u6-sortslot{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:68px;border:4px dashed var(--g1-line);border-radius:16px;font-size:1.6em;font-weight:900;background:#fff}
+.u6-sortslot.on{border-style:solid;border-color:var(--g1-ok-d);background:var(--g1-ok)}
+.u6-sortdeck{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0}
+.u6-sortcard{min-width:64px;min-height:68px;font-size:1.5em;font-weight:900;padding:0}
 /* 「19 比 23 大。」這句話、兩種東西各有幾個 */
 .u6-stmt{display:inline-block;padding:4px 18px;border-radius:18px;border:4px solid var(--g1-sun);background:#fffbea;font-size:1.25em;font-weight:900;line-height:1.9}
 .u6-two{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:1.4em;font-weight:900;line-height:1.5}
@@ -213,6 +219,11 @@ button.u6-q:disabled{cursor:default;color:inherit}
     <h2 data-zy>✏️ 連(ㄌㄧㄢˊ)連(ㄌㄧㄢˊ)看(ㄎㄢˋ)</h2>
     <div id="gameBox"></div>
     <p class="g1-adult">給大人：照 1、2、3…30 的順序點，會連出一個圖形（再玩一次會換成從 30 倒著數）。點錯不扣分，正確的那個點會亮起來。每連好 10 個點得 1 顆星。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>📊 排(ㄆㄞˊ)排(ㄆㄞˊ)看(ㄎㄢˋ)</h2>
+    <div id="sortBox"></div>
+    <p class="g1-adult">給大人：每題 3～5 張數字卡（0～30），依題目由大到小或由小到大依序點上去。共 6 題；答錯會唸出這一格該放的數。</p>
   </div>
 </section>
 

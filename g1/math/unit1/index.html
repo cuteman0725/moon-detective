@@ -75,6 +75,11 @@
 /* 三盤選一盤 */
 .u1-pickopts .g1-opt{padding:16px 8px 8px}
 .u1-pickopts .g1m-things{font-size:clamp(20px,3.4vw,30px)}
+/* 數字配對 */
+.u1-nmzh,.u1-nmnum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:560px;margin:8px auto}
+.u1-nmcard{min-width:0;min-height:72px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.u1-nmzy{font-size:1.35em;font-weight:900;line-height:1.3}
+.u1-nmnumbtn{font-size:1.6em;font-weight:900}
 </style>
 </head>
 <body class="g1 g1m">
@@ -160,6 +165,11 @@
     <h2 data-zy>🧩 找(ㄓㄠˇ)一(ㄧˊ)樣(ㄧㄤˋ)多(ㄉㄨㄛ)</h2>
     <div id="gameBox"></div>
     <p class="g1-adult">給大人：把數字和一樣多的圖配成一對（先點哪一邊都可以）。配錯不扣分，正確的那張會亮起來，圖上會標出 1、2、3…，可以陪孩子再數一次。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🔢 數(ㄕㄨˋ)字(ㄗˋ)配(ㄆㄟˋ)對(ㄉㄨㄟˋ)</h2>
+    <div id="numMatchBox"></div>
+    <p class="g1-adult">給大人：國字讀法（旁邊可按 🔊）和阿拉伯數字配成一對。一輪 5 對，範圍 0～10。</p>
   </div>
 </section>
 

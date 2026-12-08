@@ -440,8 +440,14 @@ var UI = {
   gameHintB: "倒(ㄉㄠˋ)著(˙ㄓㄜ)數(ㄕㄨˇ)，{a} 的(˙ㄉㄜ)下(ㄒㄧㄚˋ)一(ㄧˊ)個(˙ㄍㄜ)是(ㄕˋ) {b}。",
   gameFirstF: "從(ㄘㄨㄥˊ) 1 開(ㄎㄞ)始(ㄕˇ)。",
   gameFirstB: "從(ㄘㄨㄥˊ) 30 開(ㄎㄞ)始(ㄕˇ)。",
-  gameDone: "🎉 連(ㄌㄧㄢˊ)好(ㄏㄠˇ)了(˙ㄌㄜ)！連(ㄌㄧㄢˊ)出(ㄔㄨ)來(ㄌㄞˊ)的(˙ㄉㄜ)是(ㄕˋ)「{name}」{e}"
+  gameDone: "🎉 連(ㄌㄧㄢˊ)好(ㄏㄠˇ)了(˙ㄌㄜ)！連(ㄌㄧㄢˊ)出(ㄔㄨ)來(ㄌㄞˊ)的(˙ㄉㄜ)是(ㄕˋ)「{name}」{e}",
+  sortIntro: "看(ㄎㄢˋ)題(ㄊㄧˊ)目(ㄇㄨˋ)，把(ㄅㄚˇ)數(ㄕㄨˋ)字(ㄗˋ)卡(ㄎㄚˇ)照(ㄓㄠˋ)順(ㄕㄨㄣˋ)序(ㄒㄩˋ)一(ㄧˊ)張(ㄓㄤ)一(ㄧˊ)張(ㄓㄤ)點(ㄉㄧㄢˇ)上(ㄕㄤˋ)去(ㄑㄩˋ)！",
+  sortDesc: "由(ㄧㄡˊ)大(ㄉㄚˋ)到(ㄉㄠˋ)小(ㄒㄧㄠˇ)排(ㄆㄞˊ)排(ㄆㄞˊ)看(ㄎㄢˋ)。",
+  sortAsc: "由(ㄧㄡˊ)小(ㄒㄧㄠˇ)到(ㄉㄠˋ)大(ㄉㄚˋ)排(ㄆㄞˊ)排(ㄆㄞˊ)看(ㄎㄢˋ)。",
+  sortHint: "這(ㄓㄜˋ)一(ㄧˊ)格(ㄍㄜ)要(ㄧㄠˋ)放(ㄈㄤˋ) {n}。",
+  sortOk: "排(ㄆㄞˊ)好(ㄏㄠˇ)了(˙ㄌㄜ)！"
 };
+var SORT_ROUNDS = 6;
 
 /* 紀錄要列出來的活動 */
 var REC = {
@@ -456,6 +462,7 @@ var REC = {
     { id: "ord", name: "排(ㄆㄞˊ)在(ㄗㄞˋ)第(ㄉㄧˋ)幾(ㄐㄧˇ)個(˙ㄍㄜ)" },
     { id: "lr", name: "左(ㄗㄨㄛˇ)邊(ㄅㄧㄢ)、右(ㄧㄡˋ)邊(ㄅㄧㄢ)" },
     { id: "game", name: "連(ㄌㄧㄢˊ)連(ㄌㄧㄢˊ)看(ㄎㄢˋ)" },
+    { id: "sort", name: "排(ㄆㄞˊ)排(ㄆㄞˊ)看(ㄎㄢˋ)" },
     { id: "quiz", name: "小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)" }
   ]
 };
@@ -470,7 +477,7 @@ function marks() {
   tabs.setDone("p-more", page.isDone("more") && page.isDone("seq"));
   tabs.setDone("p-cmp", page.isDone("cmp") && page.isDone("enough"));
   tabs.setDone("p-ord", page.isDone("ord") && page.isDone("lr"));
-  tabs.setDone("p-game", page.isDone("game"));
+  tabs.setDone("p-game", page.isDone("game") && page.isDone("sort"));
   tabs.setDone("p-quiz", page.isDone("quiz"));
 }
 /* 學一學看完一個：第一次得 1 顆星 */
@@ -846,6 +853,67 @@ round("quizBox", quizItems, { id: "quiz", bonus: 2 });
     d.querySelector(".g1-again").addEventListener("click", intro);
     G1.say(G1.plain(text));
     G1M.reveal(d.querySelector(".g1-again"));
+    marks();
+  }
+  intro();
+})();
+
+/* ---------------- 遊戲：排排看（由大到小／由小到大） ---------------- */
+(function sortGame() {
+  var box = $("sortBox"), rounds, ri, right, cur;
+  function makeRound() {
+    var n = rand(3, 5), nums = pickN(0, MAX, n), desc = Math.random() < 0.5;
+    nums.sort(function (a, b) { return a - b; });
+    return { nums: nums, order: desc ? nums.slice().reverse() : nums.slice(), desc: desc, left: nums.slice() };
+  }
+  function intro() {
+    box.innerHTML = '<div class="g1-qt g1m-center">' + zy(UI.sortIntro) + '</div><div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org" id="sortStart">' + zy(G1.T.start) + "</button></div>";
+    $("sortStart").addEventListener("click", begin);
+  }
+  function begin() {
+    rounds = []; var k; for (k = 0; k < SORT_ROUNDS; k++) rounds.push({ r: makeRound(), ok: null });
+    ri = 0; right = 0;
+    draw();
+  }
+  function draw() {
+    cur = rounds[ri].r;
+    var text = cur.desc ? UI.sortDesc : UI.sortAsc;
+    box.innerHTML = G1.progHTML(rounds, ri) + '<div class="g1-qrow"><div class="g1-qt">' + zy(text) + "</div>" + G1.sayBtn(text, "念題目") + "</div>" +
+      '<div class="u6-sortrow">' + cur.order.map(function () { return '<span class="u6-sortslot"></span>'; }).join("") + "</div>" +
+      '<div class="u6-sortdeck">' + shuffle(cur.left).map(function (n) {
+        return '<button type="button" class="g1m-card u6-sortcard" data-n="' + n + '">' + n + "</button>";
+      }).join("") + '</div><div class="g1-fb" aria-live="polite"></div>' +
+      '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next g1-hidden">' + zy(ri < SORT_ROUNDS - 1 ? G1.T.next : G1.T.seeResult) + "</button></div>";
+    G1.each(box.querySelectorAll(".u6-sortcard"), function (b) { b.addEventListener("click", function () { pick(b); }); });
+    box.querySelector(".g1-next").addEventListener("click", function () { ri++; if (ri < SORT_ROUNDS) draw(); else finish(); });
+    G1.say(text);
+  }
+  function pick(b) {
+    if (b.disabled) return;
+    var fb = box.querySelector(".g1-fb"), n = +b.getAttribute("data-n"), slots = box.querySelectorAll(".u6-sortslot"), filled = cur.order.length - cur.left.length, want = cur.order[filled];
+    if (n === want) {
+      b.disabled = true; b.classList.add("ok");
+      slots[filled].textContent = n; slots[filled].classList.add("on");
+      cur.left.splice(cur.left.indexOf(n), 1);
+      G1.beep(true); G1M.fb(fb, ""); G1.say(G1M.numSay(n));
+      if (!cur.left.length) {
+        rounds[ri].ok = true; right++; page.addStars(1, b);
+        G1M.fb(fb, "good", "✅ " + zy(UI.sortOk), G1.plain(UI.sortOk));
+        box.querySelector(".g1-next").classList.remove("g1-hidden");
+        G1M.reveal(box.querySelector(".g1-next"));
+      }
+    } else {
+      G1.beep(false);
+      b.classList.remove("try"); void b.offsetWidth; b.classList.add("try");
+      var hint = fmt(UI.sortHint, { n: want });
+      G1M.fb(fb, "try", "💡 " + zy(hint), G1M.numSay(want) + "。");
+      G1.say(G1M.numSay(want) + "。");
+    }
+  }
+  function finish() {
+    page.addStars(1, box);
+    page.finish("sort", right, SORT_ROUNDS);
+    G1.finishPanel(box, right, SORT_ROUNDS, right + 1, begin);
     marks();
   }
   intro();
