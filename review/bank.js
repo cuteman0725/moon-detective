@@ -144,17 +144,17 @@
     /* 全等圖形連連看（拖曳配對） */
     congMatch: function () {
       var tri1 = '<svg width="50" height="45" viewBox="0 0 50 45"><polygon points="25,5 45,40 5,40" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/></svg>';
-      var tri2 = '<svg width="50" height="45" viewBox="0 0 50 45"><polygon points="25,5 45,40 5,40" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var tri2 = '<svg width="50" height="45" viewBox="0 0 50 45"><polygon points="25,40 5,5 45,5" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/></svg>';
       var rect1 = '<svg width="55" height="35" viewBox="0 0 55 35"><rect x="5" y="5" width="45" height="25" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/></svg>';
-      var rect2 = '<svg width="55" height="35" viewBox="0 0 55 35"><rect x="5" y="5" width="45" height="25" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var rect2 = '<svg width="35" height="55" viewBox="0 0 35 55"><rect x="5" y="5" width="25" height="45" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/></svg>';
       var arrow1 = '<svg width="60" height="40" viewBox="0 0 60 40"><polygon points="40,5 50,20 40,35 10,35 10,5" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/></svg>';
-      var arrow2 = '<svg width="60" height="40" viewBox="0 0 60 40"><polygon points="40,5 50,20 40,35 10,35 10,5" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var arrow2 = '<svg width="60" height="40" viewBox="0 0 60 40"><polygon points="20,5 10,20 20,35 50,35 50,5" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/></svg>';
       var shapes = [[tri1, tri2], [rect1, rect2], [arrow1, arrow2]];
       var sel = M8shuffle(shapes);
       return { kind: 'drag', mode: 'baskets', cols: 3, q: '把全等的圖形配對（全等是形狀、大小完全一樣）。',
         slots: sel.map(function (x, i) { return { id: 'shape' + i, label: x[0] }; }),
-        items: M8shuffle(sel.map(function (x, i) { return { id: i + 1, html: x[1], slot: 'shape' + i }; })), need: 3,
-        ex: '<b>全等</b>是形狀、大小完全一樣。同樣的圖形配成一對。' };
+        items: M8shuffle(sel.map(function (x, i) { return { id: i + 1, html: x[1], slot: 'shape' + i, svg: true }; })), need: 3,
+        ex: '<b>全等</b>是形狀、大小完全一樣。圖形可能旋轉或翻轉，只要形狀和大小一樣就是全等。' };
     },
     /* 分數一樣大配對（拖曳配對） */
     fracMatch: function () {
@@ -339,7 +339,7 @@
             var i = r * d + c;
             if (i < o.length) {
               svg += '<rect x="' + (c * sz) + '" y="' + (r * sz) + '" width="' + (sz - 1) + '" height="' + (sz - 1) + '" fill="#fff" stroke="#666"/>';
-              if (o[i] === 1) svg += '<line x1="' + (c * sz) + '" y1="' + (r * sz) + '" x2="' + ((c + 1) * sz - 1) + '" y2="' + ((r + 1) * sz - 1) + '" stroke="#ffa500" stroke-width="2"/><line x1="' + ((c + 1) * sz - 1) + '" y1="' + (r * sz) + '" x2="' + (c * sz) + '" y2="' + ((r + 1) * sz - 1) + '" stroke="#ffa500" stroke-width="2"/>';
+              if (o[i] === 1) svg += '<line x1="' + (c * sz) + '" y1="' + (r * sz) + '" x2="' + ((c + 1) * sz - 1) + '" y2="' + ((r + 1) * sz - 1) + '" stroke="#ffa500" stroke-width="2"/>';
             }
           }
         }
