@@ -41,7 +41,10 @@
 /phases/                  舊網址，自動轉到 /nature/moon-phases/
 /review/                  今天的複習（國語、數學、自然、社會、英語的間隔＋交錯複習；題庫在 bank.js、排程在 srs.js）
                           裡面還有「考卷魔王塔」：照單元卷、隨堂卷的題型自己出題的闖關（考卷本身不放上網站）
-                          最新更新 (2026-11-10)：新增氣/棄形近字、英語 half past、數學角度題型（量角器、分類、拖曳籃子）
+                          最新更新 (2024-12)：補充四年級自然與社會複習卡片 219 張
+                          • 自然科學 97 張（na2 水生動物 20、na3 物質變化 41、na4 聲光世界 36）
+                          • 社會科 122 張（so5 人口 13、so6 人口變遷 14、so7-so12 多元文化與節慶禮俗 95）
+                          • 詳細說明見 review/README.md 和 review/bank.md（含 Mermaid 圖表）
 /review-1031/ /mistakes/  考卷錯題複習
 /vault/                   錯題封印寶箱（唯讀顯示 studyReviewV1 與 mistakesV1 的精熟與小怪物狀態，視覺化成長紀錄）
 /docs/learning-design.md  學習設計說明（給爸媽和 Grok，改網站前先看）
