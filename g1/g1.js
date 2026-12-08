@@ -604,7 +604,9 @@ G1.fixGame = function (host, items, opt) {
       '<div class="g1-qrow"><div class="g1-qt">' + G1.zy(opt.q || "句(ㄐㄩˋ)子(˙ㄗ)裡(ㄌㄧˇ)有(ㄧㄡˇ)一(ㄧˊ)個(˙ㄍㄜ)錯(ㄘㄨㄛˋ)字(ㄗˋ)，點(ㄉㄧㄢˇ)出(ㄔㄨ)來(ㄌㄞˊ)！") + "</div>" +
       G1.sayBtn(plainParts(it.parts), "念句子") + "</div>" +
       '<div class="g1-fixsent">' + it.parts.map(function (p, k) {
-        return '<button type="button" class="g1-fixch" data-k="' + k + '" data-nozy>' + G1.esc(G1.stripZy(p)) + "</button>";
+        var plain = G1.stripZy(p), onlyPunc = !/[\u4e00-\u9fff]/.test(plain);
+        return '<button type="button" class="g1-fixch" data-k="' + k + '"' + (onlyPunc ? " data-nozy" : "") + ">" +
+          (onlyPunc ? G1.esc(plain) : G1.zy(p)) + "</button>";
       }).join("") + '</div><div class="g1-fb" aria-live="polite"></div>';
     G1.each(host.querySelectorAll(".g1-fixch"), function (b) {
       b.addEventListener("click", function () { onPick(+b.getAttribute("data-k"), b); });
@@ -621,9 +623,9 @@ G1.fixGame = function (host, items, opt) {
       G1.each(host.querySelectorAll(".g1-fixch"), function (b) { b.disabled = true; });
       host.insertAdjacentHTML("beforeend",
         '<div class="g1-qt" style="text-align:center;margin-top:8px">' + G1.zy("選(ㄒㄩㄢˇ)出(ㄔㄨ)正(ㄓㄥˋ)確(ㄑㄩㄝˋ)的(˙ㄉㄜ)字(ㄗˋ)：") + "</div>" +
-        '<div class="g1-opts g1-bare g1-cols2">' + G1.shuffle(it.opts.slice()).map(function (o) {
+        '<div class="g1-opts g1-cols2">' + G1.shuffle(it.opts.slice()).map(function (o) {
           var c = G1.stripZy(o);
-          return '<button type="button" class="g1-opt g1-fixopt" data-c="' + G1.esc(c) + '" data-nozy>' + G1.esc(c) + "</button>";
+          return '<button type="button" class="g1-opt g1-fixopt" data-c="' + G1.esc(c) + '">' + G1.zy(o) + "</button>";
         }).join("") + "</div>");
       G1.each(host.querySelectorAll(".g1-fixopt"), function (b) {
         b.addEventListener("click", function () { onFix(b); });
