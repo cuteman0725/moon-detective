@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>10 以內的減法 ➖｜康軒數學 一上 第 8 單元</title>
+<link rel="stylesheet" href="../../g1.css">
+<link rel="stylesheet" href="../math.css">
+<style>
+/* 這個單元自己的樣式。共用的樣式在 g1.css（一年級）和 math.css（數學）。 */
+
+/* 學一學「拿走」和戳氣球遊戲：上面那一行「已經拿走幾個」 */
+.u8-count{text-align:center;font-weight:900;font-size:1.15em;line-height:1.5}
+.u8-count b{color:#c2410c;font-size:1.2em}
+/* 被拿走的東西：變淡、畫一條斜線（math.css 的 .x）；戳破的氣球換成 💥 */
+.g1m-tap button.g1m-th.x{background:#eef1f5;border-color:#c9ced8}
+.g1m-tap button.g1m-th.pop{background:#fff3cd;border-color:#ffb703}
+.g1m-tap button.g1m-th.pop>span{opacity:.75}
+.g1m-tap button.g1m-th.left{background:var(--g1-ok);border-color:var(--g1-ok-d)}
+.g1m-tap .g1m-th small{color:#0f766e;font-size:.42em}
+</style>
+</head>
+<body class="g1 g1m">
+<!-- 一年級數學 第 8 單元「10 以內的減法」（康軒版一上）。數學的範本單元之一（另一個是 ../unit7/ 加法）。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；題目和遊戲在 app.js。
+     共用元件：../../g1.js（注音、念出來、紀錄、分頁）＋ ../math.js（花片、數字鍵盤、算式填空、出題）。
+     出題範圍：被減數不超過 10、差不小於 0、有減 0、同數相減、只有橫式、沒有退位。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫；數字和 － ＝ 不用注音。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回數學目錄">⬅️</a>
+  <h1 data-zy><span class="g1m-t">第(ㄉㄧˋ)八(ㄅㄚ)單(ㄉㄢ)元(ㄩㄢˊ)</span> <span class="g1m-t">10 以(ㄧˇ)內(ㄋㄟˋ)的(˙ㄉㄜ)減(ㄐㄧㄢˇ)法(ㄈㄚˇ)</span></h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- ========== 分頁一：認識（學一學：拿走以後還剩下多少、減法算式） ========== -->
+<section class="g1-page" id="p-learn">
+  <div class="g1-card">
+    <h2 data-zy>🍪 還(ㄏㄞˊ)剩(ㄕㄥˋ)下(ㄒㄧㄚˋ)多(ㄉㄨㄛ)少(ㄕㄠˇ)？</h2>
+    <div id="takeBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✏️ 減(ㄐㄧㄢˇ)法(ㄈㄚˇ)算(ㄙㄨㄢˋ)式(ㄕˋ)</h2>
+    <div class="g1m-parts">
+      <span class="g1m-part"><b>8</b></span>
+      <button type="button" class="g1m-part g1m-sym" data-say="減號"><b>－</b><small data-zy>減(ㄐㄧㄢˇ)號(ㄏㄠˋ)</small></button>
+      <span class="g1m-part"><b>3</b></span>
+      <button type="button" class="g1m-part g1m-sym" data-say="等號"><b>＝</b><small data-zy>等(ㄉㄥˇ)號(ㄏㄠˋ)</small></button>
+      <span class="g1m-part"><b>5</b></span>
+    </div>
+    <div class="g1-chips g1-cen">
+      <button type="button" class="g1-chip" data-say="八，是原來的" data-zy>8 原(ㄩㄢˊ)來(ㄌㄞˊ)的(˙ㄉㄜ)</button>
+      <button type="button" class="g1-chip" data-say="三，是拿走的" data-zy>3 拿(ㄋㄚˊ)走(ㄗㄡˇ)的(˙ㄉㄜ)</button>
+      <button type="button" class="g1-chip" data-say="五，是剩下的" data-zy>5 剩(ㄕㄥˋ)下(ㄒㄧㄚˋ)的(˙ㄉㄜ)</button>
+    </div>
+    <div class="g1-sayrow">
+      <p data-zy>「－」是(ㄕˋ)減(ㄐㄧㄢˇ)號(ㄏㄠˋ)，「＝」是(ㄕˋ)等(ㄉㄥˇ)號(ㄏㄠˋ)。</p>
+      <button type="button" class="g1-say" data-say="中間這個符號是減號，後面這個符號是等號。" aria-label="念出來">🔊</button>
+    </div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>8 － 3 ＝ 5 是(ㄕˋ)一(ㄧˊ)個(˙ㄍㄜ)減(ㄐㄧㄢˇ)法(ㄈㄚˇ)算(ㄙㄨㄢˋ)式(ㄕˋ)，讀(ㄉㄨˊ)作(ㄗㄨㄛˋ)「八(ㄅㄚ)減(ㄐㄧㄢˇ)三(ㄙㄢ)等(ㄉㄥˇ)於(ㄩˊ)五(ㄨˇ)」。</div>
+      <button type="button" class="g1-say" data-say="八減三等於五，是一個減法算式。讀作，八減三等於五。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <p class="g1-adult">給大人：這一頁依康軒版數學一上第 8 單元「10 以內的減法」的學習重點整理（拿走以後剩下多少、多幾個和少幾個、減 0、同數相減、加法還是減法）。全部只有橫式、被減數不超過 10、沒有退位。情境、圖和題目都是自編的，數字每次隨機。</p>
+</section>
+
+<!-- ========== 分頁二：看圖寫算式 ========== -->
+<section class="g1-page" id="p-pic">
+  <div class="g1-card">
+    <h2 data-zy>🖼️ 看(ㄎㄢˋ)圖(ㄊㄨˊ)寫(ㄒㄧㄝˇ)算(ㄙㄨㄢˋ)式(ㄕˋ)</h2>
+    <div id="picBox"></div>
+    <p class="g1-adult">給大人：畫了斜線的是被拿走的。亮起來的格子是現在要填的，按下面的數字就會填進去；點別的格子可以回去改，都填好再按「好了」。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁三：比較（多幾個、少幾個） ========== -->
+<section class="g1-page" id="p-cmp">
+  <div class="g1-card">
+    <h2 data-zy>⚖️ 多(ㄉㄨㄛ)幾(ㄐㄧˇ)個(˙ㄍㄜ)？少(ㄕㄠˇ)幾(ㄐㄧˇ)個(˙ㄍㄜ)？</h2>
+    <div id="cmpBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 問(ㄨㄣˋ)「多(ㄉㄨㄛ)幾(ㄐㄧˇ)個(˙ㄍㄜ)」和(ㄏㄢˋ)問(ㄨㄣˋ)「少(ㄕㄠˇ)幾(ㄐㄧˇ)個(˙ㄍㄜ)」，算(ㄙㄨㄢˋ)式(ㄕˋ)是(ㄕˋ)一(ㄧˊ)樣(ㄧㄤˋ)的(˙ㄉㄜ)。</div>
+      <button type="button" class="g1-say" data-say="問多幾個，和問少幾個，算式是一樣的。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 比(ㄅㄧˇ)比(ㄅㄧˇ)看(ㄎㄢˋ)</h2>
+    <div id="cmpDrill"></div>
+    <p class="g1-adult">給大人：兩排東西一個對一個連起來，沒有連到的（黃色底）就是多出來的。算式要把比較多的數寫在前面。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁四：算算看（減 0、同數相減、隨機的算式填空） ========== -->
+<section class="g1-page" id="p-calc">
+  <div class="g1-card">
+    <h2 data-zy>🐦 減(ㄐㄧㄢˇ) 0</h2>
+    <div id="zeroBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 一(ㄧˊ)個(˙ㄍㄜ)數(ㄕㄨˋ)減(ㄐㄧㄢˇ)掉(ㄉㄧㄠˋ) 0，答(ㄉㄚˊ)案(ㄢˋ)還(ㄏㄞˊ)是(ㄕˋ)原(ㄩㄢˊ)來(ㄌㄞˊ)那(ㄋㄚˋ)個(˙ㄍㄜ)數(ㄕㄨˋ)。</div>
+      <button type="button" class="g1-say" data-say="一個數減掉零，答案還是原來那個數。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🍓 全(ㄑㄩㄢˊ)部(ㄅㄨˋ)拿(ㄋㄚˊ)走(ㄗㄡˇ)</h2>
+    <div id="sameBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 一(ㄧˊ)個(˙ㄍㄜ)數(ㄕㄨˋ)減(ㄐㄧㄢˇ)掉(ㄉㄧㄠˋ)和(ㄏㄢˋ)自(ㄗˋ)己(ㄐㄧˇ)一(ㄧˊ)樣(ㄧㄤˋ)的(˙ㄉㄜ)數(ㄕㄨˋ)，答(ㄉㄚˊ)案(ㄢˋ)是(ㄕˋ) 0。</div>
+      <button type="button" class="g1-say" data-say="一個數減掉和自己一樣的數，答案是零。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🧮 算(ㄙㄨㄢˋ)算(ㄙㄨㄢˋ)看(ㄎㄢˋ)</h2>
+    <div id="calcBox"></div>
+    <p class="g1-adult">給大人：一輪 8 題，數字每次隨機（一定有 2 題減 0、2 題同數相減、2 題 10 減幾）。按數字就直接對答案；答錯會用花片排給孩子看（拿走的畫斜線）。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁五：文字題（加加減減：用算式記記看） ========== -->
+<section class="g1-page" id="p-word">
+  <div class="g1-card">
+    <h2 data-zy>📝 用(ㄩㄥˋ)算(ㄙㄨㄢˋ)式(ㄕˋ)記(ㄐㄧˋ)記(ㄐㄧˋ)看(ㄎㄢˋ)</h2>
+    <div id="wordBox"></div>
+    <p class="g1-adult">給大人：題目會自動念出來（也可以按 🔊 再聽一次）。這裡連「＋」「－」都要自己選：變多用加法、變少或比多少用減法（一輪裡會夾一題加法）。作答和課本一樣分兩行：「算式」和「答」。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁六：遊戲（戳氣球） ========== -->
+<section class="g1-page" id="p-game">
+  <div class="g1-card">
+    <h2 data-zy>🎈 戳(ㄔㄨㄛ)氣(ㄑㄧˋ)球(ㄑㄧㄡˊ)</h2>
+    <div id="gameBox"></div>
+    <p class="g1-adult">給大人：這個遊戲練習「拿走以後還剩下多少」。先照題目戳破幾個氣球，再填還剩下幾個。答錯不扣分，剩下的氣球會標上 1、2、3…，可以陪孩子數一次。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁七：小測驗＋紀錄 ========== -->
+<section class="g1-page" id="p-quiz">
+  <div class="g1-card">
+    <h2 data-zy>🏆 小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)</h2>
+    <div id="quizBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:math-u8），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這個單元。</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-learn"><span class="g1-ico">📖</span><span data-zy>認(ㄖㄣˋ)識(ㄕˋ)</span></button>
+  <button type="button" data-tab="p-pic"><span class="g1-ico">🖼️</span><span data-zy>看(ㄎㄢˋ)圖(ㄊㄨˊ)</span></button>
+  <button type="button" data-tab="p-cmp"><span class="g1-ico">⚖️</span><span data-zy>比(ㄅㄧˇ)較(ㄐㄧㄠˋ)</span></button>
+  <button type="button" data-tab="p-calc"><span class="g1-ico">🧮</span><span data-zy>算(ㄙㄨㄢˋ)算(ㄙㄨㄢˋ)</span></button>
+  <button type="button" data-tab="p-word"><span class="g1-ico">📝</span><span data-zy>題(ㄊㄧˊ)目(ㄇㄨˋ)</span></button>
+  <button type="button" data-tab="p-game"><span class="g1-ico">🎈</span><span data-zy>遊(ㄧㄡˊ)戲(ㄒㄧˋ)</span></button>
+  <button type="button" data-tab="p-quiz"><span class="g1-ico">🏆</span><span data-zy>測(ㄘㄜˋ)驗(ㄧㄢˋ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="../math.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
