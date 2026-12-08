@@ -236,12 +236,13 @@ var REC = {
     { id: "sent", name: "讀(ㄉㄨˊ)句(ㄐㄩˋ)子(˙ㄗ)" },
     { id: "find", name: "哪(ㄋㄚˇ)些(ㄒㄧㄝ)圖(ㄊㄨˊ)有(ㄧㄡˇ)這(ㄓㄜˋ)個(˙ㄍㄜ)音(ㄧㄣ)" },
     { id: "pair", name: "兩(ㄌㄧㄤˇ)個(˙ㄍㄜ)音(ㄧㄣ)配(ㄆㄟˋ)成(ㄔㄥˊ)詞(ㄘˊ)" },
+    { id: "half", name: "前(ㄑㄧㄢˊ)半(ㄅㄢˋ)句(ㄐㄩˋ)接(ㄐㄧㄝ)後(ㄏㄡˋ)半(ㄅㄢˋ)句(ㄐㄩˋ)" },
     { id: "blank", name: "句(ㄐㄩˋ)子(˙ㄗ)裡(ㄌㄧˇ)缺(ㄑㄩㄝ)的(˙ㄉㄜ)音(ㄧㄣ)" },
     { id: "quiz", name: "小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)" }
   ]
 };
 var N_LISTEN = 8, N_PIC = 6, N_BLEND = 6, N_TONE = 8;       /* 每個活動一次幾題 */
-var N_SENT = 6, N_FIND = 5, N_PAIR = 5, N_BLANK = 6;
+var N_SENT = 6, N_FIND = 5, N_PAIR = 5, N_HALF = 5, N_BLANK = 6;
 
 /* 9. 句子題（Z1／Z4）：pic 圖、ok 正確句子（純注音字串用空格隔開音節）、bad 錯的句子、L 最晚用到第幾課、blank 挖空的是第幾個音節（從 0 算，給 Z4）
    句子用首冊語詞自編，不是測驗卷原文。音節寫法和 SAY／WORDS 一致。 */
@@ -274,6 +275,21 @@ var PAIR_WORDS = [
   ["日(ㄖˋ)曆(ㄌㄧˋ)", "📅"], ["磁(ㄘˊ)鐵(ㄊㄧㄝˇ)", "🧲"], ["游(ㄧㄡˊ)泳(ㄩㄥˇ)", "🏊"], ["菜(ㄘㄞˋ)園(ㄩㄢˊ)", "🥦"],
   ["開(ㄎㄞ)心(ㄒㄧㄣ)", "😄"], ["金(ㄐㄧㄣ)魚(ㄩˊ)", "🐠"], ["白(ㄅㄞˊ)雲(ㄩㄣˊ)", "☁️"], ["花(ㄏㄨㄚ)朵(ㄉㄨㄛˇ)", "🌸"]
 ];
+/* Z1 前半句接後半句：a 前半、b 後半（給孩子看的中文＋注音）、pic 圖、say 念整句、L 最晚課次。自編，不照抄測驗卷。 */
+var HALF_SENTS = [
+  { a: "貓(ㄇㄠ)咪(ㄇㄧ)", b: "在(ㄗㄞˋ)跑(ㄆㄠˇ)", pic: "🐱🏃", say: "貓咪在跑", L: 1 },
+  { a: "鵝(ㄜˊ)寶(ㄅㄠˇ)寶(˙ㄅㄠ)", b: "笑(ㄒㄧㄠˋ)嘻(ㄒㄧ)嘻(ㄒㄧ)", pic: "🦢😆", say: "鵝寶寶笑嘻嘻", L: 2 },
+  { a: "河(ㄏㄜˊ)馬(ㄇㄚˇ)", b: "要(ㄧㄠˋ)泡(ㄆㄠˋ)澡(ㄗㄠˇ)", pic: "🦛🛁", say: "河馬要泡澡", L: 3 },
+  { a: "背(ㄅㄟ)著(˙ㄓㄜ)書(ㄕㄨ)包(ㄅㄠ)", b: "去(ㄑㄩˋ)讀(ㄉㄨˊ)書(ㄕㄨ)", pic: "🎒📖", say: "背著書包去讀書", L: 4 },
+  { a: "好(ㄏㄠˇ)朋(ㄆㄥˊ)友(ㄧㄡˇ)", b: "一(ㄧˋ)起(ㄑㄧˇ)玩(ㄨㄢˊ)球(ㄑㄧㄡˊ)", pic: "👫⚽", say: "好朋友一起玩球", L: 5 },
+  { a: "小(ㄒㄧㄠˇ)狗(ㄍㄡˇ)", b: "喝(ㄏㄜ)牛(ㄋㄧㄡˊ)奶(ㄋㄞˇ)", pic: "🐶🥛", say: "小狗喝牛奶", L: 5 },
+  { a: "送(ㄙㄨㄥˋ)一(ㄧˋ)朵(ㄉㄨㄛˇ)小(ㄒㄧㄠˇ)紅(ㄏㄨㄥˊ)花(ㄏㄨㄚ)", b: "謝(ㄒㄧㄝˋ)謝(˙ㄒㄧㄝ)老(ㄌㄠˇ)師(ㄕ)", pic: "🌺🙏", say: "送一朵小紅花謝謝老師", L: 6 },
+  { a: "烏(ㄨ)龜(ㄍㄨㄟ)和(ㄏㄢˋ)兔(ㄊㄨˋ)子(˙ㄗ)", b: "在(ㄗㄞˋ)比(ㄅㄧˇ)賽(ㄙㄞˋ)", pic: "🐢🐰🏁", say: "烏龜和兔子在比賽", L: 7 },
+  { a: "大(ㄉㄚˋ)象(ㄒㄧㄤˋ)", b: "拔(ㄅㄚˊ)蘿(ㄌㄨㄛˊ)蔔(˙ㄅㄛ)", pic: "🐘🥕", say: "大象拔蘿蔔", L: 8 },
+  { a: "孔(ㄎㄨㄥˇ)雀(ㄑㄩㄝˋ)", b: "在(ㄗㄞˋ)表(ㄅㄧㄠˇ)演(ㄧㄢˇ)", pic: "🦚🎭", say: "孔雀在表演", L: 9 },
+  { a: "月(ㄩㄝˋ)亮(ㄌㄧㄤˋ)", b: "和(ㄏㄢˋ)白(ㄅㄞˊ)雲(ㄩㄣˊ)", pic: "🌙☁️", say: "月亮和白雲", L: 9 },
+  { a: "蘋(ㄆㄧㄥˊ)果(ㄍㄨㄛˇ)", b: "和(ㄏㄢˋ)彩(ㄘㄞˇ)虹(ㄏㄨㄥˊ)", pic: "🍎🌈", say: "蘋果和彩虹", L: 6 }
+];
 var TXT_SENT = {
   sentIntro: "看(ㄎㄢˋ)圖(ㄊㄨˊ)，選(ㄒㄩㄢˇ)出(ㄔㄨ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)句(ㄐㄩˋ)子(˙ㄗ)。",
   sentQ: "哪(ㄋㄚˇ)一(ㄧˊ)句(ㄐㄩˋ)和(ㄏㄢˋ)圖(ㄊㄨˊ)一(ㄧˊ)樣(ㄧㄤˋ)？",
@@ -282,6 +298,8 @@ var TXT_SENT = {
   findDone: "好(ㄏㄠˇ)了(˙ㄌㄜ)",
   pairIntro: "左(ㄗㄨㄛˇ)邊(ㄅㄧㄢ)點(ㄉㄧㄢˇ)一(ㄧˊ)個(˙ㄍㄜ)音(ㄧㄣ)，右(ㄧㄡˋ)邊(ㄅㄧㄢ)點(ㄉㄧㄢˇ)另(ㄌㄧㄥˋ)一(ㄧˊ)個(˙ㄍㄜ)，配(ㄆㄟˋ)成(ㄔㄥˊ)一(ㄧˊ)個(˙ㄍㄜ)語(ㄩˇ)詞(ㄘˊ)。",
   pairQ: "把(ㄅㄚˇ)兩(ㄌㄧㄤˇ)個(˙ㄍㄜ)音(ㄧㄣ)配(ㄆㄟˋ)成(ㄔㄥˊ)語(ㄩˇ)詞(ㄘˊ)。",
+  halfIntro: "左(ㄗㄨㄛˇ)邊(ㄅㄧㄢ)點(ㄉㄧㄢˇ)前(ㄑㄧㄢˊ)半(ㄅㄢˋ)句(ㄐㄩˋ)，右(ㄧㄡˋ)邊(ㄅㄧㄢ)點(ㄉㄧㄢˇ)後(ㄏㄡˋ)半(ㄅㄢˋ)句(ㄐㄩˋ)，配(ㄆㄟˋ)成(ㄔㄥˊ)一(ㄧˋ)句(ㄐㄩˋ)話(ㄏㄨㄚˋ)。",
+  halfQ: "把(ㄅㄚˇ)前(ㄑㄧㄢˊ)半(ㄅㄢˋ)句(ㄐㄩˋ)和(ㄏㄢˋ)後(ㄏㄡˋ)半(ㄅㄢˋ)句(ㄐㄩˋ)配(ㄆㄟˋ)成(ㄔㄥˊ)一(ㄧˋ)句(ㄐㄩˋ)話(ㄏㄨㄚˋ)。",
   blankIntro: "看(ㄎㄢˋ)圖(ㄊㄨˊ)，選(ㄒㄩㄢˇ)出(ㄔㄨ)句(ㄐㄩˋ)子(˙ㄗ)裡(ㄌㄧˇ)缺(ㄑㄩㄝ)的(˙ㄉㄜ)音(ㄧㄣ)。",
   blankQ: "「？」是(ㄕˋ)哪(ㄋㄚˇ)個(˙ㄍㄜ)音(ㄧㄣ)？"
 };
@@ -483,6 +501,19 @@ function makePair(n) {
     map: picked.reduce(function (m, w) { m[w.chars[0].z] = w; return m; }, {})
   };
 }
+function makeHalf(n) {
+  var pool = HALF_SENTS.filter(function (s) { return inRange(s.L); });
+  var picked = G1.pick(pool, Math.min(n, pool.length));
+  var rights = picked.map(function (s) { return s.b; });
+  G1.shuffle(pool).forEach(function (s) {
+    if (rights.indexOf(s.b) < 0 && rights.length < picked.length + 2) rights.push(s.b);
+  });
+  return {
+    left: picked.map(function (s) { return { a: s.a, s: s }; }),
+    right: G1.shuffle(rights.slice(0, Math.max(picked.length + 1, Math.min(rights.length, picked.length + 2)))),
+    map: picked.reduce(function (m, s) { m[s.a] = s; return m; }, {})
+  };
+}
 function makeBlank(n) {
   var pool = SENT.filter(function (s) { return inRange(s.L); });
   return G1.pick(pool, Math.min(n, pool.length)).map(function (s) {
@@ -608,7 +639,7 @@ function mcq(host, make, opt) {
    ==================================================================== */
 var redrawRec = null, curTab = "", busy = {};
 /* 選課次的那一列：紀錄分頁不用；活動做到一半也先收起來（不小心按到會重來，而且手機畫面才放得下題目） */
-var ACT_TAB = { listen: "p-listen", pic: "p-spell", blend: "p-spell", tone: "p-tone", sent: "p-sent", find: "p-sent", pair: "p-sent", blank: "p-sent", quiz: "p-quiz" };
+var ACT_TAB = { listen: "p-listen", pic: "p-spell", blend: "p-spell", tone: "p-tone", sent: "p-sent", find: "p-sent", pair: "p-sent", half: "p-sent", blank: "p-sent", quiz: "p-quiz" };
 function showRangeBar() {
   var hide = curTab === "p-rec";
   Object.keys(busy).forEach(function (id) { if (busy[id] && ACT_TAB[id] === curTab) hide = true; });
@@ -626,7 +657,7 @@ function marks() {
   tabs.setDone("p-listen", page.isDone("listen"));
   tabs.setDone("p-spell", page.isDone("pic") && page.isDone("blend"));
   tabs.setDone("p-tone", page.isDone("tone"));
-  tabs.setDone("p-sent", page.isDone("sent") && page.isDone("find") && page.isDone("pair") && page.isDone("blank"));
+  tabs.setDone("p-sent", page.isDone("sent") && page.isDone("find") && page.isDone("pair") && page.isDone("half") && page.isDone("blank"));
   tabs.setDone("p-quiz", page.isDone("quiz"));
 }
 
@@ -945,6 +976,72 @@ var actPair = (function () {
   return { restart: intro };
 })();
 
+/* Z1 前半句接後半句 */
+var actHalf = (function () {
+  var box = $("halfBox"), board, first, right, made, missed, prog, N;
+  function intro() {
+    setBusy("half", false);
+    box.innerHTML = introHTML(TXT_SENT.halfIntro);
+    box.querySelector(".g1-start").addEventListener("click", begin);
+  }
+  function begin() {
+    board = makeHalf(N_HALF); first = null; right = 0; made = 0; missed = false; N = board.left.length;
+    prog = []; for (var k = 0; k < N; k++) prog.push({ ok: null });
+    setBusy("half", true); draw();
+  }
+  function draw() {
+    box.innerHTML = '<div class="ten-prog">' + G1.progHTML(prog, made) + "</div>" +
+      '<div class="g1-qrow"><div class="g1-qt">' + G1.zy(TXT_SENT.halfQ) + "</div>" + G1.sayBtn(TXT_SENT.halfQ) + "</div>" +
+      '<div class="zy-pair"><div class="zy-paircol" data-side="L">' + board.left.map(function (x, k) {
+        return '<button type="button" class="zy-pcard zy-half" data-side="L" data-k="' + k + '"' + (x.done ? " disabled" : "") + ">" +
+          (x.done ? (x.s.pic + " " + G1.zy(x.s.a + x.s.b)) : G1.zy(x.a)) + "</button>";
+      }).join("") + '</div><div class="zy-paircol" data-side="R">' + board.right.map(function (t, k) {
+        return '<button type="button" class="zy-pcard zy-half" data-side="R" data-k="' + k + '"' + (board.rightDone && board.rightDone[k] ? " disabled" : "") + ">" + G1.zy(t) + "</button>";
+      }).join("") + '</div></div><div class="g1-fb" aria-live="polite"></div>' +
+      '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next g1-hidden">' + G1.zy(G1.T.seeResult) + "</button></div>";
+    if (!board.rightDone) board.rightDone = {};
+    G1.each(box.querySelectorAll(".zy-pcard"), function (b) {
+      if (b.disabled) { b.classList.add("hit", "dim"); return; }
+      b.addEventListener("click", function () { tap(b.getAttribute("data-side"), +b.getAttribute("data-k")); });
+    });
+    box.querySelector(".g1-next").addEventListener("click", finish);
+  }
+  function btn(side, k) { return box.querySelector('.zy-pcard[data-side="' + side + '"][data-k="' + k + '"]'); }
+  function tap(side, k) {
+    var fb = box.querySelector(".g1-fb"), L, R, s;
+    if (side === "L") {
+      if (board.left[k].done) return;
+      if (first && first.side === "L") btn("L", first.k).classList.remove("on");
+      first = { side: "L", k: k }; btn("L", k).classList.add("on"); fbShow(fb, "", ""); return;
+    }
+    if (!first || first.side !== "L") return;
+    L = board.left[first.k]; R = board.right[k]; s = board.map[L.a];
+    if (!s || s.b !== R) {
+      missed = true; G1.beep(false);
+      btn("R", k).classList.remove("try"); void btn("R", k).offsetWidth; btn("R", k).classList.add("try");
+      fbShow(fb, "try", G1.zy("💡 再(ㄗㄞˋ)試(ㄕˋ)試(ㄕˋ)看(ㄎㄢˋ)。"), L.a);
+      return;
+    }
+    L.done = true; board.rightDone[k] = 1;
+    btn("L", first.k).classList.remove("on"); btn("L", first.k).classList.add("hit"); btn("L", first.k).disabled = true;
+    btn("L", first.k).innerHTML = s.pic + " " + G1.zy(s.a + s.b);
+    btn("R", k).classList.add("hit", "dim"); btn("R", k).disabled = true;
+    G1.beep(true);
+    prog[made].ok = !missed;
+    if (!missed) { right++; page.addStars(1, btn("R", k)); }
+    made++; first = null; missed = false;
+    fbShow(fb, "good", "✅ " + s.pic + " " + G1.zy(s.a + s.b), s.say);
+    G1.say(s.say);
+    if (made === N) box.querySelector(".g1-next").classList.remove("g1-hidden");
+  }
+  function finish() {
+    page.addStars(1, box); page.finish("half", right, N); setBusy("half", false);
+    G1.finishPanel(box, right, N, right + 1, begin); marks();
+  }
+  intro();
+  return { restart: intro };
+})();
+
 /* Z4 句子裡缺的音節 */
 var actBlank = (function () {
   var box = $("blankBox"), seq, i, right, cur;
@@ -1006,7 +1103,7 @@ function setRange(a, b) {
   });
   G1.stop();
   drawTable();
-  [actListen, actPic, actBlend, actTone, actSent, actFind, actPair, actBlank, actQuiz].forEach(function (x) { x.restart(); });
+  [actListen, actPic, actBlend, actTone, actSent, actFind, actPair, actHalf, actBlank, actQuiz].forEach(function (x) { x.restart(); });
 }
 G1.each(document.querySelectorAll(".zy-rbtn"), function (b) {
   b.setAttribute("aria-pressed", b.classList.contains("on") ? "true" : "false");
@@ -1025,7 +1122,7 @@ root.ZHUYIN = {
   LESSONS: LESSONS, LV: LV, KIND: KIND, EX: EX, SAY: SAY, SAY_LIST: SAY_LIST, WORDS: WLIST, VALID: VALID, CI: CI, CF: CF,
   ROWS_I: ROWS_I, ROWS_F: ROWS_F, ROWS_C: ROWS_C,
   parse: parse, lessonOf: lessonOf, distract: distract,
-  make: { listen: makeListen, pic: makePic, tone: makeTone, blend: makeBlend, sent: makeSent, find: makeFind, pair: makePair, blank: makeBlank, quiz: makeQuiz },
+  make: { listen: makeListen, pic: makePic, tone: makeTone, blend: makeBlend, sent: makeSent, find: makeFind, pair: makePair, half: makeHalf, blank: makeBlank, quiz: makeQuiz },
   range: function () { return RANGE.slice(); }, setRange: setRange
 };
 })(window);

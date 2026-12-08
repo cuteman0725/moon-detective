@@ -140,6 +140,7 @@
 .zy-pcard.try{animation:g1shake .4s}
 .zy-pcard.dim{opacity:.4}
 .zy-pcard:disabled{cursor:default;color:var(--g1-ink)}
+.zy-pcard.zy-half{font-size:.88em;line-height:1.55;padding:10px 6px;min-height:88px;text-align:center;white-space:normal;overflow-wrap:anywhere;hyphens:auto}
 .zy-blankline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:1.15em;font-weight:900;line-height:1.8;margin:6px 0;min-height:2.8em}
 </style>
 </head>
@@ -226,7 +227,7 @@
   </div>
 </section>
 
-<!-- ========== 分頁五：句子（讀句子、找符號、配成詞、句中填音） ========== -->
+<!-- ========== 分頁五：句子（讀句子、找符號、配成詞、前半接後半、句中填音） ========== -->
 <section class="g1-page" id="p-sent">
   <div class="g1-card">
     <h2 data-zy>📖 讀(ㄉㄨˊ)句(ㄐㄩˋ)子(˙ㄗ)</h2>
@@ -242,6 +243,11 @@
     <h2 data-zy>🔗 兩(ㄌㄧㄤˇ)個(˙ㄍㄜ)音(ㄧㄣ)配(ㄆㄟˋ)成(ㄔㄥˊ)詞(ㄘˊ)</h2>
     <div id="pairBox"></div>
     <p class="g1-adult">給大人：左邊是語詞的第一個音節，右邊選第二個音節，配對後會顯示國字和圖。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🧩 前(ㄑㄧㄢˊ)半(ㄅㄢˋ)句(ㄐㄩˋ)接(ㄐㄧㄝ)後(ㄏㄡˋ)半(ㄅㄢˋ)句(ㄐㄩˋ)</h2>
+    <div id="halfBox"></div>
+    <p class="g1-adult">給大人：左邊點前半句、右邊點後半句，配成一句話（點選，不用打字）。句子用首冊語詞自編，有注音和 🔊。</p>
   </div>
   <div class="g1-card">
     <h2 data-zy>✏️ 句(ㄐㄩˋ)子(˙ㄗ)裡(ㄌㄧˇ)缺(ㄑㄩㄝ)的(˙ㄉㄜ)音(ㄧㄣ)</h2>
