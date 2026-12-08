@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>📖 國語｜一年級學習樂園</title>
+<link rel="stylesheet" href="../g1.css">
+</head>
+<body class="g1">
+<!-- 一年級國語目錄。
+     課程清單是 ../pages.js 裡的 G1_PAGES.chinese.pages 陣列：加一課就在那裡加一筆，這一頁和一年級首頁都會自動出現。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回一年級首頁">🏠</a>
+  <h1 data-zy>📖 國(ㄍㄨㄛˊ)語(ㄩˇ)</h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+<main class="g1-main">
+  <div id="lessons"></div>
+  <p class="g1-adult g1-foot" id="book"></p>
+</main>
+<script src="../g1.js"></script>
+<script src="../pages.js"></script>
+<script>
+(function () {
+  var SUBJECT = G1_PAGES.chinese, LESSONS = SUBJECT.pages;
+  var DONE = "✅ 測(ㄘㄜˋ)驗(ㄧㄢˋ)做(ㄗㄨㄛˋ)完(ㄨㄢˊ)了(˙ㄌㄜ)";
+  var GO = "開(ㄎㄞ)始(ㄕˇ) ➜";
+  var units = [], html = "";
+  LESSONS.forEach(function (l) { if (units.indexOf(l.unit) < 0) units.push(l.unit); });
+  units.forEach(function (u) {
+    html += '<h2 class="g1-unit">📘 ' + G1.zy(u) + '</h2><div class="g1-menu">';
+    LESSONS.filter(function (l) { return l.unit === u; }).forEach(function (l) {
+      var info = G1.pageInfo(l.id);                      /* 這一課的紀錄（只讀 g1:page:<id>） */
+      html += '<a class="g1-tile" style="--c:' + SUBJECT.color + ";--bg:" + SUBJECT.bg + '" href="../' + l.href + '">' +
+        '<div class="g1-ico">' + l.icon + '</div><div class="g1-tilebody"><h3>' + G1.zy(l.lesson + "　" + l.title) + "</h3><p>" +
+        (info.stars ? "⭐ " + info.stars + "　" : "") + G1.zy(info.acts.quiz ? DONE : GO) + "</p></div></a>";
+    });
+    html += "</div>";
+  });
+  document.getElementById("lessons").innerHTML = html;
+  document.getElementById("book").textContent = SUBJECT.book;
+})();
+</script>
+</body>
+</html>
