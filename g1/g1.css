@@ -25,10 +25,10 @@
   --g1-fs:clamp(24px,3.7vw,30px);          /* 內文字級：手機 24px，平板 30px */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:#f1fbf5;overflow-x:hidden}
+html{background:#f1fbf5;overflow-x:hidden;overflow-x:clip}
 html,body{margin:0;padding:0}
 body.g1{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;color:var(--g1-ink);
-  font-size:var(--g1-fs);line-height:1.9;min-height:100vh;overflow-x:hidden;
+  font-size:var(--g1-fs);line-height:1.9;min-height:100vh;overflow-x:hidden;overflow-x:clip; /* clip：不會橫向捲動，又不會讓最上面那一條黏不住（hidden 會讓 body 變成捲動容器，sticky 失效） */
   background:linear-gradient(180deg,#c9f0dd 0,#f1fbf5 260px);padding-bottom:40px}
 body.g1.g1-has-tabs{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .g1-hidden{display:none!important}

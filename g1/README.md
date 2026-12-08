@@ -178,3 +178,11 @@ G1.order("orderBox", [
 ## 怎麼加一個科目（例如數學）
 
 在 `pages.js` 的 `G1_PAGES.math.pages` 加第一筆，並做出 `math/index.html`（複製 `chinese/index.html`，把 `G1_PAGES.chinese` 改成 `G1_PAGES.math`）。`pages` 還是空的時候，首頁會顯示「快好了」，不能點。
+
+## 2026/12 補充
+
+- 生字卡：輕聲的字（注音以 `˙` 開頭，例如 的、了、們、個）點了以後會念第一個語詞，不念單一個字；要指定念什麼，在那個字的資料加 `sayAs: "好了"`。
+- `html`、`body` 用 `overflow-x:clip`（舊瀏覽器退回 `hidden`），最上面的標題列才會黏住。檢查有沒有超出畫面時，`document.documentElement.scrollWidth` 量不出來，要量每個元素的 `getBoundingClientRect().right`。
+- 頁面裡寫 `某元素 svg{…}` 會連注音的聲調（`<svg class="g1-tone">`）一起改到，請寫成 `某元素 > svg`。
+- emoji 的顏色各平台不同：答案和顏色有關時（白花、紅花）請自己畫行內 SVG。
+- 手機寬度時下面的分頁列只放得下兩個字，分頁名稱請取兩個字。

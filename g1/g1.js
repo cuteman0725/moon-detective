@@ -683,7 +683,8 @@ G1.charCards = function (cfg) {
     cur = ch;
     if (tapped) {
       if (page) page.mark("seen", ch.c);
-      G1.say(ch.c);
+      // 輕聲的字（的、了、們、個）單獨念會被念成本音，改念第一個語詞；也可以在資料裡用 sayAs 指定要念什麼
+      G1.say(ch.sayAs || (/^˙/.test(ch.zy || "") && ch.words && ch.words[0] ? ch.words[0] : ch.c));
     }
     var sayAll = ch.c + "。" + ch.words.map(G1.plain).join("，") + "。";
     card.innerHTML = '<div class="g1-cdet"><div class="g1-bigwrap"><div class="g1-bigc" data-nozy>' + ch.c + '</div><div class="g1-bigzy">' + G1.zyCol(ch.zy) + "</div></div>" +
