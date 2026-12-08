@@ -452,8 +452,9 @@ function makeSent(n) {
     return { pic: s.pic, ok: s.ok, opts: opts, a: opts.indexOf(s.ok), say: s.ok.replace(/\s+/g, ""), L: s.L };
   });
 }
+/* 語詞有沒有「這個符號」：只看聲母／韻母（或結合韻）整段相相等，避免 ㄛ 誤判進 ㄨㄛ */
 function wordHasSym(w, sym) {
-  return w.chars.some(function (c) { return c.z.indexOf(sym) >= 0 || c.body.indexOf(sym) >= 0; });
+  return w.chars.some(function (c) { return c.i === sym || c.f === sym; });
 }
 function makeFind(n) {
   var pool = FIND_SYMS.filter(function (x) { return inRange(x.L) && LV[x.sym] <= RANGE[1]; });
