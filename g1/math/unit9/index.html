@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>幾點鐘 🕒｜康軒數學 一上 第 9 單元</title>
+<link rel="stylesheet" href="../../g1.css">
+<link rel="stylesheet" href="../math.css">
+<style>
+/* 這個單元自己的樣式。共用的樣式在 g1.css（一年級）和 math.css（數學）。鐘面是 math.js 的 G1M.clock 畫的。 */
+
+/* 把鐘面上的一部分標出來：長針（.g1m-mh，藍色）、短針（.g1m-hh，紅色）、數字 */
+.u9-hl-long .g1m-hh,.u9-hl-short .g1m-mh,.u9-hl-num .g1m-hh,.u9-hl-num .g1m-mh{opacity:.15}
+.u9-hl-long .g1m-mh{stroke-width:9}
+.u9-hl-short .g1m-hh{stroke-width:11}
+.u9-hl-num .g1m-clock text{fill:#c2410c;font-size:27px}
+.u9-dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u9-dnum{background:#c2410c}.u9-dlong{background:#1d6fd8}.u9-dshort{background:#e03131}
+.u9-big{text-align:center;font-size:1.5em;font-weight:900;line-height:1.6;color:var(--g1-main-d)}
+.u9-demo .g1m-demobox{line-height:1.9;font-weight:700}
+
+/* 兩個鐘並排，中間一個箭頭（從幾點鐘 ➜ 走了半圈） */
+.u9-pair{display:flex;align-items:center;justify-content:center;gap:6px}
+span.u9-pair{display:inline-flex}
+.u9-pair>b{font-size:1.2em;color:#c2410c}
+.u9-pair .g1m-clock{width:min(170px,36vw)}
+.u9-pair>.u9-walk:first-child .g1m-clock{width:min(220px,58vw)}
+.u9-walk{display:inline-block;line-height:0}
+
+/* 答錯時的小圖：先 ➜ 再、時間長短的兩條線、一天的四個時段 */
+.u9-then{font-size:2.2em;line-height:1.3}
+.u9-then b{font-size:.6em;color:#c2410c;margin:0 10px}
+.u9-bars{display:inline-flex;flex-direction:column;gap:6px;width:100%;max-width:440px}
+.u9-bars>span{display:flex;align-items:center;gap:10px;font-size:1.5em;line-height:1.3}
+.u9-bars i{display:block;height:.55em;border-radius:99px;background:#4d96ff}
+.u9-bars i.l{width:75%}
+.u9-bars i.s{width:8%;background:#ffb703}
+.u9-dayline{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-weight:800;margin-top:4px}
+.u9-dayline>span{padding:0 8px;border-radius:12px;background:#f1f4f8;opacity:.55}
+.u9-dayline>span.on{background:#ffd166;opacity:1;box-shadow:0 0 0 2px #f28c00}
+
+/* 選項是鐘面：三個排一排 */
+.u9-opts.u9-clockopts{grid-template-columns:repeat(3,1fr);gap:6px}
+.u9-clockopts .g1-opt{padding:4px;line-height:0;min-width:0}
+.u9-clockopts .g1m-clock{width:100%;max-width:190px}
+.u9-pic .g1m-scene{margin-right:6px}
+
+/* 看鐘填句子 */
+.u9-line{font-weight:800;margin:8px 0 4px;text-align:center;line-height:2.9}
+.u9-line .g1m-box{display:inline-flex;vertical-align:middle;width:clamp(50px,13vw,72px);height:clamp(50px,13vw,72px);font-size:1.4em;font-weight:900;margin:0 2px}
+
+/* 撥鐘 */
+.u9-setclock{display:flex;justify-content:center;width:-moz-fit-content;width:fit-content;margin:4px auto;padding:6px;border-radius:24px;border:4px solid transparent;line-height:0}
+.u9-setclock.ok{background:var(--g1-ok);border-color:var(--g1-ok-d)}
+.u9-setclock.try{background:var(--g1-try);border-color:var(--g1-try-d)}
+
+/* 排一排一天：三張卡（情境、時段、鐘面），照先後順序點 */
+.u9-day{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.u9-daycard{-webkit-appearance:none;appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 2px 6px;border-radius:18px;
+  border:4px solid var(--g1-line);background:#fff;color:var(--g1-ink);font:inherit;font-weight:800;line-height:1.5;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.u9-daycard .g1m-clock{width:100%;max-width:150px}
+.u9-scene{font-size:1.4em;line-height:1.2;white-space:nowrap}
+.u9-badge{display:none;position:absolute;top:-10px;left:-6px;width:1.8em;height:1.8em;border-radius:50%;background:var(--g1-ok-d);color:#fff;font-style:normal;font-weight:900;line-height:1;align-items:center;justify-content:center}
+.u9-daycard.ok{background:var(--g1-ok);border-color:var(--g1-ok-d);box-shadow:none;cursor:default}
+.u9-daycard.ok .u9-badge{display:flex}
+.u9-daycard.try{animation:g1shake .4s}
+.u9-daycard.glow{border-color:var(--g1-ok-d);box-shadow:0 0 0 6px rgba(46,196,182,.35)}
+
+/* 時鐘配對 */
+.u9-mclocks,.u9-mcards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+@media (min-width:700px){.u9-mclocks,.u9-mcards{grid-template-columns:repeat(4,1fr)}}
+.u9-mclock{-webkit-appearance:none;appearance:none;min-width:0;padding:6px;border-radius:20px;border:4px solid var(--g1-line);background:#fff;line-height:0;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.u9-mclock .g1m-clock{width:100%;max-width:180px}
+.u9-mclock.on{border-color:var(--g1-pink);background:#ffe6ef}
+.u9-mclock.ok{border-color:var(--g1-ok-d);background:var(--g1-ok);box-shadow:none;cursor:default}
+.u9-mclock.try{animation:g1shake .4s}
+.u9-mcards .g1m-card{min-width:0;font-size:1.05em;padding:4px 4px}
+</style>
+</head>
+<body class="g1 g1m">
+<!-- 一年級數學 第 9 單元「幾點鐘」（康軒版一上）。做法照範本單元 ../unit7/、../unit8/。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；題目和遊戲在 app.js。
+     共用元件：../../g1.js（注音、念出來、紀錄、分頁）＋ ../math.js（鐘面 G1M.clock、數字鍵盤）。
+     出題範圍：只有整點（□ 點鐘）和半點（□ 點半），1～12；沒有幾點幾分、沒有時間計算、不出現數字鐘（7:00 這種寫法）。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫；數字不用注音。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回數學目錄">⬅️</a>
+  <h1 data-zy><span class="g1m-t">第(ㄉㄧˋ)九(ㄐㄧㄡˇ)單(ㄉㄢ)元(ㄩㄢˊ)</span> <span class="g1m-t">幾(ㄐㄧˇ)點(ㄉㄧㄢˇ)鐘(ㄓㄨㄥ)</span></h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- ========== 分頁一：認識（鐘面上有什麼、長針和短針） ========== -->
+<section class="g1-page" id="p-learn">
+  <div class="g1-card">
+    <h2 data-zy>🕰️ 認(ㄖㄣˋ)識(ㄕˋ)時(ㄕˊ)鐘(ㄓㄨㄥ)</h2>
+    <div id="partsBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🏃 誰(ㄕㄟˊ)走(ㄗㄡˇ)得(˙ㄉㄜ)快(ㄎㄨㄞˋ)？</h2>
+    <div id="fastBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 考(ㄎㄠˇ)考(ㄎㄠˇ)你(ㄋㄧˇ)</h2>
+    <div id="knowBox"></div>
+  </div>
+  <p class="g1-adult">給大人：這一頁依康軒版數學一上第 9 單元「幾點鐘」的學習重點整理（時間的先後和長短、認識時鐘、幾點鐘、幾點半）。只有整點和半點，沒有幾點幾分。鐘面和課本一樣：長針藍色、短針紅色。情境、圖和題目都是自編的，時刻每次隨機。</p>
+</section>
+
+<!-- ========== 分頁二：點鐘（整點：看鐘、填句子、撥鐘） ========== -->
+<section class="g1-page" id="p-hour">
+  <div class="g1-card">
+    <h2 data-zy>🕒 幾(ㄐㄧˇ)點(ㄉㄧㄢˇ)鐘(ㄓㄨㄥ)</h2>
+    <div id="hourBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 是(ㄕˋ)幾(ㄐㄧˇ)點(ㄉㄧㄢˇ)鐘(ㄓㄨㄥ)？</h2>
+    <div id="hourDrill"></div>
+    <p class="g1-adult">給大人：填句子的題目，亮起來的格子是現在要填的；填完按「✔」跳到下一格（也可以直接點格子），都填好再按「好了」。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>👆 撥(ㄅㄛ)撥(ㄅㄛ)看(ㄎㄢˋ)</h2>
+    <div id="hourSet"></div>
+    <p class="g1-adult">給大人：按一下「往前撥」，長針走一圈、短針走到下一個數字；撥好了按「好了」。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁三：點半（半點：長針走半圈、短針在兩個數字中間） ========== -->
+<section class="g1-page" id="p-half">
+  <div class="g1-card">
+    <h2 data-zy>🕞 幾(ㄐㄧˇ)點(ㄉㄧㄢˇ)半(ㄅㄢˋ)</h2>
+    <div id="halfBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 是(ㄕˋ)幾(ㄐㄧˇ)點(ㄉㄧㄢˇ)半(ㄅㄢˋ)？</h2>
+    <div id="halfDrill"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 短(ㄉㄨㄢˇ)針(ㄓㄣ)在(ㄗㄞˋ)兩(ㄌㄧㄤˇ)個(˙ㄍㄜ)數(ㄕㄨˋ)字(ㄗˋ)的(˙ㄉㄜ)中(ㄓㄨㄥ)間(ㄐㄧㄢ)，剛(ㄍㄤ)走(ㄗㄡˇ)過(ㄍㄨㄛˋ)哪(ㄋㄚˇ)一(ㄧˊ)個(˙ㄍㄜ)數(ㄕㄨˋ)字(ㄗˋ)，就(ㄐㄧㄡˋ)是(ㄕˋ)幾(ㄐㄧˇ)點(ㄉㄧㄢˇ)半(ㄅㄢˋ)。</div>
+      <button type="button" class="g1-say" data-say="短針在兩個數字的中間，剛走過哪一個數字，就是幾點半。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>👆 撥(ㄅㄛ)撥(ㄅㄛ)看(ㄎㄢˋ)</h2>
+    <div id="halfSet"></div>
+    <p class="g1-adult">給大人：這裡按一下「往前撥」，長針走半圈。孩子最容易把「短針在 4 和 5 中間」說成 5 點半，可以陪他再往前撥半圈，看看 5 點鐘是什麼樣子。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁四：分辨（點鐘和點半混在一起、壞掉的時鐘） ========== -->
+<section class="g1-page" id="p-mix">
+  <div class="g1-card">
+    <h2 data-zy>🤔 是(ㄕˋ)幾(ㄐㄧˇ)點(ㄉㄧㄢˇ)半(ㄅㄢˋ)？</h2>
+    <div id="trapBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🔎 點(ㄉㄧㄢˇ)鐘(ㄓㄨㄥ)還(ㄏㄞˊ)是(ㄕˋ)點(ㄉㄧㄢˇ)半(ㄅㄢˋ)？</h2>
+    <div id="mixDrill"></div>
+    <p class="g1-adult">給大人：一輪 8 題：看鐘選時刻、聽時刻選鐘面、找出壞掉的時鐘。選項裡故意放了常見的錯誤（把半點讀成下一個數的半、把長針當成短針）。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁五：一天（先後和長短、上午還是晚上、排一排一天） ========== -->
+<section class="g1-page" id="p-day">
+  <div class="g1-card">
+    <h2 data-zy>⏳ 先(ㄒㄧㄢ)後(ㄏㄡˋ)和(ㄏㄢˋ)長(ㄔㄤˊ)短(ㄉㄨㄢˇ)</h2>
+    <div id="firstBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🌞 上(ㄕㄤˋ)午(ㄨˇ)還(ㄏㄞˊ)是(ㄕˋ)晚(ㄨㄢˇ)上(ㄕㄤˋ)？</h2>
+    <div id="ampmBox"></div>
+    <p class="g1-adult">給大人：同一個鐘面，白天和晚上各出現一次，所以要看圖（☀️ 白天、🌙 晚上）說出時段。孩子用「早上」這類生活說法也可以。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>📅 排(ㄆㄞˊ)一(ㄧˋ)排(ㄆㄞˊ)一(ㄧˋ)天(ㄊㄧㄢ)</h2>
+    <div id="dayBox"></div>
+  </div>
+</section>
+
+<!-- ========== 分頁六：遊戲（時鐘配對） ========== -->
+<section class="g1-page" id="p-game">
+  <div class="g1-card">
+    <h2 data-zy>🎮 時(ㄕˊ)鐘(ㄓㄨㄥ)配(ㄆㄟˋ)對(ㄉㄨㄟˋ)</h2>
+    <div id="gameBox"></div>
+    <p class="g1-adult">給大人：把鐘面和「□ 點鐘」「□ 點半」配成對。每次都有一組容易弄錯的（例如 4 點半、5 點半、5 點鐘）。配錯不扣分，會馬上說出那個鐘是幾點。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁七：小測驗＋紀錄 ========== -->
+<section class="g1-page" id="p-quiz">
+  <div class="g1-card">
+    <h2 data-zy>🏆 小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)</h2>
+    <div id="quizBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:math-u9），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這個單元。</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-learn"><span class="g1-ico">📖</span><span data-zy>認(ㄖㄣˋ)識(ㄕˋ)</span></button>
+  <button type="button" data-tab="p-hour"><span class="g1-ico">🕒</span><span data-zy>點(ㄉㄧㄢˇ)鐘(ㄓㄨㄥ)</span></button>
+  <button type="button" data-tab="p-half"><span class="g1-ico">🕞</span><span data-zy>點(ㄉㄧㄢˇ)半(ㄅㄢˋ)</span></button>
+  <button type="button" data-tab="p-mix"><span class="g1-ico">🔎</span><span data-zy>分(ㄈㄣ)辨(ㄅㄧㄢˋ)</span></button>
+  <button type="button" data-tab="p-day"><span class="g1-ico">🌞</span><span data-zy>一(ㄧˋ)天(ㄊㄧㄢ)</span></button>
+  <button type="button" data-tab="p-game"><span class="g1-ico">🎮</span><span data-zy>遊(ㄧㄡˊ)戲(ㄒㄧˋ)</span></button>
+  <button type="button" data-tab="p-quiz"><span class="g1-ico">🏆</span><span data-zy>測(ㄘㄜˋ)驗(ㄧㄢˋ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="../math.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
