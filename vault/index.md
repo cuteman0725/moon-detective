@@ -247,10 +247,19 @@ erDiagram
 - 其他: ⭐ (預設)
 
 ## 整合點
-- **首頁 (index.html)**：在「今天的複習」區塊外加入寶箱入口連結
+- **四年級首頁 (`g4/index.html`)**：在「今天的複習」區塊外加入寶箱入口連結（根目錄改為瑄瑄／霈霈選擇頁後，入口改掛在 `g4/`）
 - **錯題大挑戰 (mistakes/index.html)**：在地圖卡片下方加入寶箱入口連結
+- **返回連結**：頁面「← 樂園」改為 `../g4/`，回到四年級首頁而非選擇頁
 - **不改動的部分**：
   - `review/srs.js` 保持原樣
   - `studyReviewV1` 資料結構不變
   - `mistakesV1` 資料結構不變
   - 不寫入任何既有的 localStorage key
+
+## 返回導覽
+
+```mermaid
+flowchart LR
+  Vault[vault/index.html] -->|href ../g4/| G4[g4 四年級首頁]
+```
+
