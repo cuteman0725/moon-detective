@@ -887,7 +887,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   }
   function renderNum(it) {
     var c = it.c, Q = it.Q, vals = Q.fields.map(function () { return ''; }), cur = 0, done = false;
-    $('qCard').innerHTML = head(c, it.again) + '<p class="kicker">算算看</p><div class="q">' + Q.q + '</div>'
+    $('qCard').innerHTML = head(c, it.again) + '<p class="kicker">算算看</p>' + (Q.img ? '<div class="img">' + Q.img + '</div>' : '') + '<div class="q">' + Q.q + '</div>'
       + '<div class="fields">' + fieldsHTML(Q) + '</div>'
       + '<div class="keys" id="keys">' + (Q.dec ? ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫', '✔️ 送出'] : ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✔️ 送出']).map(function (k) { return '<button type="button" data-k="' + k + '" class="' + (k === '⌫' ? 'del' : k.length > 1 ? 'go' + (Q.dec ? ' wide' : '') : k === '.' ? 'dot' : '') + '" aria-label="' + (k === '⌫' ? '刪掉一個數字' : k.length > 1 ? '送出答案' : k === '.' ? '小數點' : k) + '">' + k + '</button>'; }).join('') + '</div>'
       + '<div class="btns"><button class="btn white" type="button" id="scrBtn">✏️ 草稿紙</button></div><div id="scrBox" hidden><div class="scratch"><canvas id="scv"></canvas></div><div class="btns"><button class="btn white" type="button" id="scrClr">🧽 擦掉草稿</button></div></div>'

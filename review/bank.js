@@ -134,11 +134,12 @@
     },
     /* 國語第 10 課：部首配對（字和部首配對） */
     radicalMatch10: function () {
-      var P = [['伍', '人部（亻）'], ['隊', '阜部（阝）'], ['眾', '人部'], ['初', '刀部（刂）'], ['丟', '丿部']];
-      return { kind: 'drag', mode: 'baskets', cols: 5, q: '〈老鼠嫁女兒〉：把每個字拖到正確的部首。',
-        slots: P.map(function (x) { return { id: x[1], label: x[1] }; }),
-        items: P.map(function (x, i) { return { id: i + 1, html: '<span style="font-size:28px">' + x[0] + '</span>', slot: x[1] }; }).sort(function () { return Math.random() - .5; }), need: 5,
-        ex: '<b>伍</b>是人部（亻），<b>隊</b>是阜部（阝），<b>眾</b>是人部，<b>初</b>是刀部（刂），<b>丟</b>是丿部。' };
+      var P = [['伍', '人部'], ['隊', '阜部（阝）'], ['眾', '人部'], ['初', '刀部（刂）'], ['丟', '丿部']];
+      var slots = [{ id: '人部', label: '人部' }, { id: '阜部（阝）', label: '阜部（阝）' }, { id: '刀部（刂）', label: '刀部（刂）' }, { id: '丿部', label: '丿部' }];
+      return { kind: 'drag', mode: 'baskets', cols: 4, q: '〈老鼠嫁女兒〉：把每個字拖到正確的部首。',
+        slots: slots,
+        items: P.map(function (x, i) { return { id: i + 1, html: x[0], slot: x[1] }; }).sort(function () { return Math.random() - .5; }), need: 5,
+        ex: '<b>伍</b>和<b>眾</b>都是人部，<b>隊</b>是阜部（阝），<b>初</b>是刀部（刂），<b>丟</b>是丿部。' };
     },
     /* 國語：部首和筆畫。每次從這一課的生字抽一個字，問「部首是哪一個」或「總共幾畫」（資料是生字表的 bs、tot）。
        部首的錯選項寫在 CN_B（這個字裡看得到、容易弄錯的部件）；CN_B 沒有列的字只問筆畫。筆畫的錯選項是差 1、2 畫。 */
@@ -1615,14 +1616,12 @@
         svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#ff6b9a"/><text x="' + p[0] + '" y="' + (p[1] - 10) + '" text-anchor="middle" font-size="18" font-weight="800" fill="#2b2d42">' + pts[i] + '</text>';
       });
       svg += '</svg>';
-      var tri = [[0, 2, 4], [1, 3, 4], [0, 1, 3], [1, 2, 4]][ri(0, 3)];
+      var tri = [[0, 2, 4], [0, 1, 3]][ri(0, 1)];
       var ans = tri.map(function (i) { return pts[i]; }).join('、');
       var w1 = pts[0] + '、' + pts[1] + '、' + pts[2];
       var w2 = pts[2] + '、' + pts[3] + '、' + pts[4];
-      var opts = [ans, w1, w2].filter(function (x, i, a) { return a.indexOf(x) === i; });
-      while (opts.length < 3) opts.push(pts[ri(0, 4)] + '、' + pts[ri(0, 4)] + '、' + pts[ri(0, 4)]);
-      return { kind: 'pick', img: svg, q: '圓周上有 Ａ、Ｂ、Ｃ、Ｄ、Ｅ 五個點。選出可以連成三角形的三個點（三個點要分開，不能連在一起）。',
-        opts: opts, a: 0,
+      return { kind: 'pick', img: svg, q: '圓周上有 Ａ、Ｂ、Ｃ、Ｄ、Ｅ 五個點。選出可以連成三角形的三個點。',
+        opts: [ans, w1, w2], a: 0,
         ex: '三個點都要在圓周上，而且要能連成三角形（不能三個點排成一直線）。<b>' + ans + '</b> 可以。'
       };
     },
@@ -1738,7 +1737,7 @@
     },
     /* 七巧板：簡化版選擇題（數某種三角形） */
     tangram: function () {
-      var svg = '<svg viewBox="0 0 200 200" width="220" height="220" style="max-width:min(220px,70vw)"><polygon points="10,10 100,100 10,190" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/><polygon points="10,10 100,100 190,10" fill="#ffa500" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,55 190,100" fill="#ffd700" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 190,100 145,145" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,145 100,190" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/><polygon points="100,190 145,145 190,190 145,190" fill="#9b5de5" stroke="#2b2d42" stroke-width="2"/><polygon points="10,190 100,190 55,145" fill="#2a9d8f" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var svg = '<svg viewBox="0 0 200 200" width="220" height="220" style="max-width:min(220px,70vw)"><polygon points="10,10 100,10 10,100" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/><polygon points="10,100 100,10 100,100" fill="#ffa500" stroke="#2b2d42" stroke-width="2"/><polygon points="100,10 190,100 100,100" fill="#ffd700" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,100 145,145 100,145" fill="#9b5de5" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 100,145 55,145" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/><polygon points="10,100 55,145 10,190" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/><path d="M55,145 L145,145 L100,190 L10,190 Z" fill="#2a9d8f" stroke="#2b2d42" stroke-width="2"/></svg>';
       var questions = [
         ['正三角形', 0, '七巧板裡都是等腰直角三角形（兩條邊一樣長、有一個 90° 的角），不是正三角形（三條邊一樣長、三個角都是 60°）。'],
         ['直角三角形', 5, '七巧板有 5 個三角形，都是等腰直角三角形（有一個 90° 的角），所以有 <b>5 個</b>直角三角形。'],
@@ -1759,8 +1758,10 @@
       var vals = [[ri(10, 15), ri(12, 18), ri(8, 14), ri(14, 20)], [ri(8, 12), ri(10, 16), ri(12, 18), ri(10, 14)], [ri(6, 10), ri(8, 12), ri(10, 14), ri(16, 22)]];
       var W = 320, H = 240, L = 50, R = 300, T = 30, B = 190, step = 2, max = 24;
       var px = function (i) { return L + (R - L) * i / 3; }, py = function (v) { return B - (B - T) * v / max; };
+      var xLabels = ['第一次', '第二次', '第三次', '第四次'];
       var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="max-width:min(' + W + 'px,90vw)"><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/><line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/>';
       for (var i = 0; i <= max / step; i++) { var v = i * step, y = py(v); if (v % 4 === 0) svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + R + '" y2="' + y.toFixed(1) + '" stroke="#e6e3f0" stroke-width="1"/><text x="' + (L - 5) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="end" fill="#555">' + v + '</text>'; }
+      for (var k = 0; k < 4; k++) svg += '<text x="' + px(k).toFixed(1) + '" y="' + (B + 16) + '" font-size="11" text-anchor="middle" fill="#555">' + xLabels[k] + '</text>';
       for (var j = 0; j < 3; j++) { var pts = ''; for (var k = 0; k < 4; k++) pts += (k > 0 ? ' L' : 'M') + px(k).toFixed(1) + ' ' + py(vals[j][k]).toFixed(1); svg += '<path d="' + pts + '" fill="none" stroke="' + cols[j] + '" stroke-width="2.5"/><text x="' + (px(3) + 10) + '" y="' + (py(vals[j][3]) + 4).toFixed(1) + '" font-size="13" font-weight="800" fill="' + cols[j] + '">' + names[j] + '</text>'; }
       svg += '<text x="10" y="20" font-size="12" fill="#2b2d42" font-weight="800">人數</text></svg>';
       var qType = ri(0, 2);
@@ -1797,7 +1798,8 @@
         for (var k = 0; k < 3; k++) { var h = data[k][j], y0 = py(cum + h), y1 = py(cum); svg += '<rect x="' + x + '" y="' + y0.toFixed(1) + '" width="' + bw + '" height="' + (y1 - y0).toFixed(1) + '" fill="' + cols[k] + '" stroke="#2b2d42" stroke-width="1"/>'; cum += h; }
         svg += '<text x="' + (x + bw / 2) + '" y="' + (B + 16) + '" font-size="12" text-anchor="middle" fill="#2b2d42" font-weight="800">' + names[j] + '</text>';
       }
-      for (var k = 0; k < 3; k++) svg += '<rect x="' + (R - 70) + '" y="' + (T + 10 + k * 18) + '" width="12" height="12" fill="' + cols[k] + '" stroke="#2b2d42"/><text x="' + (R - 54) + '" y="' + (T + 20 + k * 18) + '" font-size="11" fill="#2b2d42">' + it[1][k] + '</text>';
+      var legX = L + 30;
+      for (var k = 0; k < 3; k++) svg += '<rect x="' + (legX + k * 70) + '" y="' + (T + 5) + '" width="12" height="12" fill="' + cols[k] + '" stroke="#2b2d42"/><text x="' + (legX + k * 70 + 16) + '" y="' + (T + 15) + '" font-size="11" fill="#2b2d42">' + it[1][k] + '</text>';
       svg += '<text x="10" y="20" font-size="12" fill="#2b2d42" font-weight="800">數量</text></svg>';
       var qType = ri(0, 1);
       if (qType === 0) {
@@ -1814,11 +1816,18 @@
     },
     /* 全等圖形連連看（拖曳配對） */
     congMatch: function () {
-      var shapes = [['三角形 A', '三角形 D'], ['長方形 B', '長方形 E'], ['圓形 C', '圓形 F']];
-      return { kind: 'drag', mode: 'baskets', cols: 3, q: '把全等的圖形配對（全等是形狀、大小完全一樣）。把右邊的圖形拖到左邊一樣的圖形。',
-        slots: shapes.map(function (x) { return { id: x[0], label: x[0] }; }),
-        items: shapes.map(function (x, i) { return { id: i + 1, html: x[1], slot: x[0] }; }).sort(function () { return Math.random() - .5; }), need: 3,
-        ex: '<b>全等</b>是形狀、大小完全一樣。A 和 D 一樣、B 和 E 一樣、C 和 F 一樣。' };
+      var tri1 = '<svg width="50" height="45" viewBox="0 0 50 45"><polygon points="25,5 45,40 5,40" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var tri2 = '<svg width="50" height="45" viewBox="0 0 50 45"><polygon points="25,5 45,40 5,40" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var rect1 = '<svg width="55" height="35" viewBox="0 0 55 35"><rect x="5" y="5" width="45" height="25" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var rect2 = '<svg width="55" height="35" viewBox="0 0 55 35"><rect x="5" y="5" width="45" height="25" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var arrow1 = '<svg width="60" height="40" viewBox="0 0 60 40"><polygon points="40,5 50,20 40,35 10,35 10,5" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var arrow2 = '<svg width="60" height="40" viewBox="0 0 60 40"><polygon points="40,5 50,20 40,35 10,35 10,5" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var shapes = [[tri1, tri2], [rect1, rect2], [arrow1, arrow2]];
+      var sel = M8shuffle(shapes);
+      return { kind: 'drag', mode: 'baskets', cols: 3, q: '把全等的圖形配對（全等是形狀、大小完全一樣）。',
+        slots: sel.map(function (x, i) { return { id: 'shape' + i, label: x[0] }; }),
+        items: M8shuffle(sel.map(function (x, i) { return { id: i + 1, html: x[1], slot: 'shape' + i }; })), need: 3,
+        ex: '<b>全等</b>是形狀、大小完全一樣。同樣的圖形配成一對。' };
     },
     /* 分數一樣大配對（拖曳配對） */
     fracMatch: function () {
@@ -3455,10 +3464,7 @@
       '「說」的後面要用<b>冒號（：）</b>，冒號後面接說的話。第二格句子說完用句號（。）或驚嘆號（！）。'],
     [10, 'punc2', '標點符號', '選出<b>第一格</b>正確的標點符號：<br>鼠妞說□既然兩情相悅□那就這樣決定了□', 
       '：（冒號）', ['，（逗號）', '！（驚嘆號）', '……（刪節號）'], 
-      '「說」的後面要用<b>冒號（：）</b>。第二格「兩情相悅」後面用逗號（，），接下一句話。最後「決定了」說完，用句號（。）。'],
-    [10, 'punc3', '標點符號', '選出<b>第二格</b>正確的標點符號：<br>大風說：「我遇到高牆就過不去了□你還是去找牆壁吧□」',
-      '，（逗號）', ['：（冒號）', '！（驚嘆號）', '。（句號）'],
-      '第一格「過不去了」後面用<b>逗號（，）</b>，表示話還沒說完，接著說「你還是去找牆壁吧」。第三格說完了，用句號（。）或驚嘆號（！）。']
+      '「說」的後面要用<b>冒號（：）</b>。第二格「兩情相悅」後面用逗號（，），接下一句話。最後「決定了」說完，用句號（。）。']
   ];
   CN_PUNC.forEach(function (x) {
     cards.push({ 
@@ -3517,21 +3523,11 @@
   // 看國字選注音：每一課一張，每次從這一課的生字裡抽一個字（放在課文的語詞裡問）
   for (var zl = 7; zl <= 12; zl++) cards.push({ id: 'cnz:' + zl, s: 'cn', u: 'cn' + zl, type: 'pick', gen: 'zhuyin', l: zl, label: '看國字選注音' });
   cards.push({ id: 'cnd8:wind', s: 'cn', u: 'cn8', type: 'drag', gen: 'seasonWind', label: '四季和風' });
-  // 數學第 6、9、10 單元補充題型
-  cards.push({ id: 'ma6:isoAngle3', s: 'ma', u: 'ma6', type: 'num', gen: 'isoAngle3', label: '等腰三角形的角' });
-  cards.push({ id: 'ma6:isoPerim', s: 'ma', u: 'ma6', type: 'num', gen: 'isoPerim', label: '等腰三角形的周長' });
-  cards.push({ id: 'ma6:circleTriangle', s: 'ma', u: 'ma6', type: 'pick', gen: 'circleTriangle', label: '圓上連三角形' });
-  cards.push({ id: 'ma6:drawIsoEqui', s: 'ma', u: 'ma6', type: 'pick', gen: 'drawIsoEqui', label: '畫等腰或正三角形' });
-  cards.push({ id: 'ma6:tangram', s: 'ma', u: 'ma6', type: 'pick', gen: 'tangram', label: '七巧板' });
+  // 數學新增題型（只保留新的，不重複原有的 ma: 卡）
   cards.push({ id: 'ma6:congMatch', s: 'ma', u: 'ma6', type: 'drag', gen: 'congMatch', label: '全等圖形配對' });
-  cards.push({ id: 'ma6:bambooOverlap', s: 'ma', u: 'ma6', type: 'num', gen: 'bambooOverlap', label: '竹竿接起來' });
-  cards.push({ id: 'ma9:fractionShade', s: 'ma', u: 'ma9', type: 'pick', gen: 'fractionShade', label: '分數畫斜線' });
-  cards.push({ id: 'ma9:fractionTextCompare', s: 'ma', u: 'ma9', type: 'pick', gen: 'fractionTextCompare', label: '文字分數比大小' });
-  cards.push({ id: 'ma9:multipleCompare', s: 'ma', u: 'ma9', type: 'pick', gen: 'multipleCompare', label: '倍數比大小' });
   cards.push({ id: 'ma9:fracMatch', s: 'ma', u: 'ma9', type: 'drag', gen: 'fracMatch', label: '分數配對' });
-  cards.push({ id: 'ma10:chartAxisX', s: 'ma', u: 'ma10', type: 'pick', gen: 'chartAxisX', label: '統計圖橫軸' });
-  cards.push({ id: 'ma10:threeLineRead', s: 'ma', u: 'ma10', type: 'pick', gen: 'threeLineRead', label: '三條折線圖' });
-  cards.push({ id: 'ma10:stackedBarRead', s: 'ma', u: 'ma10', type: 'pick', gen: 'stackedBarRead', label: '疊起來的長條圖' });
+  cards.push({ id: 'ma10:threeLineRead', s: 'ma', u: 'ma10', type: 'num', gen: 'threeLineRead', label: '三條折線圖' });
+  cards.push({ id: 'ma10:stackedBarRead', s: 'ma', u: 'ma10', type: 'num', gen: 'stackedBarRead', label: '疊起來的長條圖' });
 
   /* ===== 考卷闖關「魔王塔」：一張考卷一層，照考卷大題的順序出題（review/index.html 的「魔王塔」會用） =====
      k＝樓層（也是單元代號）；boss＝魔王的名字；em＝畫在魔王肚子上的記號；
