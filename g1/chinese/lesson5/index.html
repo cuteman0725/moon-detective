@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>比一比 🔍｜康軒國語 一上 第五課</title>
+<link rel="stylesheet" href="../../g1.css">
+<style>
+/* 這一課自己的樣式：小圖（門裡門外、盒子、長短）、相反詞配對、加一筆變新字、誰比較。共用的樣式都在 g1.css。 */
+.l5-svg{display:inline-block;width:2.4em;height:1.4em;vertical-align:middle}
+.g1-pic .l5-svg{width:1.4em;height:.82em}
+.l5-card .l5-svg{width:3em;height:1.75em}
+.l5-bars{display:inline-flex;flex-direction:column;justify-content:center;width:2.4em;height:1.4em;vertical-align:middle}
+.l5-bars i{display:block;height:.34em;border-radius:.17em;background:var(--g1-blue)}
+.l5-bars.long i{width:100%}
+.l5-bars.short i{width:34%}
+.l5-two{display:inline-flex;align-items:center;gap:.2em;font-family:var(--g1-kai);font-weight:500;font-size:.8em}
+@media (max-width:520px){#diffPics{grid-template-columns:1fr}}
+/* 相反詞配對：左邊一排、右邊一排，點一個再點另一邊相反的 */
+.l5-board{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:8px 0}
+.l5-col{display:grid;gap:10px;align-content:start}
+.l5-card{-webkit-appearance:none;appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:112px;padding:6px 4px;border-radius:20px;
+  border:4px solid var(--g1-line);background:#fff;color:var(--g1-ink);font-family:inherit;font-size:1.08em;font-weight:800;line-height:1.5;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.l5-card .l5-pic{font-size:1.25em;line-height:1.25;height:1.85em;display:flex;align-items:center;justify-content:center}
+.l5-card.sel{border-color:var(--g1-blue);background:#eef5ff;box-shadow:0 0 0 5px rgba(77,150,255,.3)}
+.l5-card.ok{background:var(--g1-ok);border-color:var(--g1-ok-d);box-shadow:none;cursor:default}
+.l5-card.try{animation:g1shake .4s}
+.l5-card.glow{border-color:var(--g1-ok-d);box-shadow:0 0 0 7px rgba(46,196,182,.35)}
+.l5-card:disabled{color:var(--g1-ink)}
+/* 加一筆變新字：題目上面的「王 ＋ 一點」 */
+.l5-plus{display:inline-flex;align-items:center;justify-content:center;gap:.18em;font-size:.86em;line-height:1.2}
+.l5-plus .l5-big{font-family:var(--g1-kai);background:var(--g1-soft);border-radius:16px;padding:.04em .14em}
+.l5-plus .l5-op{font-size:.6em;font-weight:900;color:var(--g1-org)}
+.l5-stroke{display:inline-flex;flex-direction:column;align-items:center;background:#fff8dc;border:3px dashed var(--g1-sun);border-radius:16px;padding:.04em .16em;font-size:.42em;font-weight:800;line-height:1.5}
+.l5-stroke>svg{width:2em;height:2em;fill:none;stroke:#d7263d;stroke-width:5;stroke-linecap:round}
+/* 誰比較：選項上面的圖 */
+.l5-oe{font-weight:400}
+.g1-opt .l5-oe{display:block;font-size:1.3em;line-height:1.3}
+.g1-opt .l5-oe.many{font-size:.82em;letter-spacing:-1px}
+</style>
+</head>
+<body class="g1">
+<!-- 一年級國語 第五課〈比一比〉。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；題目和生字資料在 app.js。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫，元素加上 data-zy 就會自動排成直排注音。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回國語目錄">⬅️</a>
+  <h1 data-zy>第(ㄉㄧˋ)五(ㄨˇ)課(ㄎㄜˋ) 比(ㄅㄧˇ)一(ㄧˋ)比(ㄅㄧˇ)</h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- ========== 分頁一：課文（這一課在說什麼） ========== -->
+<section class="g1-page" id="p-read">
+  <div class="g1-card">
+    <h2 data-zy>📖 這(ㄓㄜˋ)一(ㄧˊ)課(ㄎㄜˋ)在(ㄗㄞˋ)說(ㄕㄨㄛ)什(ㄕㄣˊ)麼(˙ㄇㄜ)？</h2>
+    <div class="g1-sayrow">
+      <p class="g1-lead" id="sum" data-zy>把(ㄅㄚˇ)很(ㄏㄣˇ)像(ㄒㄧㄤˋ)的(˙ㄉㄜ)放(ㄈㄤˋ)在(ㄗㄞˋ)一(ㄧˋ)起(ㄑㄧˇ)比(ㄅㄧˇ)一(ㄧˋ)比(ㄅㄧˇ)：門(ㄇㄣˊ)裡(ㄌㄧˇ)和(ㄏㄢˋ)門(ㄇㄣˊ)外(ㄨㄞˋ)、早(ㄗㄠˇ)上(ㄕㄤˋ)和(ㄏㄢˋ)晚(ㄨㄢˇ)上(ㄕㄤˋ)、「王(ㄨㄤˊ)」和(ㄏㄢˋ)「主(ㄓㄨˇ)」。仔(ㄗˇ)細(ㄒㄧˋ)看(ㄎㄢˋ)，就(ㄐㄧㄡˋ)會(ㄏㄨㄟˋ)發(ㄈㄚ)現(ㄒㄧㄢˋ)不(ㄅㄨˋ)同(ㄊㄨㄥˊ)的(˙ㄉㄜ)地(ㄉㄧˋ)方(ㄈㄤ)。</p>
+      <button type="button" class="g1-say" data-say-el="sum" aria-label="念出來">🔊</button>
+    </div>
+    <div class="g1-tip g1-sayrow">
+      <div id="kind" data-zy>🎵 這(ㄓㄜˋ)是(ㄕˋ)一(ㄧˋ)首(ㄕㄡˇ)詩(ㄕ)歌(ㄍㄜ)。</div>
+      <button type="button" class="g1-say" data-say-el="kind" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+
+  <div class="g1-card">
+    <h2 data-zy>🎵 念(ㄋㄧㄢˋ)一(ㄧˊ)念(ㄋㄧㄢˋ)</h2>
+    <div class="g1-chips">
+      <button type="button" class="g1-chip" data-say="比一比" data-zy>比(ㄅㄧˇ)一(ㄧˋ)比(ㄅㄧˇ)</button>
+      <button type="button" class="g1-chip" data-say="門裡，門外" data-zy>門(ㄇㄣˊ)裡(ㄌㄧˇ)門(ㄇㄣˊ)外(ㄨㄞˋ)</button>
+      <button type="button" class="g1-chip" data-say="有什麼不同？" data-zy>有(ㄧㄡˇ)什(ㄕㄣˊ)麼(˙ㄇㄜ)不(ㄅㄨˋ)同(ㄊㄨㄥˊ)？</button>
+    </div>
+    <div class="g1-sayrow">
+      <p id="readit" data-zy>📕 打(ㄉㄚˇ)開(ㄎㄞ)課(ㄎㄜˋ)本(ㄅㄣˇ)，大(ㄉㄚˋ)聲(ㄕㄥ)念(ㄋㄧㄢˋ)給(ㄍㄟˇ)家(ㄐㄧㄚ)人(ㄖㄣˊ)聽(ㄊㄧㄥ)。</p>
+      <button type="button" class="g1-say" data-say-el="readit" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+
+  <div class="g1-card">
+    <h2 data-zy>🔍 哪(ㄋㄚˇ)裡(ㄌㄧˇ)不(ㄅㄨˋ)同(ㄊㄨㄥˊ)？</h2>
+    <div class="g1-pics" id="diffPics"></div>
+    <div class="g1-sayrow">
+      <p id="think" data-zy>你(ㄋㄧˇ)的(˙ㄉㄜ)左(ㄗㄨㄛˇ)手(ㄕㄡˇ)和(ㄏㄢˋ)右(ㄧㄡˋ)手(ㄕㄡˇ)，有(ㄧㄡˇ)什(ㄕㄣˊ)麼(˙ㄇㄜ)不(ㄅㄨˋ)同(ㄊㄨㄥˊ)？比(ㄅㄧˇ)一(ㄧˋ)比(ㄅㄧˇ)，說(ㄕㄨㄛ)給(ㄍㄟˇ)大(ㄉㄚˋ)人(ㄖㄣˊ)聽(ㄊㄧㄥ)。</p>
+      <button type="button" class="g1-say" data-say-el="think" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <p class="g1-adult">給大人：這一頁依康軒版國語一上第五課〈比一比〉的學習重點整理（生字、語詞、句型「……什麼……」、相反詞、加一筆變新字、「○一○」的說法）。課文請看課本，這裡只引用三個短語；說明、例句和題目都是自編的。</p>
+</section>
+
+<!-- ========== 分頁二：生字 ========== -->
+<section class="g1-page" id="p-char">
+  <div class="g1-card">
+    <h2 data-zy>✏️ 生(ㄕㄥ)字(ㄗˋ)</h2>
+    <p data-zy>點(ㄉㄧㄢˇ)一(ㄧˊ)個(˙ㄍㄜ)字(ㄗˋ)，聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)，再(ㄗㄞˋ)寫(ㄒㄧㄝˇ)一(ㄧˋ)寫(ㄒㄧㄝˇ)。</p>
+    <div class="g1-chargrid" id="charGrid"></div>
+    <div id="charCard"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✏️ 描(ㄇㄧㄠˊ)一(ㄧˋ)描(ㄇㄧㄠˊ)，寫(ㄒㄧㄝˇ)一(ㄧˋ)寫(ㄒㄧㄝˇ)</h2>
+    <div id="charPad"></div>
+    <p class="g1-adult">給大人：淡淡的字是給孩子照著描的。筆順請對照課本，或按生字卡下面的「看筆順」（教育部網站，需要網路）。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>👂 聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)，選(ㄒㄩㄢˇ)一(ㄧˋ)選(ㄒㄩㄢˇ)</h2>
+    <div id="listenBox"></div>
+  </div>
+</section>
+
+<!-- ========== 分頁三：語詞 ========== -->
+<section class="g1-page" id="p-word">
+  <div class="g1-card">
+    <h2 data-zy>💬 這(ㄓㄜˋ)一(ㄧˊ)課(ㄎㄜˋ)的(˙ㄉㄜ)語(ㄩˇ)詞(ㄘˊ)</h2>
+    <div class="g1-pics" id="wordCards"></div>
+    <div class="g1-tip g1-sayrow">
+      <div id="wordTip" data-zy>💡 「王(ㄨㄤˊ)子(ㄗˇ)」的(˙ㄉㄜ)「子(ㄗˇ)」念(ㄋㄧㄢˋ)三(ㄙㄢ)聲(ㄕㄥ)；「孩(ㄏㄞˊ)子(˙ㄗ)」的(˙ㄉㄜ)「子(˙ㄗ)」念(ㄋㄧㄢˋ)輕(ㄑㄧㄥ)聲(ㄕㄥ)。</div>
+      <button type="button" class="g1-say" data-say-el="wordTip" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🖼️ 看(ㄎㄢˋ)圖(ㄊㄨˊ)選(ㄒㄩㄢˇ)語(ㄩˇ)詞(ㄘˊ)</h2>
+    <div id="picBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🌟 多(ㄉㄨㄛ)學(ㄒㄩㄝˊ)一(ㄧˋ)點(ㄉㄧㄢˇ)：大(ㄉㄚˋ)同(ㄊㄨㄥˊ)小(ㄒㄧㄠˇ)異(ㄧˋ)</h2>
+    <div class="g1-sayrow">
+      <p id="idiom" data-zy>「大(ㄉㄚˋ)同(ㄊㄨㄥˊ)小(ㄒㄧㄠˇ)異(ㄧˋ)」是(ㄕˋ)說(ㄕㄨㄛ)：大(ㄉㄚˋ)部(ㄅㄨˋ)分(ㄈㄣˋ)都(ㄉㄡ)一(ㄧˊ)樣(ㄧㄤˋ)，只(ㄓˇ)有(ㄧㄡˇ)一(ㄧˋ)點(ㄉㄧㄢˇ)點(ㄉㄧㄢˇ)不(ㄅㄨˋ)同(ㄊㄨㄥˊ)。</p>
+      <button type="button" class="g1-say" data-say-el="idiom" aria-label="念出來">🔊</button>
+    </div>
+    <div class="g1-tip g1-sayrow">
+      <div id="idiomEg" data-zy>🎒🎒 我(ㄨㄛˇ)和(ㄏㄢˋ)弟(ㄉㄧˋ)弟(˙ㄉㄧ)的(˙ㄉㄜ)書(ㄕㄨ)包(ㄅㄠ)大(ㄉㄚˋ)同(ㄊㄨㄥˊ)小(ㄒㄧㄠˇ)異(ㄧˋ)，只(ㄓˇ)有(ㄧㄡˇ)顏(ㄧㄢˊ)色(ㄙㄜˋ)不(ㄅㄨˋ)同(ㄊㄨㄥˊ)。</div>
+      <button type="button" class="g1-say" data-say-el="idiomEg" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 分頁四：句子 ========== -->
+<section class="g1-page" id="p-sent">
+  <div class="g1-card">
+    <h2 data-zy>🧩 句(ㄐㄩˋ)子(˙ㄗ)：用(ㄩㄥˋ)「什(ㄕㄣˊ)麼(˙ㄇㄜ)」問(ㄨㄣˋ)問(ㄨㄣˋ)題(ㄊㄧˊ)</h2>
+    <div class="g1-formula"><span data-zy>……</span><span data-zy>什(ㄕㄣˊ)麼(˙ㄇㄜ)</span><span data-zy>……？</span></div>
+    <div class="g1-sayrow">
+      <p id="pat" data-zy>不(ㄅㄨˋ)知(ㄓ)道(ㄉㄠˋ)的(˙ㄉㄜ)事(ㄕˋ)，可(ㄎㄜˇ)以(ㄧˇ)用(ㄩㄥˋ)「什(ㄕㄣˊ)麼(˙ㄇㄜ)」來(ㄌㄞˊ)問(ㄨㄣˋ)。問(ㄨㄣˋ)句(ㄐㄩˋ)的(˙ㄉㄜ)最(ㄗㄨㄟˋ)後(ㄏㄡˋ)面(ㄇㄧㄢˋ)要(ㄧㄠˋ)加(ㄐㄧㄚ)問(ㄨㄣˋ)號(ㄏㄠˋ)「？」。</p>
+      <button type="button" class="g1-say" data-say-el="pat" aria-label="念出來">🔊</button>
+    </div>
+    <div class="g1-chips" id="patKinds"></div>
+    <div class="g1-chips" id="patEg"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🧩 排(ㄆㄞˊ)句(ㄐㄩˋ)子(˙ㄗ)</h2>
+    <div id="orderBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🗣️ 照(ㄓㄠˋ)樣(ㄧㄤˋ)說(ㄕㄨㄛ)一(ㄧˋ)說(ㄕㄨㄛ)</h2>
+    <div class="g1-sayrow">
+      <p id="alike" data-zy>念(ㄋㄧㄢˋ)一(ㄧˊ)念(ㄋㄧㄢˋ)，也(ㄧㄝˇ)做(ㄗㄨㄛˋ)一(ㄧˊ)做(ㄗㄨㄛˋ)動(ㄉㄨㄥˋ)作(ㄗㄨㄛˋ)！</p>
+      <button type="button" class="g1-say" data-say-el="alike" aria-label="念出來">🔊</button>
+    </div>
+    <div id="alikeBox"></div>
+  </div>
+</section>
+
+<!-- ========== 分頁五：比較（這一課才有：相反詞、加一筆、誰比較） ========== -->
+<section class="g1-page" id="p-cmp">
+  <div class="g1-card">
+    <h2 data-zy>↔️ 相(ㄒㄧㄤ)反(ㄈㄢˇ)詞(ㄘˊ)配(ㄆㄟˋ)對(ㄉㄨㄟˋ)</h2>
+    <div id="oppBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✏️ 加(ㄐㄧㄚ)一(ㄧˋ)筆(ㄅㄧˇ)，變(ㄅㄧㄢˋ)新(ㄒㄧㄣ)字(ㄗˋ)</h2>
+    <div id="addBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>⚖️ 誰(ㄕㄟˊ)比(ㄅㄧˇ)較(ㄐㄧㄠˋ)……？</h2>
+    <div id="cmpBox"></div>
+  </div>
+</section>
+
+<!-- ========== 分頁六：小測驗 ========== -->
+<section class="g1-page" id="p-quiz">
+  <div class="g1-card">
+    <h2 data-zy>🏆 小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)</h2>
+    <div id="quizBox"></div>
+  </div>
+</section>
+
+<!-- ========== 分頁七：紀錄 ========== -->
+<section class="g1-page" id="p-rec">
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:chinese-l5），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這一課。</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-read"><span class="g1-ico">📖</span><span data-zy>課(ㄎㄜˋ)文(ㄨㄣˊ)</span></button>
+  <button type="button" data-tab="p-char"><span class="g1-ico">✏️</span><span data-zy>生(ㄕㄥ)字(ㄗˋ)</span></button>
+  <button type="button" data-tab="p-word"><span class="g1-ico">💬</span><span data-zy>語(ㄩˇ)詞(ㄘˊ)</span></button>
+  <button type="button" data-tab="p-sent"><span class="g1-ico">🧩</span><span data-zy>句(ㄐㄩˋ)子(˙ㄗ)</span></button>
+  <button type="button" data-tab="p-cmp"><span class="g1-ico">🔍</span><span data-zy>比(ㄅㄧˇ)較(ㄐㄧㄠˋ)</span></button>
+  <button type="button" data-tab="p-quiz"><span class="g1-ico">🏆</span><span data-zy>測(ㄘㄜˋ)驗(ㄧㄢˋ)</span></button>
+  <button type="button" data-tab="p-rec"><span class="g1-ico">⭐</span><span data-zy>紀(ㄐㄧˋ)錄(ㄌㄨˋ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -28,7 +28,7 @@
 /* 把 pages.js 的清單畫出來：有頁面的科目可以點，下面列出做好的頁面；還沒有頁面的科目顯示「快好了」。 */
 (function () {
   var SOON = "🚧 快(ㄎㄨㄞˋ)好(ㄏㄠˇ)了(˙ㄌㄜ)";
-  var COUNT = "{n} 課(ㄎㄜˋ) ➜";
+  var COUNT = "{n} 頁(ㄧㄝˋ) ➜";
   var html = "";
   Object.keys(G1_PAGES).forEach(function (key) {
     var s = G1_PAGES[key], ready = s.pages.length > 0, st = 'style="--c:' + s.color + ";--bg:" + s.bg + '"';

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>注音符號樂園 🔤｜康軒國語 一上 首冊</title>
+<link rel="stylesheet" href="../../g1.css">
+<style>
+/* 這一頁自己的樣式。共用的樣式都在 g1.css。 */
+
+/* 標題比較長：比平板窄的畫面字小一點才放得下 */
+@media (max-width:700px){.g1-top h1{font-size:clamp(17px,5vw,26px);line-height:1.4}}
+
+/* ---- 一個音（直排的注音，跟首冊課本一樣）----
+   裡面放 G1.zyCol() 做出來的那一小條；.g1-zy 是 .4em，所以這裡放大 2.5 倍，符號就和外面的字一樣大。 */
+.zy-s{display:inline-flex;align-items:center;justify-content:center;font-size:2.5em;line-height:1;vertical-align:middle}
+.zy-s .g1-zy{width:2em;padding:0 .5em;font-weight:700}     /* 左右一樣寬，符號才會在正中間；聲調畫在右邊的空位 */
+.zy-s.zy-solo .g1-zy{width:1.2em;padding:0 .1em}            /* 沒有聲調的單一符號（符號表用） */
+
+/* ---- 選第幾課 ---- */
+.zy-range{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;background:#fff;border-radius:22px;padding:8px 12px;margin:10px 0 4px;box-shadow:0 5px 0 rgba(0,0,0,.07)}
+.zy-rlab{font-weight:800;font-size:.9em;line-height:1.6}
+.zy-rbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1 1 300px}
+.zy-rbtn{-webkit-appearance:none;appearance:none;min-height:60px;padding:2px 4px;border-radius:16px;border:4px solid var(--g1-line);background:#fff;color:var(--g1-ink);
+  font-family:inherit;font-size:.92em;font-weight:900;line-height:1.4;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.zy-rbtn.on{background:var(--g1-main);border-color:var(--g1-main-d);color:#fff}
+
+/* ---- 認符號：選到的符號的小卡（固定在畫面下面、分頁列的上面，表格捲到哪裡都看得到） ---- */
+#p-sym{padding-bottom:160px}
+.zy-detail{position:fixed;left:8px;right:8px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:25;max-width:860px;margin:0 auto;border:4px solid var(--g1-sun);padding:8px 10px;box-shadow:0 -4px 18px rgba(0,0,0,.2)}
+.zy-det{display:flex;align-items:center;gap:10px}
+.zy-big{flex:0 0 auto;width:80px;height:80px;border-radius:18px;border:4px solid var(--g1-main);background:#fff;display:flex;align-items:center;justify-content:center;font-size:48px;color:#b0154a}
+.zy-big.two{font-size:34px}
+.zy-info{flex:1;min-width:0}
+.zy-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.76em;font-weight:800;line-height:1.5;margin-bottom:2px}
+.zy-meta .g1-lab{font-size:1em}
+.zy-wordchip{margin:0;padding:2px 12px;font-size:.96em}
+.zy-wordchip .zy-emo{margin-right:6px}
+.g1-zy i.zy-hit{color:#d6336c;font-weight:900}
+/* 圓形的小按鈕（✏️ 寫一寫、👀 看字），大小和 🔊 一樣 */
+.zy-round{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:60px;height:60px;min-width:60px;border-radius:50%;border:4px solid #b9d4ff;background:#eef5ff;font-size:28px;line-height:1;
+  cursor:pointer;touch-action:manipulation;padding:0;font-family:inherit;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.zy-round:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+
+/* ---- 認符號：符號表 ---- */
+.zy-tblwrap{display:grid;grid-template-columns:1fr;gap:4px 18px}
+@media (min-width:700px){.zy-tblwrap{grid-template-columns:1fr 1fr}.zy-tblwrap>.zy-wide{grid-column:1/-1}}
+.zy-tblwrap h3{margin:6px 0 2px;font-size:1em;line-height:1.7}
+.zy-trow{display:flex;gap:6px;margin:6px 0;padding:6px;border-radius:18px;flex-wrap:wrap}
+.zy-sym{-webkit-appearance:none;appearance:none;position:relative;flex:0 0 auto;width:calc((100% - 18px)/4);max-width:84px;min-height:64px;padding:2px 0;border-radius:16px;border:4px solid rgba(0,0,0,.12);
+  background:#fff;color:var(--g1-ink);font-family:inherit;font-size:clamp(30px,8vw,38px);line-height:1;cursor:pointer;touch-action:manipulation;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.zy-trow.c5 .zy-sym{width:calc((100% - 24px)/5);font-size:clamp(24px,6.4vw,30px);min-height:76px}
+@media (min-width:700px){.zy-trow.c5 .zy-sym{width:64px}}
+.zy-sym.seen{background:#fffbea}
+.zy-sym.wrote::after{content:"✓";position:absolute;right:2px;top:2px;font-size:13px;line-height:1;font-family:sans-serif;color:#fff;background:var(--g1-ok-d);border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center}
+.zy-sym.on{border-color:var(--g1-pink);box-shadow:0 0 0 4px rgba(255,107,154,.3)}
+.zy-sym.off{opacity:.38}
+.zy-c1{background:#ffe6ef}.zy-c2{background:#fff1d6}.zy-c3{background:#e3f6ef}.zy-c4{background:#e6f0ff}.zy-c5{background:#f1e8ff}.zy-c6{background:#ffeadb}
+
+/* ---- 題目最上面：圖＋那一排音（看圖選拼音、拼拼看、聲調） ---- */
+.zy-head{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:2px 0 4px}
+.zy-pic{font-size:2.7em;line-height:1.2}
+.zy-show{display:flex;align-items:center;justify-content:center;gap:4px;font-size:1.3em;min-height:2.9em}
+.zy-blank{display:inline-flex;align-items:center;justify-content:center;width:2em;min-height:2.7em;border-radius:14px;border:4px dashed var(--g1-blue);background:#eef5ff;font-weight:900;color:var(--g1-blue)}
+.zy-ask{position:relative;border-radius:14px;border:4px solid var(--g1-sun);background:#fff8dc;min-height:1.08em;padding:.06em 0}
+.zy-ask .zy-q{position:absolute;right:.05em;top:.02em;font-size:.32em;line-height:1;font-weight:900;color:#d6336c}
+.g1-qrow{gap:8px}
+.zy-peekbox{display:flex;align-items:center;justify-content:center;gap:4px 12px;flex-wrap:wrap;margin:0 0 8px}
+.zy-peekbox>b{font-family:var(--g1-kai);font-size:2em;font-weight:500;line-height:1.3;padding:0 14px;border-radius:14px;background:#f6f9fc;border:3px solid #dfe6ee}
+.zy-peekbox>span{font-size:.8em;font-weight:700;line-height:1.6}
+/* 回饋裡的答案小框 */
+.zy-fbrow{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;vertical-align:middle}
+.zy-fbrow>span{white-space:nowrap}
+.zy-fbans{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;padding:2px 6px;border-radius:12px;background:#fff;border:3px solid rgba(0,0,0,.12)}
+
+/* ---- 選項（一個音一顆按鈕） ---- */
+.g1-opts.zy-opts{grid-template-columns:repeat(3,1fr)}
+.g1-opts.zy-opts.n4{grid-template-columns:repeat(4,1fr)}
+.g1-opts.zy-opts.n2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:480px){.g1-opts.zy-opts.n4{grid-template-columns:repeat(2,1fr)}}
+.zy-opts .g1-opt{min-height:124px;padding:4px 2px;display:flex;align-items:center;justify-content:center;font-size:1.36em}
+/* 聲調的五個選項 */
+.g1-opts.zy-tones{grid-template-columns:repeat(5,1fr);gap:8px}
+@media (max-width:600px){.g1-opts.zy-tones{grid-template-columns:repeat(6,1fr)}.zy-tones .g1-opt{grid-column:span 2}.zy-tones .g1-opt:nth-child(4){grid-column:2/span 2}}
+.zy-tones .g1-opt{min-height:104px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.92em}
+.zy-tm{width:40px;height:40px;flex:0 0 auto}
+.zy-tm path{fill:none;stroke:#d6336c;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.zy-tm circle{fill:#d6336c}
+.zy-tm rect{fill:none;stroke:#b8c4d6;stroke-width:.7;stroke-dasharray:1.4 1.2}
+
+/* ---- 聲調說明卡 ---- */
+.zy-tonegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+@media (max-width:600px){.zy-tonegrid{grid-template-columns:repeat(6,1fr)}.zy-tonegrid>*{grid-column:span 2}.zy-tonegrid>*:nth-child(4){grid-column:2/span 2}}
+.zy-tcard{-webkit-appearance:none;appearance:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:18px;border:4px solid var(--g1-line);background:#fff;color:var(--g1-ink);
+  font-family:inherit;font-size:.9em;font-weight:800;line-height:1.5;cursor:pointer;touch-action:manipulation;min-height:60px}
+.zy-tcard:active{background:#fff8dc;border-color:var(--g1-sun)}
+.zy-tcard .zy-tsyl{font-size:1.2em;color:#b0154a;min-height:2.4em;display:flex;align-items:center}
+.zy-tcard small{font-size:.86em;font-weight:700;line-height:1.5}
+
+/* ---- 拼拼看 ---- */
+.zy-brow{display:flex;align-items:center;gap:8px;margin:8px 0;padding:6px 8px;border-radius:18px;background:#f6f9fc}
+.zy-brow.cur{background:#eef5ff;box-shadow:0 0 0 3px var(--g1-blue) inset}
+.zy-brow.wait{opacity:.45}
+.zy-blab{flex:0 0 auto;font-size:.84em;font-weight:800;line-height:1.5;min-width:3.2em;text-align:center}
+.zy-bopts{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.zy-bopt{-webkit-appearance:none;appearance:none;min-height:84px;padding:2px;border-radius:18px;border:4px solid var(--g1-sun);background:#fff8dc;color:var(--g1-ink);font-family:inherit;font-size:1.15em;line-height:1;
+  cursor:pointer;touch-action:manipulation;box-shadow:0 5px 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center}
+.zy-bopt.try{animation:g1shake .4s}
+.zy-bopt.glow{border-color:var(--g1-ok-d);box-shadow:0 0 0 6px rgba(46,196,182,.35)}
+.zy-bopt.hit{border-color:var(--g1-ok-d);background:var(--g1-ok);box-shadow:none}
+.zy-bopt.dim{opacity:.45;box-shadow:none}
+.zy-bopt:disabled{cursor:default;color:var(--g1-ink)}
+</style>
+</head>
+<body class="g1">
+<!-- 一年級國語 首冊（注音符號）第一～九課的複習：聽、認、拼、聲調。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；符號、語詞、題目和遊戲都在 app.js。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫，元素加上 data-zy 就會自動排成直排注音。
+     注音符號本身當題目或選項顯示時，用 app.js 的 col() 排成直排（跟首冊課本一樣；「ㄧ」是橫的）。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回國語目錄">⬅️</a>
+  <h1 data-zy>注(ㄓㄨˋ)音(ㄧㄣ)符(ㄈㄨˊ)號(ㄏㄠˋ)樂(ㄌㄜˋ)園(ㄩㄢˊ)</h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- 選範圍：每個分頁（紀錄除外）都看得到 -->
+<div class="zy-range" id="rangeBar">
+  <span class="zy-rlab" data-zy>要(ㄧㄠˋ)練(ㄌㄧㄢˋ)第(ㄉㄧˋ)幾(ㄐㄧˇ)課(ㄎㄜˋ)？</span>
+  <div class="zy-rbtns">
+    <button type="button" class="zy-rbtn" data-r="1-3" aria-label="第一課到第三課">1～3</button>
+    <button type="button" class="zy-rbtn" data-r="4-6" aria-label="第四課到第六課">4～6</button>
+    <button type="button" class="zy-rbtn" data-r="7-9" aria-label="第七課到第九課">7～9</button>
+    <button type="button" class="zy-rbtn on" data-r="1-9" data-zy>全(ㄑㄩㄢˊ)部(ㄅㄨˋ)</button>
+  </div>
+</div>
+
+<!-- ========== 分頁一：認符號 ========== -->
+<section class="g1-page" id="p-sym">
+  <div class="g1-card">
+    <h2 data-zy>🔤 注(ㄓㄨˋ)音(ㄧㄣ)符(ㄈㄨˊ)號(ㄏㄠˋ)</h2>
+    <p data-zy>點(ㄉㄧㄢˇ)一(ㄧˊ)個(˙ㄍㄜ)符(ㄈㄨˊ)號(ㄏㄠˋ)，聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)。</p>
+    <div class="zy-tblwrap">
+      <div><h3 data-zy>聲(ㄕㄥ)母(ㄇㄨˇ)</h3><div id="tblI"></div></div>
+      <div><h3 data-zy>韻(ㄩㄣˋ)母(ㄇㄨˇ)</h3><div id="tblF"></div></div>
+      <div class="zy-wide"><h3 data-zy>結(ㄐㄧㄝˊ)合(ㄏㄜˊ)韻(ㄩㄣˋ)</h3><div id="tblC"></div></div>
+    </div>
+    <p class="g1-adult">給大人：這一頁是康軒版國語一上首冊（注音符號）第一～九課的複習，符號的順序照課本最後的注音符號表。瀏覽器的語音念不出單獨的符號，所以點符號時念的是一個「有這個符號的語詞」（語詞取自課本，紅色的就是這個符號）。「ㄧ」照直排的寫法畫成橫的。最上面選了課次以後，不在範圍裡的符號會變淡（還是可以點）。</p>
+  </div>
+  <div class="g1-card" id="padCard">
+    <h2 data-zy>✏️ 描(ㄇㄧㄠˊ)一(ㄧˋ)描(ㄇㄧㄠˊ)，寫(ㄒㄧㄝˇ)一(ㄧˋ)寫(ㄒㄧㄝˇ)</h2>
+    <div id="symPad"></div>
+    <p class="g1-adult">給大人：淡淡的符號是給孩子照著描的，筆順請對照課本。結合韻（兩個符號）不用另外寫。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁二：聽音選符號 ========== -->
+<section class="g1-page" id="p-listen">
+  <div class="g1-card">
+    <h2 data-zy>👂 聽(ㄊㄧㄥ)音(ㄧㄣ)選(ㄒㄩㄢˇ)符(ㄈㄨˊ)號(ㄏㄠˋ)</h2>
+    <div id="listenBox"></div>
+    <p class="g1-adult">給大人：念的是一個「讀音剛好是這個音」的國字（例如 ㄅㄚ 念「八」）。聽不清楚可以再按 🔊；按 👀 會顯示那個字，請大人念給孩子聽。沒有語音的裝置會直接顯示那個字。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁三：拼拼看 ========== -->
+<section class="g1-page" id="p-spell">
+  <div class="g1-card">
+    <h2 data-zy>🖼️ 看(ㄎㄢˋ)圖(ㄊㄨˊ)選(ㄒㄩㄢˇ)拼(ㄆㄧㄣ)音(ㄧㄣ)</h2>
+    <div id="picBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🧩 拼(ㄆㄧㄣ)拼(ㄆㄧㄣ)看(ㄎㄢˋ)</h2>
+    <div id="blendBox"></div>
+    <p class="g1-adult">給大人：語詞取自課本各課。「拼拼看」先選聲母、再選韻母（或結合韻）。點錯不扣分，正確的那一個會亮起來，再點一次就可以繼續。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁四：聲調 ========== -->
+<section class="g1-page" id="p-tone">
+  <div class="g1-card">
+    <h2 data-zy>🎵 四(ㄙˋ)個(˙ㄍㄜ)聲(ㄕㄥ)調(ㄉㄧㄠˋ)和(ㄏㄢˋ)輕(ㄑㄧㄥ)聲(ㄕㄥ)</h2>
+    <p data-zy>點(ㄉㄧㄢˇ)一(ㄧˋ)點(ㄉㄧㄢˇ)，聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)。</p>
+    <div class="zy-tonegrid" id="toneInfo"></div>
+    <div class="g1-tip g1-sayrow">
+      <div id="toneTip" data-zy>💡 一(ㄧ)聲(ㄕㄥ)不(ㄅㄨˊ)用(ㄩㄥˋ)寫(ㄒㄧㄝˇ)。二(ㄦˋ)聲(ㄕㄥ)、三(ㄙㄢ)聲(ㄕㄥ)、四(ㄙˋ)聲(ㄕㄥ)寫(ㄒㄧㄝˇ)在(ㄗㄞˋ)右(ㄧㄡˋ)上(ㄕㄤˋ)角(ㄐㄧㄠˇ)。輕(ㄑㄧㄥ)聲(ㄕㄥ)的(˙ㄉㄜ)點(ㄉㄧㄢˇ)寫(ㄒㄧㄝˇ)在(ㄗㄞˋ)最(ㄗㄨㄟˋ)上(ㄕㄤˋ)面(ㄇㄧㄢˋ)。</div>
+      <button type="button" class="g1-say" data-say-el="toneTip" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>👂 聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)，是(ㄕˋ)第(ㄉㄧˋ)幾(ㄐㄧˇ)聲(ㄕㄥ)？</h2>
+    <div id="toneBox"></div>
+    <p class="g1-adult">給大人：念的是整個語詞，黃色格子裡（右上角有「？」）的那個音少了聲調，請孩子選。聽不到聲音時，可以看圖自己念念看，或按 👀 看國字，請大人念。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁五：小測驗 ========== -->
+<section class="g1-page" id="p-quiz">
+  <div class="g1-card">
+    <h2 data-zy>🏆 小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)</h2>
+    <div id="quizBox"></div>
+  </div>
+</section>
+
+<!-- ========== 分頁六：紀錄 ========== -->
+<section class="g1-page" id="p-rec">
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:chinese-zhuyin），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這一頁。</p>
+  </div>
+</section>
+
+</main>
+
+<!-- 「符號」分頁選到的符號的小卡：固定在畫面下面（分頁列的上面）。放在 <section> 外面，位置才不會被分頁切換的動畫影響。 -->
+<div class="g1-card zy-detail g1-hidden" id="symCard"></div>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-sym"><span class="g1-ico">🔤</span><span data-zy>符(ㄈㄨˊ)號(ㄏㄠˋ)</span></button>
+  <button type="button" data-tab="p-listen"><span class="g1-ico">👂</span><span data-zy>聽(ㄊㄧㄥ)音(ㄧㄣ)</span></button>
+  <button type="button" data-tab="p-spell"><span class="g1-ico">🧩</span><span data-zy>拼(ㄆㄧㄣ)音(ㄧㄣ)</span></button>
+  <button type="button" data-tab="p-tone"><span class="g1-ico">🎵</span><span data-zy>聲(ㄕㄥ)調(ㄉㄧㄠˋ)</span></button>
+  <button type="button" data-tab="p-quiz"><span class="g1-ico">🏆</span><span data-zy>測(ㄘㄜˋ)驗(ㄧㄢˋ)</span></button>
+  <button type="button" data-tab="p-rec"><span class="g1-ico">⭐</span><span data-zy>紀(ㄐㄧˋ)錄(ㄌㄨˋ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
