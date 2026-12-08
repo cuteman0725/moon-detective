@@ -1752,6 +1752,88 @@
         opts: opts, a: q[1] > 0 ? 1 : 0,
         ex: q[2]
       };
+    },
+    /* 三條折線圖看圖題（甲、乙、丙三條線） */
+    threeLineRead: function () {
+      var names = ['甲', '乙', '丙'], cols = ['#ff6b9a', '#4d96ff', '#2fb36d'];
+      var vals = [[ri(10, 15), ri(12, 18), ri(8, 14), ri(14, 20)], [ri(8, 12), ri(10, 16), ri(12, 18), ri(10, 14)], [ri(6, 10), ri(8, 12), ri(10, 14), ri(16, 22)]];
+      var W = 320, H = 240, L = 50, R = 300, T = 30, B = 190, step = 2, max = 24;
+      var px = function (i) { return L + (R - L) * i / 3; }, py = function (v) { return B - (B - T) * v / max; };
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="max-width:min(' + W + 'px,90vw)"><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/><line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/>';
+      for (var i = 0; i <= max / step; i++) { var v = i * step, y = py(v); if (v % 4 === 0) svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + R + '" y2="' + y.toFixed(1) + '" stroke="#e6e3f0" stroke-width="1"/><text x="' + (L - 5) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="end" fill="#555">' + v + '</text>'; }
+      for (var j = 0; j < 3; j++) { var pts = ''; for (var k = 0; k < 4; k++) pts += (k > 0 ? ' L' : 'M') + px(k).toFixed(1) + ' ' + py(vals[j][k]).toFixed(1); svg += '<path d="' + pts + '" fill="none" stroke="' + cols[j] + '" stroke-width="2.5"/><text x="' + (px(3) + 10) + '" y="' + (py(vals[j][3]) + 4).toFixed(1) + '" font-size="13" font-weight="800" fill="' + cols[j] + '">' + names[j] + '</text>'; }
+      svg += '<text x="10" y="20" font-size="12" fill="#2b2d42" font-weight="800">人數</text></svg>';
+      var qType = ri(0, 2);
+      if (qType === 0) {
+        var maxClass = vals[0][3] > vals[1][3] ? (vals[0][3] > vals[2][3] ? 0 : 2) : (vals[1][3] > vals[2][3] ? 1 : 2);
+        return { kind: 'pick', img: svg, q: '下面是甲、乙、丙三個班級的「60 分以上人數」折線圖。哪一班 60 分以上的人數<b>最多</b>？',
+          opts: [names[maxClass] + ' 班', names[(maxClass + 1) % 3] + ' 班', names[(maxClass + 2) % 3] + ' 班'], a: 0,
+          ex: '看最右邊的點：<b>' + names[maxClass] + ' 班</b>有 ' + vals[maxClass][3] + ' 人，最多。' };
+      } else if (qType === 1) {
+        var pair = vals[0][2] === vals[1][2] ? [0, 1] : vals[1][2] === vals[2][2] ? [1, 2] : vals[0][2] === vals[2][2] ? [0, 2] : null;
+        if (!pair) return this.threeLineRead();
+        return { kind: 'pick', img: svg, q: '下面是甲、乙、丙三個班級的「60 分以上人數」折線圖。哪兩個班在第三次調查時人數<b>一樣多</b>？',
+          opts: [names[pair[0]] + ' 班和 ' + names[pair[1]] + ' 班', names[(pair[0] + 1) % 3] + ' 班和 ' + names[(pair[0] + 2) % 3] + ' 班', names[(pair[1] + 1) % 3] + ' 班和 ' + names[(pair[1] + 2) % 3] + ' 班'], a: 0,
+          ex: '看第三個點（從左邊數第三個）：<b>' + names[pair[0]] + ' 班</b>和<b>' + names[pair[1]] + ' 班</b>都是 ' + vals[pair[0]][2] + ' 人。' };
+      } else {
+        var cls = ri(0, 2), above = vals[cls].filter(function (v) { return v >= 15; }).length;
+        return { q: '下面是甲、乙、丙三個班級的「60 分以上人數」折線圖。<b>' + names[cls] + ' 班</b> 60 分以上達到 15 人以上有幾次？', img: svg,
+          fields: [{ unit: '次' }], ans: [above],
+          ex: names[cls] + ' 班四次調查的人數分別是 ' + vals[cls].join('、') + ' 人。其中有 <b>' + above + '</b> 次達到 15 人以上。' };
+      }
+    },
+    /* 疊起來的長條圖（上下堆疊） */
+    stackedBarRead: function () {
+      var items = [['硬幣', ['1 元', '5 元', '10 元'], ['個', '個', '個']], ['文具', ['鉛筆', '橡皮擦', '尺'], ['枝', '個', '把']], ['點心', ['餅乾', '糖果', '巧克力'], ['顆', '顆', '顆']]];
+      var it = items[ri(0, items.length - 1)], names = ['小華', '小明', '小美'];
+      var data = [[ri(2, 5), ri(1, 4), ri(3, 6)], [ri(1, 3), ri(2, 5), ri(1, 4)], [ri(2, 4), ri(1, 3), ri(2, 5)]];
+      var cols = ['#ff6b9a', '#ffd700', '#4d96ff'];
+      var W = 320, H = 240, L = 50, R = 300, T = 30, B = 190, max = 15, bw = 60;
+      var py = function (v) { return B - (B - T) * v / max; };
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="max-width:min(' + W + 'px,90vw)"><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/><line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/>';
+      for (var i = 0; i <= max; i += 2) { var y = py(i); svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + R + '" y2="' + y.toFixed(1) + '" stroke="#e6e3f0" stroke-width="1"/>'; if (i % 4 === 0) svg += '<text x="' + (L - 5) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="end" fill="#555">' + i + '</text>'; }
+      for (var j = 0; j < 3; j++) {
+        var x = L + 30 + j * 80, cum = 0;
+        for (var k = 0; k < 3; k++) { var h = data[k][j], y0 = py(cum + h), y1 = py(cum); svg += '<rect x="' + x + '" y="' + y0.toFixed(1) + '" width="' + bw + '" height="' + (y1 - y0).toFixed(1) + '" fill="' + cols[k] + '" stroke="#2b2d42" stroke-width="1"/>'; cum += h; }
+        svg += '<text x="' + (x + bw / 2) + '" y="' + (B + 16) + '" font-size="12" text-anchor="middle" fill="#2b2d42" font-weight="800">' + names[j] + '</text>';
+      }
+      for (var k = 0; k < 3; k++) svg += '<rect x="' + (R - 70) + '" y="' + (T + 10 + k * 18) + '" width="12" height="12" fill="' + cols[k] + '" stroke="#2b2d42"/><text x="' + (R - 54) + '" y="' + (T + 20 + k * 18) + '" font-size="11" fill="#2b2d42">' + it[1][k] + '</text>';
+      svg += '<text x="10" y="20" font-size="12" fill="#2b2d42" font-weight="800">數量</text></svg>';
+      var qType = ri(0, 1);
+      if (qType === 0) {
+        var itm = ri(0, 2), maxP = data[itm][0] > data[itm][1] ? (data[itm][0] > data[itm][2] ? 0 : 2) : (data[itm][1] > data[itm][2] ? 1 : 2);
+        return { kind: 'pick', img: svg, q: '下面是三個人的' + it[0] + '數量統計圖（上下疊起來）。誰的<b>' + it[1][itm] + '</b>最多？',
+          opts: [names[maxP], names[(maxP + 1) % 3], names[(maxP + 2) % 3]], a: 0,
+          ex: '看' + it[1][itm] + '那一層（' + cols[itm] + ' 色）：<b>' + names[maxP] + '</b>有 ' + data[itm][maxP] + ' ' + it[2][itm] + '，最多。' };
+      } else {
+        var per = ri(0, 2), tot = data[0][per] + data[1][per] + data[2][per];
+        return { q: '下面是三個人的' + it[0] + '數量統計圖（上下疊起來）。<b>' + names[per] + '</b>一共有幾' + it[2][0] + '？', img: svg,
+          fields: [{ unit: it[2][0] }], ans: [tot],
+          ex: names[per] + '有 ' + it[1][0] + ' ' + data[0][per] + ' ' + it[2][0] + '、' + it[1][1] + ' ' + data[1][per] + ' ' + it[2][1] + '、' + it[1][2] + ' ' + data[2][per] + ' ' + it[2][2] + '，一共 ' + data[0][per] + ' ＋ ' + data[1][per] + ' ＋ ' + data[2][per] + ' ＝ <b>' + tot + '</b> ' + it[2][0] + '。' };
+      }
+    },
+    /* 全等圖形連連看（拖曳配對） */
+    congMatch: function () {
+      var shapes = [['三角形 A', '三角形 D'], ['長方形 B', '長方形 E'], ['圓形 C', '圓形 F']];
+      return { kind: 'drag', mode: 'baskets', cols: 3, q: '把全等的圖形配對（全等是形狀、大小完全一樣）。把右邊的圖形拖到左邊一樣的圖形。',
+        slots: shapes.map(function (x) { return { id: x[0], label: x[0] }; }),
+        items: shapes.map(function (x, i) { return { id: i + 1, html: x[1], slot: x[0] }; }).sort(function () { return Math.random() - .5; }), need: 3,
+        ex: '<b>全等</b>是形狀、大小完全一樣。A 和 D 一樣、B 和 E 一樣、C 和 F 一樣。' };
+    },
+    /* 分數一樣大配對（拖曳配對） */
+    fracMatch: function () {
+      var pairs = [[2, 1, 2], [3, 1, 2], [4, 2, 1], [5, 2, 3], [6, 3, 2]];
+      var sel = M8shuffle(pairs).slice(0, 3);
+      var items = [];
+      sel.forEach(function (p, i) {
+        var d = p[0], n = p[1], w = p[2];
+        var left = w + '又' + (n % d) + '/' + d, right = (w * d + n) + '/' + d;
+        items.push([left, right]);
+      });
+      return { kind: 'drag', mode: 'baskets', cols: 3, q: '把一樣大的分數配對（帶分數和假分數可能一樣大）。',
+        slots: items.map(function (x) { return { id: x[0], label: x[0] }; }),
+        items: items.map(function (x, i) { return { id: i + 1, html: x[1], slot: x[0] }; }).sort(function () { return Math.random() - .5; }), need: 3,
+        ex: items.map(function (x) { return '<b>' + x[0] + '</b> 和 <b>' + x[1] + '</b> 一樣大。'; }).join('') + '帶分數可以化成假分數比較。' };
     }
   };
   /* ---------------- 第 10 單元 統計圖：照課本的畫法（標題在圖下方、縱軸名稱在上端、橫軸名稱在右端、只有大格標數字） ---------------- */
@@ -3435,6 +3517,21 @@
   // 看國字選注音：每一課一張，每次從這一課的生字裡抽一個字（放在課文的語詞裡問）
   for (var zl = 7; zl <= 12; zl++) cards.push({ id: 'cnz:' + zl, s: 'cn', u: 'cn' + zl, type: 'pick', gen: 'zhuyin', l: zl, label: '看國字選注音' });
   cards.push({ id: 'cnd8:wind', s: 'cn', u: 'cn8', type: 'drag', gen: 'seasonWind', label: '四季和風' });
+  // 數學第 6、9、10 單元補充題型
+  cards.push({ id: 'ma6:isoAngle3', s: 'ma', u: 'ma6', type: 'num', gen: 'isoAngle3', label: '等腰三角形的角' });
+  cards.push({ id: 'ma6:isoPerim', s: 'ma', u: 'ma6', type: 'num', gen: 'isoPerim', label: '等腰三角形的周長' });
+  cards.push({ id: 'ma6:circleTriangle', s: 'ma', u: 'ma6', type: 'pick', gen: 'circleTriangle', label: '圓上連三角形' });
+  cards.push({ id: 'ma6:drawIsoEqui', s: 'ma', u: 'ma6', type: 'pick', gen: 'drawIsoEqui', label: '畫等腰或正三角形' });
+  cards.push({ id: 'ma6:tangram', s: 'ma', u: 'ma6', type: 'pick', gen: 'tangram', label: '七巧板' });
+  cards.push({ id: 'ma6:congMatch', s: 'ma', u: 'ma6', type: 'drag', gen: 'congMatch', label: '全等圖形配對' });
+  cards.push({ id: 'ma6:bambooOverlap', s: 'ma', u: 'ma6', type: 'num', gen: 'bambooOverlap', label: '竹竿接起來' });
+  cards.push({ id: 'ma9:fractionShade', s: 'ma', u: 'ma9', type: 'pick', gen: 'fractionShade', label: '分數畫斜線' });
+  cards.push({ id: 'ma9:fractionTextCompare', s: 'ma', u: 'ma9', type: 'pick', gen: 'fractionTextCompare', label: '文字分數比大小' });
+  cards.push({ id: 'ma9:multipleCompare', s: 'ma', u: 'ma9', type: 'pick', gen: 'multipleCompare', label: '倍數比大小' });
+  cards.push({ id: 'ma9:fracMatch', s: 'ma', u: 'ma9', type: 'drag', gen: 'fracMatch', label: '分數配對' });
+  cards.push({ id: 'ma10:chartAxisX', s: 'ma', u: 'ma10', type: 'pick', gen: 'chartAxisX', label: '統計圖橫軸' });
+  cards.push({ id: 'ma10:threeLineRead', s: 'ma', u: 'ma10', type: 'pick', gen: 'threeLineRead', label: '三條折線圖' });
+  cards.push({ id: 'ma10:stackedBarRead', s: 'ma', u: 'ma10', type: 'pick', gen: 'stackedBarRead', label: '疊起來的長條圖' });
 
   /* ===== 考卷闖關「魔王塔」：一張考卷一層，照考卷大題的順序出題（review/index.html 的「魔王塔」會用） =====
      k＝樓層（也是單元代號）；boss＝魔王的名字；em＝畫在魔王肚子上的記號；
