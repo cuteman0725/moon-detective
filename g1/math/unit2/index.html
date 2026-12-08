@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>比長短 📏｜康軒數學 一上 第 2 單元</title>
+<link rel="stylesheet" href="../../g1.css">
+<link rel="stylesheet" href="../math.css">
+<style>
+/* 這個單元自己的樣式。共用的樣式在 g1.css（一年級）和 math.css（數學）。 */
+
+/* 一輪題目（app.js 的 round）：回答的地方。捲進畫面的時候下面要留分頁列的高度 */
+.rq-ans{margin:6px 0;scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom));scroll-margin-top:80px}
+.rq-pic{min-height:64px}
+.u2-opts2{grid-template-columns:repeat(2,1fr)}
+.u2-opts1{grid-template-columns:minmax(0,340px);justify-content:center;margin-top:8px}
+
+/* 橫著放的東西：一個東西一排（可以點的是按鈕；只給看的幾排包在同一個框裡） */
+.u2-rows{display:flex;flex-direction:column;gap:6px;width:100%;max-width:720px;margin:0 auto;box-sizing:border-box}
+.u2-row,.u2-col{-webkit-appearance:none;appearance:none;position:relative;display:block;box-sizing:border-box;margin:0;border:3px solid var(--g1-line);border-radius:14px;
+  background:#f6f9fc;color:inherit;font:inherit;line-height:0;text-align:center}
+.u2-row{width:100%;padding:8px 2px}
+.u2-row>svg,.u2-col>svg,.u2-kind>svg{display:block;width:100%;height:auto}
+button.u2-row,button.u2-col{cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+button.u2-row{min-height:60px}
+button.u2-row:disabled,button.u2-col:disabled{cursor:default;box-shadow:none}
+.u2-still{gap:0;overflow:hidden;border:3px solid var(--g1-line);border-radius:14px;background:#f6f9fc}
+.u2-rows.u2-still{padding:6px 2px}
+.u2-still .u2-row,.u2-still .u2-col{border:none;border-radius:0;background:none;padding:0;overflow:visible}
+.u2-still .u2-col>svg{overflow:visible}
+.u2-row.hit,.u2-col.hit{border-color:var(--g1-ok-d);background:var(--g1-ok)}
+.u2-row.try,.u2-col.try{border-color:var(--g1-try-d);background:var(--g1-try);animation:g1shake .4s}
+.u2-gone{opacity:.35}
+.u2-glow{border-color:var(--g1-ok-d);box-shadow:0 0 0 6px rgba(46,196,182,.35)!important}
+/* 對齊、站到地上：東西慢慢移過去；箱子、擋住的板子慢慢不見 */
+.u2-it{transition:transform .9s ease}
+.u2-prop{transition:opacity .6s}
+
+/* 直立的、平放的東西：一個一欄，腳都在同一條線上 */
+.u2-cols{display:flex;justify-content:center;align-items:flex-end;gap:6px;width:100%;margin:0 auto;box-sizing:border-box}
+.u2-col{flex:1 1 0;min-width:0;max-width:132px;padding:6px 2px 0;overflow:hidden}
+.u2-flat .u2-col{max-width:210px}
+.u2-cols.u2-still{width:auto;max-width:300px}
+.u2-flat.u2-still{max-width:440px}
+@media (min-width:700px){.u2-col{max-width:180px}.u2-cols.u2-still{max-width:400px}.u2-flat .u2-col{max-width:240px}.u2-flat.u2-still{max-width:520px}}
+
+/* 路：上面標起點和終點 */
+.u2-ends{display:block;position:relative;width:100%;max-width:720px;height:2.1em;margin:0 auto 2px;font-size:.72em;line-height:2}
+.u2-ends b{position:absolute;top:0;white-space:nowrap;padding:0 .4em;border-radius:999px;background:#4d96ff;color:#fff}
+.u2-ends b:first-child{left:0}
+.u2-ends b:last-child{left:var(--end);transform:translateX(-35%)}
+.g1m-pic.rq-pic,.u2-stage,.u2-game{flex-direction:column;gap:2px}
+.u2-stage{display:flex;align-items:center;justify-content:center}
+
+/* 遊戲：點過的標上 1、2、3 */
+.u2-no{position:absolute;right:6px;top:4px;min-width:1.6em;height:1.6em;line-height:1.6;border-radius:50%;background:var(--g1-ok-d);color:#fff;font-size:.8em;font-weight:900;text-align:center}
+.u2-no:empty{display:none}
+
+/* 學一學：直線、曲線兩張卡；演給你看的那一句話 */
+.u2-kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.u2-kind{-webkit-appearance:none;appearance:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:72px;margin:0;padding:8px 6px 4px;
+  border:4px solid var(--g1-line);border-radius:18px;background:#fff;color:inherit;font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.u2-kind.on{border-color:var(--g1-sun);background:#fff8dc}
+.u2-out{min-height:8px}
+</style>
+</head>
+<body class="g1 g1m">
+<!-- 一年級數學 第 2 單元「比長短」（康軒版一上）。做法照範本單元 ../unit7/、../unit3/。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；題目、圖和遊戲在 app.js。
+     共用元件：../../g1.js（注音、念出來、紀錄、分頁）＋ ../math.js（回饋框、小工具）。
+     出題範圍：不用數字量長度、沒有單位；一次比 2～3 個；長短、高矮、厚薄；一端對齊才能比；直線和曲線。相等只出「一樣長」。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回數學目錄">⬅️</a>
+  <h1 data-zy><span class="g1m-t">第(ㄉㄧˋ)二(ㄦˋ)單(ㄉㄢ)元(ㄩㄢˊ)</span> <span class="g1m-t">比(ㄅㄧˇ)長(ㄔㄤˊ)短(ㄉㄨㄢˇ)</span></h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- ========== 分頁一：認識（怎麼比：一端對齊；這樣可以比嗎） ========== -->
+<section class="g1-page" id="p-learn">
+  <div class="g1-card">
+    <h2 data-zy>📏 怎(ㄗㄣˇ)麼(˙ㄇㄜ)比(ㄅㄧˇ)長(ㄔㄤˊ)短(ㄉㄨㄢˇ)？</h2>
+    <div id="alignBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 先(ㄒㄧㄢ)把(ㄅㄚˇ)一(ㄧˋ)端(ㄉㄨㄢ)對(ㄉㄨㄟˋ)齊(ㄑㄧˊ)，再(ㄗㄞˋ)比(ㄅㄧˇ)另(ㄌㄧㄥˋ)一(ㄧˋ)端(ㄉㄨㄢ)。</div>
+      <button type="button" class="g1-say" data-say="先把一端對齊，再比另一端。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🤔 這(ㄓㄜˋ)樣(ㄧㄤˋ)可(ㄎㄜˇ)以(ㄧˇ)比(ㄅㄧˇ)嗎(˙ㄇㄚ)？</h2>
+    <div id="canBox"></div>
+  </div>
+  <p class="g1-adult">給大人：這一頁依康軒版數學一上第 2 單元「比長短」的學習重點整理（比長短、比高矮、比厚薄、直線和曲線）。這個單元不用數字、也不用公分，只用眼睛看和「一端對齊」來比。圖和題目都是自編的，長短每次隨機；橘色的虛線是對齊用的基準線。答案都用「上面、下面、左邊、右邊」來說，和顏色沒有關係。</p>
+</section>
+
+<!-- ========== 分頁二：長短（兩個、三個；沒對齊的要小心） ========== -->
+<section class="g1-page" id="p-len">
+  <div class="g1-card">
+    <h2 data-zy>✏️ 比(ㄅㄧˇ)長(ㄔㄤˊ)短(ㄉㄨㄢˇ)</h2>
+    <div id="lenBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 沒(ㄇㄟˊ)有(ㄧㄡˇ)對(ㄉㄨㄟˋ)齊(ㄑㄧˊ)的(˙ㄉㄜ)，可(ㄎㄜˇ)以(ㄧˇ)先(ㄒㄧㄢ)按(ㄢˋ)「對(ㄉㄨㄟˋ)齊(ㄑㄧˊ)一(ㄧˋ)端(ㄉㄨㄢ)」再(ㄗㄞˋ)比(ㄅㄧˇ)。</div>
+      <button type="button" class="g1-say" data-say="沒有對齊的，可以先按，對齊一端，再比。" aria-label="念出來">🔊</button>
+    </div>
+    <p class="g1-adult">給大人：直接點比較長（或比較短）的那一個。兩個東西的題目下面有「一樣長」可以選。沒有對齊的題目，短的那一個常常右邊比較凸出去，只看一邊會上當；按「對齊一端」東西會移到虛線對齊（按不按都可以作答）。答完一定會對齊給孩子看。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁三：高矮 ========== -->
+<section class="g1-page" id="p-tall">
+  <div class="g1-card">
+    <h2 data-zy>🧍 怎(ㄗㄣˇ)麼(˙ㄇㄜ)比(ㄅㄧˇ)高(ㄍㄠ)矮(ㄞˇ)？</h2>
+    <div id="standBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 比(ㄅㄧˇ)高(ㄍㄠ)矮(ㄞˇ)要(ㄧㄠˋ)站(ㄓㄢˋ)直(ㄓˊ)，也(ㄧㄝˇ)要(ㄧㄠˋ)都(ㄉㄡ)站(ㄓㄢˋ)在(ㄗㄞˋ)地(ㄉㄧˋ)上(ㄕㄤˋ)。</div>
+      <button type="button" class="g1-say" data-say="比高矮要站直，也要都站在地上。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 比(ㄅㄧˇ)高(ㄍㄠ)矮(ㄞˇ)</h2>
+    <div id="tallBox"></div>
+    <p class="g1-adult">給大人：樹、大樓、小朋友都站在同一條地面上，直接點比較高（或比較矮）的那一個。有兩題問「這樣可以比高矮嗎？」：有人站在箱子上、或彎腰沒站直，就不可以比；答完會讓他站回地上、站直。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁四：厚薄 ========== -->
+<section class="g1-page" id="p-thick">
+  <div class="g1-card">
+    <h2 data-zy>📚 怎(ㄗㄣˇ)麼(˙ㄇㄜ)比(ㄅㄧˇ)厚(ㄏㄡˋ)薄(ㄅㄛˊ)？</h2>
+    <div id="flatBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 都(ㄉㄡ)平(ㄆㄧㄥˊ)放(ㄈㄤˋ)在(ㄗㄞˋ)桌(ㄓㄨㄛ)上(ㄕㄤˋ)，再(ㄗㄞˋ)比(ㄅㄧˇ)厚(ㄏㄡˋ)薄(ㄅㄛˊ)。</div>
+      <button type="button" class="g1-say" data-say="都平放在桌上，再比厚薄。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 比(ㄅㄧˇ)厚(ㄏㄡˋ)薄(ㄅㄛˊ)</h2>
+    <div id="thickBox"></div>
+    <p class="g1-adult">給大人：書、蛋糕、三明治都平放在桌面上，從旁邊看。東西的寬度故意不一樣（大大的不一定比較厚），要看的是上下有多厚。最後一題是「把最厚的和最薄的書拿走，剩下哪一本」。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁五：直曲（直線和曲線；彎的要拉直再比） ========== -->
+<section class="g1-page" id="p-line">
+  <div class="g1-card">
+    <h2 data-zy>〰️ 直(ㄓˊ)線(ㄒㄧㄢˋ)和(ㄏㄢˋ)曲(ㄑㄩ)線(ㄒㄧㄢˋ)</h2>
+    <p data-zy>點(ㄉㄧㄢˇ)一(ㄧˋ)點(ㄉㄧㄢˇ)，看(ㄎㄢˋ)一(ㄧˊ)看(ㄎㄢˋ)。</p>
+    <div id="lineBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🪢 拉(ㄌㄚ)直(ㄓˊ)再(ㄗㄞˋ)比(ㄅㄧˇ)</h2>
+    <div id="ropeBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 彎(ㄨㄢ)彎(ㄨㄢ)的(˙ㄉㄜ)不(ㄅㄨˋ)一(ㄧˊ)定(ㄉㄧㄥˋ)比(ㄅㄧˇ)較(ㄐㄧㄠˋ)長(ㄔㄤˊ)，要(ㄧㄠˋ)拉(ㄌㄚ)直(ㄓˊ)再(ㄗㄞˋ)比(ㄅㄧˇ)。</div>
+      <button type="button" class="g1-say" data-say="彎彎的不一定比較長，要拉直再比。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 做(ㄗㄨㄛˋ)做(ㄗㄨㄛˋ)看(ㄎㄢˋ)</h2>
+    <div id="lineDrill"></div>
+    <p class="g1-adult">給大人：直線可以是斜的；曲線有弧形、波浪和繞圈的。繩子的題目可以先按「拉直」再比：彎彎的繩子拉直以後不一定比較長。最後一題是三條路（起點、終點都一樣）：直直的路最近；問最遠的時候，答完會把三條路都拉直來比。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁六：遊戲（照順序點：從短到長、從高到矮） ========== -->
+<section class="g1-page" id="p-game">
+  <div class="g1-card">
+    <h2 data-zy>🎯 排(ㄆㄞˊ)排(ㄆㄞˊ)看(ㄎㄢˋ)</h2>
+    <div id="gameBox"></div>
+    <p class="g1-adult">給大人：三關，每一關三個東西，照題目說的順序一個一個點（點到的會標上 1、2、3）。第三關沒有對齊，可以先按「對齊一端」。點錯不扣分，該點的那一個會亮起來。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁七：小測驗＋紀錄 ========== -->
+<section class="g1-page" id="p-quiz">
+  <div class="g1-card">
+    <h2 data-zy>🏆 小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)</h2>
+    <div id="quizBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:math-u2），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這個單元。</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-learn"><span class="g1-ico">📖</span><span data-zy>認(ㄖㄣˋ)識(ㄕˋ)</span></button>
+  <button type="button" data-tab="p-len"><span class="g1-ico">📏</span><span data-zy>長(ㄔㄤˊ)短(ㄉㄨㄢˇ)</span></button>
+  <button type="button" data-tab="p-tall"><span class="g1-ico">🧍</span><span data-zy>高(ㄍㄠ)矮(ㄞˇ)</span></button>
+  <button type="button" data-tab="p-thick"><span class="g1-ico">📚</span><span data-zy>厚(ㄏㄡˋ)薄(ㄅㄛˊ)</span></button>
+  <button type="button" data-tab="p-line"><span class="g1-ico">〰️</span><span data-zy>直(ㄓˊ)曲(ㄑㄩ)</span></button>
+  <button type="button" data-tab="p-game"><span class="g1-ico">🎯</span><span data-zy>遊(ㄧㄡˊ)戲(ㄒㄧˋ)</span></button>
+  <button type="button" data-tab="p-quiz"><span class="g1-ico">🏆</span><span data-zy>測(ㄘㄜˋ)驗(ㄧㄢˋ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="../math.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
