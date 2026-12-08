@@ -134,12 +134,12 @@
     },
     /* 國語第 10 課：部首配對（字和部首配對） */
     radicalMatch10: function () {
-      var P = [['伍', '人部'], ['隊', '阜部（阝）'], ['眾', '人部'], ['初', '刀部（刂）'], ['丟', '丿部']];
-      var slots = [{ id: '人部', label: '人部' }, { id: '阜部（阝）', label: '阜部（阝）' }, { id: '刀部（刂）', label: '刀部（刂）' }, { id: '丿部', label: '丿部' }];
+      var P = [['伍', '人部'], ['隊', '阜部（阝）'], ['眾', '目部'], ['丟', '一部']];   // 照生字表；「初」的部首還沒對過課本，先不放
+      var slots = [{ id: '人部', label: '人部' }, { id: '阜部（阝）', label: '阜部（阝）' }, { id: '目部', label: '目部' }, { id: '一部', label: '一部' }];
       return { kind: 'drag', mode: 'baskets', cols: 4, q: '〈老鼠嫁女兒〉：把每個字拖到正確的部首。',
         slots: slots,
-        items: P.map(function (x, i) { return { id: i + 1, html: x[0], slot: x[1] }; }).sort(function () { return Math.random() - .5; }), need: 5,
-        ex: '<b>伍</b>和<b>眾</b>都是人部，<b>隊</b>是阜部（阝），<b>初</b>是刀部（刂），<b>丟</b>是丿部。' };
+        items: P.map(function (x, i) { return { id: i + 1, html: x[0], slot: x[1] }; }).sort(function () { return Math.random() - .5; }), need: 4,
+        ex: '<b>伍</b>是人部，<b>隊</b>是阜部（阝），<b>眾</b>是目部（上面的「罒」是橫著寫的目），<b>丟</b>是一部。' };
     },
     /* 全等圖形連連看（拖曳配對） */
     congMatch: function () {
@@ -163,28 +163,29 @@
       var items = [];
       sel.forEach(function (p, i) {
         var d = p[0], n = p[1], w = p[2];
-        var left = w + '又' + (n % d) + '/' + d, right = (w * d + n) + '/' + d;
-        items.push([left, right]);
+        items.push([mx(w, n, d), fq(w * d + n, d), 'f' + i, w + ' 個 ' + d + '/' + d + ' 是 ' + (w * d) + '/' + d + '，再加 ' + n + '/' + d + ' 是 ' + (w * d + n) + '/' + d]);
       });
       return { kind: 'drag', mode: 'baskets', cols: 3, q: '把一樣大的分數配對（帶分數和假分數可能一樣大）。',
-        slots: items.map(function (x) { return { id: x[0], label: x[0] }; }),
-        items: items.map(function (x, i) { return { id: i + 1, html: x[1], slot: x[0] }; }).sort(function () { return Math.random() - .5; }), need: 3,
-        ex: items.map(function (x) { return '<b>' + x[0] + '</b> 和 <b>' + x[1] + '</b> 一樣大。'; }).join('') + '帶分數可以化成假分數比較。' };
+        slots: items.map(function (x) { return { id: x[2], label: x[0] }; }),
+        items: items.map(function (x, i) { return { id: i + 1, html: x[1], slot: x[2], svg: true }; }).sort(function () { return Math.random() - .5; }), need: 3,
+        ex: '帶分數可以換成假分數再比：' + items.map(function (x) { return x[3]; }).join('；') + '。' };
     },
     /* 三條折線圖看圖題（甲、乙、丙三條線） */
     threeLineRead: function () {
       var names = ['甲', '乙', '丙'], cols = ['#ff6b9a', '#4d96ff', '#2fb36d'];
-      var vals = [[ri(10, 15), ri(12, 18), ri(8, 14), ri(14, 20)], [ri(8, 12), ri(10, 16), ri(12, 18), ri(10, 14)], [ri(6, 10), ri(8, 12), ri(10, 14), ri(16, 22)]];
+      var vals, g3 = 0;
+      do { vals = [[2 * ri(5, 7), 2 * ri(6, 9), 2 * ri(4, 7), 2 * ri(7, 10)], [2 * ri(4, 6), 2 * ri(5, 8), 2 * ri(6, 9), 2 * ri(5, 7)], [2 * ri(3, 5), 2 * ri(4, 6), 2 * ri(5, 7), 2 * ri(8, 11)]]; g3++; }   // 都是偶數：每個點都落在格線上
+      while (g3 < 60 && (vals[0][3] === vals[1][3] || vals[0][3] === vals[2][3] || vals[1][3] === vals[2][3]));   // 最後一次三班都不一樣，才不會有兩個答案
       var W = 320, H = 245, L = 60, R = 300, T = 30, B = 190, step = 2, max = 24;
       var px = function (i) { return L + (R - L) * i / 3; }, py = function (v) { return B - (B - T) * v / max; };
       var xLabels = ['第一次', '第二次', '第三次', '第四次'];
       var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="max-width:min(' + W + 'px,90vw)"><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/><line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/>';
-      for (var i = 0; i <= max / step; i++) { var v = i * step, y = py(v); if (v % 4 === 0) svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + R + '" y2="' + y.toFixed(1) + '" stroke="#e6e3f0" stroke-width="1"/><text x="' + (L - 5) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="end" fill="#555">' + v + '</text>'; }
-      for (var k = 0; k < 4; k++) svg += '<text x="' + px(k).toFixed(1) + '" y="' + (B + 18) + '" font-size="11" text-anchor="middle" fill="#555">' + xLabels[k] + '</text>';
+      for (var i = 0; i <= max / step; i++) { var v = i * step, y = py(v); svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + R + '" y2="' + y.toFixed(1) + '" stroke="' + (v % 4 === 0 ? '#cfcadf' : '#ece9f4') + '" stroke-width="1"/>'; if (v % 4 === 0) svg += '<text x="' + (L - 5) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="end" fill="#555">' + v + '</text>'; }
+      for (var k = 0; k < 4; k++) svg += '<line x1="' + px(k).toFixed(1) + '" y1="' + T + '" x2="' + px(k).toFixed(1) + '" y2="' + B + '" stroke="#ece9f4" stroke-width="1"/><text x="' + px(k).toFixed(1) + '" y="' + (B + 18) + '" font-size="11" text-anchor="middle" fill="#555">' + xLabels[k] + '</text>';
       var yPos = [py(vals[0][3]), py(vals[1][3]), py(vals[2][3])].sort(function (a, b) { return a - b; });
       for (var dy = 1; dy < yPos.length; dy++) { if (yPos[dy] - yPos[dy - 1] < 16) yPos[dy] = yPos[dy - 1] + 16; }
       var yMap = {}; [0, 1, 2].forEach(function (j) { yMap[j] = yPos[[0, 1, 2].sort(function (a, b) { return py(vals[a][3]) - py(vals[b][3]); }).indexOf(j)]; });
-      for (var j = 0; j < 3; j++) { var pts = ''; for (var k = 0; k < 4; k++) pts += (k > 0 ? ' L' : 'M') + px(k).toFixed(1) + ' ' + py(vals[j][k]).toFixed(1); svg += '<path d="' + pts + '" fill="none" stroke="' + cols[j] + '" stroke-width="2.5"/><text x="' + (px(3) + 10) + '" y="' + (yMap[j] + 4).toFixed(1) + '" font-size="13" font-weight="800" fill="' + cols[j] + '">' + names[j] + '</text>'; }
+      for (var j = 0; j < 3; j++) { var pts = ''; for (var k = 0; k < 4; k++) pts += (k > 0 ? ' L' : 'M') + px(k).toFixed(1) + ' ' + py(vals[j][k]).toFixed(1); svg += '<path d="' + pts + '" fill="none" stroke="' + cols[j] + '" stroke-width="2.5"/>'; for (var k2 = 0; k2 < 4; k2++) svg += '<circle cx="' + px(k2).toFixed(1) + '" cy="' + py(vals[j][k2]).toFixed(1) + '" r="3.5" fill="' + cols[j] + '"/>'; svg += '<text x="' + (px(3) + 10) + '" y="' + (yMap[j] + 4).toFixed(1) + '" font-size="13" font-weight="800" fill="' + cols[j] + '">' + names[j] + '</text>'; }
       svg += '<text x="10" y="20" font-size="12" fill="#2b2d42" font-weight="800">人數</text></svg>';
       var qType = ri(0, 2);
       if (qType === 0) {
@@ -193,10 +194,10 @@
           opts: [names[maxClass] + ' 班', names[(maxClass + 1) % 3] + ' 班', names[(maxClass + 2) % 3] + ' 班'], a: 0,
           ex: '看最右邊的點：<b>' + names[maxClass] + ' 班</b>有 ' + vals[maxClass][3] + ' 人，最多。' };
       } else {
-        var cls = ri(0, 2), above = vals[cls].filter(function (v) { return v >= 15; }).length;
-        return { q: '下面是甲、乙、丙三個班級的「60 分以上人數」折線圖。<b>' + names[cls] + ' 班</b> 60 分以上達到 15 人以上有幾次？', img: svg,
+        var cls = ri(0, 2), above = vals[cls].filter(function (v) { return v >= 16; }).length;
+        return { q: '下面是甲、乙、丙三個班級的「60 分以上人數」折線圖。<b>' + names[cls] + ' 班</b>有幾次是 <b>16 人以上</b>（剛好 16 人也算）？一格是 2 人。', img: svg,
           fields: [{ unit: '次' }], ans: [above],
-          ex: names[cls] + ' 班四次調查的人數分別是 ' + vals[cls].join('、') + ' 人。其中有 <b>' + above + '</b> 次達到 15 人以上。' };
+          ex: names[cls] + ' 班四次調查的人數分別是 ' + vals[cls].join('、') + ' 人。其中 16 人以上的有 <b>' + above + '</b> 次。' };
       }
     },
     /* 疊起來的長條圖（上下堆疊） */
@@ -208,24 +209,26 @@
       var W = 320, H = 240, L = 50, R = 300, T = 30, B = 190, max = 15, bw = 60;
       var py = function (v) { return B - (B - T) * v / max; };
       var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="max-width:min(' + W + 'px,90vw)"><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/><line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/>';
-      for (var i = 0; i <= max; i += 2) { var y = py(i); svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + R + '" y2="' + y.toFixed(1) + '" stroke="#e6e3f0" stroke-width="1"/>'; if (i % 4 === 0) svg += '<text x="' + (L - 5) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="end" fill="#555">' + i + '</text>'; }
+      for (var i = 0; i <= max; i++) { var y = py(i); svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + R + '" y2="' + y.toFixed(1) + '" stroke="' + (i % 2 === 0 ? '#cfcadf' : '#ece9f4') + '" stroke-width="1"/>'; if (i % 2 === 0) svg += '<text x="' + (L - 5) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="end" fill="#555">' + i + '</text>'; }
       for (var j = 0; j < 3; j++) {
         var x = L + 30 + j * 80, cum = 0;
-        for (var k = 0; k < 3; k++) { var h = data[k][j], y0 = py(cum + h), y1 = py(cum); svg += '<rect x="' + x + '" y="' + y0.toFixed(1) + '" width="' + bw + '" height="' + (y1 - y0).toFixed(1) + '" fill="' + cols[k] + '" stroke="#2b2d42" stroke-width="1"/>'; cum += h; }
+        for (var k = 0; k < 3; k++) { var h = data[k][j], y0 = py(cum + h), y1 = py(cum); svg += '<rect x="' + x + '" y="' + y0.toFixed(1) + '" width="' + bw + '" height="' + (y1 - y0).toFixed(1) + '" fill="' + cols[k] + '" stroke="#2b2d42" stroke-width="1" fill-opacity=".82"/>'; cum += h; }
         svg += '<text x="' + (x + bw / 2) + '" y="' + (B + 16) + '" font-size="12" text-anchor="middle" fill="#2b2d42" font-weight="800">' + names[j] + '</text>';
       }
       var legX = L + 30;
-      for (var k = 0; k < 3; k++) svg += '<rect x="' + (legX + k * 70) + '" y="' + (T + 5) + '" width="12" height="12" fill="' + cols[k] + '" stroke="#2b2d42"/><text x="' + (legX + k * 70 + 16) + '" y="' + (T + 15) + '" font-size="11" fill="#2b2d42">' + it[1][k] + '</text>';
+      for (var k = 0; k < 3; k++) svg += '<rect x="' + (legX + k * 70) + '" y="6" width="12" height="12" fill="' + cols[k] + '" stroke="#2b2d42"/><text x="' + (legX + k * 70 + 16) + '" y="16" font-size="11" fill="#2b2d42">' + it[1][k] + '</text>';
       svg += '<text x="10" y="20" font-size="12" fill="#2b2d42" font-weight="800">數量</text></svg>';
       var qType = ri(0, 1);
       if (qType === 0) {
-        var itm = ri(0, 2), maxP = data[itm][0] > data[itm][1] ? (data[itm][0] > data[itm][2] ? 0 : 2) : (data[itm][1] > data[itm][2] ? 1 : 2);
+        var okI = [0, 1, 2].filter(function (i) { var r = data[i], m = Math.max(r[0], r[1], r[2]); return r.filter(function (v) { return v === m; }).length === 1; });
+        if (!okI.length) return GEN.stackedBarRead();   // 三種東西都有人平手：重出一題
+        var itm = okI[ri(0, okI.length - 1)], maxP = data[itm].indexOf(Math.max(data[itm][0], data[itm][1], data[itm][2]));
         return { kind: 'pick', img: svg, q: '下面是三個人的' + it[0] + '數量統計圖（上下疊起來）。誰的<b>' + it[1][itm] + '</b>最多？',
           opts: [names[maxP], names[(maxP + 1) % 3], names[(maxP + 2) % 3]], a: 0,
           ex: '看' + it[1][itm] + '那一層（' + colNames[itm] + '）：<b>' + names[maxP] + '</b>有 ' + data[itm][maxP] + ' ' + it[2][itm] + '，最多。' };
       } else {
         var per = ri(0, 2), tot = data[0][per] + data[1][per] + data[2][per];
-        return { q: '下面是三個人的' + it[0] + '數量統計圖（上下疊起來）。<b>' + names[per] + '</b>一共有幾個？', img: svg,
+        return { q: '下面是三個人的' + it[0] + '數量統計圖（上下疊起來）。<b>' + names[per] + '</b>三種加起來一共有幾個？一格是 1 個。', img: svg,
           fields: [{ unit: '個' }], ans: [tot],
           ex: names[per] + '有 ' + it[1][0] + ' ' + data[0][per] + ' ' + it[2][0] + '、' + it[1][1] + ' ' + data[1][per] + ' ' + it[2][1] + '、' + it[1][2] + ' ' + data[2][per] + ' ' + it[2][2] + '，全部加起來是 ' + data[0][per] + ' ＋ ' + data[1][per] + ' ＋ ' + data[2][per] + ' ＝ <b>' + tot + ' 個</b>。' };
       }
@@ -245,11 +248,11 @@
         var rad = (a - 90) * Math.PI / 180;
         return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
       });
-      var correct = '<svg viewBox="0 0 180 180" width="150" height="150" style="max-width:min(150px,28vw)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#4d96ff" stroke-width="2"/>';
+      var correct = '<svg viewBox="0 0 180 180" width="150" height="150" style="max-width:min(150px,45vw)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#4d96ff" stroke-width="2"/>';
       pts.forEach(function (p) { correct += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#ff6b9a"/>'; });
       correct += '<polygon points="' + pts[0][0] + ',' + pts[0][1] + ' ' + pts[1][0] + ',' + pts[1][1] + ' ' + pts[2][0] + ',' + pts[2][1] + '" fill="none" stroke="#2b2d42" stroke-width="2.5"/></svg>';
-      var wrong1 = '<svg viewBox="0 0 180 180" width="150" height="150" style="max-width:min(150px,28vw)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#4d96ff" stroke-width="2"/><circle cx="30" cy="90" r="4" fill="#ff6b9a"/><circle cx="' + cx + '" cy="30" r="4" fill="#ff6b9a"/><circle cx="150" cy="90" r="4" fill="#ff6b9a"/><line x1="30" y1="90" x2="' + cx + '" y2="30" stroke="#2b2d42" stroke-width="2.5"/><line x1="' + cx + '" y1="30" x2="150" y2="90" stroke="#2b2d42" stroke-width="2.5"/></svg>';
-      var wrong2 = '<svg viewBox="0 0 180 180" width="150" height="150" style="max-width:min(150px,28vw)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#4d96ff" stroke-width="2"/><circle cx="' + (cx - 30) + '" cy="' + (cy - 20) + '" r="4" fill="#ff6b9a"/><circle cx="' + (cx + 30) + '" cy="' + (cy - 20) + '" r="4" fill="#ff6b9a"/><circle cx="' + cx + '" cy="' + (cy + 40) + '" r="4" fill="#ff6b9a"/><polygon points="' + (cx - 30) + ',' + (cy - 20) + ' ' + (cx + 30) + ',' + (cy - 20) + ' ' + cx + ',' + (cy + 40) + '" fill="none" stroke="#2b2d42" stroke-width="2.5"/></svg>';
+      var wrong1 = '<svg viewBox="0 0 180 180" width="150" height="150" style="max-width:min(150px,45vw)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#4d96ff" stroke-width="2"/><circle cx="30" cy="90" r="4" fill="#ff6b9a"/><circle cx="' + cx + '" cy="30" r="4" fill="#ff6b9a"/><circle cx="150" cy="90" r="4" fill="#ff6b9a"/><line x1="30" y1="90" x2="' + cx + '" y2="30" stroke="#2b2d42" stroke-width="2.5"/><line x1="' + cx + '" y1="30" x2="150" y2="90" stroke="#2b2d42" stroke-width="2.5"/></svg>';
+      var wrong2 = '<svg viewBox="0 0 180 180" width="150" height="150" style="max-width:min(150px,45vw)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#4d96ff" stroke-width="2"/><circle cx="' + (cx - 30) + '" cy="' + (cy - 20) + '" r="4" fill="#ff6b9a"/><circle cx="' + (cx + 30) + '" cy="' + (cy - 20) + '" r="4" fill="#ff6b9a"/><circle cx="' + cx + '" cy="' + (cy + 40) + '" r="4" fill="#ff6b9a"/><polygon points="' + (cx - 30) + ',' + (cy - 20) + ' ' + (cx + 30) + ',' + (cy - 20) + ' ' + cx + ',' + (cy + 40) + '" fill="none" stroke="#2b2d42" stroke-width="2.5"/></svg>';
       return { kind: 'pick', q: '圓周上的<b>任意三個點</b>都可以連成三角形。下面哪一張圖是用圓周上的三個點連成的三角形？',
         opts: [correct, wrong1, wrong2], a: 0,
         ex: '答案是<b>三個頂點都在圓周上、而且三條邊都連起來</b>的那一張圖。有的圖只連了兩條邊，有的圖三個點不在圓周上。' };
@@ -277,7 +280,8 @@
     },
     /* 七巧板：正方形版本（7 塊：5 個三角形、1 正方形、1 平行四邊形） */
     tangram: function () {
-      var svg = '<svg viewBox="0 0 220 220" width="220" height="220" style="max-width:min(220px,70vw)"><polygon points="10,10 190,10 100,100" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/><polygon points="10,10 10,190 100,100" fill="#ffa500" stroke="#2b2d42" stroke-width="2"/><polygon points="190,10 190,100 145,55" fill="#ffd700" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,55 190,100 145,145" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,145 100,190 55,145" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/><polygon points="10,190 100,190 55,145" fill="#9b5de5" stroke="#2b2d42" stroke-width="2"/><polygon points="190,100 190,190 100,190 145,145" fill="#2a9d8f" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var svg = '<svg viewBox="0 0 220 220" width="220" height="220" style="max-width:min(220px,70vw)"><polygon points="10,10 190,10 100,100" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2" stroke-linejoin="round"/><polygon points="10,10 10,190 100,100" fill="#ffa500" stroke="#2b2d42" stroke-width="2" stroke-linejoin="round"/><polygon points="190,10 190,100 145,55" fill="#ffd700" stroke="#2b2d42" stroke-width="2" stroke-linejoin="round"/><polygon points="100,100 145,55 190,100 145,145" fill="#4d96ff" stroke="#2b2d42" stroke-width="2" stroke-linejoin="round"/><polygon points="100,100 145,145 55,145" fill="#2fb36d" stroke="#2b2d42" stroke-width="2" stroke-linejoin="round"/><polygon points="55,145 145,145 100,190 10,190" fill="#2a9d8f" stroke="#2b2d42" stroke-width="2" stroke-linejoin="round"/><polygon points="190,100 190,190 100,190" fill="#9b5de5" stroke="#2b2d42" stroke-width="2" stroke-linejoin="round"/></svg>';
+      // 七塊：大三角形 2（粉紅、橘）、中三角形 1（紫）、小三角形 2（黃、綠）、正方形 1（藍）、平行四邊形 1（青綠）
       var questions = [
         ['三角形', 5, '七巧板有 <b>5 個</b>三角形（2 個大、1 個中、2 個小），都是等腰直角三角形。'],
         ['正方形', 1, '七巧板有 <b>1 個</b>正方形（藍色那塊）。'],
@@ -329,7 +333,8 @@
       var ans = [], opts = [];
       for (var i = 0; i < boxes; i++) ans.push(i < n ? 1 : 0);
       opts.push(ans.slice());
-      var wrong1 = ans.slice(); var idx1 = ri(0, boxes - 1); wrong1[idx1] = wrong1[idx1] ? 0 : 1; opts.push(wrong1);
+      var wrong1 = ans.slice(); var idx1 = ri(0, boxes - 2); if (idx1 >= n - 1) idx1++;   // 不挑第 n 格：挑到的話會和下面「少畫一格」的選項一模一樣
+      wrong1[idx1] = wrong1[idx1] ? 0 : 1; opts.push(wrong1);
       var wrong2 = []; for (var i = 0; i < boxes; i++) wrong2.push(i < n - 1 ? 1 : 0); opts.push(wrong2);
       var sz = Math.min(50, Math.floor(320 / d));
       var optHTML = opts.map(function (o, idx) {
@@ -345,9 +350,9 @@
         }
         return '<svg width="' + (d * sz) + '" height="' + (rows * sz) + '" viewBox="0 0 ' + (d * sz) + ' ' + (rows * sz) + '" style="max-width:min(' + (d * sz) + 'px,90vw);height:auto;display:inline-block;margin:5px">' + svg + '</svg>';
       });
-      return { kind: 'pick', q: '下面哪一張圖畫出了 <b>' + (n > d ? Math.floor(n / d) + '又' : '') + (n % d) + '/' + d + '</b>？（畫斜線的格子）',
+      return { kind: 'pick', q: '一排 ' + d + ' 格是 1。下面哪一張圖畫斜線的部分是 ' + mx(n > d ? Math.floor(n / d) : 0, n % d, d) + '？',
         opts: optHTML, a: 0,
-        ex: (n > d ? Math.floor(n / d) + ' 盒全部畫滿，再加上 ' + (n % d) + '/' + d + ' 盒。' : '') + '總共要畫 <b>' + n + '</b> 格斜線。'
+        ex: '一排平分成 ' + d + ' 格，1 格是 ' + '1/' + d + '。' + (n > d ? Math.floor(n / d) + ' 排全部畫滿，下一排再畫 ' + (n % d) + ' 格。' : '') + '總共要畫 <b>' + n + '</b> 格斜線。'
       };
     },
     /* 文字寫的分數比大小 */
@@ -356,12 +361,12 @@
       if (rel === 2) { n1 = n2 = ri(1, d * 2); }
       else { n1 = ri(1, d * 2); n2 = ri(1, d * 2); while (n1 === n2) n2 = ri(1, d * 2); if (rel === 0 && n1 < n2) { var tmp = n1; n1 = n2; n2 = tmp; } else if (rel === 1 && n1 > n2) { var tmp = n1; n1 = n2; n2 = tmp; } }
       var txt = readNum(d) + '分之' + readNum(n1);
-      var num = n2 + '/' + d;
+      var num = fq(n2, d);
       var ans = n1 > n2 ? '＞' : n1 < n2 ? '＜' : '＝';
       var aIdx = ans === '＞' ? 0 : ans === '＜' ? 1 : 2;
-      return { kind: 'pick', q: '比大小：「<b>' + txt + '</b>」 □ <b>' + num + '</b>',
+      return { kind: 'pick', q: '比大小：「<b>' + txt + '</b>」 □ ' + num,
         opts: ['＞', '＜', '＝'], a: aIdx,
-        ex: txt + ' 寫成數字是 <b>' + n1 + '/' + d + '</b>。分母一樣，分子 ' + n1 + ' ' + ans + ' ' + n2 + '，所以答案是 <b>' + ans + '</b>。'
+        ex: '「' + txt + '」寫成數字是 ' + fq(n1, d) + '。分母一樣，分子 ' + n1 + ' ' + ans + ' ' + n2 + '，所以答案是 <b>' + ans + '</b>。'
       };
     },
     /* 兩個倍數比大小 */
@@ -3757,15 +3762,15 @@
   cards.push({ id: 'cnv11:sitcry', s: 'cn', u: 'cn11', type: 'selfcheck', label: '照樣寫', q: '照樣寫：「坐在草蓆上放聲大哭。」<br>請你也寫一個類似的句子（在某個地方做某件事）。', ans: ['坐在椅子上看書。', '站在舞台上唱歌。', '躺在床上睡覺。'], ex: '前面說在哪裡，後面說做什麼。' });
   cards.push({ id: 'cnv12:wakeup', s: 'cn', u: 'cn12', type: 'selfcheck', label: '照樣寫', q: '照樣寫：「被奇怪的歌聲驚醒。」<br>請你也寫一個類似的短語（被……）。', ans: ['被鬧鐘吵醒。', '被小狗的叫聲嚇到。', '被弟弟的笑話逗笑。'], ex: '「被」表示受到影響。' });
   // 形近字造詞（main 沒有的，只保留第 9 課的）
-  cards.push({ id: 'cnv9:sui-cui', s: 'cn', u: 'cn9', type: 'selfcheck', label: '形近字造詞', q: '寫出「碎」「翠」兩個字的注音，各造一個詞。', ans: ['碎 ㄙㄨㄟˋ：碎步、破碎', '翠 ㄘㄨㄟˋ：翠綠、翡翠'], ex: '兩個字都有「卒」，左邊不一樣。' });
+  cards.push({ id: 'cnv9:sui-cui', s: 'cn', u: 'cn9', type: 'selfcheck', label: '形近字造詞', q: '寫出「碎」「翠」兩個字的注音，各造一個詞。', ans: ['碎 ㄙㄨㄟˋ：碎步、破碎', '翠 ㄘㄨㄟˋ：翠綠、翡翠'], ex: '兩個字都有「卒」：碎的左邊是「石」，翠的上面是「羽」。' });
   cards.push({ id: 'cnv9:ou-yu', s: 'cn', u: 'cn9', type: 'selfcheck', label: '形近字造詞', q: '寫出「偶」「遇」兩個字的注音，各造一個詞。', ans: ['偶 ㄡˇ：求偶、偶爾', '遇 ㄩˋ：遇見、相遇'], ex: '偶是人部，遇是辶部。' });
-  cards.push({ id: 'cnv9:chong-jie', s: 'cn', u: 'cn9', type: 'selfcheck', label: '形近字造詞', q: '寫出「衝」「街」兩個字的注音，各造一個詞。', ans: ['衝 ㄔㄨㄥ：衝刺、衝出', '街 ㄐㄧㄝ：街道、大街'], ex: '衝是彳部，街是行部。' });
+  cards.push({ id: 'cnv9:chong-jie', s: 'cn', u: 'cn9', type: 'selfcheck', label: '形近字造詞', q: '寫出「衝」「街」兩個字的注音，各造一個詞。', ans: ['衝 ㄔㄨㄥ：衝刺、衝出', '街 ㄐㄧㄝ：街道、大街'], ex: '兩個字都是行部，中間不一樣：衝的中間是「重」，街的中間是「圭」。' });
   // 部首造詞
-  cards.push({ id: 'cnv10:wudui', s: 'cn', u: 'cn10', type: 'selfcheck', label: '部首造詞', q: '請用這些字各造一個詞：伍、隊、眾、初、丟。', ans: ['伍：隊伍、入伍', '隊：排隊、球隊', '眾：觀眾、群眾', '初：最初、初三', '丟：丟失、丟掉'], ex: '這幾個字的部首：伍是人部、隊是阜部、眾是人部、初是刀部、丟是丿部。' });
+  cards.push({ id: 'cnv10:wudui', s: 'cn', u: 'cn10', type: 'selfcheck', label: '部首造詞', q: '請用這些字各造一個詞：伍、隊、眾、初、丟。', ans: ['伍：隊伍、入伍', '隊：排隊、球隊', '眾：觀眾、群眾', '初：最初、初三', '丟：丟失、丟掉'], ex: '部首（照生字表）：伍是人部、隊是阜部、眾是目部、丟是一部。' });
   cards.push({ id: 'cnv12:yipin', s: 'cn', u: 'cn12', type: 'selfcheck', label: '部首造詞', q: '請用這些字各造一個詞：宜、貧、耐、隱、離。', ans: ['宜：便宜、適宜', '貧：貧苦、貧窮', '耐：耐用、忍耐', '隱：隱約、隱藏', '離：離開、距離'], ex: '這幾個字的部首：宜是宀部、貧是貝部、耐是而部、隱是阜部、離是隹部。' });
   // 標點符號題（第10課）
   cards.push({ id: 'cnp10:punc1', s: 'cn', u: 'cn10', type: 'pick', label: '標點符號', q: '選出<b>第一格</b>正確的標點符號：<br>鼠爸說□「我們得找個最強的女婿才行□」', a: '：（冒號）', w: ['，（逗號）', '！（驚嘆號）'], ex: '「說」的後面要用<b>冒號（：）</b>，冒號後面接說的話。第二格句子說完用句號（。）或驚嘆號（！）。' });
-  cards.push({ id: 'cnp10:punc2', s: 'cn', u: 'cn10', type: 'pick', label: '標點符號', q: '選出<b>第二格</b>正確的標點符號：<br>鼠妞說：「既然兩情相悅□那就這樣決定了□」', a: '，（逗號）', w: ['：（冒號）', '。（句號）'], ex: '第二格「兩情相悅」後面用<b>逗號（，）</b>，表示話還沒說完，接下一句話。第三格說完了，用句號（。）。' });
+  cards.push({ id: 'cnp10:punc2', s: 'cn', u: 'cn10', type: 'pick', label: '標點符號', q: '選出<b>第一格</b>正確的標點符號：<br>「既然兩情相悅□那就這樣決定了□」', a: '，（逗號）', w: ['：（冒號）', '。（句號）'], ex: '「既然兩情相悅」後面話還沒說完，用<b>逗號（，）</b>接下一句。第二格整句說完了，才用句號（。）。' });
   // 部首和筆畫：每一課一張，每次從這一課的生字裡抽一個字，問部首或總筆畫
   for (var bl = 7; bl <= 12; bl++) cards.push({ id: 'cnb:' + bl, s: 'cn', u: 'cn' + bl, type: 'pick', gen: 'bushou', l: bl, label: '部首和筆畫' });
   // 看國字選注音：每一課一張，每次從這一課的生字裡抽一個字（放在課文的語詞裡問）
