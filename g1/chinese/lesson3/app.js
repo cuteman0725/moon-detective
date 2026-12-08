@@ -417,10 +417,12 @@ function zyPickList() {
       tip: "「" + ch.c + "」念(ㄋㄧㄢˋ)「" + ch.zy + "」。" };
   });
   return base.concat(ZY_PICK_EXTRA.map(function (x) {
-    var tagged = x.char + "(" + x.zy + ")";
-    return { q: "「" + x.phrase + "」裡(ㄌㄧˇ)的(˙ㄉㄜ)「" + tagged + "」要(ㄧㄠˋ)念(ㄋㄧㄢˋ)哪(ㄋㄚˇ)一(ㄧˊ)個(˙ㄍㄜ)？",
-      char: x.char, zyOnly: true, say: G1.plain(x.phrase) + "。要念哪一個？", opts: zyOpts(x.zy, x.wrong),
-      tip: "這(ㄓㄜˋ)裡(ㄌㄧˇ)的(˙ㄉㄜ)「" + tagged + "」念(ㄋㄧㄢˋ) " + x.zy + "。" };
+    /* 被考的字不標注音（句子裡、引號裡都用 data-nozy），避免把答案寫在題目上 */
+    var bare = '<span data-nozy class="g1-zh">' + x.char + "</span>";
+    var shown = x.phrase.replace(new RegExp(x.char + "\\([^)]*\\)", "g"), bare);
+    return { q: "「" + shown + "」裡(ㄌㄧˇ)的(˙ㄉㄜ)「" + bare + "」要(ㄧㄠˋ)念(ㄋㄧㄢˋ)哪(ㄋㄚˇ)一(ㄧˊ)個(˙ㄍㄜ)？",
+      char: x.char, zyOnly: true, say: "這個字要念哪一個？", opts: zyOpts(x.zy, x.wrong),
+      tip: "「" + x.phrase + "」裡(ㄌㄧˇ)的(˙ㄉㄜ)「" + x.char + "(" + x.zy + ")」念(ㄋㄧㄢˋ) " + x.zy + "。" };
   }));
 }
 G1.quiz("zyPickBox", function () { return G1.pick(zyPickList(), 7); }, { page: page, id: "zyPick", onDone: marks,
