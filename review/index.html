@@ -769,7 +769,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     var it = run.q[run.i], c = it.c, Q = B.make(c);
     it.Q = Q;
     if (run.key) { document.removeEventListener('keydown', run.key); run.key = null; }
-    if (Q.kind === 'write') renderWrite(it); else if (Q.kind === 'num') renderNum(it); else if (Q.kind === 'spot') renderSpot(it);
+    if (Q.kind === 'write') renderWrite(it); else if (Q.kind === 'selfcheck') renderSelfcheck(it); else if (Q.kind === 'num') renderNum(it); else if (Q.kind === 'spot') renderSpot(it);
     else if (Q.kind === 'spell') renderSpell(it); else if (Q.kind === 'order') renderOrder(it); else if (Q.kind === 'drag') renderDrag(it); else renderPick(it);
   }
   function result(it, res, btnEl) {
@@ -832,6 +832,27 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
         b.addEventListener('click', function () {
           result(it, b.dataset.r, b);
           var msg = b.dataset.r === 'ok' ? '太棒了！這個字會隔久一點再考你。' + comboTxt() : b.dataset.r === 'hard' ? '差一點！明天再寫一次就會更熟。' : '沒關係，' + (it.again ? '明天會再來。' : '等一下會再出現一次。') + '多看一下「' + c.c + '」怎麼寫。';
+          $('rateBox').innerHTML = (it.msg || '') + '<div class="fb ' + (b.dataset.r === 'ok' ? 'ok' : 'no') + '">' + msg + '</div>' + nextBtn();
+          bindNext();
+        });
+      });
+      $('rateBox').querySelector('button').focus();
+    });
+  }
+  function renderSelfcheck(it) {
+    var c = it.c;
+    $('qCard').innerHTML = head(c, it.again) + '<p class="kicker">請自己寫、自己對答案</p><div class="q">' + c.q + '</div>'
+      + '<div class="btns" id="scBtns"><button class="btn" type="button" id="seeAnsBtn">👀 寫好了，看答案</button></div><div id="ansBox"></div><div id="rateBox"></div>';
+    $('seeAnsBtn').addEventListener('click', function () {
+      $('scBtns').hidden = true;
+      var ansHTML = Array.isArray(c.ans) ? c.ans.map(function (a) { return '<p>' + a + '</p>'; }).join('') : '<p>' + c.ans + '</p>';
+      $('ansBox').innerHTML = '<div class="think"><b>參考答案：</b><br>' + ansHTML + (c.ex ? '<br><small>' + c.ex + '</small>' : '') + '</div>';
+      $('rateBox').innerHTML = '<p class="think">跟你寫的比一比，你寫對了嗎？</p>'
+        + '<div class="rate"><button class="btn green" type="button" data-r="ok">✅<br>寫對了</button><button class="btn sun" type="button" data-r="hard">🤏<br>有一點錯</button><button class="btn red" type="button" data-r="fail">😵<br>想不起來</button></div>';
+      Array.prototype.forEach.call($('rateBox').querySelectorAll('button'), function (b) {
+        b.addEventListener('click', function () {
+          result(it, b.dataset.r, b);
+          var msg = b.dataset.r === 'ok' ? '太棒了！這題會隔久一點再考你。' + comboTxt() : b.dataset.r === 'hard' ? '差一點！明天再練一次就會更熟。' : '沒關係，' + (it.again ? '明天會再來。' : '等一下會再出現一次。') + '多看一下參考答案。';
           $('rateBox').innerHTML = (it.msg || '') + '<div class="fb ' + (b.dataset.r === 'ok' ? 'ok' : 'no') + '">' + msg + '</div>' + nextBtn();
           bindNext();
         });

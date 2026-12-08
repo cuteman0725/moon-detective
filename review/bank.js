@@ -132,6 +132,14 @@
         items: P.map(function (x, i) { return { id: i + 1, html: x[1], slot: x[0] }; }).sort(function () { return Math.random() - .5; }), need: 4,
         ex: '課文照夏、秋、冬、春的順序寫：<b>南風</b>找到夏天的頭髮，<b>西風</b>找到秋天的，<b>北風</b>找到冬天的，<b>東風</b>找到春天的。' };
     },
+    /* 國語第 10 課：部首配對（字和部首配對） */
+    radicalMatch10: function () {
+      var P = [['伍', '人部（亻）'], ['隊', '阜部（阝）'], ['眾', '人部'], ['初', '刀部（刂）'], ['丟', '丿部']];
+      return { kind: 'drag', mode: 'baskets', cols: 5, q: '〈老鼠嫁女兒〉：把每個字拖到正確的部首。',
+        slots: P.map(function (x) { return { id: x[1], label: x[1] }; }),
+        items: P.map(function (x, i) { return { id: i + 1, html: '<span style="font-size:28px">' + x[0] + '</span>', slot: x[1] }; }).sort(function () { return Math.random() - .5; }), need: 5,
+        ex: '<b>伍</b>是人部（亻），<b>隊</b>是阜部（阝），<b>眾</b>是人部，<b>初</b>是刀部（刂），<b>丟</b>是丿部。' };
+    },
     /* 國語：部首和筆畫。每次從這一課的生字抽一個字，問「部首是哪一個」或「總共幾畫」（資料是生字表的 bs、tot）。
        部首的錯選項寫在 CN_B（這個字裡看得到、容易弄錯的部件）；CN_B 沒有列的字只問筆畫。筆畫的錯選項是差 1、2 畫。 */
     bushou: function (card) {
@@ -1563,20 +1571,26 @@
     /* ===== 2026/12/08 補題：三角形、分數、統計圖單元 ===== */
     /* 等腰三角形：已知兩個角，求第三個角（三角形內角和 180°） */
     isoAngle3: function () {
-      var a1 = ri(20, 35) * 2, a2 = (180 - a1) / 2;
-      return { q: '等腰三角形有兩個角是 <b>' + a1 + '°</b> 和 <b>' + a2 + '°</b>，第三個角是幾度？',
-        fields: [{ unit: '度' }], ans: [a2],
-        ex: '三個角合起來是 180°。' + a1 + '° ＋ ' + a2 + '° ＝ ' + (a1 + a2) + '°，所以第三個角是 180° － ' + (a1 + a2) + '° ＝ <b>' + a2 + '°</b>。等腰三角形有兩個底角一樣大。',
+      var top = ri(20, 35) * 2, base = (180 - top) / 2;
+      return { q: '等腰三角形的<b>頂角</b>是 <b>' + top + '°</b>，兩個<b>底角</b>一樣大。請問一個底角是幾度？',
+        fields: [{ unit: '度' }], ans: [base],
+        ex: '三個角合起來是 180°。頂角是 ' + top + '°，剩下的 180° － ' + top + '° ＝ ' + (180 - top) + '° 是兩個底角的和。兩個底角一樣大，所以一個底角是 ' + (180 - top) + '° ÷ 2 ＝ <b>' + base + '°</b>。',
         dg: function (v) {
-          if (v[0] === a1) return '不能用已知的角當答案。要用 180° 減掉已知的兩個角。';
-          if (v[0] === a1 + a2) return '180° 減掉的是兩個角的「和」，不是其中一個。';
+          if (v[0] === top) return '題目問的是底角，不是頂角。';
+          if (v[0] === 180 - top) return '180° 減掉頂角是「兩個底角」的和，要再除以 2 才是一個底角。';
           return '';
         }
       };
     },
     /* 等腰三角形：已知周長和底邊，求腰長 */
     isoPerim: function () {
-      var per = ri(15, 25) * 4, base = ri(2, 6) * 10, leg = (per - base) / 2;
+      var per, base, leg;
+      for (var t = 0; t < 50; t++) {
+        per = ri(15, 25) * 4;
+        base = ri(2, Math.floor(per / 4) - 1) * 2;
+        leg = (per - base) / 2;
+        if (leg > 0 && 2 * leg > base) break;
+      }
       return { q: '等腰三角形的周長是 <b>' + per + ' 公分</b>，底邊是 <b>' + base + ' 公分</b>，一條腰是幾公分？',
         fields: [{ unit: '公分' }], ans: [leg],
         ex: '周長扣掉底邊，就是兩條腰的長度：' + per + ' － ' + base + ' ＝ ' + (per - base) + ' 公分。兩條腰一樣長，所以一條腰是 ' + (per - base) + ' ÷ 2 ＝ <b>' + leg + ' 公分</b>。',
@@ -1587,15 +1601,28 @@
         }
       };
     },
-    /* 圓上連三角形：選擇題替代（不能在畫面上畫，所以問要用哪些點） */
+    /* 圓上連三角形：畫圓和五個點，選擇正確的三個點 */
     circleTriangle: function () {
       var pts = ['Ａ', 'Ｂ', 'Ｃ', 'Ｄ', 'Ｅ'];
-      var tri = [[0, 1, 2], [1, 2, 3], [2, 3, 4], [0, 2, 4]][ri(0, 3)];
+      var angles = [0, 72, 144, 216, 288];
+      var cx = 90, cy = 90, r = 70;
+      var coords = angles.map(function (a) {
+        var rad = (a - 90) * Math.PI / 180;
+        return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+      });
+      var svg = '<svg viewBox="0 0 180 180" width="240" height="240" style="max-width:min(240px,70vw)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#4d96ff" stroke-width="2.5"/>';
+      coords.forEach(function (p, i) {
+        svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#ff6b9a"/><text x="' + p[0] + '" y="' + (p[1] - 10) + '" text-anchor="middle" font-size="18" font-weight="800" fill="#2b2d42">' + pts[i] + '</text>';
+      });
+      svg += '</svg>';
+      var tri = [[0, 2, 4], [1, 3, 4], [0, 1, 3], [1, 2, 4]][ri(0, 3)];
       var ans = tri.map(function (i) { return pts[i]; }).join('、');
-      var w1 = pts.filter(function (p, i) { return tri.indexOf(i) === -1; }).slice(0, 2).concat(pts[tri[1]]).sort().join('、');
-      var w2 = pts.filter(function (p, i) { return tri.indexOf(i) === -1; })[0] + '、' + pts[tri[0]] + '、' + pts[tri[2]];
-      return { kind: 'pick', q: '圓周上有 Ａ、Ｂ、Ｃ、Ｄ、Ｅ 五個點，按照順時針方向排列。用其中三個點連成一個三角形，哪一組點可以連成三角形，而且都在圓周上？',
-        opts: [ans + '（都在圓上，而且連起來是三角形）', w1, w2], a: 0,
+      var w1 = pts[0] + '、' + pts[1] + '、' + pts[2];
+      var w2 = pts[2] + '、' + pts[3] + '、' + pts[4];
+      var opts = [ans, w1, w2].filter(function (x, i, a) { return a.indexOf(x) === i; });
+      while (opts.length < 3) opts.push(pts[ri(0, 4)] + '、' + pts[ri(0, 4)] + '、' + pts[ri(0, 4)]);
+      return { kind: 'pick', img: svg, q: '圓周上有 Ａ、Ｂ、Ｃ、Ｄ、Ｅ 五個點。選出可以連成三角形的三個點（三個點要分開，不能連在一起）。',
+        opts: opts, a: 0,
         ex: '三個點都要在圓周上，而且要能連成三角形（不能三個點排成一直線）。<b>' + ans + '</b> 可以。'
       };
     },
@@ -1622,8 +1649,17 @@
     },
     /* 竹竿重疊：已知接好的全長和重疊長度，求其中一根 */
     bambooOverlap: function () {
-      var total = ri(400, 600), overlap = ri(50, 90), left = ri(180, 240), right = total - left + overlap;
-      return { q: '兩根竹竿接在一起，接好後全長是 <b>' + total + ' 公分</b>，重疊的部分是 <b>' + overlap + ' 公分</b>。如果左邊那根竹竿是 ' + left + ' 公分，右邊那根竹竿是幾公分？',
+      var total, overlap, left, right;
+      for (var t = 0; t < 50; t++) {
+        total = ri(400, 600);
+        overlap = ri(50, Math.min(90, Math.floor(total / 4)));
+        left = ri(Math.max(overlap + 20, 180), Math.min(240, total - overlap - 20));
+        right = total - left + overlap;
+        if (right > overlap && left > overlap && right < total && left < total) break;
+      }
+      var scale = 0.6, leftPx = left * scale, overlapPx = overlap * scale, rightPx = right * scale, totalPx = total * scale;
+      var svg = '<svg viewBox="0 0 ' + (totalPx + 20) + ' 60" width="' + Math.min(360, totalPx + 20) + '" height="60" style="max-width:min(' + Math.floor(totalPx + 20) + 'px,90vw);height:auto"><rect x="10" y="15" width="' + leftPx + '" height="12" fill="#d4a574" stroke="#8b5a3c" stroke-width="2"/><rect x="' + (10 + leftPx - overlapPx) + '" y="33" width="' + rightPx + '" height="12" fill="#b8956a" stroke="#8b5a3c" stroke-width="2"/><text x="' + (10 + leftPx / 2) + '" y="13" text-anchor="middle" font-size="12" fill="#2b2d42">左 ' + left + 'cm</text><text x="' + (10 + leftPx - overlapPx + rightPx / 2) + '" y="55" text-anchor="middle" font-size="12" fill="#2b2d42">右 ？cm</text><line x1="' + (10 + leftPx - overlapPx) + '" y1="23" x2="' + (10 + leftPx) + '" y2="23" stroke="#e5484d" stroke-width="2"/><text x="' + (10 + leftPx - overlapPx / 2) + '" y="22" text-anchor="middle" font-size="11" fill="#e5484d">重疊 ' + overlap + 'cm</text></svg>';
+      return { q: '兩根竹竿接在一起，接好後全長是 <b>' + total + ' 公分</b>，重疊的部分是 <b>' + overlap + ' 公分</b>。如果左邊那根竹竿是 <b>' + left + ' 公分</b>，右邊那根竹竿是幾公分？', img: svg,
         fields: [{ unit: '公分' }], ans: [right],
         ex: '接好的全長 ＝ 左邊 ＋ 右邊 － 重疊。所以右邊 ＝ 全長 － 左邊 ＋ 重疊 ＝ ' + total + ' － ' + left + ' ＋ ' + overlap + ' ＝ <b>' + right + ' 公分</b>。',
         dg: function (v) {
@@ -1636,21 +1672,25 @@
     /* 分數畫斜線：選擇題替代（給分數，選正確的圖） */
     fractionShade: function () {
       var n = ri(1, 5), d = ri(n + 1, 6), boxes = d;
-      if (ri(0, 1) === 1) { var w = ri(1, 3); n = w * d + ri(1, d - 1); boxes = Math.ceil(n / d) * d; }
+      if (ri(0, 1) === 1) { var w = ri(1, 2); n = w * d + ri(1, d - 1); boxes = Math.ceil(n / d) * d; }
       var ans = [], opts = [];
-      for (var i = 0; i < boxes; i++) ans.push(i < n);
-      opts.push(ans.join(''));
-      var wrong1 = ans.slice(); wrong1[ri(0, boxes - 1)] = !wrong1[ri(0, boxes - 1)]; opts.push(wrong1.join(''));
-      var wrong2 = []; for (var i = 0; i < boxes; i++) wrong2.push(i < n - 1); opts.push(wrong2.join(''));
+      for (var i = 0; i < boxes; i++) ans.push(i < n ? 1 : 0);
+      opts.push(ans.slice());
+      var wrong1 = ans.slice(); var idx1 = ri(0, boxes - 1); wrong1[idx1] = wrong1[idx1] ? 0 : 1; opts.push(wrong1);
+      var wrong2 = []; for (var i = 0; i < boxes; i++) wrong2.push(i < n - 1 ? 1 : 0); opts.push(wrong2);
+      var sz = Math.min(50, Math.floor(320 / d));
       var optHTML = opts.map(function (o, idx) {
         var rows = Math.ceil(o.length / d), svg = '';
         for (var r = 0; r < rows; r++) {
           for (var c = 0; c < d; c++) {
             var i = r * d + c;
-            if (i < o.length) svg += '<rect x="' + (c * 25) + '" y="' + (r * 25) + '" width="24" height="24" fill="' + (o[i] === '1' ? '#ffd700' : '#fff') + '" stroke="#666"/>';
+            if (i < o.length) {
+              svg += '<rect x="' + (c * sz) + '" y="' + (r * sz) + '" width="' + (sz - 1) + '" height="' + (sz - 1) + '" fill="#fff" stroke="#666"/>';
+              if (o[i] === 1) svg += '<line x1="' + (c * sz) + '" y1="' + (r * sz) + '" x2="' + ((c + 1) * sz - 1) + '" y2="' + ((r + 1) * sz - 1) + '" stroke="#ffa500" stroke-width="2"/><line x1="' + ((c + 1) * sz - 1) + '" y1="' + (r * sz) + '" x2="' + (c * sz) + '" y2="' + ((r + 1) * sz - 1) + '" stroke="#ffa500" stroke-width="2"/>';
+            }
           }
         }
-        return '<svg width="' + (d * 25) + '" height="' + (rows * 25) + '" viewBox="0 0 ' + (d * 25) + ' ' + (rows * 25) + '" style="display:inline-block;margin:5px">' + svg + '</svg>';
+        return '<svg width="' + (d * sz) + '" height="' + (rows * sz) + '" viewBox="0 0 ' + (d * sz) + ' ' + (rows * sz) + '" style="max-width:min(' + (d * sz) + 'px,90vw);height:auto;display:inline-block;margin:5px">' + svg + '</svg>';
       });
       return { kind: 'pick', q: '下面哪一張圖畫出了 <b>' + (n > d ? Math.floor(n / d) + '又' : '') + (n % d) + '/' + d + '</b>？（畫斜線的格子）',
         opts: optHTML, a: 0,
@@ -1659,14 +1699,16 @@
     },
     /* 文字寫的分數比大小 */
     fractionTextCompare: function () {
-      var d = ri(5, 12), n1 = ri(1, d - 1), n2 = ri(1, d - 1);
-      while (n1 === n2) n2 = ri(1, d - 1);
-      var txt = readNum(d) + '分之' + readNum(n1 > n2 ? n1 : n2);
-      var num = (n1 > n2 ? n2 : n1) + '/' + d;
-      var ans = n1 > n2 ? '＞' : '＜';
+      var d = ri(5, 12), n1, n2, rel = ri(0, 2);
+      if (rel === 2) { n1 = n2 = ri(1, d * 2); }
+      else { n1 = ri(1, d * 2); n2 = ri(1, d * 2); while (n1 === n2) n2 = ri(1, d * 2); if (rel === 0 && n1 < n2) { var tmp = n1; n1 = n2; n2 = tmp; } else if (rel === 1 && n1 > n2) { var tmp = n1; n1 = n2; n2 = tmp; } }
+      var txt = readNum(d) + '分之' + readNum(n1);
+      var num = n2 + '/' + d;
+      var ans = n1 > n2 ? '＞' : n1 < n2 ? '＜' : '＝';
+      var aIdx = ans === '＞' ? 0 : ans === '＜' ? 1 : 2;
       return { kind: 'pick', q: '比大小：「<b>' + txt + '</b>」 □ <b>' + num + '</b>',
-        opts: ['＞', '＜', '＝'], a: ans === '＞' ? 0 : 1,
-        ex: txt + ' 寫成數字是 <b>' + (n1 > n2 ? n1 : n2) + '/' + d + '</b>。分母一樣，分子 ' + (n1 > n2 ? n1 : n2) + ' ' + ans + ' ' + (n1 > n2 ? n2 : n1) + '，所以答案是 <b>' + ans + '</b>。'
+        opts: ['＞', '＜', '＝'], a: aIdx,
+        ex: txt + ' 寫成數字是 <b>' + n1 + '/' + d + '</b>。分母一樣，分子 ' + n1 + ' ' + ans + ' ' + n2 + '，所以答案是 <b>' + ans + '</b>。'
       };
     },
     /* 兩個倍數比大小 */
@@ -1681,15 +1723,22 @@
     },
     /* 橫軸代表什麼：選擇題 */
     chartAxisX: function () {
-      var types = [['最喜歡的水果', '人數', '水果種類'], ['上學方式', '人數', '交通方式'], ['喜歡的運動', '人數', '運動項目']];
+      var types = [['最喜歡的水果', '人數', '水果種類', ['蘋果', '香蕉', '芒果'], [8, 12, 5]], ['上學方式', '人數', '交通方式', ['走路', '騎車', '坐車'], [15, 6, 9]], ['喜歡的運動', '人數', '運動項目', ['籃球', '跑步', '游泳'], [10, 7, 13]]];
       var t = types[ri(0, types.length - 1)];
-      return { kind: 'pick', q: '下面是「' + t[0] + '」統計圖。<b>橫軸</b>代表什麼？',
+      var svg = '<svg viewBox="0 0 280 180" width="280" height="180" style="max-width:min(280px,90vw)"><line x1="40" y1="140" x2="260" y2="140" stroke="#666" stroke-width="2"/><line x1="40" y1="30" x2="40" y2="140" stroke="#666" stroke-width="2"/>';
+      for (var i = 0; i < 3; i++) {
+        var x = 70 + i * 70, h = t[4][i] * 6;
+        svg += '<rect x="' + (x - 20) + '" y="' + (140 - h) + '" width="40" height="' + h + '" fill="#4d96ff" stroke="#2b2d42"/><text x="' + x + '" y="155" text-anchor="middle" font-size="13" fill="#2b2d42">' + t[3][i] + '</text>';
+      }
+      svg += '<text x="150" y="172" text-anchor="middle" font-size="14" font-weight="800" fill="#2b2d42">' + t[2] + '</text><text x="15" y="85" text-anchor="middle" font-size="14" font-weight="800" fill="#2b2d42" transform="rotate(-90 15 85)">' + t[1] + '</text></svg>';
+      return { kind: 'pick', img: svg, q: '下面是「' + t[0] + '」統計圖。<b>橫軸</b>代表什麼？',
         opts: [t[2], t[1], '圖的名稱'], a: 0,
-        ex: '橫軸（左右方向）代表<b>' + t[2] + '</b>，縱軸（上下方向）代表' + t[1] + '。圖的名稱寫在圖的下方。'
+        ex: '橫軸（左右方向）代表<b>' + t[2] + '</b>，縱軸（上下方向）代表' + t[1] + '。圖的名稱寫在圖的下方或上方。'
       };
     },
     /* 七巧板：簡化版選擇題（數某種三角形） */
     tangram: function () {
+      var svg = '<svg viewBox="0 0 200 200" width="220" height="220" style="max-width:min(220px,70vw)"><polygon points="10,10 100,100 10,190" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/><polygon points="10,10 100,100 190,10" fill="#ffa500" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,55 190,100" fill="#ffd700" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 190,100 145,145" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,145 100,190" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/><polygon points="100,190 145,145 190,190 145,190" fill="#9b5de5" stroke="#2b2d42" stroke-width="2"/><polygon points="10,190 100,190 55,145" fill="#2a9d8f" stroke="#2b2d42" stroke-width="2"/></svg>';
       var questions = [
         ['正三角形', 0, '七巧板裡都是等腰直角三角形（兩條邊一樣長、有一個 90° 的角），不是正三角形（三條邊一樣長、三個角都是 60°）。'],
         ['直角三角形', 5, '七巧板有 5 個三角形，都是等腰直角三角形（有一個 90° 的角），所以有 <b>5 個</b>直角三角形。'],
@@ -1699,7 +1748,7 @@
       var q = questions[ri(0, questions.length - 1)];
       var opts = [q[1] + ' 個', (q[1] + 1) + ' 個', (q[1] + 2) + ' 個'];
       if (q[1] > 0) opts = [(q[1] - 1) + ' 個', q[1] + ' 個', (q[1] + 1) + ' 個'];
-      return { kind: 'pick', q: '七巧板（一副拼圖）裡有幾個<b>' + q[0] + '</b>？',
+      return { kind: 'pick', img: svg, q: '下面是一副七巧板。七巧板裡有幾個<b>' + q[0] + '</b>？',
         opts: opts, a: q[1] > 0 ? 1 : 0,
         ex: q[2]
       };
@@ -3243,7 +3292,7 @@
       id: 'cnw' + x[0] + ':' + x[1], 
       s: 'cn', 
       u: 'cn' + x[0], 
-      type: 'write', 
+      type: 'selfcheck', 
       label: x[2], 
       q: x[3], 
       ans: x[4],  // 參考答案陣列
@@ -3252,39 +3301,44 @@
   });
 
   // 形近字注音+造詞：自己寫、自己對答案
-  // [課次, id後綴, 標籤, 字組[], 說明]
+  // [課次, id後綴, 標籤, 題目, 參考答案, 說明]
   var CN_PHONWORD = [
-    [8, 'san-bai-gan', '形近字：散、敗、敢', ['散', '敗', '敢'],
-      '請寫出「散」「敗」「敢」三個字的注音，並各造一個詞。<br>參考：散（ㄙㄢˋ）：散步、散開；敗（ㄅㄞˋ）：失敗、打敗；敢（ㄍㄢˇ）：勇敢、果敢。'],
-    [8, 'bian-ban-bian', '形近字：辮、辦、辨', ['辮', '辦', '辨'],
-      '請寫出「辮」「辦」「辨」三個字的注音，並各造一個詞。<br>參考：辮（ㄅㄧㄢˋ）：辮子、麻花辮；辦（ㄅㄢˋ）：辦法、辦事；辨（ㄅㄧㄢˋ）：分辨、辨別。'],
-    [9, 'sui-cui', '形近字：碎、翠', ['碎', '翠'],
-      '請寫出「碎」「翠」兩個字的注音，並各造一個詞。<br>參考：碎（ㄙㄨㄟˋ）：碎步、破碎；翠（ㄘㄨㄟˋ）：翠綠、翡翠。'],
-    [9, 'ou-yu', '形近字：偶、遇', ['偶', '遇'],
-      '請寫出「偶」「遇」兩個字的注音，並各造一個詞。<br>參考：偶（ㄡˇ）：求偶、偶爾；遇（ㄩˋ）：遇見、相遇。'],
-    [9, 'chong-jie', '形近字：衝、街', ['衝', '街'],
-      '請寫出「衝」「街」兩個字的注音，並各造一個詞。<br>參考：衝（ㄔㄨㄥ）：衝刺、衝出；街（ㄐㄧㄝ）：街道、大街。']
+    [8, 'san-bai-gan', '形近字：散、敗、敢', '請寫出「散」「敗」「敢」三個字的注音，並各造一個詞。',
+      ['散（ㄙㄢˋ）：散步、散開', '敗（ㄅㄞˋ）：失敗、打敗', '敢（ㄍㄢˇ）：勇敢、果敢'],
+      '寫完再對答案，檢查注音和造詞是否正確。'],
+    [8, 'bian-ban-bian', '形近字：辮、辦、辨', '請寫出「辮」「辦」「辨」三個字的注音，並各造一個詞。',
+      ['辮（ㄅㄧㄢˋ）：辮子、麻花辮', '辦（ㄅㄢˋ）：辦法、辦事', '辨（ㄅㄧㄢˋ）：分辨、辨別'],
+      '寫完再對答案，檢查注音和造詞是否正確。'],
+    [9, 'sui-cui', '形近字：碎、翠', '請寫出「碎」「翠」兩個字的注音，並各造一個詞。',
+      ['碎（ㄙㄨㄟˋ）：碎步、破碎', '翠（ㄘㄨㄟˋ）：翠綠、翡翠'],
+      '寫完再對答案，檢查注音和造詞是否正確。'],
+    [9, 'ou-yu', '形近字：偶、遇', '請寫出「偶」「遇」兩個字的注音，並各造一個詞。',
+      ['偶（ㄡˇ）：求偶、偶爾', '遇（ㄩˋ）：遇見、相遇'],
+      '寫完再對答案，檢查注音和造詞是否正確。'],
+    [9, 'chong-jie', '形近字：衝、街', '請寫出「衝」「街」兩個字的注音，並各造一個詞。',
+      ['衝（ㄔㄨㄥ）：衝刺、衝出', '街（ㄐㄧㄝ）：街道、大街'],
+      '寫完再對答案，檢查注音和造詞是否正確。']
   ];
   CN_PHONWORD.forEach(function (x) {
     cards.push({ 
       id: 'cnpw' + x[0] + ':' + x[1], 
       s: 'cn', 
       u: 'cn' + x[0], 
-      type: 'write', 
+      type: 'selfcheck', 
       label: x[2], 
       q: x[3], 
-      ans: [x[4]],  // 說明就是答案
-      ex: '寫完再對答案，檢查注音和造詞是否正確。'
+      ans: x[4],  // 參考答案陣列
+      ex: x[5]
     });
   });
 
-  // 部首造詞：自己寫、自己對答案（部首配對已經在 PARTS 有了）
+  // 部首造詞：自己寫、自己對答案
   var CN_RADWORD = [
     [10, 'wudui', '部首造詞', '請用這些字各造一個詞：伍、隊、眾、初、丟。',
-      ['參考：伍（隊伍、入伍）、隊（排隊、球隊）、眾（觀眾、群眾）、初（最初、初三）、丟（丟失、丟掉）'],
-      '這幾個字的部首在前面的配對題練過了：伍是人部、隊是阜部、眾是人部、初是刀部、丟是丿部。'],
+      ['伍（隊伍、入伍）', '隊（排隊、球隊）', '眾（觀眾、群眾）', '初（最初、初三）', '丟（丟失、丟掉）'],
+      '這幾個字的部首：伍是人部、隊是阜部、眾是人部、初是刀部、丟是丿部。'],
     [12, 'yipin', '部首造詞', '請用這些字各造一個詞：宜、貧、耐、隱、離。',
-      ['參考：宜（便宜、適宜）、貧（貧苦、貧窮）、耐（耐用、忍耐）、隱（隱約、隱藏）、離（離開、距離）'],
+      ['宜（便宜、適宜）', '貧（貧苦、貧窮）', '耐（耐用、忍耐）', '隱（隱約、隱藏）', '離（離開、距離）'],
       '這幾個字的部首：宜是宀部、貧有貝部、耐是而部、隱是阜部、離是隹部。']
   ];
   CN_RADWORD.forEach(function (x) {
@@ -3292,7 +3346,7 @@
       id: 'cnrw' + x[0] + ':' + x[1], 
       s: 'cn', 
       u: 'cn' + x[0], 
-      type: 'write', 
+      type: 'selfcheck', 
       label: x[2], 
       q: x[3], 
       ans: x[4], 
@@ -3314,12 +3368,15 @@
   ];
   // 標點符號題（第10課）：每一格選一個標點
   var CN_PUNC = [
-    [10, 'punc1', '標點符號', '選出正確的標點符號：<br>鼠爸說□「我們得找個最強的女婿才行□」', 
+    [10, 'punc1', '標點符號', '選出<b>第一格</b>正確的標點符號：<br>鼠爸說□「我們一定要找個厲害的女婿□」', 
       '：（冒號）', ['，（逗號）', '！（驚嘆號）', '……（刪節號）'], 
-      '「說」的後面要用冒號（：），冒號後面接說的話。句子說完用句號（。）或驚嘆號（！）。這句話是平常說的，所以用句號。'],
-    [10, 'punc2', '標點符號', '選出正確的標點符號：<br>鼠妞聽了□既然兩情相悅□那就這麼決定吧□', 
-      '，（逗號）', ['：（冒號）', '！（驚嘆號）', '……（刪節號）'], 
-      '第一格「聽了」的後面用逗號（，），表示話還沒說完。第二格「兩情相悅」後面也用逗號，接下一句話。最後「決定吧」說完了，用句號（。）或驚嘆號（！）。']
+      '「說」的後面要用<b>冒號（：）</b>，冒號後面接說的話。第二格句子說完用句號（。）或驚嘆號（！）。'],
+    [10, 'punc2', '標點符號', '選出<b>第一格</b>正確的標點符號：<br>鼠妞說□既然兩情相悅□那就這樣決定了□', 
+      '：（冒號）', ['，（逗號）', '！（驚嘆號）', '……（刪節號）'], 
+      '「說」的後面要用<b>冒號（：）</b>。第二格「兩情相悅」後面用逗號（，），接下一句話。最後「決定了」說完，用句號（。）。'],
+    [10, 'punc3', '標點符號', '選出<b>第二格</b>正確的標點符號：<br>大風說：「我遇到高牆就過不去了□你還是去找牆壁吧□」',
+      '，（逗號）', ['：（冒號）', '！（驚嘆號）', '。（句號）'],
+      '第一格「過不去了」後面用<b>逗號（，）</b>，表示話還沒說完，接著說「你還是去找牆壁吧」。第三格說完了，用句號（。）或驚嘆號（！）。']
   ];
   CN_PUNC.forEach(function (x) {
     cards.push({ 
@@ -3333,6 +3390,15 @@
       w: x[5], 
       ex: x[6] 
     });
+  });
+  // 第10課：部首配對拖曳卡（字和部首配對，不是部件拼字）
+  cards.push({
+    id: 'cnd10:bushou',
+    s: 'cn',
+    u: 'cn10',
+    type: 'drag',
+    label: '部首配對',
+    gen: 'radicalMatch10'
   });
   var CN_B = {
     '育': ['月', '一', '月'], '晴': ['月', '青'], '陶': ['邑', '勹', '阝'], '目': ['日', '口'], '芒': ['竹', '木', '艹'], '返': ['又', '厂', '辶'], '劇': ['力', '虍', '刂'], '斗': ['十', '丶'],
