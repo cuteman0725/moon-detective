@@ -418,7 +418,8 @@ function zyPickList() {
   });
   return base.concat(ZY_PICK_EXTRA.map(function (x) {
     /* 被考的字不標注音（句子裡、引號裡都用 data-nozy），避免把答案寫在題目上 */
-    var bare = '<span data-nozy class="g1-zh">' + x.char + "</span>";
+    /* 用 .g1-zc 包住（inline-flex），勿單獨用 .g1-zh（display:block 會整字換行） */
+    var bare = '<span class="g1-zc" data-nozy><span class="g1-zh">' + x.char + "</span></span>";
     var shown = x.phrase.replace(new RegExp(x.char + "\\([^)]*\\)", "g"), bare);
     return { q: "「" + shown + "」裡(ㄌㄧˇ)的(˙ㄉㄜ)「" + bare + "」要(ㄧㄠˋ)念(ㄋㄧㄢˋ)哪(ㄋㄚˇ)一(ㄧˊ)個(˙ㄍㄜ)？",
       char: x.char, zyOnly: true, say: "這個字要念哪一個？", opts: zyOpts(x.zy, x.wrong),
