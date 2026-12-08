@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>方盒、圓罐、球 📦｜康軒數學 一上 第 5 單元</title>
+<link rel="stylesheet" href="../../g1.css">
+<link rel="stylesheet" href="../math.css">
+<style>
+/* 這個單元自己的樣式。共用的樣式在 g1.css（一年級）和 math.css（數學）。 */
+
+/* 一輪題目（app.js 的 round）：回答的地方。捲進畫面的時候下面要留分頁列的高度 */
+.rq-ans{margin:6px 0;scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom));scroll-margin-top:80px}
+.rq-pic{min-height:64px}
+.u5-opts2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.u5-opts3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.u5-opts2 .g1-opt,.u5-opts3 .g1-opt{min-width:0;padding:6px 4px}
+.u5-opts2 .u5-ico{display:block;margin:0 auto}
+@media (min-width:700px){.u5-opts2 .u5-ico{display:inline-block;vertical-align:middle;margin:0 8px 0 0}}
+
+/* 東西的圖（盒子、罐子、球）和平面圖形 */
+.u5-obj,.u5-shape{display:block;width:100%;height:auto;overflow:visible}
+.u5-ico{width:1.5em;height:1.5em}
+.u5-one{display:inline-flex;flex-direction:column;align-items:center;gap:2px;max-width:100%;font-size:.85em;line-height:1.9}
+.u5-one>svg{width:150px}
+.rq-pic>.u5-shape{width:150px;max-width:46%}
+.u5-one>b,.u5-pick>b,.u5-type>b{font-weight:800}
+
+/* 幾個東西排一排（可以點的是按鈕） */
+.u5-picks{display:flex;justify-content:center;align-items:stretch;gap:6px;width:100%;max-width:560px;margin:0 auto;box-sizing:border-box}
+.u5-pick,.u5-type,.u5-bin{-webkit-appearance:none;appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;box-sizing:border-box;min-width:0;margin:0;
+  border:4px solid var(--g1-line);border-radius:18px;background:#fff;color:inherit;font:inherit;text-align:center}
+.u5-pick{flex:1 1 0;max-width:170px;padding:6px 4px 2px;font-size:.72em;line-height:1.9}
+.u5-pick>svg{max-width:120px}
+button.u5-pick,.u5-type,.u5-bin{cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+button.u5-pick{min-height:96px}
+button.u5-pick:disabled,.u5-bin:disabled{cursor:default;box-shadow:none}
+span.u5-pick{border-color:transparent;background:none}
+.u5-pick.hit{border-color:var(--g1-ok-d);background:var(--g1-ok)}
+.u5-pick.try{border-color:var(--g1-try-d);background:var(--g1-try);animation:g1shake .4s}
+.u5-pick.on,.u5-type.on{border-color:var(--g1-sun);background:#fff8dc}
+/* 四個排成兩排（寬的畫面排一排） */
+.u5-four{display:grid;grid-template-columns:repeat(2,1fr);max-width:380px}
+.u5-four .u5-pick{max-width:none}
+.u5-four .u5-pick>svg{max-width:104px}
+@media (min-width:700px){.u5-four{grid-template-columns:repeat(4,1fr);max-width:680px}}
+
+/* 把面描出來：平平的面是橘色的實線，彎彎的面是藍色的虛線 */
+.u5-showflat .ff{stroke:#e8590c;stroke-width:5}
+.u5-showcurve .fc{stroke:#1d4ed8;stroke-width:5;stroke-dasharray:9 5}
+
+/* 認識：三類的卡片、生活裡的東西 */
+.u5-types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+.u5-type{min-height:96px;padding:8px 4px 2px;font-size:.9em;line-height:1.9}
+.u5-type>svg{max-width:110px}
+.u5-out{min-height:8px}
+.u5-gal{margin:8px 0;padding:6px;border-radius:16px;background:#f6f9fc}
+.u5-gallab{display:block;font-size:.9em;line-height:2;padding-left:4px}
+.u5-galrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.u5-galrow .u5-pick{max-width:none}
+@media (min-width:700px){.u5-galrow{grid-template-columns:repeat(6,1fr)}}
+
+/* 分類：三個盤子 */
+.u5-bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.u5-bin{justify-content:flex-start;min-height:120px;padding:6px 4px;font-size:.9em;line-height:1.9;border-style:dashed;border-color:#c9a57a;background:#fffaf0}
+.u5-bin.ok{border-style:solid;border-color:var(--g1-ok-d);background:var(--g1-ok)}
+.u5-bin.try{border-style:solid;border-color:var(--g1-try-d);background:var(--g1-try);animation:g1shake .4s}
+.u5-tray{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:100%;min-height:40px}
+.u5-mini{display:block;width:36px;height:36px}
+@media (min-width:700px){.u5-mini{width:48px;height:48px}}
+
+/* 摸摸：滾滾看、堆堆看的舞台 */
+.u5-stage{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.u5-movestage:empty{min-height:0;margin:0}
+.g1m-demobox>.u5-stage{max-width:340px}
+
+/* 圖形：把面印下來 */
+.u5-print{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:.9em}
+.u5-print>svg{width:92px;flex:none}
+.u5-print>b:first-of-type{font-size:1.4em}
+.u5-ink{display:block;width:92px;flex:none;padding:4px;border:3px solid var(--g1-line);border-radius:8px;background:#fff;box-sizing:border-box}
+.u5-stampout:empty{min-height:0;margin:0}
+
+/* 找找：一張圖裡有很多圖形（可以點一下做記號） */
+.u5-scene{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;border:3px solid var(--g1-line);border-radius:14px;background:#f6f9fc;touch-action:manipulation}
+.u5-s{cursor:pointer}
+.u5-mk{display:none}
+.u5-s.mk .u5-mk{display:block}
+.u5-done .u5-s{cursor:default}
+.u5-dim{opacity:.28}
+
+/* 遊戲：堆高塔 */
+.u5-towerwrap{margin:4px 0}
+.u5-tower{display:block;width:100%;max-width:230px;height:auto;margin:0 auto;border-radius:14px;background:linear-gradient(#e8f4ff,#f6f9fc);overflow:hidden}
+@media (min-width:700px){.u5-tower{max-width:300px}}
+</style>
+</head>
+<body class="g1 g1m">
+<!-- 一年級數學 第 5 單元「方盒、圓罐、球」（康軒版一上）。做法照範本單元 ../unit7/、../unit3/。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；題目、圖和遊戲在 app.js。
+     共用元件：../../g1.js（注音、念出來、紀錄、分頁）＋ ../math.js（數字鍵盤、回饋框、小工具）。
+     出題範圍：立體不用數學名稱，只說「盒子、罐子、球」「平平的面、彎彎的面」；平面圖形只有正方形、長方形、三角形、圓形；數圖形 10 以內。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回數學目錄">⬅️</a>
+  <h1 data-zy><span class="g1m-t">第(ㄉㄧˋ)五(ㄨˇ)單(ㄉㄢ)元(ㄩㄢˊ)</span> <span class="g1m-t">方(ㄈㄤ)盒(ㄏㄜˊ)、圓(ㄩㄢˊ)罐(ㄍㄨㄢˋ)、球(ㄑㄧㄡˊ)</span></h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- ========== 分頁一：認識（盒子、罐子、球） ========== -->
+<section class="g1-page" id="p-learn">
+  <div class="g1-card">
+    <h2 data-zy>📦 盒(ㄏㄜˊ)子(˙ㄗ)、罐(ㄍㄨㄢˋ)子(˙ㄗ)、球(ㄑㄧㄡˊ)</h2>
+    <p data-zy>點(ㄉㄧㄢˇ)一(ㄧˋ)點(ㄉㄧㄢˇ)，看(ㄎㄢˋ)一(ㄧˊ)看(ㄎㄢˋ)。</p>
+    <div id="typeBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🏠 生(ㄕㄥ)活(ㄏㄨㄛˊ)裡(ㄌㄧˇ)的(˙ㄉㄜ)東(ㄉㄨㄥ)西(˙ㄒㄧ)</h2>
+    <p data-zy>點(ㄉㄧㄢˇ)一(ㄧˋ)點(ㄉㄧㄢˇ)，聽(ㄊㄧㄥ)聽(ㄊㄧㄥ)看(ㄎㄢˋ)。</p>
+    <div id="galleryBox"></div>
+  </div>
+  <p class="g1-adult">給大人：這一頁依康軒版數學一上第 5 單元「方盒、圓罐、球」的學習重點整理。一年級還不教立體的數學名稱，這裡只說「盒子、罐子、球」和「平平的面、彎彎的面」。點卡片的時候，平平的面會描上橘色的實線，彎彎的面描上藍色的虛線。圖和題目都是自編的。</p>
+</section>
+
+<!-- ========== 分頁二：分類（分成盒子、罐子、球三類） ========== -->
+<section class="g1-page" id="p-sort">
+  <div class="g1-card">
+    <h2 data-zy>🧺 分(ㄈㄣ)三(ㄙㄢ)類(ㄌㄟˋ)</h2>
+    <div id="sortBox"></div>
+    <p class="g1-adult">給大人：一次出現一個東西，點下面的盤子把它放進去（盒子、罐子、球）。一輪 8 個，放對的會留在盤子裡。三角形的盒子也算盒子（它只有平平的面）。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁三：摸摸（平平的面、彎彎的面；滾動和堆疊） ========== -->
+<section class="g1-page" id="p-feel">
+  <div class="g1-card">
+    <h2 data-zy>✋ 平(ㄆㄧㄥˊ)平(ㄆㄧㄥˊ)的(˙ㄉㄜ)面(ㄇㄧㄢˋ)、彎(ㄨㄢ)彎(ㄨㄢ)的(˙ㄉㄜ)面(ㄇㄧㄢˋ)</h2>
+    <div id="facesBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🎢 滾(ㄍㄨㄣˇ)滾(ㄍㄨㄣˇ)看(ㄎㄢˋ)、堆(ㄉㄨㄟ)堆(ㄉㄨㄟ)看(ㄎㄢˋ)</h2>
+    <div id="moveBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 有(ㄧㄡˇ)平(ㄆㄧㄥˊ)平(ㄆㄧㄥˊ)的(˙ㄉㄜ)面(ㄇㄧㄢˋ)，容(ㄖㄨㄥˊ)易(ㄧˋ)堆(ㄉㄨㄟ)疊(ㄉㄧㄝˊ)；有(ㄧㄡˇ)彎(ㄨㄢ)彎(ㄨㄢ)的(˙ㄉㄜ)面(ㄇㄧㄢˋ)，容(ㄖㄨㄥˊ)易(ㄧˋ)滾(ㄍㄨㄣˇ)動(ㄉㄨㄥˋ)。</div>
+      <button type="button" class="g1-say" data-say="有平平的面，容易堆疊；有彎彎的面，容易滾動。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 做(ㄗㄨㄛˋ)做(ㄗㄨㄛˋ)看(ㄎㄢˋ)</h2>
+    <div id="feelBox"></div>
+    <p class="g1-adult">給大人：三個東西裡點一個。問「面」的題目，答完會把平平的面（橘色實線）、彎彎的面（藍色虛線）描出來；問滾動、堆疊的題目，答完會在下面演一次。罐子兩種面都有，所以容易堆疊、也容易滾動。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁四：圖形（把面印下來；正方形、長方形、三角形、圓形） ========== -->
+<section class="g1-page" id="p-shape">
+  <div class="g1-card">
+    <h2 data-zy>🖍️ 把(ㄅㄚˇ)面(ㄇㄧㄢˋ)印(ㄧㄣˋ)下(ㄒㄧㄚˋ)來(ㄌㄞˊ)</h2>
+    <div id="stampBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 認(ㄖㄣˋ)識(ㄕˋ)圖(ㄊㄨˊ)形(ㄒㄧㄥˊ)</h2>
+    <div id="shapeBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 圖(ㄊㄨˊ)形(ㄒㄧㄥˊ)轉(ㄓㄨㄢˇ)了(˙ㄌㄜ)方(ㄈㄤ)向(ㄒㄧㄤˋ)，名(ㄇㄧㄥˊ)稱(ㄔㄥ)還(ㄏㄞˊ)是(ㄕˋ)一(ㄧˊ)樣(ㄧㄤˋ)。</div>
+      <button type="button" class="g1-say" data-say="圖形轉了方向，名稱還是一樣。" aria-label="念出來">🔊</button>
+    </div>
+    <p class="g1-adult">給大人：平面圖形只有正方形、長方形、三角形、圓形四種。有的圖形是轉過方向的（例如尖角朝下的三角形、斜斜的正方形），名稱不變。長方形都畫得明顯一邊長、一邊短。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁五：找找（數一數圖裡有幾個） ========== -->
+<section class="g1-page" id="p-find">
+  <div class="g1-card">
+    <h2 data-zy>🔍 數(ㄕㄨˇ)圖(ㄊㄨˊ)形(ㄒㄧㄥˊ)</h2>
+    <div id="findBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 數(ㄕㄨˇ)過(ㄍㄨㄛˋ)的(˙ㄉㄜ)圖(ㄊㄨˊ)形(ㄒㄧㄥˊ)可(ㄎㄜˇ)以(ㄧˇ)點(ㄉㄧㄢˇ)一(ㄧˊ)下(ㄒㄧㄚˋ)，做(ㄗㄨㄛˋ)個(˙ㄍㄜ)記(ㄐㄧˋ)號(ㄏㄠˋ)。</div>
+      <button type="button" class="g1-say" data-say="數過的圖形可以點一下，做個記號。" aria-label="念出來">🔊</button>
+    </div>
+    <p class="g1-adult">給大人：有散開的圖形，也有用圖形拼成的房子、火箭、火車、機器人。數的時候可以點圖形做記號（再點一下拿掉），數好了用數字鍵盤填答案。每一種圖形最多 9 個。答完，問的那一種會標上 1、2、3…。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁六：遊戲（堆高塔） ========== -->
+<section class="g1-page" id="p-game">
+  <div class="g1-card">
+    <h2 data-zy>🏰 堆(ㄉㄨㄟ)高(ㄍㄠ)塔(ㄊㄚˇ)</h2>
+    <div id="gameBox"></div>
+    <p class="g1-adult">給大人：一共 5 層。每一層給三個東西，點一個堆上去：盒子、罐子有平平的面，堆得上去；球只有彎彎的面，放上去會滾下來（不扣分，換一個再試）。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁七：小測驗＋紀錄 ========== -->
+<section class="g1-page" id="p-quiz">
+  <div class="g1-card">
+    <h2 data-zy>🏆 小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)</h2>
+    <div id="quizBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:math-u5），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這個單元。</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-learn"><span class="g1-ico">📖</span><span data-zy>認(ㄖㄣˋ)識(ㄕˋ)</span></button>
+  <button type="button" data-tab="p-sort"><span class="g1-ico">🧺</span><span data-zy>分(ㄈㄣ)類(ㄌㄟˋ)</span></button>
+  <button type="button" data-tab="p-feel"><span class="g1-ico">✋</span><span data-zy>摸(ㄇㄛ)摸(ㄇㄛ)</span></button>
+  <button type="button" data-tab="p-shape"><span class="g1-ico">🔷</span><span data-zy>圖(ㄊㄨˊ)形(ㄒㄧㄥˊ)</span></button>
+  <button type="button" data-tab="p-find"><span class="g1-ico">🔍</span><span data-zy>找(ㄓㄠˇ)找(ㄓㄠˇ)</span></button>
+  <button type="button" data-tab="p-game"><span class="g1-ico">🏰</span><span data-zy>遊(ㄧㄡˊ)戲(ㄒㄧˋ)</span></button>
+  <button type="button" data-tab="p-quiz"><span class="g1-ico">🏆</span><span data-zy>測(ㄘㄜˋ)驗(ㄧㄢˋ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="../math.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
