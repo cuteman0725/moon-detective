@@ -37,7 +37,7 @@ var DIRS = {
   right: { ends: LR, fromLeft: false, vert: false, text: "從(ㄘㄨㄥˊ)右(ㄧㄡˋ)邊(ㄅㄧㄢ)數(ㄕㄨˇ)起(ㄑㄧˇ)" },
   front: { ends: FB, fromLeft: true,  vert: false, text: "從(ㄘㄨㄥˊ)前(ㄑㄧㄢˊ)面(ㄇㄧㄢˋ)數(ㄕㄨˇ)起(ㄑㄧˇ)" },
   back:  { ends: FB, fromLeft: false, vert: false, text: "從(ㄘㄨㄥˊ)後(ㄏㄡˋ)面(ㄇㄧㄢˋ)數(ㄕㄨˇ)起(ㄑㄧˇ)" },
-  up:    { ends: UD, fromLeft: true,  vert: true,  text: "從(ㄕㄨㄥˊ)上(ㄕㄤˋ)往(ㄨㄤˇ)下(ㄒㄧㄚˋ)數(ㄕㄨˇ)" },
+  up:    { ends: UD, fromLeft: true,  vert: true,  text: "從(ㄘㄨㄥˊ)上(ㄕㄤˋ)往(ㄨㄤˇ)下(ㄒㄧㄚˋ)數(ㄕㄨˇ)" },
   down:  { ends: UD, fromLeft: false, vert: true,  text: "從(ㄘㄨㄥˊ)下(ㄒㄧㄚˋ)往(ㄨㄤˇ)上(ㄕㄤˋ)數(ㄕㄨˇ)" }
 };
 var DIR_IDS = ["left", "right", "front", "back", "up", "down"];
