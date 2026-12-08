@@ -175,12 +175,12 @@
     threeLineRead: function () {
       var names = ['甲', '乙', '丙'], cols = ['#ff6b9a', '#4d96ff', '#2fb36d'];
       var vals = [[ri(10, 15), ri(12, 18), ri(8, 14), ri(14, 20)], [ri(8, 12), ri(10, 16), ri(12, 18), ri(10, 14)], [ri(6, 10), ri(8, 12), ri(10, 14), ri(16, 22)]];
-      var W = 320, H = 240, L = 50, R = 300, T = 30, B = 190, step = 2, max = 24;
+      var W = 320, H = 245, L = 60, R = 300, T = 30, B = 190, step = 2, max = 24;
       var px = function (i) { return L + (R - L) * i / 3; }, py = function (v) { return B - (B - T) * v / max; };
       var xLabels = ['第一次', '第二次', '第三次', '第四次'];
       var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="max-width:min(' + W + 'px,90vw)"><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/><line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#2b2d42" stroke-width="2"/>';
       for (var i = 0; i <= max / step; i++) { var v = i * step, y = py(v); if (v % 4 === 0) svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + R + '" y2="' + y.toFixed(1) + '" stroke="#e6e3f0" stroke-width="1"/><text x="' + (L - 5) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" text-anchor="end" fill="#555">' + v + '</text>'; }
-      for (var k = 0; k < 4; k++) svg += '<text x="' + px(k).toFixed(1) + '" y="' + (B + 16) + '" font-size="11" text-anchor="middle" fill="#555">' + xLabels[k] + '</text>';
+      for (var k = 0; k < 4; k++) svg += '<text x="' + px(k).toFixed(1) + '" y="' + (B + 18) + '" font-size="11" text-anchor="middle" fill="#555">' + xLabels[k] + '</text>';
       var yPos = [py(vals[0][3]), py(vals[1][3]), py(vals[2][3])].sort(function (a, b) { return a - b; });
       for (var dy = 1; dy < yPos.length; dy++) { if (yPos[dy] - yPos[dy - 1] < 16) yPos[dy] = yPos[dy - 1] + 16; }
       var yMap = {}; [0, 1, 2].forEach(function (j) { yMap[j] = yPos[[0, 1, 2].sort(function (a, b) { return py(vals[a][3]) - py(vals[b][3]); }).indexOf(j)]; });
@@ -225,9 +225,9 @@
           ex: '看' + it[1][itm] + '那一層（' + colNames[itm] + '）：<b>' + names[maxP] + '</b>有 ' + data[itm][maxP] + ' ' + it[2][itm] + '，最多。' };
       } else {
         var per = ri(0, 2), tot = data[0][per] + data[1][per] + data[2][per];
-        return { q: '下面是三個人的' + it[0] + '數量統計圖（上下疊起來）。<b>' + names[per] + '</b>一共有幾' + it[2][0] + '？', img: svg,
-          fields: [{ unit: it[2][0] }], ans: [tot],
-          ex: names[per] + '有 ' + it[1][0] + ' ' + data[0][per] + ' ' + it[2][0] + '、' + it[1][1] + ' ' + data[1][per] + ' ' + it[2][1] + '、' + it[1][2] + ' ' + data[2][per] + ' ' + it[2][2] + '，一共 ' + data[0][per] + ' ＋ ' + data[1][per] + ' ＋ ' + data[2][per] + ' ＝ <b>' + tot + '</b> ' + it[2][0] + '。' };
+        return { q: '下面是三個人的' + it[0] + '數量統計圖（上下疊起來）。<b>' + names[per] + '</b>一共有幾個？', img: svg,
+          fields: [{ unit: '個' }], ans: [tot],
+          ex: names[per] + '有 ' + it[1][0] + ' ' + data[0][per] + ' ' + it[2][0] + '、' + it[1][1] + ' ' + data[1][per] + ' ' + it[2][1] + '、' + it[1][2] + ' ' + data[2][per] + ' ' + it[2][2] + '，全部加起來是 ' + data[0][per] + ' ＋ ' + data[1][per] + ' ＋ ' + data[2][per] + ' ＝ <b>' + tot + ' 個</b>。' };
       }
     },
     /* 等腰三角形：給一個底角，問另一個底角（不用 180°） */
@@ -252,7 +252,7 @@
       var wrong2 = '<svg viewBox="0 0 180 180" width="150" height="150" style="max-width:min(150px,28vw)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#4d96ff" stroke-width="2"/><circle cx="' + (cx - 30) + '" cy="' + (cy - 20) + '" r="4" fill="#ff6b9a"/><circle cx="' + (cx + 30) + '" cy="' + (cy - 20) + '" r="4" fill="#ff6b9a"/><circle cx="' + cx + '" cy="' + (cy + 40) + '" r="4" fill="#ff6b9a"/><polygon points="' + (cx - 30) + ',' + (cy - 20) + ' ' + (cx + 30) + ',' + (cy - 20) + ' ' + cx + ',' + (cy + 40) + '" fill="none" stroke="#2b2d42" stroke-width="2.5"/></svg>';
       return { kind: 'pick', q: '圓周上的<b>任意三個點</b>都可以連成三角形。下面哪一張圖是用圓周上的三個點連成的三角形？',
         opts: [correct, wrong1, wrong2], a: 0,
-        ex: '三個點都要在圓周上，而且要連成三角形（有三條邊、三個角）。<b>第一張圖</b>符合。第二張沒有三條邊，第三張的點不在圓周上。' };
+        ex: '答案是<b>三個頂點都在圓周上、而且三條邊都連起來</b>的那一張圖。有的圖只連了兩條邊，有的圖三個點不在圓周上。' };
     },
     /* 畫等腰或正三角形：選擇題（問要量幾度、畫幾公分） */
     drawIsoEqui: function () {
@@ -277,18 +277,26 @@
     },
     /* 七巧板：正方形版本（7 塊：5 個三角形、1 正方形、1 平行四邊形） */
     tangram: function () {
-      var svg = '<svg viewBox="0 0 200 200" width="220" height="220" style="max-width:min(220px,70vw)"><polygon points="10,10 100,100 10,100" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/><polygon points="10,10 100,10 100,100" fill="#ffa500" stroke="#2b2d42" stroke-width="2"/><polygon points="100,10 190,10 100,100" fill="#ffd700" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,55 190,100" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/><path d="M100,100 L145,55 L145,145 L100,145 Z" fill="#2a9d8f" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 55,145 100,145" fill="#9b5de5" stroke="#2b2d42" stroke-width="2"/><polygon points="10,100 55,145 10,190 100,145" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/></svg>';
+      var svg = '<svg viewBox="0 0 200 200" width="220" height="220" style="max-width:min(220px,70vw)"><polygon points="10,10 100,10 10,100" fill="#ff6b9a" stroke="#2b2d42" stroke-width="2"/><polygon points="10,100 100,10 100,100" fill="#ffa500" stroke="#2b2d42" stroke-width="2"/><polygon points="100,10 190,10 145,55" fill="#ffd700" stroke="#2b2d42" stroke-width="2"/><polygon points="145,55 190,10 190,100 145,145" fill="#2a9d8f" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,55 145,145" fill="#2fb36d" stroke="#2b2d42" stroke-width="2"/><polygon points="100,100 145,145 100,190" fill="#9b5de5" stroke="#2b2d42" stroke-width="2"/><polygon points="10,100 100,100 100,190 10,190" fill="#4d96ff" stroke="#2b2d42" stroke-width="2"/></svg>';
       var questions = [
         ['三角形', 5, '七巧板有 <b>5 個</b>三角形（2 個大、1 個中、2 個小），都是等腰直角三角形。'],
-        ['正方形', 1, '七巧板有 <b>1 個</b>正方形（中間那塊）。'],
-        ['平行四邊形', 1, '七巧板有 <b>1 個</b>平行四邊形（斜的那塊）。'],
-        ['總共幾塊', 7, '七巧板有 7 塊：5 個三角形、1 個正方形、1 個平行四邊形。']
+        ['正方形', 1, '七巧板有 <b>1 個</b>正方形（左下角那塊）。'],
+        ['平行四邊形', 1, '七巧板有 <b>1 個</b>平行四邊形（右邊斜的那塊）。']
       ];
       var q = questions[ri(0, questions.length - 1)];
-      var opts = [(q[1] - 1) + ' 個', q[1] + ' 個', (q[1] + 1) + ' 個'];
-      if (q[1] === 1) opts = ['0 個', '1 個', '2 個'];
+      var opts, aIdx;
+      if (q[0] === '三角形') {
+        opts = ['4 個', '5 個', '6 個'];
+        aIdx = 1;
+      } else if (q[0] === '正方形' || q[0] === '平行四邊形') {
+        opts = ['0 個', '1 個', '2 個'];
+        aIdx = 1;
+      } else {
+        opts = ['6 塊', '7 塊', '8 塊'];
+        aIdx = 1;
+      }
       return { kind: 'pick', img: svg, q: '下面是一副七巧板（正方形拼成）。七巧板裡有幾個<b>' + q[0] + '</b>？',
-        opts: opts, a: q[1] === 1 ? 1 : 1,
+        opts: opts, a: aIdx,
         ex: q[2]
       };
     },
@@ -303,7 +311,7 @@
         if (right > overlap && left > overlap && right < total && left < total) break;
       }
       var scale = 0.6, leftPx = left * scale, overlapPx = overlap * scale, rightPx = right * scale, totalPx = total * scale;
-      var svg = '<svg viewBox="0 0 ' + (totalPx + 20) + ' 60" width="' + Math.min(360, totalPx + 20) + '" height="60" style="max-width:min(' + Math.floor(totalPx + 20) + 'px,90vw);height:auto"><rect x="10" y="15" width="' + leftPx + '" height="12" fill="#d4a574" stroke="#8b5a3c" stroke-width="2"/><rect x="' + (10 + leftPx - overlapPx) + '" y="33" width="' + rightPx + '" height="12" fill="#b8956a" stroke="#8b5a3c" stroke-width="2"/><text x="' + (10 + leftPx / 2) + '" y="13" text-anchor="middle" font-size="12" fill="#2b2d42">左 ' + left + 'cm</text><text x="' + (10 + leftPx - overlapPx + rightPx / 2) + '" y="55" text-anchor="middle" font-size="12" fill="#2b2d42">右 ？cm</text><line x1="' + (10 + leftPx - overlapPx) + '" y1="23" x2="' + (10 + leftPx) + '" y2="23" stroke="#e5484d" stroke-width="2"/><text x="' + (10 + leftPx - overlapPx / 2) + '" y="22" text-anchor="middle" font-size="11" fill="#e5484d">重疊 ' + overlap + 'cm</text></svg>';
+      var svg = '<svg viewBox="0 0 ' + (totalPx + 20) + ' 65" width="' + Math.min(360, totalPx + 20) + '" height="65" style="max-width:min(' + Math.floor(totalPx + 20) + 'px,90vw);height:auto"><rect x="10" y="12" width="' + leftPx + '" height="14" fill="#d4a574" stroke="#8b5a3c" stroke-width="2"/><rect x="' + (10 + leftPx - overlapPx) + '" y="30" width="' + rightPx + '" height="14" fill="#b8956a" stroke="#8b5a3c" stroke-width="2"/><text x="' + (10 + leftPx / 2) + '" y="10" text-anchor="middle" font-size="12" fill="#2b2d42">左 ' + left + 'cm</text><text x="' + (10 + leftPx - overlapPx + rightPx / 2) + '" y="60" text-anchor="middle" font-size="12" fill="#2b2d42">右 ？cm</text><line x1="' + (10 + leftPx - overlapPx) + '" y1="48" x2="' + (10 + leftPx) + '" y2="48" stroke="#e5484d" stroke-width="2.5"/><text x="' + (10 + leftPx - overlapPx / 2) + '" y="57" text-anchor="middle" font-size="11" fill="#e5484d" font-weight="800">重疊 ' + overlap + 'cm</text></svg>';
       return { q: '兩根竹竿接在一起，接好後全長是 <b>' + total + ' 公分</b>，重疊的部分是 <b>' + overlap + ' 公分</b>。如果左邊那根竹竿是 <b>' + left + ' 公分</b>，右邊那根竹竿是幾公分？', img: svg,
         fields: [{ unit: '公分' }], ans: [right],
         ex: '接好的全長 ＝ 左邊 ＋ 右邊 － 重疊。所以右邊 ＝ 全長 － 左邊 ＋ 重疊 ＝ ' + total + ' － ' + left + ' ＋ ' + overlap + ' ＝ <b>' + right + ' 公分</b>。',
@@ -3403,8 +3411,8 @@
   cards.push({ id: 'ma6:circleTriangle', s: 'ma', u: 'ma6', type: 'pick', gen: 'circleTriangle', label: '圓上連三角形' });
   cards.push({ id: 'ma6:drawIsoEqui', s: 'ma', u: 'ma6', type: 'pick', gen: 'drawIsoEqui', label: '畫等腰或正三角形' });
   cards.push({ id: 'ma6:tangram', s: 'ma', u: 'ma6', type: 'pick', gen: 'tangram', label: '七巧板' });
-  cards.push({ id: 'ma6:bambooOverlap', s: 'ma', u: 'ma6', type: 'num', gen: 'bambooOverlap', label: '竹竿重疊' });
   cards.push({ id: 'ma6:congMatch', s: 'ma', u: 'ma6', type: 'drag', gen: 'congMatch', label: '全等圖形配對' });
+  cards.push({ id: 'ma8:bambooOverlap', s: 'ma', u: 'ma8', type: 'num', gen: 'bambooOverlap', label: '竹竿重疊' });
   cards.push({ id: 'ma9:fractionShade', s: 'ma', u: 'ma9', type: 'pick', gen: 'fractionShade', label: '分數畫斜線' });
   cards.push({ id: 'ma9:fractionTextCompare', s: 'ma', u: 'ma9', type: 'pick', gen: 'fractionTextCompare', label: '文字分數比大小' });
   cards.push({ id: 'ma9:multipleCompare', s: 'ma', u: 'ma9', type: 'pick', gen: 'multipleCompare', label: '倍數比大小' });
