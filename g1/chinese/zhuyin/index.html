@@ -113,6 +113,34 @@
 .zy-bopt.hit{border-color:var(--g1-ok-d);background:var(--g1-ok);box-shadow:none}
 .zy-bopt.dim{opacity:.45;box-shadow:none}
 .zy-bopt:disabled{cursor:default;color:var(--g1-ink)}
+
+/* ---- 句子分頁（讀句子、找符號、配成詞、句中填音） ---- */
+.zy-sentopts{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}
+.zy-sentopt{-webkit-appearance:none;appearance:none;min-height:64px;padding:10px 12px;border-radius:18px;border:4px solid var(--g1-line);background:#fff;color:var(--g1-ink);
+  font-family:inherit;font-size:1.05em;font-weight:800;line-height:1.7;text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.zy-sentopt.hit{border-color:var(--g1-ok-d);background:var(--g1-ok)}
+.zy-sentopt.try{animation:g1shake .4s}
+.zy-sentopt.glow{border-color:var(--g1-ok-d);box-shadow:0 0 0 6px rgba(46,196,182,.35)}
+.zy-sentopt.dim{opacity:.45}
+.zy-findgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+@media (max-width:400px){.zy-findgrid{grid-template-columns:repeat(2,1fr)}}
+.zy-find{-webkit-appearance:none;appearance:none;min-height:96px;padding:8px 4px;border-radius:18px;border:4px solid var(--g1-line);background:#fff;color:var(--g1-ink);
+  font-family:inherit;font-size:.92em;font-weight:800;line-height:1.5;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.zy-find .zy-pic{font-size:2em;line-height:1.1}
+.zy-find.on{border-color:var(--g1-pink);background:#fff0f6;box-shadow:0 0 0 4px rgba(255,107,154,.25)}
+.zy-find.hit{border-color:var(--g1-ok-d);background:var(--g1-ok)}
+.zy-find.miss{border-color:#e63946;background:#ffe5e8}
+.zy-find.dim{opacity:.4}
+.zy-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.zy-paircol{display:flex;flex-direction:column;gap:8px}
+.zy-pcard{-webkit-appearance:none;appearance:none;min-height:72px;padding:8px 4px;border-radius:18px;border:4px solid var(--g1-sun);background:#fff8dc;color:var(--g1-ink);
+  font-family:inherit;font-size:1.2em;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.zy-pcard.on{border-color:var(--g1-pink);box-shadow:0 0 0 5px rgba(255,107,154,.3)}
+.zy-pcard.hit{border-color:var(--g1-ok-d);background:var(--g1-ok);box-shadow:none}
+.zy-pcard.try{animation:g1shake .4s}
+.zy-pcard.dim{opacity:.4}
+.zy-pcard:disabled{cursor:default;color:var(--g1-ink)}
+.zy-blankline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:1.15em;font-weight:900;line-height:1.8;margin:6px 0;min-height:2.8em}
 </style>
 </head>
 <body class="g1">
@@ -198,7 +226,31 @@
   </div>
 </section>
 
-<!-- ========== 分頁五：小測驗 ========== -->
+<!-- ========== 分頁五：句子（讀句子、找符號、配成詞、句中填音） ========== -->
+<section class="g1-page" id="p-sent">
+  <div class="g1-card">
+    <h2 data-zy>📖 讀(ㄉㄨˊ)句(ㄐㄩˋ)子(˙ㄗ)</h2>
+    <div id="sentBox"></div>
+    <p class="g1-adult">給大人：看圖選出對的注音句子。句子用首冊各課語詞自編，沒有照抄測驗卷。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🔎 哪(ㄋㄚˇ)些(ㄒㄧㄝ)圖(ㄊㄨˊ)有(ㄧㄡˇ)這(ㄓㄜˋ)個(˙ㄍㄜ)音(ㄧㄣ)？</h2>
+    <div id="findBox"></div>
+    <p class="g1-adult">給大人：題目給一個符號，點出所有含有這個符號的圖（可以點多個）。做完再按「好了」。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🔗 兩(ㄌㄧㄤˇ)個(˙ㄍㄜ)音(ㄧㄣ)配(ㄆㄟˋ)成(ㄔㄥˊ)詞(ㄘˊ)</h2>
+    <div id="pairBox"></div>
+    <p class="g1-adult">給大人：左邊是語詞的第一個音節，右邊選第二個音節，配對後會顯示國字和圖。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✏️ 句(ㄐㄩˋ)子(˙ㄗ)裡(ㄌㄧˇ)缺(ㄑㄩㄝ)的(˙ㄉㄜ)音(ㄧㄣ)</h2>
+    <div id="blankBox"></div>
+    <p class="g1-adult">給大人：句子挖掉一個音節，三選一。錯誤選項用容易混的符號。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁六：小測驗 ========== -->
 <section class="g1-page" id="p-quiz">
   <div class="g1-card">
     <h2 data-zy>🏆 小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)</h2>
@@ -206,7 +258,7 @@
   </div>
 </section>
 
-<!-- ========== 分頁六：紀錄 ========== -->
+<!-- ========== 分頁七：紀錄 ========== -->
 <section class="g1-page" id="p-rec">
   <div class="g1-card">
     <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
@@ -225,6 +277,7 @@
   <button type="button" data-tab="p-listen"><span class="g1-ico">👂</span><span data-zy>聽(ㄊㄧㄥ)音(ㄧㄣ)</span></button>
   <button type="button" data-tab="p-spell"><span class="g1-ico">🧩</span><span data-zy>拼(ㄆㄧㄣ)音(ㄧㄣ)</span></button>
   <button type="button" data-tab="p-tone"><span class="g1-ico">🎵</span><span data-zy>聲(ㄕㄥ)調(ㄉㄧㄠˋ)</span></button>
+  <button type="button" data-tab="p-sent"><span class="g1-ico">📖</span><span data-zy>句(ㄐㄩˋ)子(˙ㄗ)</span></button>
   <button type="button" data-tab="p-quiz"><span class="g1-ico">🏆</span><span data-zy>測(ㄘㄜˋ)驗(ㄧㄢˋ)</span></button>
   <button type="button" data-tab="p-rec"><span class="g1-ico">⭐</span><span data-zy>紀(ㄐㄧˋ)錄(ㄌㄨˋ)</span></button>
 </nav>
