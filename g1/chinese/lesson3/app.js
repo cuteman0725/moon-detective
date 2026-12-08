@@ -264,6 +264,18 @@ var QUIZ = [
 
 /* cross C1–C6 */
 
+
+function zyOpts(correct, listed) {
+  var body = correct.replace(/[ˊˇˋ˙]/g, "");
+  var seen = {}, out = [];
+  function add(z) { if (!z || seen[z]) return; seen[z] = 1; out.push(z); }
+  add(correct);
+  (listed || []).forEach(function (z) { if (out.length < 3) add(z); });
+  ["ˊ", "ˇ", "ˋ", ""].forEach(function (t) { if (out.length < 3) add(body + t); });
+  if (out.length < 3) add("˙" + body);
+  return out.slice(0, 3);
+}
+
 var ZY_PICK_Q = "這(ㄓㄜˋ)個(˙ㄍㄜ)字(ㄗˋ)要(ㄧㄠˋ)念(ㄋㄧㄢˋ)哪(ㄋㄚˇ)一(ㄧˊ)個(˙ㄍㄜ)注(ㄓㄨˋ)音(ㄧㄣ)？";
 var ZY_ALT = {
   秋: [
@@ -276,7 +288,7 @@ var ZY_ALT = {
   ],
   和: [
     "ㄏㄜˊ",
-    "ㄏㄢˋ"
+    "ㄏㄜˋ"
   ],
   玩: [
     "ㄨㄢˇ",
@@ -303,15 +315,15 @@ var ZY_ALT = {
     "ㄉㄚˊ"
   ],
   海: [
-    "ㄏㄞˇ",
+    "ㄏㄞ",
     "ㄏㄞˋ"
   ],
   朋: [
-    "ㄆㄥˊ",
+    "ㄆㄥ",
     "ㄆㄥˇ"
   ],
   友: [
-    "ㄧㄡˇ",
+    "ㄧㄡ",
     "ㄧㄡˋ"
   ],
   們: [
@@ -323,6 +335,9 @@ var ZY_ALT = {
     "ㄑㄧˋ"
   ]
 };
+var ZY_PICK_EXTRA = [
+  { char: "和", phrase: "我(ㄨㄛˇ)和(ㄏㄢˋ)你(ㄋㄧˇ)", zy: "ㄏㄢˋ", wrong: ["ㄏㄜˊ", "ㄏㄜˋ"] }
+];
 var FIX_ROUNDS = [
   { parts: ["秋(ㄑㄧㄡ)", "干(ㄍㄢ)", "是(ㄕˋ)", "我(ㄨㄛˇ)", "的(˙ㄉㄜ)", "好(ㄏㄠˇ)", "朋(ㄆㄥˊ)", "友(ㄧㄡˇ)"], wrong: 1, opts: ["千(ㄑㄧㄢ)", "干(ㄍㄢ)", "十(ㄕˊ)"] },
   { parts: ["我(ㄨㄛˇ)", "到(ㄉㄠˋ)", "大(ㄉㄚˋ)", "每(ㄇㄟˇ)", "邊(ㄅㄧㄢ)"], wrong: 3, opts: ["海(ㄏㄞˇ)", "每(ㄇㄟˇ)", "母(ㄇㄨˇ)"] },
@@ -395,12 +410,21 @@ G1.quiz("listenBox", function () {
 }, { page: page, id: "listen", autoSay: true, onDone: marks,
      intro: "按(ㄢˋ) 🔊 聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)，選(ㄒㄩㄢˇ)出(ㄔㄨ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)字(ㄗˋ)。" });
 
-G1.quiz("zyPickBox", function () { return G1.pick(CHARS, 7).map(function (ch) {
-    var alt = ZY_ALT[ch.c] || [ch.zy.replace(/[ˊˇˋ˙]/g, "") + "ˊ", ch.zy.replace(/[ˊˇˋ˙]/g, "") + "ˋ"];
-    return { char: ch.c, q: ZY_PICK_Q, zyOnly: true, say: ch.c + "。要念哪一個？", opts: [ch.zy].concat(alt),
+function zyPickList() {
+  var pool = CHARS.filter(function (ch) { return ch.c !== "和"; });
+  var base = G1.pick(pool, 6).map(function (ch) {
+    return { char: ch.c, q: ZY_PICK_Q, zyOnly: true, say: ch.c + "。要念哪一個？", opts: zyOpts(ch.zy, ZY_ALT[ch.c]),
       tip: "「" + ch.c + "」念(ㄋㄧㄢˋ)「" + ch.zy + "」。" };
-  }); }, { page: page, id: "zyPick", onDone: marks,
-     intro: "看(ㄎㄢˋ)大(ㄉㄚˋ)字(ㄗˋ)，選(ㄒㄩㄢˇ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)注(ㄓㄨˋ)音(ㄧㄣ)。" });
+  });
+  return base.concat(ZY_PICK_EXTRA.map(function (x) {
+    var tagged = x.char + "(" + x.zy + ")";
+    return { q: "「" + x.phrase + "」裡(ㄌㄧˇ)的(˙ㄉㄜ)「" + tagged + "」要(ㄧㄠˋ)念(ㄋㄧㄢˋ)哪(ㄋㄚˇ)一(ㄧˊ)個(˙ㄍㄜ)？",
+      char: x.char, zyOnly: true, say: G1.plain(x.phrase) + "。要念哪一個？", opts: zyOpts(x.zy, x.wrong),
+      tip: "這(ㄓㄜˋ)裡(ㄌㄧˇ)的(˙ㄉㄜ)「" + tagged + "」念(ㄋㄧㄢˋ) " + x.zy + "。" };
+  }));
+}
+G1.quiz("zyPickBox", function () { return G1.pick(zyPickList(), 7); }, { page: page, id: "zyPick", onDone: marks,
+     intro: "看(ㄎㄢˋ)大(ㄉㄚˋ)字(ㄗˋ)或(ㄏㄨㄛˋ)句(ㄐㄩˋ)子(˙ㄗ)，選(ㄒㄩㄢˇ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)注(ㄓㄨˋ)音(ㄧㄣ)。" });
 G1.quiz("strokesBox", function () {
   return G1.pick(CHARS, 6).map(function (ch) {
     var others = G1.pick(CHARS.filter(function (x) { return x.tot !== ch.tot; }), 2);

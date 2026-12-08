@@ -157,6 +157,18 @@ var QUIZ = [
     opts: ["你(ㄋㄧˇ)", "拍(ㄆㄞ)", "他(ㄊㄚ)"], tip: "你(ㄋㄧˇ)好(ㄏㄠˇ)的(˙ㄉㄜ)「你(ㄋㄧˇ)」是(ㄕˋ)三(ㄙㄢ)聲(ㄕㄥ)。" }
 ];
 
+
+function zyOpts(correct, listed) {
+  var body = correct.replace(/[ˊˇˋ˙]/g, "");
+  var seen = {}, out = [];
+  function add(z) { if (!z || seen[z]) return; seen[z] = 1; out.push(z); }
+  add(correct);
+  (listed || []).forEach(function (z) { if (out.length < 3) add(z); });
+  ["ˊ", "ˇ", "ˋ", ""].forEach(function (t) { if (out.length < 3) add(body + t); });
+  if (out.length < 3) add("˙" + body);
+  return out.slice(0, 3);
+}
+
 var ZY_PICK_Q = "這(ㄓㄜˋ)個(˙ㄍㄜ)字(ㄗˋ)要(ㄧㄠˋ)念(ㄋㄧㄢˋ)哪(ㄋㄚˇ)一(ㄧˊ)個(˙ㄍㄜ)注(ㄓㄨˋ)音(ㄧㄣ)？";
 var ZY_ALT = { "拍": ["ㄆㄚˋ", "ㄆㄞˇ"], "手": ["ㄕㄡ", "ㄕㄡˋ"], "左": ["ㄗㄨㄛ", "ㄗㄨㄛˋ"], "右": ["ㄧㄡ", "ㄧㄡˇ"], "你": ["ㄋㄧ", "ㄋㄧˋ"], "他": ["ㄊㄚˊ", "ㄊㄚˋ"], "也": ["ㄧㄝ", "ㄧㄝˋ"], "上": ["ㄕㄤ", "ㄕㄤˇ"], "下": ["ㄒㄧㄚ", "ㄒㄧㄚˊ"] };
 var FIX_ROUNDS = [
@@ -220,8 +232,7 @@ G1.quiz("listenBox", function () {
      intro: "按(ㄢˋ) 🔊 聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)，選(ㄒㄩㄢˇ)出(ㄔㄨ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)字(ㄗˋ)。" });
 G1.quiz("zyPickBox", function () {
   return G1.pick(CHARS, 7).map(function (ch) {
-    var alt = ZY_ALT[ch.c] || [ch.zy.replace(/[ˊˇˋ˙]/g, "") + "ˊ", ch.zy.replace(/[ˊˇˋ˙]/g, "") + "ˋ"];
-    return { q: ZY_PICK_Q, char: ch.c, zyOnly: true, say: ch.c + "。要念哪一個？", opts: [ch.zy].concat(alt),
+    return { q: ZY_PICK_Q, char: ch.c, zyOnly: true, say: ch.c + "。要念哪一個？", opts: zyOpts(ch.zy, ZY_ALT[ch.c]),
       tip: "「" + ch.c + "」念(ㄋㄧㄢˋ)「" + ch.zy + "」。" };
   });
 }, { page: page, id: "zyPick", onDone: marks,
