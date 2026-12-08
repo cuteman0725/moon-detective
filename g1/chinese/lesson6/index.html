@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>小路 🌼｜康軒國語 一上 第六課</title>
+<link rel="stylesheet" href="../../g1.css">
+<style>
+/* 這一課自己的樣式：小圖（小路、一頭）、小路開花、「長」的兩種念法。共用的樣式都在 g1.css。 */
+.l6-svg{display:inline-block;width:2.4em;height:1.4em;vertical-align:middle}
+.g1-pic .l6-svg{width:1.9em;height:1.1em}
+/* 自己畫的小白花、小紅花（app.js 的 flower()） */
+.l6-fl{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em}
+.g1-chip .l6-fl{margin-right:.15em}
+/* 小路：八格，答對一題開一朵花 */
+.l6-road{display:grid;grid-template-columns:repeat(8,1fr);align-items:center;min-height:60px;margin:6px 0 0;padding:2px 6px;border-radius:999px;border:4px solid #d9b86c;
+  background:#f1dfa8;box-shadow:inset 0 3px 0 rgba(255,255,255,.6)}
+.l6-road i{display:block;font-style:normal;text-align:center;font-size:1.2em;line-height:1.5}
+.l6-road i.cur{animation:l6hop .9s infinite}
+.l6-road i.new{animation:l6bloom .5s}
+@keyframes l6hop{50%{transform:translateY(-5px)}}
+@keyframes l6bloom{from{transform:scale(.2)}60%{transform:scale(1.35)}}
+.l6-ends{display:flex;justify-content:space-between;align-items:center;font-size:.92em;font-weight:800;margin:0 4px 6px;color:#7a5a12}
+/* 題目：圖 ＋「⬜ 的 小花」 */
+.l6-phrase{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px;font-size:1.25em;font-weight:900;line-height:1.5;margin:2px 0 10px}
+.l6-blank{display:inline-flex;align-items:center;justify-content:center;min-width:2.6em;min-height:1.9em;padding:0 .25em;border:4px dashed var(--g1-blue);border-radius:16px;background:#eef5ff;color:var(--g1-blue)}
+.l6-blank.ok{border-style:solid;border-color:var(--g1-ok-d);background:var(--g1-ok);color:var(--g1-ink)}
+.l6-blank.try{border-style:solid;border-color:var(--g1-try-d);background:var(--g1-try);color:var(--g1-ink)}
+.l6-pics{font-size:2.2em;line-height:1.3;text-align:center}
+.l6-endmsg{text-align:center;font-weight:800;margin-top:8px}
+/* 「長」的兩種念法 */
+.l6-word{display:flex;align-items:center;justify-content:center;gap:14px;margin:2px 0 6px}
+.l6-word>span{font-family:var(--g1-kai);font-size:2em;line-height:1.3}
+.l6-hot .g1-zh{color:#d7263d}
+.l6-qm{display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-size:.5em;font-weight:900;color:#d7263d;width:1.2em;margin-right:.2em}
+.l6-zyopts{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:0 auto}
+.l6-zyopts .g1-opt{font-family:var(--g1-kai);font-size:2.1em;font-weight:500;min-height:108px}
+</style>
+</head>
+<body class="g1">
+<!-- 一年級國語 第六課〈小路〉。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；題目和生字資料在 app.js。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫，元素加上 data-zy 就會自動排成直排注音。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回國語目錄">⬅️</a>
+  <h1 data-zy>第(ㄉㄧˋ)六(ㄌㄧㄡˋ)課(ㄎㄜˋ) 小(ㄒㄧㄠˇ)路(ㄌㄨˋ)</h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- ========== 分頁一：課文（這一課在說什麼） ========== -->
+<section class="g1-page" id="p-read">
+  <div class="g1-card">
+    <h2 data-zy>📖 這(ㄓㄜˋ)一(ㄧˊ)課(ㄎㄜˋ)在(ㄗㄞˋ)說(ㄕㄨㄛ)什(ㄕㄣˊ)麼(˙ㄇㄜ)？</h2>
+    <div class="g1-sayrow">
+      <p class="g1-lead" id="sum" data-zy>長(ㄔㄤˊ)長(ㄔㄤˊ)的(˙ㄉㄜ)小(ㄒㄧㄠˇ)路(ㄌㄨˋ)上(ㄕㄤˋ)，開(ㄎㄞ)了(˙ㄌㄜ)好(ㄏㄠˇ)多(ㄉㄨㄛ)小(ㄒㄧㄠˇ)白(ㄅㄞˊ)花(ㄏㄨㄚ)和(ㄏㄢˋ)小(ㄒㄧㄠˇ)紅(ㄏㄨㄥˊ)花(ㄏㄨㄚ)。我(ㄨㄛˇ)走(ㄗㄡˇ)在(ㄗㄞˋ)小(ㄒㄧㄠˇ)路(ㄌㄨˋ)上(ㄕㄤˋ)，向(ㄒㄧㄤˋ)花(ㄏㄨㄚ)問(ㄨㄣˋ)好(ㄏㄠˇ)，花(ㄏㄨㄚ)也(ㄧㄝˇ)陪(ㄆㄟˊ)我(ㄨㄛˇ)一(ㄧˋ)起(ㄑㄧˇ)走(ㄗㄡˇ)。</p>
+      <button type="button" class="g1-say" data-say-el="sum" aria-label="念出來">🔊</button>
+    </div>
+    <div class="g1-tip g1-sayrow">
+      <div id="kind" data-zy>🎵 這(ㄓㄜˋ)是(ㄕˋ)一(ㄧˋ)首(ㄕㄡˇ)詩(ㄕ)歌(ㄍㄜ)。</div>
+      <button type="button" class="g1-say" data-say-el="kind" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+
+  <div class="g1-card">
+    <h2 data-zy>🎵 念(ㄋㄧㄢˋ)一(ㄧˊ)念(ㄋㄧㄢˋ)</h2>
+    <div class="g1-chips">
+      <button type="button" class="g1-chip" data-say="長長的小路" data-zy>長(ㄔㄤˊ)長(ㄔㄤˊ)的(˙ㄉㄜ)小(ㄒㄧㄠˇ)路(ㄌㄨˋ)</button>
+      <button type="button" class="g1-chip" data-say="一朵又一朵" data-zy>一(ㄧˋ)朵(ㄉㄨㄛˇ)又(ㄧㄡˋ)一(ㄧˋ)朵(ㄉㄨㄛˇ)</button>
+      <button type="button" class="g1-chip" data-say="走在小路上" data-zy>走(ㄗㄡˇ)在(ㄗㄞˋ)小(ㄒㄧㄠˇ)路(ㄌㄨˋ)上(ㄕㄤˋ)</button>
+    </div>
+    <div class="g1-sayrow">
+      <p id="readit" data-zy>📕 打(ㄉㄚˇ)開(ㄎㄞ)課(ㄎㄜˋ)本(ㄅㄣˇ)，大(ㄉㄚˋ)聲(ㄕㄥ)念(ㄋㄧㄢˋ)給(ㄍㄟˇ)家(ㄐㄧㄚ)人(ㄖㄣˊ)聽(ㄊㄧㄥ)。</p>
+      <button type="button" class="g1-say" data-say-el="readit" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+
+  <div class="g1-card">
+    <h2 data-zy>🌼 這(ㄓㄜˋ)一(ㄧˋ)頭(ㄊㄡˊ)，那(ㄋㄚˋ)一(ㄧˋ)頭(ㄊㄡˊ)</h2>
+    <div class="l6-road" id="demoRoad" aria-hidden="true"></div>
+    <div class="l6-ends"><span data-zy>👈 這(ㄓㄜˋ)一(ㄧˋ)頭(ㄊㄡˊ)</span><span data-zy>那(ㄋㄚˋ)一(ㄧˋ)頭(ㄊㄡˊ) 👉</span></div>
+    <div class="g1-sayrow">
+      <p id="ends" data-zy>一(ㄧˋ)條(ㄊㄧㄠˊ)路(ㄌㄨˋ)有(ㄧㄡˇ)兩(ㄌㄧㄤˇ)頭(ㄊㄡˊ)。我(ㄨㄛˇ)站(ㄓㄢˋ)的(˙ㄉㄜ)是(ㄕˋ)「這(ㄓㄜˋ)一(ㄧˋ)頭(ㄊㄡˊ)」，遠(ㄩㄢˇ)遠(ㄩㄢˇ)的(˙ㄉㄜ)是(ㄕˋ)「那(ㄋㄚˋ)一(ㄧˋ)頭(ㄊㄡˊ)」。</p>
+      <button type="button" class="g1-say" data-say-el="ends" aria-label="念出來">🔊</button>
+    </div>
+    <div class="g1-sayrow">
+      <p id="think" data-zy>你(ㄋㄧˇ)上(ㄕㄤˋ)學(ㄒㄩㄝˊ)的(˙ㄉㄜ)路(ㄌㄨˋ)上(ㄕㄤˋ)，看(ㄎㄢˋ)到(ㄉㄠˋ)什(ㄕㄣˊ)麼(˙ㄇㄜ)？說(ㄕㄨㄛ)給(ㄍㄟˇ)大(ㄉㄚˋ)人(ㄖㄣˊ)聽(ㄊㄧㄥ)。</p>
+      <button type="button" class="g1-say" data-say-el="think" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <p class="g1-adult">給大人：這一頁依康軒版國語一上第六課〈小路〉的學習重點整理（生字、語詞、句型「……也……」、疊字「○○的」、「一○又一○」、「長」的兩種念法）。課文請看課本，這裡只引用三個短語；說明、例句和題目都是自編的。</p>
+</section>
+
+<!-- ========== 分頁二：生字 ========== -->
+<section class="g1-page" id="p-char">
+  <div class="g1-card">
+    <h2 data-zy>✏️ 生(ㄕㄥ)字(ㄗˋ)</h2>
+    <p data-zy>點(ㄉㄧㄢˇ)一(ㄧˊ)個(˙ㄍㄜ)字(ㄗˋ)，聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)，再(ㄗㄞˋ)寫(ㄒㄧㄝˇ)一(ㄧˋ)寫(ㄒㄧㄝˇ)。</p>
+    <div class="g1-chargrid" id="charGrid"></div>
+    <div id="charCard"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✏️ 描(ㄇㄧㄠˊ)一(ㄧˋ)描(ㄇㄧㄠˊ)，寫(ㄒㄧㄝˇ)一(ㄧˋ)寫(ㄒㄧㄝˇ)</h2>
+    <div id="charPad"></div>
+    <p class="g1-adult">給大人：淡淡的字是給孩子照著描的。筆順請對照課本，或按生字卡下面的「看筆順」（教育部網站，需要網路）。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>👂 聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)，選(ㄒㄩㄢˇ)一(ㄧˋ)選(ㄒㄩㄢˇ)</h2>
+    <div id="listenBox"></div>
+  </div>
+</section>
+
+<!-- ========== 分頁三：語詞 ========== -->
+<section class="g1-page" id="p-word">
+  <div class="g1-card">
+    <h2 data-zy>💬 這(ㄓㄜˋ)一(ㄧˊ)課(ㄎㄜˋ)的(˙ㄉㄜ)語(ㄩˇ)詞(ㄘˊ)</h2>
+    <div class="g1-pics" id="wordCards"></div>
+    <div class="g1-tip g1-sayrow">
+      <div id="wordTip" data-zy>💡 近(ㄐㄧㄣˋ)的(˙ㄉㄜ)用(ㄩㄥˋ)「這(ㄓㄜˋ)」，遠(ㄩㄢˇ)的(˙ㄉㄜ)用(ㄩㄥˋ)「那(ㄋㄚˋ)」：這(ㄓㄜˋ)朵(ㄉㄨㄛˇ)花(ㄏㄨㄚ)、那(ㄋㄚˋ)朵(ㄉㄨㄛˇ)花(ㄏㄨㄚ)。</div>
+      <button type="button" class="g1-say" data-say-el="wordTip" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🖼️ 看(ㄎㄢˋ)圖(ㄊㄨˊ)選(ㄒㄩㄢˇ)語(ㄩˇ)詞(ㄘˊ)</h2>
+    <div id="picBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🌟 多(ㄉㄨㄛ)學(ㄒㄩㄝˊ)一(ㄧˋ)點(ㄉㄧㄢˇ)：走(ㄗㄡˇ)馬(ㄇㄚˇ)看(ㄎㄢˋ)花(ㄏㄨㄚ)</h2>
+    <div class="g1-sayrow">
+      <p id="idiom" data-zy>「走(ㄗㄡˇ)馬(ㄇㄚˇ)看(ㄎㄢˋ)花(ㄏㄨㄚ)」是(ㄕˋ)說(ㄕㄨㄛ)：很(ㄏㄣˇ)快(ㄎㄨㄞˋ)的(˙ㄉㄜ)看(ㄎㄢˋ)一(ㄧˊ)看(ㄎㄢˋ)，沒(ㄇㄟˊ)有(ㄧㄡˇ)仔(ㄗˇ)細(ㄒㄧˋ)看(ㄎㄢˋ)。</p>
+      <button type="button" class="g1-say" data-say-el="idiom" aria-label="念出來">🔊</button>
+    </div>
+    <div class="g1-tip g1-sayrow">
+      <div id="idiomEg" data-zy>🦁 動(ㄉㄨㄥˋ)物(ㄨˋ)園(ㄩㄢˊ)好(ㄏㄠˇ)大(ㄉㄚˋ)，我(ㄨㄛˇ)們(˙ㄇㄣ)走(ㄗㄡˇ)馬(ㄇㄚˇ)看(ㄎㄢˋ)花(ㄏㄨㄚ)，一(ㄧˊ)下(ㄒㄧㄚˋ)子(˙ㄗ)就(ㄐㄧㄡˋ)逛(ㄍㄨㄤˋ)完(ㄨㄢˊ)了(˙ㄌㄜ)。</div>
+      <button type="button" class="g1-say" data-say-el="idiomEg" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 分頁四：句子 ========== -->
+<section class="g1-page" id="p-sent">
+  <div class="g1-card">
+    <h2 data-zy>🧩 句(ㄐㄩˋ)子(˙ㄗ)：用(ㄩㄥˋ)「也(ㄧㄝˇ)」</h2>
+    <div class="g1-formula"><span data-zy>……</span><span data-zy>也(ㄧㄝˇ)</span><span data-zy>……</span></div>
+    <div class="g1-sayrow">
+      <p id="pat" data-zy>兩(ㄌㄧㄤˇ)件(ㄐㄧㄢˋ)事(ㄕˋ)很(ㄏㄣˇ)像(ㄒㄧㄤˋ)，後(ㄏㄡˋ)面(ㄇㄧㄢˋ)那(ㄋㄚˋ)一(ㄧˊ)句(ㄐㄩˋ)可(ㄎㄜˇ)以(ㄧˇ)加(ㄐㄧㄚ)「也(ㄧㄝˇ)」。</p>
+      <button type="button" class="g1-say" data-say-el="pat" aria-label="念出來">🔊</button>
+    </div>
+    <div class="g1-chips" id="patEg"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🧩 排(ㄆㄞˊ)句(ㄐㄩˋ)子(˙ㄗ)</h2>
+    <div id="orderBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🗣️ 照(ㄓㄠˋ)樣(ㄧㄤˋ)說(ㄕㄨㄛ)一(ㄧˋ)說(ㄕㄨㄛ)</h2>
+    <div class="g1-sayrow">
+      <p id="alike" data-zy>念(ㄋㄧㄢˋ)一(ㄧˊ)念(ㄋㄧㄢˋ)，再(ㄗㄞˋ)自(ㄗˋ)己(ㄐㄧˇ)說(ㄕㄨㄛ)一(ㄧˊ)個(˙ㄍㄜ)！</p>
+      <button type="button" class="g1-say" data-say-el="alike" aria-label="念出來">🔊</button>
+    </div>
+    <div id="alikeBox"></div>
+  </div>
+</section>
+
+<!-- ========== 分頁五：開花（這一課才有：疊字和「一○又一○」、「長」的兩種念法） ========== -->
+<section class="g1-page" id="p-flower">
+  <div class="g1-card">
+    <h2 data-zy>🌼 小(ㄒㄧㄠˇ)路(ㄌㄨˋ)開(ㄎㄞ)花(ㄏㄨㄚ)</h2>
+    <p data-zy>答(ㄉㄚˊ)對(ㄉㄨㄟˋ)一(ㄧˋ)題(ㄊㄧˊ)，小(ㄒㄧㄠˇ)路(ㄌㄨˋ)上(ㄕㄤˋ)就(ㄐㄧㄡˋ)開(ㄎㄞ)一(ㄧˋ)朵(ㄉㄨㄛˇ)花(ㄏㄨㄚ)。</p>
+    <div id="bloomBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🦒 長(ㄔㄤˊ)和(ㄏㄢˋ)長(ㄓㄤˇ)</h2>
+    <div class="g1-sayrow">
+      <p id="changTip" data-zy>這(ㄓㄜˋ)個(˙ㄍㄜ)字(ㄗˋ)有(ㄧㄡˇ)兩(ㄌㄧㄤˇ)種(ㄓㄨㄥˇ)念(ㄋㄧㄢˋ)法(ㄈㄚˇ)：很(ㄏㄣˇ)長(ㄔㄤˊ)的(˙ㄉㄜ)「長(ㄔㄤˊ)」，長(ㄓㄤˇ)大(ㄉㄚˋ)的(˙ㄉㄜ)「長(ㄓㄤˇ)」。</p>
+      <button type="button" class="g1-say" data-say-el="changTip" aria-label="念出來">🔊</button>
+    </div>
+    <div id="changBox"></div>
+  </div>
+</section>
+
+<!-- ========== 分頁六：小測驗 ========== -->
+<section class="g1-page" id="p-quiz">
+  <div class="g1-card">
+    <h2 data-zy>🏆 小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)</h2>
+    <div id="quizBox"></div>
+  </div>
+</section>
+
+<!-- ========== 分頁七：紀錄 ========== -->
+<section class="g1-page" id="p-rec">
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:chinese-l6），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這一課。</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-read"><span class="g1-ico">📖</span><span data-zy>課(ㄎㄜˋ)文(ㄨㄣˊ)</span></button>
+  <button type="button" data-tab="p-char"><span class="g1-ico">✏️</span><span data-zy>生(ㄕㄥ)字(ㄗˋ)</span></button>
+  <button type="button" data-tab="p-word"><span class="g1-ico">💬</span><span data-zy>語(ㄩˇ)詞(ㄘˊ)</span></button>
+  <button type="button" data-tab="p-sent"><span class="g1-ico">🧩</span><span data-zy>句(ㄐㄩˋ)子(˙ㄗ)</span></button>
+  <button type="button" data-tab="p-flower"><span class="g1-ico">🌼</span><span data-zy>開(ㄎㄞ)花(ㄏㄨㄚ)</span></button>
+  <button type="button" data-tab="p-quiz"><span class="g1-ico">🏆</span><span data-zy>測(ㄘㄜˋ)驗(ㄧㄢˋ)</span></button>
+  <button type="button" data-tab="p-rec"><span class="g1-ico">⭐</span><span data-zy>紀(ㄐㄧˋ)錄(ㄌㄨˋ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
