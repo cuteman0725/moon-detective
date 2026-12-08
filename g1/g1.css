@@ -30,7 +30,8 @@ html,body{margin:0;padding:0}
 body.g1{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;color:var(--g1-ink);
   font-size:var(--g1-fs);line-height:1.9;min-height:100vh;overflow-x:hidden;overflow-x:clip; /* clip：不會橫向捲動，又不會讓最上面那一條黏不住（hidden 會讓 body 變成捲動容器，sticky 失效） */
   background:linear-gradient(180deg,#c9f0dd 0,#f1fbf5 260px);padding-bottom:40px}
-body.g1.g1-has-tabs{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+body.g1.g1-has-tabs{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
+body.g1.g1-has-tabs .g1-main{padding-bottom:28px}
 .g1-hidden{display:none!important}
 
 /* 最上面那一條：回上一頁、標題、星星 */
@@ -129,6 +130,19 @@ body.g1.g1-has-tabs{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 /* 只有國字的選項（聽音選字）：字大、楷體、三個排一排 */
 .g1-opts.g1-bare{grid-template-columns:repeat(3,1fr)}
 .g1-opts.g1-bare .g1-opt{font-family:var(--g1-kai);font-size:2.2em;font-weight:500;min-height:96px;padding:4px}
+.g1-opts.g1-zyonly{grid-template-columns:repeat(3,1fr)}
+.g1-opts.g1-zyonly .g1-opt{display:flex;align-items:center;justify-content:center;min-height:96px;font-size:1.35em}
+.g1-bigzh{font-family:var(--g1-kai);font-size:3.6em;font-weight:700;line-height:1.1;display:block;text-align:center}
+.g1-fixsent{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px auto;max-width:560px}
+.g1-fixch{-webkit-appearance:none;appearance:none;min-width:56px;min-height:76px;padding:6px 8px;border-radius:16px;border:4px solid var(--g1-line);background:#fff;
+  font-family:var(--g1-kai);font-size:1.55em;font-weight:600;line-height:1.35;color:var(--g1-ink);cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.g1-fixch.bad{border-color:var(--g1-try-d);background:var(--g1-try)}
+.g1-fixch.try{animation:g1shake .4s}
+.g1-fillpool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 12px}
+.g1-fillpool .g1-chip.off{opacity:.4}
+.g1-fillsent{font-size:1.15em;line-height:1.9;text-align:center;margin:6px auto;max-width:560px}
+.g1-fillblank{display:inline-block;min-width:3.2em;border-bottom:4px dashed var(--g1-pink);padding:0 4px;margin:0 2px;vertical-align:baseline}
+.g1-fillblank.ok{border-color:var(--g1-ok-d);background:var(--g1-soft);border-radius:8px}
 @keyframes g1shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .g1-zyhint{display:flex;align-items:center;justify-content:center;gap:10px;font-size:2.4em;min-height:96px}
 /* 排句子 */

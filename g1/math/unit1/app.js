@@ -81,6 +81,13 @@ var MATCH_OK0 = "盤(ㄆㄢˊ)子(˙ㄗ)裡(ㄌㄧˇ)沒(ㄇㄟˊ)有(ㄧㄡˇ)�
 var MATCH_HINT = "{n} 要(ㄧㄠˋ)找(ㄓㄠˇ)有(ㄧㄡˇ) {n} {mw}{name}的(˙ㄉㄜ)圖(ㄊㄨˊ)。";
 var MATCH_HINT0 = "0 要(ㄧㄠˋ)找(ㄓㄠˇ)空(ㄎㄨㄥ)的(˙ㄉㄜ)盤(ㄆㄢˊ)子(˙ㄗ)。";
 
+/* 數字配對：國字 ↔ 阿拉伯數字 */
+var NM_N = 5;
+var NM_INTRO = "把(ㄅㄚˇ)國(ㄍㄨㄛˊ)字(ㄗˋ)和(ㄏㄢˋ)一(ㄧˊ)樣(ㄧㄤˋ)的(˙ㄉㄜ)數(ㄕㄨˋ)字(ㄗˋ)配(ㄆㄟˋ)成(ㄔㄥˊ)一(ㄧˊ)對(ㄉㄨㄟˋ)！";
+var NM_Q = "先(ㄒㄧㄢ)點(ㄉㄧㄢˇ)國(ㄍㄨㄛˊ)字(ㄗˋ)或(ㄏㄨㄛˋ)數(ㄕㄨˋ)字(ㄗˋ)，再(ㄗㄞˋ)點(ㄉㄧㄢˇ)配(ㄆㄟˋ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)那(ㄋㄚˋ)一(ㄧˊ)個(˙ㄍㄜ)。";
+var NM_OK = "{zh} 是(ㄕˋ)數(ㄕㄨˋ)字(ㄗˋ) {n}。";
+var NM_HINT = "「{zh}」要(ㄧㄠˋ)配(ㄆㄟˋ)數(ㄕㄨˋ)字(ㄗˋ) {n}。";
+
 /* 紀錄要列出來的活動 */
 var REC = {
   marks: [
@@ -92,6 +99,7 @@ var REC = {
     { id: "draw", name: "畫(ㄏㄨㄚˋ)○" },
     { id: "zero", name: "認(ㄖㄣˋ)識(ㄕˋ) 0" },
     { id: "game", name: "找(ㄓㄠˇ)一(ㄧˊ)樣(ㄧㄤˋ)多(ㄉㄨㄛ)" },
+    { id: "numMatch", name: "數(ㄕㄨˋ)字(ㄗˋ)配(ㄆㄟˋ)對(ㄉㄨㄟˋ)" },
     { id: "quiz", name: "小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)" }
   ]
 };
@@ -198,7 +206,7 @@ function marks() {
   tabs.setDone("p-write", page.count("wrote") >= 11);
   tabs.setDone("p-draw", page.isDone("draw"));
   tabs.setDone("p-zero", page.has("demo", "zero") && page.isDone("zero"));
-  tabs.setDone("p-game", page.isDone("game"));
+  tabs.setDone("p-game", page.isDone("game") && page.isDone("numMatch"));
   tabs.setDone("p-quiz", page.isDone("quiz"));
 }
 /* 一句話＋🔊 */
@@ -549,6 +557,74 @@ round("zeroBox", GEN.zero, { page: page, id: "zero", onDone: marks });
   function finish() {
     page.addStars(1, box);
     page.finish("game", right, pairs.length);
+    G1.finishPanel(box, right, pairs.length, right + 1, begin);
+    marks();
+  }
+  intro();
+})();
+
+/* ---------------- 遊戲：數字配對（國字 ↔ 數字） ---------------- */
+(function numMatchGame() {
+  var box = $("numMatchBox"), pairs, first, right, made, missed, prog;
+  function zhPlain(n) { return G1.plain(G1M.numZy(n)); }
+  function intro() {
+    box.innerHTML = '<div class="g1-qt g1m-center">' + zy(NM_INTRO) + '</div><div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org" id="nmStart">' + zy(G1.T.start) + "</button></div>";
+    $("nmStart").addEventListener("click", begin);
+  }
+  function begin() {
+    pairs = distinct(0, 10, NM_N);
+    first = null; right = 0; made = 0; missed = false;
+    prog = pairs.map(function () { return { ok: null }; });
+    var zh = G1M.shuffle(pairs.slice());
+    box.innerHTML = '<div class="u1-mprog"></div><div class="g1-qrow"><div class="g1-qt">' + zy(NM_Q) + "</div>" + G1.sayBtn(NM_Q, "念題目") + "</div>" +
+      '<div class="u1-nmzh">' + zh.map(function (n) {
+        return '<button type="button" class="g1m-card u1-nmcard" data-side="z" data-n="' + n + '"><span class="u1-nmzy">' + zy(G1M.numZy(n)) + "</span>" + G1M.sayBtn(G1M.numSay(n)) + "</button>";
+      }).join("") + "</div>" +
+      '<div class="u1-nmnum">' + G1M.shuffle(pairs).map(function (n) {
+        return '<button type="button" class="g1m-card u1-nmcard u1-nmnumbtn" data-side="d" data-n="' + n + '">' + n + "</button>";
+      }).join("") + '</div><div class="g1-fb" aria-live="polite"></div>' +
+      '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next g1-hidden">' + zy(G1.T.seeResult) + "</button></div>";
+    G1.each(box.querySelectorAll(".g1m-card"), function (b) { b.addEventListener("click", function (e) { if (e.target.closest(".g1-say")) return; tap(b); }); });
+    box.querySelector(".g1-next").addEventListener("click", finish);
+    showProg();
+  }
+  function showProg() { box.querySelector(".u1-mprog").innerHTML = G1.progHTML(prog, made); }
+  function tap(b) {
+    var fb = box.querySelector(".g1-fb"), side = b.getAttribute("data-side"), n = +b.getAttribute("data-n"), want, text, map;
+    if (b.classList.contains("ok")) return;
+    if (!first || first.getAttribute("data-side") === side) {
+      if (first) first.classList.remove("on");
+      if (first === b) { first = null; return; }
+      first = b; b.classList.add("on"); G1M.fb(fb, "");
+      if (side === "z") G1.say(G1M.numSay(n));
+      return;
+    }
+    want = +first.getAttribute("data-n");
+    map = { n: want, zh: zhPlain(want) };
+    if (n === want) {
+      [first, b].forEach(function (c) { c.classList.remove("on", "g1m-glow"); c.classList.add("ok"); c.disabled = true; });
+      G1.beep(true);
+      prog[made].ok = !missed;
+      if (!missed) { right++; page.addStars(1, b); }
+      made++; first = null; missed = false;
+      text = fmt(NM_OK, map);
+      G1M.fb(fb, "good", "✅ " + zy(text), G1M.numSay(want) + "是數字" + want + "。");
+      G1.say(G1M.numSay(want) + "是數字" + want + "。");
+      showProg();
+      if (made === pairs.length) { box.querySelector(".g1-next").classList.remove("g1-hidden"); G1M.reveal(box.querySelector(".g1-next")); }
+    } else {
+      missed = true;
+      G1.beep(false);
+      b.classList.remove("try"); void b.offsetWidth; b.classList.add("try");
+      box.querySelectorAll('.g1m-card[data-n="' + want + '"]').forEach(function (c) { if (!c.classList.contains("ok")) c.classList.add("g1m-glow"); });
+      text = fmt(NM_HINT, { n: want, zh: zhPlain(want) });
+      G1M.fb(fb, "try", "💡 " + zy(text), G1M.numSay(want) + "要配數字" + want + "。");
+      G1.say(G1M.numSay(want) + "要配數字" + want + "。");
+    }
+  }
+  function finish() {
+    page.addStars(1, box);
+    page.finish("numMatch", right, pairs.length);
     G1.finishPanel(box, right, pairs.length, right + 1, begin);
     marks();
   }
