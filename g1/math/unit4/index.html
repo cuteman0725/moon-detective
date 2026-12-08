@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>分與合 🤝｜康軒數學 一上 第 4 單元</title>
+<link rel="stylesheet" href="../../g1.css">
+<link rel="stylesheet" href="../math.css">
+<style>
+/* 這個單元自己的樣式。共用的樣式在 g1.css（一年級）和 math.css（數學）。 */
+
+/* 一輪題目（app.js 的 round）：回答的地方。捲進畫面的時候下面要留分頁列的高度 */
+.rq-ans{margin:6px 0;scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom));scroll-margin-top:80px}
+.rq-pic{min-height:64px}
+
+/* 蓋住的杯子（裡面有幾個先看不到）；答完打開 */
+.u4-hide{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;vertical-align:middle}
+.u4-cup{display:inline-flex;align-items:center;justify-content:center;min-width:calc(var(--g1m-s)*2.6);min-height:calc(var(--g1m-s) + 30px);padding:6px 10px;box-sizing:border-box;
+  border-radius:45% 45% 12px 12px / 70% 70% 12px 12px;background:#ff8fa3;border:4px solid #e05780;color:#fff;font-weight:900;font-size:1.3em;line-height:1;vertical-align:middle}
+.u4-cup.open{background:#fff0f3;border-style:dashed;border-radius:14px;font-size:1em}
+
+/* 自己分：左邊一堆、右邊一堆，點一個就搬到另一邊 */
+.u4-trays{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.u4-pile{display:flex;align-content:flex-start;min-height:124px;padding:6px;border-radius:16px;background:#fff1d6;font-size:clamp(28px,7.6vw,48px);box-sizing:border-box}
+.u4-pile[data-side="R"]{background:#e6f0ff}
+.u4-out{min-height:8px}
+
+/* 10 格長條（可以點）：點第幾格，前面那幾格是紅色，後面是藍色 */
+.u4-strip{display:grid;grid-template-columns:repeat(10,1fr);max-width:640px;margin:8px auto;border:3px solid #2b2d42;border-radius:8px;overflow:hidden;background:#fff}
+.u4-cell{-webkit-appearance:none;appearance:none;min-width:0;min-height:64px;padding:0;margin:0;border:1.5px solid #9aa5b1;border-radius:0;background:#fff;cursor:pointer;touch-action:manipulation}
+.u4-cell.c-red{background:var(--g1m-red)}
+.u4-cell.c-blue{background:var(--g1m-blue)}
+
+/* 可以怎麼分：選一個數；一行一種分法 */
+.u4-picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:10px auto}
+@media (min-width:700px){.u4-picks{grid-template-columns:repeat(7,1fr);max-width:760px}}
+.u4-pick{min-width:0;min-height:68px;font-size:1.5em;padding:0}
+.u4-ways{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.u4-way{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 14px;padding:6px;border-radius:14px;background:#f6f9fc;--g1m-s:clamp(18px,4.6vw,30px)}
+.u4-way .g1m-ans{margin:0}
+.u4-way .g1m-box{width:52px;height:52px;border-radius:12px}
+</style>
+</head>
+<body class="g1 g1m">
+<!-- 一年級數學 第 4 單元「分與合」（康軒版一上）。做法照範本單元 ../unit7/、../unit8/。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；題目和遊戲在 app.js。
+     共用元件：../../g1.js（注音、念出來、紀錄、分頁）＋ ../math.js（花片、十格板、10 格長條、分合圖、數字鍵盤）。
+     出題範圍：總數 2 到 10；這個單元不寫算式，畫面上沒有加號、減號、等號，只用「可以分成」「合起來是」和分合圖。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫；數字不用注音。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回數學目錄">⬅️</a>
+  <h1 data-zy><span class="g1m-t">第(ㄉㄧˋ)四(ㄙˋ)單(ㄉㄢ)元(ㄩㄢˊ)</span> <span class="g1m-t">分(ㄈㄣ)與(ㄩˇ)合(ㄏㄜˊ)</span></h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- ========== 分頁一：認識（分成兩堆、合起來、分合圖） ========== -->
+<section class="g1-page" id="p-learn">
+  <div class="g1-card">
+    <h2 data-zy>✂️ 分(ㄈㄣ)一(ㄧˋ)分(ㄈㄣ)</h2>
+    <div id="splitBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🤝 合(ㄏㄜˊ)一(ㄧˋ)合(ㄏㄜˊ)</h2>
+    <div id="joinBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 一(ㄧˋ)堆(ㄉㄨㄟ)可(ㄎㄜˇ)以(ㄧˇ)分(ㄈㄣ)成(ㄔㄥˊ)兩(ㄌㄧㄤˇ)堆(ㄉㄨㄟ)，兩(ㄌㄧㄤˇ)堆(ㄉㄨㄟ)也(ㄧㄝˇ)可(ㄎㄜˇ)以(ㄧˇ)合(ㄏㄜˊ)成(ㄔㄥˊ)一(ㄧˋ)堆(ㄉㄨㄟ)。</div>
+      <button type="button" class="g1-say" data-say="一堆可以分成兩堆，兩堆也可以合成一堆。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <p class="g1-adult">給大人：這一頁依康軒版數學一上第 4 單元「分與合」的學習重點整理（分一分、合一合、10 的分與合）。這個單元還不教算式，只說「□ 可以分成 □ 和 □」「□ 和 □ 合起來是 □」，孩子用數手指、畫圈、唱數來找答案都可以。方框加斜線的圖：上面 1 格、下面 2 格是「分」；上面 2 格、下面 1 格是「合」。圖和題目都是自編的，數字每次隨機。</p>
+</section>
+
+<!-- ========== 分頁二：分分（自己分成兩堆；分的練習） ========== -->
+<section class="g1-page" id="p-split">
+  <div class="g1-card">
+    <h2 data-zy>👐 分(ㄈㄣ)成(ㄔㄥˊ)兩(ㄌㄧㄤˇ)堆(ㄉㄨㄟ)</h2>
+    <div id="moveBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 可(ㄎㄜˇ)以(ㄧˇ)分(ㄈㄣ)成(ㄔㄥˊ)多(ㄉㄨㄛ)少(ㄕㄠˇ)？</h2>
+    <div id="splitDrill"></div>
+    <p class="g1-adult">給大人：上面的卡片讓孩子自己把東西搬到另一邊，分合圖和句子會跟著變，同一個數有很多種分法。下面 6 題：有花片的題目，紅色和藍色各是一堆；只有分合圖的題目，可以請孩子伸手指或畫圈圈來想。答錯會用花片排一次。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁三：合合（兩堆合起來是多少） ========== -->
+<section class="g1-page" id="p-join">
+  <div class="g1-card">
+    <h2 data-zy>🤝 合(ㄏㄜˊ)起(ㄑㄧˇ)來(ㄌㄞˊ)是(ㄕˋ)多(ㄉㄨㄛ)少(ㄕㄠˇ)？</h2>
+    <div id="joinDrill"></div>
+    <p class="g1-adult">給大人：6 題裡有 2 題是「一盤看得到、一盤蓋住」：知道合起來的數量和其中一盤，找另一盤。可以從看得到的數往上數到全部，數了幾個就是答案。答完杯子會打開。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁四：分法（一個數可以怎麼分，照順序排出來） ========== -->
+<section class="g1-page" id="p-ways">
+  <div class="g1-card">
+    <h2 data-zy>🔎 可(ㄎㄜˇ)以(ㄧˇ)怎(ㄗㄣˇ)麼(˙ㄇㄜ)分(ㄈㄣ)？</h2>
+    <div id="waysBox"></div>
+    <p class="g1-adult">給大人：選一個數，把它的分法一行一行填出來（例如 5：1 和 4、2 和 3、3 和 2、4 和 1）。每一行左邊有兩種顏色的花片可以數。排在一起，孩子比較容易發現規律。課本對「0 和幾」只是帶過，所以最後才用一句話提一下。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁五：湊 10（10 的分與合） ========== -->
+<section class="g1-page" id="p-ten">
+  <div class="g1-card">
+    <h2 data-zy>🔟 10 可(ㄎㄜˇ)以(ㄧˇ)怎(ㄗㄣˇ)麼(˙ㄇㄜ)分(ㄈㄣ)？</h2>
+    <div id="tenBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 10 的(˙ㄉㄜ)分(ㄈㄣ)與(ㄩˇ)合(ㄏㄜˊ)</h2>
+    <div id="tenDrill"></div>
+    <p class="g1-adult">給大人：10 的分與合是之後學加減法最常用到的。有長條的題目數藍色的格子；有格子圖的題目數空格（還要再放幾個才滿 10 個）。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁六：遊戲（蓋住幾個） ========== -->
+<section class="g1-page" id="p-game">
+  <div class="g1-card">
+    <h2 data-zy>🥤 蓋(ㄍㄞˋ)住(ㄓㄨˋ)幾(ㄐㄧˇ)個(˙ㄍㄜ)？</h2>
+    <div id="gameBox"></div>
+    <p class="g1-adult">給大人：知道一共有幾個、看得到幾個，猜杯子蓋住幾個。答完杯子會打開，旁邊出現分合圖。在家也可以用兩隻手和幾顆彈珠玩：一手張開、一手握拳。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁七：小測驗＋紀錄 ========== -->
+<section class="g1-page" id="p-quiz">
+  <div class="g1-card">
+    <h2 data-zy>🏆 小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)</h2>
+    <div id="quizBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:math-u4），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這個單元。</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-learn"><span class="g1-ico">📖</span><span data-zy>認(ㄖㄣˋ)識(ㄕˋ)</span></button>
+  <button type="button" data-tab="p-split"><span class="g1-ico">👐</span><span data-zy>分(ㄈㄣ)分(ㄈㄣ)</span></button>
+  <button type="button" data-tab="p-join"><span class="g1-ico">🤝</span><span data-zy>合(ㄏㄜˊ)合(ㄏㄜˊ)</span></button>
+  <button type="button" data-tab="p-ways"><span class="g1-ico">🔎</span><span data-zy>分(ㄈㄣ)法(ㄈㄚˇ)</span></button>
+  <button type="button" data-tab="p-ten"><span class="g1-ico">🔟</span><span data-zy>湊(ㄘㄡˋ) 10</span></button>
+  <button type="button" data-tab="p-game"><span class="g1-ico">🥤</span><span data-zy>遊(ㄧㄡˊ)戲(ㄒㄧˋ)</span></button>
+  <button type="button" data-tab="p-quiz"><span class="g1-ico">🏆</span><span data-zy>測(ㄘㄜˋ)驗(ㄧㄢˋ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="../math.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

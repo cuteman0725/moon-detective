@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>排順序、比多少 🚂｜康軒數學 一上 第 3 單元</title>
+<link rel="stylesheet" href="../../g1.css">
+<link rel="stylesheet" href="../math.css">
+<style>
+/* 這個單元自己的樣式。共用的樣式在 g1.css（一年級）和 math.css（數學）。 */
+
+/* 一輪題目（app.js 的 round）：回答的地方。捲進畫面的時候下面要留分頁列的高度 */
+.rq-ans{margin:6px 0;scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom));scroll-margin-top:80px}
+.rq-pic{min-height:64px}
+.u3-opts2{grid-template-columns:repeat(2,1fr)}
+
+/* 一排動物（或東西）：兩頭有「左／右」「前／後」的標籤，下面可以寫第幾個 */
+.u3-linewrap{display:block;width:100%;max-width:760px;margin:0 auto}
+.u3-ends{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.u3-ends b{display:inline-flex;align-items:center;justify-content:center;min-width:2em;min-height:2em;padding:0 .35em;border-radius:999px;background:#4d96ff;color:#fff;font-size:.8em;line-height:1.3}
+.u3-line{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px}
+.u3-it{-webkit-appearance:none;appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;margin:0;padding:6px 0 2px;
+  border:3px solid transparent;border-radius:12px;background:none;color:inherit;font-family:inherit;line-height:1.2;
+  font-size:min(clamp(18px,6.4vw,44px),calc((100vw - 90px)/var(--n)*.62))}
+.u3-it small{font-size:.55em;font-weight:800;min-height:1.4em;line-height:1.4;color:#1d4ed8}
+button.u3-it{min-height:64px;background:#f6f9fc;border-color:var(--g1-line);cursor:pointer;touch-action:manipulation}
+button.u3-it:disabled{cursor:default}
+.u3-it.mark{border-color:#ffb703;background:#fff3cd}
+.u3-it.on{border-color:#e8590c;background:#ffe8cc;border-radius:999px}
+.u3-it.hit{border-color:var(--g1-ok-d);background:var(--g1-ok)}
+.u3-it.try{border-color:var(--g1-try-d);background:var(--g1-try);animation:g1shake .4s}
+.u3-first{display:block;text-align:left;font-size:.8em;font-weight:800;color:#1d4ed8;line-height:1.7}
+
+/* 數字火車 */
+.u3-train{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;vertical-align:middle}
+.u3-loco{font-size:1.5em;line-height:1}
+.u3-car{-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;height:1.7em;padding:0 .1em;margin:0;
+  border-radius:10px;border:3px solid #2b2d42;background:#fff;color:var(--g1-ink);font-family:inherit;font-weight:900;font-size:1.1em;line-height:1}
+.u3-car.q{border-style:dashed;border-color:#4d96ff;background:#eef5ff;color:#1d4ed8}
+.u3-car.hi{border-color:#e8590c;background:#ffe8cc}
+.u3-car.near{border-color:#4d96ff;background:#eef5ff}
+.u3-car.ok{border-color:var(--g1-ok-d);background:var(--g1-ok)}
+.u3-train.u3-done{display:flex;min-height:60px;margin:6px 0;padding:6px;border-radius:16px;background:#f6f9fc;justify-content:flex-start}
+/* 可以按的火車（認識）：手機 5 節一排 */
+.u3-trainbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:760px;margin:6px auto}
+.u3-trainbtns .u3-loco{grid-column:1/-1}
+.u3-trainbtns .u3-car{min-width:0;height:auto;min-height:64px;font-size:1.35em;border-radius:14px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+@media (min-width:700px){.u3-trainbtns{grid-template-columns:auto repeat(10,1fr)}.u3-trainbtns .u3-loco{grid-column:auto;align-self:center}}
+
+/* 排得鬆和排得擠的兩堆 */
+.u3-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:640px}
+.u3-side{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.u3-sidelab{font-size:.85em;line-height:1.6}
+.u3-box{display:flex;align-items:center;justify-content:center;width:100%;min-height:150px;padding:6px;border:4px solid #c9a57a;border-radius:14px;background:#fffaf0;box-sizing:border-box}
+.u3-box .g1m-things{font-size:clamp(18px,5vw,36px)}
+.u3-loose .g1m-grp{gap:.6em .75em}
+.u3-tight .g1m-grp{gap:0}
+
+/* 學一學：演給你看的那一句話 */
+.u3-out{min-height:8px}
+
+/* 遊戲：照順序點氣球 */
+.u3-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:620px;margin:8px auto}
+.u3-tile{-webkit-appearance:none;appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:80px;padding:2px 0;
+  border-radius:18px;border:4px solid #ffc9d6;background:#fff5f8;color:var(--g1-ink);font-family:inherit;font-size:1em;line-height:1;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.u3-tile>span{font-size:.9em;line-height:1.1}
+.u3-tile>b{font-size:1.4em;line-height:1.1}
+.u3-tile.used{visibility:hidden}
+.u3-tile.try{animation:g1shake .4s}
+.u3-tile.g1m-glow{border-color:var(--g1-ok-d);box-shadow:0 0 0 6px rgba(46,196,182,.35)}
+</style>
+</head>
+<body class="g1 g1m">
+<!-- 一年級數學 第 3 單元「排順序、比多少」（康軒版一上）。做法照範本單元 ../unit7/、../unit8/。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；題目和遊戲在 app.js。
+     共用元件：../../g1.js（注音、念出來、紀錄、分頁）＋ ../math.js（用 emoji 排一堆、一對一比較圖、數字鍵盤）。
+     出題範圍：10 以內；序數第 1～第 10；比多少只問誰多誰少、一樣多、夠不夠，不問多幾個；沒有計算、不用 ＞ ＜ ＝。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫；數字不用注音。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回數學目錄">⬅️</a>
+  <h1 data-zy><span class="g1m-t">第(ㄉㄧˋ)三(ㄙㄢ)單(ㄉㄢ)元(ㄩㄢˊ)</span> <span class="g1m-t">排(ㄆㄞˊ)順(ㄕㄨㄣˋ)序(ㄒㄩˋ)、比(ㄅㄧˇ)多(ㄉㄨㄛ)少(ㄕㄠˇ)</span></h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- ========== 分頁一：認識（排數字：1～10 的順序、前 1 個、後 1 個） ========== -->
+<section class="g1-page" id="p-learn">
+  <div class="g1-card">
+    <h2 data-zy>🚂 數(ㄕㄨˋ)字(ㄗˋ)火(ㄏㄨㄛˇ)車(ㄔㄜ)</h2>
+    <div id="trainBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🔢 排(ㄆㄞˊ)數(ㄕㄨˋ)字(ㄗˋ)</h2>
+    <div id="seqBox"></div>
+  </div>
+  <p class="g1-adult">給大人：這一頁依康軒版數學一上第 3 單元「排順序、比多少」的學習重點整理（排數字、排在第幾個、第幾個和幾個、比多少）。這個單元沒有計算；比多少只問哪一種比較多、比較少、一樣多、夠不夠，不問多幾個。圖和題目都是自編的，數字每次隨機。不知道怎麼排的時候，可以陪孩子從 1 唱數到 10。</p>
+</section>
+
+<!-- ========== 分頁二：第幾（排在第幾個：從前面、後面、左邊、右邊數起） ========== -->
+<section class="g1-page" id="p-nth">
+  <div class="g1-card">
+    <h2 data-zy>🚩 排(ㄆㄞˊ)在(ㄗㄞˋ)第(ㄉㄧˋ)幾(ㄐㄧˇ)個(˙ㄍㄜ)？</h2>
+    <div id="nthBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 先(ㄒㄧㄢ)看(ㄎㄢˋ)清(ㄑㄧㄥ)楚(˙ㄔㄨ)從(ㄘㄨㄥˊ)哪(ㄋㄚˇ)一(ㄧˋ)邊(ㄅㄧㄢ)開(ㄎㄞ)始(ㄕˇ)數(ㄕㄨˇ)，那(ㄋㄚˋ)一(ㄧˋ)邊(ㄅㄧㄢ)的(˙ㄉㄜ)第(ㄉㄧˋ)一(ㄧ)個(˙ㄍㄜ)是(ㄕˋ)「第(ㄉㄧˋ) 1 個(˙ㄍㄜ)」。</div>
+      <button type="button" class="g1-say" data-say="先看清楚從哪一邊開始數，那一邊的第一個，是第一個。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 第(ㄉㄧˋ)幾(ㄐㄧˇ)個(˙ㄍㄜ)是(ㄕˋ)誰(ㄕㄟˊ)？</h2>
+    <div id="nthDrill"></div>
+    <p class="g1-adult">給大人：圖的兩頭有「左／右」或「前／後」的標籤（前面固定在有旗子的那一頭）。有的題目要點出是哪一隻動物，有的題目要填第幾個（那一隻動物有黃色的框）。答完每一隻下面會出現第幾個。分不清左右時：寫字的那隻手多半是右手。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁三：幾個（第幾個和幾個；前面、後面有幾個） ========== -->
+<section class="g1-page" id="p-many">
+  <div class="g1-card">
+    <h2 data-zy>☝️ 第(ㄉㄧˋ)幾(ㄐㄧˇ)個(˙ㄍㄜ)和(ㄏㄢˋ)幾(ㄐㄧˇ)個(˙ㄍㄜ)</h2>
+    <div id="manyBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡「第(ㄉㄧˋ) 3 個(˙ㄍㄜ)」只(ㄓˇ)有(ㄧㄡˇ) 1 個(˙ㄍㄜ)；「前(ㄑㄧㄢˊ)面(ㄇㄧㄢˋ) 3 個(˙ㄍㄜ)」有(ㄧㄡˇ) 3 個(˙ㄍㄜ)。</div>
+      <button type="button" class="g1-say" data-say="第三個，只有一個。前面三個，有三個。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 圈(ㄑㄩㄢ)圈(ㄑㄩㄢ)看(ㄎㄢˋ)</h2>
+    <div id="manyDrill"></div>
+    <p class="g1-adult">給大人：點一下把東西圈起來，再點一次取消，圈好按「好了」。「第 3 個」和「前面 3 個」會成對出現。問「前面有幾隻動物」時，自己不算在裡面。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁四：比多（比多少：一個對一個；排得鬆的不一定比較多） ========== -->
+<section class="g1-page" id="p-cmp">
+  <div class="g1-card">
+    <h2 data-zy>⚖️ 哪(ㄋㄚˇ)一(ㄧˋ)種(ㄓㄨㄥˇ)比(ㄅㄧˇ)較(ㄐㄧㄠˋ)多(ㄉㄨㄛ)？</h2>
+    <div id="cmpBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 一(ㄧˊ)個(˙ㄍㄜ)對(ㄉㄨㄟˋ)一(ㄧˊ)個(˙ㄍㄜ)連(ㄌㄧㄢˊ)起(ㄑㄧˇ)來(ㄌㄞˊ)，有(ㄧㄡˇ)剩(ㄕㄥˋ)下(ㄒㄧㄚˋ)的(˙ㄉㄜ)那(ㄋㄚˋ)一(ㄧˋ)種(ㄓㄨㄥˇ)比(ㄅㄧˇ)較(ㄐㄧㄠˋ)多(ㄉㄨㄛ)。</div>
+      <button type="button" class="g1-say" data-say="一個對一個連起來，有剩下的那一種比較多。" aria-label="念出來">🔊</button>
+    </div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 比(ㄅㄧˇ)比(ㄅㄧˇ)看(ㄎㄢˋ)</h2>
+    <div id="cmpDrill"></div>
+    <p class="g1-adult">給大人：這個單元只比「哪一種比較多／比較少／一樣多」，不問多幾個。有兩題是排得鬆和排得擠的兩堆：看起來佔的地方大，不一定比較多，要一個一個數。答完會用一個對一個的連線圖演一次。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁五：夠嗎（夠不夠：一個人拿 1 個） ========== -->
+<section class="g1-page" id="p-enough">
+  <div class="g1-card">
+    <h2 data-zy>🧁 夠(ㄍㄡˋ)不(ㄅㄨˊ)夠(ㄍㄡˋ)？</h2>
+    <div id="enoughBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>✍️ 分(ㄈㄣ)分(ㄈㄣ)看(ㄎㄢˋ)</h2>
+    <div id="enoughDrill"></div>
+    <p class="g1-adult">給大人：上面一排是人（或動物），下面一排是東西。一個對一個分下去：東西先分完、還有人沒拿到，就是不夠；每個人都拿到（剛好分完或東西有剩）就是夠。答完會畫出連線。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁六：遊戲（照順序點氣球） ========== -->
+<section class="g1-page" id="p-game">
+  <div class="g1-card">
+    <h2 data-zy>🎈 照(ㄓㄠˋ)順(ㄕㄨㄣˋ)序(ㄒㄩˋ)點(ㄉㄧㄢˇ)</h2>
+    <div id="gameBox"></div>
+    <p class="g1-adult">給大人：三關：1 到 5、1 到 10、從中間的某個數到 10。照順序點氣球，點對的會排上火車。點錯不扣分，正確的那一顆會亮起來。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁七：小測驗＋紀錄 ========== -->
+<section class="g1-page" id="p-quiz">
+  <div class="g1-card">
+    <h2 data-zy>🏆 小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)</h2>
+    <div id="quizBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:math-u3），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這個單元。</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-learn"><span class="g1-ico">📖</span><span data-zy>認(ㄖㄣˋ)識(ㄕˋ)</span></button>
+  <button type="button" data-tab="p-nth"><span class="g1-ico">🚩</span><span data-zy>第(ㄉㄧˋ)幾(ㄐㄧˇ)</span></button>
+  <button type="button" data-tab="p-many"><span class="g1-ico">☝️</span><span data-zy>幾(ㄐㄧˇ)個(˙ㄍㄜ)</span></button>
+  <button type="button" data-tab="p-cmp"><span class="g1-ico">⚖️</span><span data-zy>比(ㄅㄧˇ)多(ㄉㄨㄛ)</span></button>
+  <button type="button" data-tab="p-enough"><span class="g1-ico">🧁</span><span data-zy>夠(ㄍㄡˋ)嗎(˙ㄇㄚ)</span></button>
+  <button type="button" data-tab="p-game"><span class="g1-ico">🎈</span><span data-zy>遊(ㄧㄡˊ)戲(ㄒㄧˋ)</span></button>
+  <button type="button" data-tab="p-quiz"><span class="g1-ico">🏆</span><span data-zy>測(ㄘㄜˋ)驗(ㄧㄢˋ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="../math.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

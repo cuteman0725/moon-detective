@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>10 以內的數 🔢｜康軒數學 一上 第 1 單元</title>
+<link rel="stylesheet" href="../../g1.css">
+<link rel="stylesheet" href="../math.css">
+<style>
+/* 這個單元自己的樣式。共用的樣式在 g1.css（一年級）和 math.css（數學）。 */
+
+/* 一輪題目（app.js 的 round）：回答的地方。捲進畫面的時候下面要留分頁列的高度 */
+.rq-ans{margin:6px 0;scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom));scroll-margin-top:80px}
+.rq-pic{min-height:64px}
+/* 可以點的東西：數過的變綠色、下面標數字；點掉的（吃掉）不見 */
+.g1m-tap button.g1m-th.left{background:var(--g1-ok);border-color:var(--g1-ok-d)}
+.g1m-tap .g1m-th small{color:#0f766e;font-size:.42em}
+.g1m-tap button.g1m-th.gone{visibility:hidden}
+
+/* 盤子、籃子、盒子：空的也看得到（認識 0） */
+.u1-tray{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:min(240px,64vw);min-height:92px;padding:12px 14px;
+  border-radius:26px;border:4px solid #e5cfa3;background:#fffaf0;vertical-align:middle;box-sizing:border-box}
+.u1-trayico{position:absolute;left:-8px;top:-16px;font-size:28px;line-height:1}
+.u1-basket{border-color:#d6a76a;background:#fdf1dc}
+.u1-box{border-radius:10px;border-color:#c9a57a;background:#f8ecd9}
+
+/* 畫○的格子：2 排 × 5 格（課本右邊畫○的格子） */
+.u1-grid{display:inline-grid;grid-template-columns:repeat(5,auto);border:3px solid #2b2d42;border-radius:8px;background:#fff;overflow:hidden;vertical-align:middle}
+.u1-cell{-webkit-appearance:none;appearance:none;position:relative;display:flex;align-items:center;justify-content:center;width:clamp(56px,15vw,84px);height:clamp(56px,15vw,84px);
+  padding:0;margin:0;border:1.5px solid #9aa5b1;border-radius:0;background:#fff;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.u1-cell i{display:none;width:72%;height:72%;border-radius:50%;border:5px solid #e8590c;box-sizing:border-box}
+.u1-cell.on i{display:block}
+.u1-cell.fix i{border-color:#7d8799}
+.u1-cell small{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:.7em;font-weight:800;line-height:1;color:#4a5568}
+.u1-cell:disabled{cursor:default}
+.u1-grid.ok{border-color:var(--g1-ok-d)}
+.u1-grid.ok .u1-cell.on{background:var(--g1-ok)}
+.u1-grid.try{border-color:var(--g1-try-d)}
+.u1-grid.try .u1-cell.on{background:var(--g1-try)}
+
+/* 大大的數字 */
+.u1-big{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;padding:0 .2em;font-size:3em;font-weight:900;line-height:1.25;
+  color:#c2410c;background:#fff1d6;border:4px solid var(--g1-sun);border-radius:20px}
+.u1-bigrow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:8px 0}
+.u1-bigrow .g1-sayrow{flex:1 1 200px}
+
+/* 一排數字按鈕（認識、寫數） */
+.u1-nums{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:760px;margin:6px auto}
+@media (min-width:700px){.u1-nums{grid-template-columns:repeat(11,1fr)}}
+.u1-num{-webkit-appearance:none;appearance:none;position:relative;min-width:0;min-height:64px;padding:0;border-radius:16px;border:4px solid var(--g1-line);background:#fff;color:var(--g1-ink);
+  font-family:inherit;font-size:1.35em;font-weight:900;line-height:1;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.u1-num.seen{background:var(--g1-soft)}
+.u1-num.wrote::after{content:"✓";position:absolute;right:2px;top:2px;font-size:13px;line-height:1;color:#fff;background:var(--g1-ok-d);border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center}
+.u1-num.on{border-color:var(--g1-pink);box-shadow:0 0 0 3px rgba(255,107,154,.3)}
+
+/* 描寫板的範字（自己畫的數字，紅點是起筆的地方） */
+.u1-digit{display:block;height:80%;width:auto;max-width:88%}
+.u1-padnext{margin-left:auto}
+
+/* 認識 0：盤子裡現在有幾個 */
+.u1-now{text-align:center;font-weight:900;font-size:1.1em;line-height:1.8}
+.u1-now b{color:#c2410c;font-size:1.5em}
+
+/* 找一樣多的遊戲 */
+.u1-mnums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:560px;margin:8px auto}
+.u1-mnum{min-width:0;min-height:68px;font-size:1.5em;padding:0}
+.u1-mpics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 8px;margin:12px 0 8px}
+@media (min-width:700px){.u1-mpics{grid-template-columns:repeat(3,1fr)}}
+.u1-mpic{min-width:0;min-height:96px;padding:14px 4px 4px}
+.u1-mpic .u1-tray,.u1-pickopts .u1-tray{min-width:0;width:100%;min-height:76px;padding:8px 4px;border-width:3px}
+.u1-mpic .g1m-things{font-size:clamp(18px,4.9vw,32px)}
+.u1-mpic .u1-trayico{font-size:22px;left:-4px;top:-14px}
+/* 三盤選一盤 */
+.u1-pickopts .g1-opt{padding:16px 8px 8px}
+.u1-pickopts .g1m-things{font-size:clamp(20px,3.4vw,30px)}
+</style>
+</head>
+<body class="g1 g1m">
+<!-- 一年級數學 第 1 單元「10 以內的數」（康軒版一上）。做法照範本單元 ../unit7/、../unit8/。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；題目和遊戲在 app.js。
+     共用元件：../../g1.js（注音、念出來、紀錄、分頁、描寫板）＋ ../math.js（十格板、用 emoji 排一堆、數字鍵盤）。
+     出題範圍：只有 0～10；只數、讀、寫、畫○；沒有計算、沒有比大小。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫；數字和○不用注音。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回數學目錄">⬅️</a>
+  <h1 data-zy><span class="g1m-t">第(ㄉㄧˋ)一(ㄧ)單(ㄉㄢ)元(ㄩㄢˊ)</span> <span class="g1m-t">10 以(ㄧˇ)內(ㄋㄟˋ)的(˙ㄉㄜ)數(ㄕㄨˋ)</span></h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- ========== 分頁一：認識（1～10 和 0：數字、讀法、一樣多的東西和花片） ========== -->
+<section class="g1-page" id="p-learn">
+  <div class="g1-card">
+    <h2 data-zy>🔢 認(ㄖㄣˋ)識(ㄕˋ)數(ㄕㄨˋ)字(ㄗˋ)</h2>
+    <div class="u1-nums" id="numGrid"></div>
+    <div id="numCard"></div>
+  </div>
+  <p class="g1-adult">給大人：這一頁依康軒版數學一上第 1 單元「10 以內的數」的學習重點整理（認識 1～5、6～10、0，用畫○表示數量）。這個單元只數、讀、寫，沒有計算。圖和題目都是自編的，數量每次隨機。點一個數字會出現那麼多個東西（下面標 1、2、3…，可以陪孩子一個一個點著數）和一樣多的花片。</p>
+</section>
+
+<!-- ========== 分頁二：數數（看圖數有幾個） ========== -->
+<section class="g1-page" id="p-count">
+  <div class="g1-card">
+    <h2 data-zy>👆 數(ㄕㄨˇ)一(ㄧˋ)數(ㄕㄨˇ)</h2>
+    <div id="countBox"></div>
+    <p class="g1-adult">給大人：圖上的東西可以用手指點，點一個就標一個數（幫忙做記號，才不會多數或漏數）；數完按下面的數字作答。最後數到的數，就是全部的數量。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁三：寫數（描寫數字 0～10） ========== -->
+<section class="g1-page" id="p-write">
+  <div class="g1-card">
+    <h2 data-zy>✏️ 寫(ㄒㄧㄝˇ)寫(ㄒㄧㄝˇ)看(ㄎㄢˋ)、讀(ㄉㄨˊ)讀(ㄉㄨˊ)看(ㄎㄢˋ)</h2>
+    <div class="u1-nums" id="writeGrid"></div>
+    <div class="g1-sayrow">
+      <p data-zy>照(ㄓㄠˋ)著(˙ㄓㄜ)描(ㄇㄧㄠˊ)一(ㄧˋ)描(ㄇㄧㄠˊ)，從(ㄘㄨㄥˊ)紅(ㄏㄨㄥˊ)點(ㄉㄧㄢˇ)開(ㄎㄞ)始(ㄕˇ)寫(ㄒㄧㄝˇ)。</p>
+      <button type="button" class="g1-say" data-say="照著描一描，從紅點開始寫。" aria-label="念出來">🔊</button>
+    </div>
+    <div id="padBox"></div>
+    <p class="g1-adult">給大人：用手指或觸控筆照著淡色的數字描。紅點是每一筆開始的地方（4 和 5 有兩筆，紅點上寫 1、2）。寫好按「寫好了」，會念出這個數。這裡不會判斷寫得對不對，請陪孩子看一看。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁四：畫圈（畫出一樣多的○） ========== -->
+<section class="g1-page" id="p-draw">
+  <div class="g1-card">
+    <h2 data-zy>⭕ 畫(ㄏㄨㄚˋ)出(ㄔㄨ)一(ㄧˊ)樣(ㄧㄤˋ)多(ㄉㄨㄛ)的(˙ㄉㄜ)○</h2>
+    <div id="drawBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 一(ㄧˋ)排(ㄆㄞˊ)畫(ㄏㄨㄚˋ) 5 個(˙ㄍㄜ)，上(ㄕㄤˋ)面(ㄇㄧㄢˋ)畫(ㄏㄨㄚˋ)滿(ㄇㄢˇ)了(˙ㄌㄜ)再(ㄗㄞˋ)畫(ㄏㄨㄚˋ)下(ㄒㄧㄚˋ)面(ㄇㄧㄢˋ)，比(ㄅㄧˇ)較(ㄐㄧㄠˋ)不(ㄅㄨˊ)會(ㄏㄨㄟˋ)畫(ㄏㄨㄚˋ)錯(ㄘㄨㄛˋ)。</div>
+      <button type="button" class="g1-say" data-say="一排畫五個，上面畫滿了再畫下面，比較不會畫錯。" aria-label="念出來">🔊</button>
+    </div>
+    <p class="g1-adult">給大人：點一格出現一個○，再點一次擦掉，畫好按「好了」。只看個數對不對，畫在哪一格都算對；對完答案會排成「上排先滿」的樣子並標上 1、2、3…。灰色的○是題目先畫好的（補○的題目）。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁五：認 0（有到沒有；盤子裡有幾個） ========== -->
+<section class="g1-page" id="p-zero">
+  <div class="g1-card">
+    <h2 data-zy>🍽️ 沒(ㄇㄟˊ)有(ㄧㄡˇ)了(˙ㄌㄜ)，是(ㄕˋ)多(ㄉㄨㄛ)少(ㄕㄠˇ)？</h2>
+    <div id="goneBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>0️⃣ 有(ㄧㄡˇ)幾(ㄐㄧˇ)個(˙ㄍㄜ)？</h2>
+    <div id="zeroBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 一(ㄧˊ)個(˙ㄍㄜ)都(ㄉㄡ)沒(ㄇㄟˊ)有(ㄧㄡˇ)，記(ㄐㄧˋ)作(ㄗㄨㄛˋ) 0。0 讀(ㄉㄨˊ)作(ㄗㄨㄛˋ)「零(ㄌㄧㄥˊ)」。</div>
+      <button type="button" class="g1-say" data-say="一個都沒有，記作零。零，讀作零。" aria-label="念出來">🔊</button>
+    </div>
+    <p class="g1-adult">給大人：0 的意思要用「東西沒有了」來體會。上面讓孩子把東西一個一個點掉，數字跟著變到 0；下面 5 題裡有 2 題是空的。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁六：遊戲（找一樣多） ========== -->
+<section class="g1-page" id="p-game">
+  <div class="g1-card">
+    <h2 data-zy>🧩 找(ㄓㄠˇ)一(ㄧˊ)樣(ㄧㄤˋ)多(ㄉㄨㄛ)</h2>
+    <div id="gameBox"></div>
+    <p class="g1-adult">給大人：把數字和一樣多的圖配成一對（先點哪一邊都可以）。配錯不扣分，正確的那張會亮起來，圖上會標出 1、2、3…，可以陪孩子再數一次。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁七：小測驗＋紀錄 ========== -->
+<section class="g1-page" id="p-quiz">
+  <div class="g1-card">
+    <h2 data-zy>🏆 小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)</h2>
+    <div id="quizBox"></div>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:math-u1），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這個單元。</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-learn"><span class="g1-ico">📖</span><span data-zy>認(ㄖㄣˋ)識(ㄕˋ)</span></button>
+  <button type="button" data-tab="p-count"><span class="g1-ico">👆</span><span data-zy>數(ㄕㄨˇ)數(ㄕㄨˋ)</span></button>
+  <button type="button" data-tab="p-write"><span class="g1-ico">✏️</span><span data-zy>寫(ㄒㄧㄝˇ)數(ㄕㄨˋ)</span></button>
+  <button type="button" data-tab="p-draw"><span class="g1-ico">⭕</span><span data-zy>畫(ㄏㄨㄚˋ)圈(ㄑㄩㄢ)</span></button>
+  <button type="button" data-tab="p-zero"><span class="g1-ico">🍽️</span><span data-zy>認(ㄖㄣˋ) 0</span></button>
+  <button type="button" data-tab="p-game"><span class="g1-ico">🧩</span><span data-zy>遊(ㄧㄡˊ)戲(ㄒㄧˋ)</span></button>
+  <button type="button" data-tab="p-quiz"><span class="g1-ico">🏆</span><span data-zy>測(ㄘㄜˋ)驗(ㄧㄢˋ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="../math.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
