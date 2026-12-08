@@ -769,7 +769,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     var it = run.q[run.i], c = it.c, Q = B.make(c);
     it.Q = Q;
     if (run.key) { document.removeEventListener('keydown', run.key); run.key = null; }
-    if (Q.kind === 'write') renderWrite(it); else if (Q.kind === 'num') renderNum(it); else if (Q.kind === 'spot') renderSpot(it);
+    if (Q.kind === 'write') renderWrite(it); else if (Q.kind === 'selfcheck') renderSelfcheck(it); else if (Q.kind === 'num') renderNum(it); else if (Q.kind === 'spot') renderSpot(it);
     else if (Q.kind === 'spell') renderSpell(it); else if (Q.kind === 'order') renderOrder(it); else if (Q.kind === 'drag') renderDrag(it); else renderPick(it);
   }
   function result(it, res, btnEl) {
@@ -1311,6 +1311,30 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { box.select(); $('bkMsg').textContent = '請長按上面的文字，選「拷貝」。'; markBackup(); }); else { box.select(); markBackup(); } } catch (e) { box.select(); markBackup(); }
   });
   $('bkFromText').addEventListener('click', function () { restore($('bkText').value.trim()); });
+
+  // 自己寫、自己對答案：照樣寫和造句。沒有唯一的答案，寫在紙上（或說出來），再看參考答案自己評
+  function renderSelfcheck(it) {
+    var c = it.c, Q = it.Q;
+    $('qCard').innerHTML = head(c, it.again) + '<p class="kicker">✍️ 自己寫，自己對</p><div class="q">' + Q.q + '</div>'
+      + '<p class="think">拿紙筆寫下來（或大聲說出來），寫好了再看參考答案。</p>'
+      + '<div class="btns col" id="scBtns"><button class="btn" type="button" id="scSee">👀 寫好了，看參考答案</button></div><div id="scAns"></div><div id="rateBox"></div>';
+    $('scSee').focus();
+    $('scSee').addEventListener('click', function () {
+      $('scBtns').hidden = true;
+      $('scAns').innerHTML = '<div class="fb ok"><b>參考答案</b>（不用一模一樣）：<br>' + Q.ans.map(function (a) { return '・' + a; }).join('<br>') + (Q.ex ? '<br>🔎 ' + Q.ex : '') + '</div>';
+      $('rateBox').innerHTML = '<p class="think">跟你寫的比一比：句型對嗎？有沒有漏字？念起來通順嗎？</p>'
+        + '<div class="rate"><button class="btn green" type="button" data-r="ok">✅<br>寫對了</button><button class="btn sun" type="button" data-r="hard">🤏<br>有一點錯</button><button class="btn red" type="button" data-r="fail">😵<br>不會寫</button></div>';
+      Array.prototype.forEach.call($('rateBox').querySelectorAll('button'), function (b) {
+        b.addEventListener('click', function () {
+          result(it, b.dataset.r, b);
+          var msg = b.dataset.r === 'ok' ? '太棒了！這一題會隔久一點再考你。' + comboTxt() : b.dataset.r === 'hard' ? '差一點！把參考答案念一遍，明天再寫一次。' : '沒關係，把參考答案念兩遍，' + (it.again ? '明天會再來。' : '等一下會再出現一次。');
+          $('rateBox').innerHTML = (it.msg || '') + '<div class="fb ' + (b.dataset.r === 'ok' ? 'ok' : 'no') + '">' + msg + '</div>' + nextBtn();
+          bindNext();
+        });
+      });
+      $('rateBox').querySelector('button').focus();
+    });
+  }
 
   // 找錯小偵探：點出第一個錯的地方
   function renderSpot(it) {
