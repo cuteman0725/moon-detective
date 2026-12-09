@@ -22,6 +22,9 @@
 .ten-strip{text-align:center;margin:6px 0;min-height:calc(var(--g1m-s) + 14px)}
 .ten-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:560px;margin:8px auto}
 .ten-cards .g1m-card{min-width:0;min-height:72px;font-size:1.5em;padding:0}
+/* 算式配對 */
+.ss-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:560px;margin:8px auto}
+.ss-card{min-width:0;min-height:72px;padding:10px 6px;font-size:.95em;line-height:1.4}
 </style>
 </head>
 <body class="g1 g1m">
@@ -128,6 +131,11 @@
     <h2 data-zy>🎮 湊(ㄘㄡˋ) 10 配(ㄆㄟˋ)對(ㄉㄨㄟˋ)</h2>
     <div id="gameBox"></div>
     <p class="g1-adult">給大人：這個遊戲練習「和是 10」。點一張卡片，上面的長條會塗出那個數，空著的格子就是要找的數。配錯不扣分，正確的卡片會亮起來。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>🃏 算(ㄙㄨㄢˋ)式(ㄕˋ)配(ㄆㄟˋ)對(ㄉㄨㄟˋ)</h2>
+    <div id="sameSumBox"></div>
+    <p class="g1-adult">給大人：點兩張「答案一樣」的加法算式（和 ≤ 10）。配錯會唸出兩邊各是多少；一輪 5 對。</p>
   </div>
 </section>
 

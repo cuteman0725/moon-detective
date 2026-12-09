@@ -31,14 +31,16 @@ var ANIMALS = [
 ];
 /* 從哪一邊數起。ends 是圖上兩頭的標籤（左邊那一頭、右邊那一頭）；fromLeft＝從圖的左邊那一頭開始數。
    前後的圖：前面固定畫在左邊那一頭（有旗子）。 */
-var LR = ["左(ㄗㄨㄛˇ)", "右(ㄧㄡˋ)"], FB = ["🚩前(ㄑㄧㄢˊ)", "後(ㄏㄡˋ)"];
+var LR = ["左(ㄗㄨㄛˇ)", "右(ㄧㄡˋ)"], FB = ["🚩前(ㄑㄧㄢˊ)", "後(ㄏㄡˋ)"], UD = ["上(ㄕㄤˋ)", "下(ㄒㄧㄚˋ)"];
 var DIRS = {
-  left:  { ends: LR, fromLeft: true,  text: "從(ㄘㄨㄥˊ)左(ㄗㄨㄛˇ)邊(ㄅㄧㄢ)數(ㄕㄨˇ)起(ㄑㄧˇ)" },
-  right: { ends: LR, fromLeft: false, text: "從(ㄘㄨㄥˊ)右(ㄧㄡˋ)邊(ㄅㄧㄢ)數(ㄕㄨˇ)起(ㄑㄧˇ)" },
-  front: { ends: FB, fromLeft: true,  text: "從(ㄘㄨㄥˊ)前(ㄑㄧㄢˊ)面(ㄇㄧㄢˋ)數(ㄕㄨˇ)起(ㄑㄧˇ)" },
-  back:  { ends: FB, fromLeft: false, text: "從(ㄘㄨㄥˊ)後(ㄏㄡˋ)面(ㄇㄧㄢˋ)數(ㄕㄨˇ)起(ㄑㄧˇ)" }
+  left:  { ends: LR, fromLeft: true,  vert: false, text: "從(ㄘㄨㄥˊ)左(ㄗㄨㄛˇ)邊(ㄅㄧㄢ)數(ㄕㄨˇ)起(ㄑㄧˇ)" },
+  right: { ends: LR, fromLeft: false, vert: false, text: "從(ㄘㄨㄥˊ)右(ㄧㄡˋ)邊(ㄅㄧㄢ)數(ㄕㄨˇ)起(ㄑㄧˇ)" },
+  front: { ends: FB, fromLeft: true,  vert: false, text: "從(ㄘㄨㄥˊ)前(ㄑㄧㄢˊ)面(ㄇㄧㄢˋ)數(ㄕㄨˇ)起(ㄑㄧˇ)" },
+  back:  { ends: FB, fromLeft: false, vert: false, text: "從(ㄘㄨㄥˊ)後(ㄏㄡˋ)面(ㄇㄧㄢˋ)數(ㄕㄨˇ)起(ㄑㄧˇ)" },
+  up:    { ends: UD, fromLeft: true,  vert: true,  text: "從(ㄘㄨㄥˊ)上(ㄕㄤˋ)往(ㄨㄤˇ)下(ㄒㄧㄚˋ)數(ㄕㄨˇ)" },
+  down:  { ends: UD, fromLeft: false, vert: true,  text: "從(ㄘㄨㄥˊ)下(ㄒㄧㄚˋ)往(ㄨㄤˇ)上(ㄕㄤˋ)數(ㄕㄨˇ)" }
 };
-var DIR_IDS = ["left", "right", "front", "back"];
+var DIR_IDS = ["left", "right", "front", "back", "up", "down"];
 
 var WHO_Q = "{dir}，排(ㄆㄞˊ)在(ㄗㄞˋ)第(ㄉㄧˋ) {p} 個(˙ㄍㄜ)的(˙ㄉㄜ)是(ㄕˋ)誰(ㄕㄟˊ)？點(ㄉㄧㄢˇ)點(ㄉㄧㄢˇ)看(ㄎㄢˋ)。";
 var WHO_FB = "{dir}，排(ㄆㄞˊ)在(ㄗㄞˋ)第(ㄉㄧˋ) {p} 個(˙ㄍㄜ)的(˙ㄉㄜ)是(ㄕˋ){e}{name}。";
@@ -151,11 +153,24 @@ var zy = G1.zy;
 /* 一排東西。es 每一個的圖；o.ends 兩頭的標籤；o.tap 每一個都可以點；o.mark 第幾個（從 0 算）先標出來；o.first 最左邊下面的「第 1 個」 */
 function line(es, o) {
   o = o || {};
-  var tag = o.tap ? "button" : "span", h = '<span class="u3-linewrap">';
+  var tag = o.tap ? "button" : "span", k, h;
+  if (o.vert) {
+    h = '<span class="u3-linewrap u3-vert">';
+    if (o.ends) h += '<span class="u3-ends u3-vend"><b>' + zy(o.ends[0]) + "</b></span>";
+    h += '<span class="u3-vline' + (o.tap ? " u3-tap" : "") + '">';
+    es.forEach(function (e, i) {
+      h += "<" + tag + (o.tap ? ' type="button"' : "") + ' class="u3-it' + (o.mark === i ? " mark" : "") + '" data-i="' + i + '"><span>' + e + "</span><small></small></" + tag + ">";
+    });
+    h += "</span>";
+    if (o.ends) h += '<span class="u3-ends u3-vend"><b>' + zy(o.ends[1]) + "</b></span>";
+    if (o.first) h += '<span class="u3-first">' + zy(o.first) + "</span>";
+    return h + "</span>";
+  }
+  h = '<span class="u3-linewrap">';
   if (o.ends) h += '<span class="u3-ends"><b>' + zy(o.ends[0]) + "</b><b>" + zy(o.ends[1]) + "</b></span>";
   h += '<span class="u3-line' + (o.tap ? " u3-tap" : "") + '" style="--n:' + es.length + '">';
-  es.forEach(function (e, k) {
-    h += "<" + tag + (o.tap ? ' type="button"' : "") + ' class="u3-it' + (o.mark === k ? " mark" : "") + '" data-i="' + k + '"><span>' + e + "</span><small></small></" + tag + ">";
+  es.forEach(function (e, i) {
+    h += "<" + tag + (o.tap ? ' type="button"' : "") + ' class="u3-it' + (o.mark === i ? " mark" : "") + '" data-i="' + i + '"><span>' + e + "</span><small></small></" + tag + ">";
   });
   h += "</span>";
   if (o.first) h += '<span class="u3-first">' + zy(o.first) + "</span>";
@@ -185,14 +200,14 @@ function animals(L) { return G1M.shuffle(ANIMALS).slice(0, L); }
 function whoItem(L, p, dir) {
   var as = animals(L), d = DIRS[dir], idx = d.fromLeft ? p - 1 : L - p, t = as[idx], map = { dir: d.text, p: p, e: t.e, name: t.name };
   return { kind: "who", type: "tap", L: L, p: p, dir: dir, ans: idx, names: as.map(function (a) { return a.e; }),
-           pic: line(as.map(function (a) { return a.e; }), { ends: d.ends, tap: true }),
+           pic: line(as.map(function (a) { return a.e; }), { ends: d.ends, tap: true, vert: d.vert }),
            q: fmt(WHO_Q, map), fb: fmt(WHO_FB, map), reveal: ordReveal };
 }
 /* 某一隻動物（圖上先標出來）從某一邊數起排在第幾個。L 5～10、idx 牠在圖上從左邊算第幾個（從 0 算） */
 function nthItem(L, idx, dir) {
   var as = animals(L), d = DIRS[dir], p = d.fromLeft ? idx + 1 : L - idx, t = as[idx], map = { dir: d.text, p: p, e: t.e, name: t.name };
   return { kind: "nth", type: "num", L: L, idx: idx, dir: dir, ans: p,
-           pic: line(as.map(function (a) { return a.e; }), { ends: d.ends, mark: idx }),
+           pic: line(as.map(function (a) { return a.e; }), { ends: d.ends, mark: idx, vert: d.vert }),
            q: fmt(NTH_Q, map), row: NTH_ROW, fb: fmt(NTH_FB, map), reveal: ordReveal };
 }
 /* 圈起來：mode "nth" 圈第 p 個（1 個）、"first" 圈前面 p 個（p 個）。一排 L 個一樣的東西，最左邊是第 1 個。 */
@@ -289,7 +304,7 @@ var GEN = {
   },
   /* 排在第幾個：6 題，四個方向都會出現；3 題點出是誰、3 題填第幾個 */
   nth: function () {
-    var dirs = G1M.shuffle(DIR_IDS.concat(G1M.shuffle(DIR_IDS).slice(0, 2)));
+    var dirs = G1M.shuffle(DIR_IDS.concat(["up", "down"])).slice(0, 6);
     return dirs.map(function (d, k) { return k % 2 ? randNth(d) : randWho(d); });
   },
   /* 第幾個和幾個：兩對（第 p 個／前面 p 個）＋前面有幾隻、後面有幾隻 */

@@ -209,7 +209,102 @@ var QUIZ = [
     tip: "他(ㄊㄚ)是(ㄕˋ)我(ㄨㄛˇ)的(˙ㄉㄜ)弟(ㄉㄧˋ)弟(˙ㄉㄧ)。" },
   { pic: "⚖️", q: "「平(ㄆㄧㄥˊ)分(ㄈㄣ)」是(ㄕˋ)什(ㄕㄣˊ)麼(˙ㄇㄜ)意(ㄧˋ)思(˙ㄙ)？",
     opts: ["每(ㄇㄟˇ)個(˙ㄍㄜ)人(ㄖㄣˊ)分(ㄈㄣ)到(ㄉㄠˋ)一(ㄧˊ)樣(ㄧㄤˋ)多(ㄉㄨㄛ)", "全(ㄑㄩㄢˊ)部(ㄅㄨˋ)給(ㄍㄟˇ)一(ㄧˊ)個(˙ㄍㄜ)人(ㄖㄣˊ)", "不(ㄅㄨˋ)分(ㄈㄣ)給(ㄍㄟˇ)別(ㄅㄧㄝˊ)人(ㄖㄣˊ)"] }
+,
+  { q: "這(ㄓㄜˋ)些(ㄒㄧㄝ)字(ㄗˋ)裡(ㄌㄧˇ)，哪(ㄋㄚˇ)一(ㄧˊ)個(˙ㄍㄜ)有(ㄧㄡˇ)「ㄚ」的(˙ㄉㄜ)音(ㄧㄣ)？", opts: [
+  "啊(ㄚ)",
+  "是(ㄕˋ)",
+  "分(ㄈㄣ)"
+], tip: "「啊(ㄚ)！」的(˙ㄉㄜ)「啊(ㄚ)」。" },
+  { q: "哪(ㄋㄚˇ)一(ㄧˊ)個(˙ㄍㄜ)字(ㄗˋ)是(ㄕˋ)第(ㄉㄧˋ)四(ㄙˋ)聲(ㄕㄥ)？", opts: [
+  "是(ㄕˋ)",
+  "的(˙ㄉㄜ)",
+  "了(˙ㄌㄜ)"
+], tip: "不(ㄅㄨˊ)是(ㄕˋ)的(˙ㄉㄜ)「是(ㄕˋ)」是(ㄕˋ)四(ㄙˋ)聲(ㄕㄥ)。" }
 ];
+
+/* cross C1–C6 */
+
+
+function zyOpts(correct, listed) {
+  var body = correct.replace(/[ˊˇˋ˙]/g, "");
+  var seen = {}, out = [];
+  function add(z) { if (!z || seen[z]) return; seen[z] = 1; out.push(z); }
+  add(correct);
+  (listed || []).forEach(function (z) { if (out.length < 3) add(z); });
+  ["ˊ", "ˇ", "ˋ", ""].forEach(function (t) { if (out.length < 3) add(body + t); });
+  if (out.length < 3) add("˙" + body);
+  return out.slice(0, 3);
+}
+
+var ZY_PICK_Q = "這(ㄓㄜˋ)個(˙ㄍㄜ)字(ㄗˋ)要(ㄧㄠˋ)念(ㄋㄧㄢˋ)哪(ㄋㄚˇ)一(ㄧˊ)個(˙ㄍㄜ)注(ㄓㄨˋ)音(ㄧㄣ)？";
+var ZY_ALT = {
+  這: [
+    "ㄓㄜ",
+    "ㄓㄜˊ"
+  ],
+  是: [
+    "ㄕ",
+    "ㄕˊ"
+  ],
+  誰: [
+    "ㄕㄟ",
+    "ㄕㄟˇ"
+  ],
+  的: [
+    "ㄉㄧˊ",
+    "ㄉㄧˋ"
+  ],
+  我: [
+    "ㄨㄛ",
+    "ㄨㄛˋ"
+  ],
+  分: [
+    "ㄈㄣˋ",
+    "ㄈㄣˊ"
+  ],
+  好: [
+    "ㄏㄠˋ",
+    "ㄏㄠ"
+  ],
+  了: [
+    "ㄌㄧㄠˇ",
+    "ㄌㄜˊ"
+  ],
+  啊: [
+    "ㄧㄚ",
+    "ㄚˊ"
+  ],
+  多: [
+    "ㄉㄨㄛˇ",
+    "ㄉㄨㄛˊ"
+  ],
+  個: [
+    "ㄍㄜˊ",
+    "ㄍㄜˇ"
+  ]
+};
+var FIX_ROUNDS = [
+  { parts: ["這(ㄓㄜˋ)", "是(ㄕˋ)", "找(ㄓㄠˇ)", "的(˙ㄉㄜ)", "書(ㄕㄨ)包(ㄅㄠ)"], wrong: 2, opts: ["我(ㄨㄛˇ)", "找(ㄓㄠˇ)", "分(ㄈㄣ)"] },
+  { parts: ["不(ㄅㄨˊ)", "最(ㄗㄨㄟˋ)", "你(ㄋㄧˇ)", "的(˙ㄉㄜ)", "筆(ㄅㄧˇ)"], wrong: 1, opts: ["是(ㄕˋ)", "最(ㄗㄨㄟˋ)", "好(ㄏㄠˇ)"] },
+  { parts: ["分(ㄈㄣ)", "好(ㄏㄠˇ)", "了(˙ㄌㄜ)", "，", "多(ㄉㄨㄛ)", "一(ㄧˊ)", "各(ㄍㄜˋ)"], wrong: 6, opts: ["個(˙ㄍㄜ)", "各(ㄍㄜˋ)", "的(˙ㄉㄜ)"] },
+  { parts: ["可(ㄎㄜˇ)", "！", "好(ㄏㄠˇ)", "多(ㄉㄨㄛ)", "糖(ㄊㄤˊ)果(ㄍㄨㄛˇ)"], wrong: 0, opts: ["啊(ㄚ)", "可(ㄎㄜˇ)", "多(ㄉㄨㄛ)"] },
+  { parts: ["這(ㄓㄜˋ)", "是(ㄕˋ)", "誰(ㄕㄟˊ)", "拍(ㄆㄞ)", "雨(ㄩˇ)", "傘(ㄙㄢˇ)"], wrong: 3, opts: ["的(˙ㄉㄜ)", "拍(ㄆㄞ)", "白(ㄅㄞˊ)"] }
+];
+var FILL_DATA = { pool: [
+  "這(ㄓㄜˋ)是(ㄕˋ)",
+  "是(ㄕˋ)誰(ㄕㄟˊ)",
+  "一(ㄧˊ)個(˙ㄍㄜ)",
+  "平(ㄆㄧㄥˊ)分(ㄈㄣ)",
+  "多(ㄉㄨㄛ)了(˙ㄌㄜ)",
+  "你(ㄋㄧˇ)的(˙ㄉㄜ)"
+], lines: [
+  { chunks: [null, "我(ㄨㄛˇ)的(˙ㄉㄜ)書(ㄕㄨ)包(ㄅㄠ)"], ans: [0] },
+  { chunks: ["門(ㄇㄣˊ)外(ㄨㄞˋ)有(ㄧㄡˇ)人(ㄖㄣˊ)，", null, "？"], ans: [1] },
+  { chunks: ["分(ㄈㄣ)完(ㄨㄢˊ)積(ㄐㄧ)木(ㄇㄨˋ)，", null, "一(ㄧˊ)個(˙ㄍㄜ)"], ans: [4] },
+  { chunks: [null, "，", "每(ㄇㄟˇ)個(˙ㄍㄜ)人(ㄖㄣˊ)一(ㄧˊ)樣(ㄧㄤˋ)多(ㄉㄨㄛ)"], ans: [3] },
+  { chunks: ["這(ㄓㄜˋ)是(ㄕˋ)", null, "帽(ㄇㄠˋ)子(˙ㄗ)"], ans: [5] }
+] };
+
 
 /* 紀錄分頁要列出來的活動 */
 var REC = {
@@ -219,8 +314,12 @@ var REC = {
   ],
   acts: [
     { id: "listen", name: "聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)，選(ㄒㄩㄢˇ)一(ㄧˋ)選(ㄒㄩㄢˇ)" },
+    { id: "zyPick", name: "看(ㄎㄢˋ)國(ㄍㄨㄛˊ)字(ㄗˋ)選(ㄒㄩㄢˇ)注(ㄓㄨˋ)音(ㄧㄣ)" },
+    { id: "strokes", name: "幾(ㄐㄧˇ)畫(ㄏㄨㄚˋ)？" },
     { id: "picword", name: "看(ㄎㄢˋ)圖(ㄊㄨˊ)選(ㄒㄩㄢˇ)語(ㄩˇ)詞(ㄘˊ)" },
+    { id: "fill", name: "選(ㄒㄩㄢˇ)詞(ㄘˊ)填(ㄊㄧㄢˊ)空(ㄎㄨㄥˋ)" },
     { id: "order", name: "排(ㄆㄞˊ)句(ㄐㄩˋ)子(˙ㄗ)" },
+    { id: "fix", name: "改(ㄍㄞˇ)錯(ㄘㄨㄛˋ)字(ㄗˋ)" },
     { id: "whose", name: "這(ㄓㄜˋ)是(ㄕˋ)誰(ㄕㄟˊ)的(˙ㄉㄜ)" },
     { id: "mine", name: "我(ㄨㄛˇ)的(˙ㄉㄜ)、你(ㄋㄧˇ)的(˙ㄉㄜ)、他(ㄊㄚ)的(˙ㄉㄜ)" },
     { id: "share", name: "分(ㄈㄣ)一(ㄧˋ)分(ㄈㄣ)" },
@@ -233,9 +332,9 @@ var redrawRec = null;
 var tabs = G1.tabs({ onShow: function (id) { if (id === "p-rec" && redrawRec) redrawRec(); } });
 /* 一個分頁裡的活動都做過，分頁上就打勾 */
 function marks() {
-  tabs.setDone("p-char", page.count("wrote") >= CHARS.length && page.isDone("listen"));
-  tabs.setDone("p-word", page.isDone("picword"));
-  tabs.setDone("p-sent", page.isDone("order"));
+  tabs.setDone("p-char", page.count("wrote") >= CHARS.length && page.isDone("listen") && page.isDone("zyPick") && page.isDone("strokes"));
+  tabs.setDone("p-word", page.isDone("picword") && page.isDone("fill"));
+  tabs.setDone("p-sent", page.isDone("order") && page.isDone("fix"));
   tabs.setDone("p-game", page.isDone("whose") && page.isDone("mine") && page.isDone("share"));
   tabs.setDone("p-quiz", page.isDone("quiz"));
 }
@@ -259,6 +358,26 @@ G1.quiz("listenBox", function () {
   });
 }, { page: page, id: "listen", autoSay: true, onDone: marks,
      intro: "按(ㄢˋ) 🔊 聽(ㄊㄧㄥ)一(ㄧˋ)聽(ㄊㄧㄥ)，選(ㄒㄩㄢˇ)出(ㄔㄨ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)字(ㄗˋ)。" });
+
+G1.quiz("zyPickBox", function () { return G1.pick(CHARS, 7).map(function (ch) {
+    return { char: ch.c, q: ZY_PICK_Q, zyOnly: true, say: ch.c + "。要念哪一個？", opts: zyOpts(ch.zy, ZY_ALT[ch.c]),
+      tip: "「" + ch.c + "」念(ㄋㄧㄢˋ)「" + ch.zy + "」。" };
+  }); }, { page: page, id: "zyPick", onDone: marks,
+     intro: "看(ㄎㄢˋ)大(ㄉㄚˋ)字(ㄗˋ)，選(ㄒㄩㄢˇ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)注(ㄓㄨˋ)音(ㄧㄣ)。" });
+G1.quiz("strokesBox", function () {
+  return G1.pick(CHARS, 6).map(function (ch) {
+    var others = G1.pick(CHARS.filter(function (x) { return x.tot !== ch.tot; }), 2);
+    return { q: "「" + ch.c + "(" + ch.zy + ")」有(ㄧㄡˇ)幾(ㄐㄧˇ)畫(ㄏㄨㄚˋ)？",
+      opts: [String(ch.tot)].concat(others.map(function (x) { return String(x.tot); })),
+      tip: "「" + ch.c + "」有(ㄧㄡˇ) " + ch.tot + " 畫(ㄏㄨㄚˋ)。" };
+  });
+}, { page: page, id: "strokes", onDone: marks,
+     intro: "數(ㄕㄨˇ)一(ㄧˋ)數(ㄕㄨˇ)筆(ㄅㄧˇ)畫(ㄏㄨㄚˋ)，選(ㄒㄩㄢˇ)出(ㄔㄨ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)數(ㄕㄨˋ)字(ㄗˋ)。" });
+G1.fillGame("fillBox", FILL_DATA, { page: page, id: "fill", onDone: marks,
+  intro: "點(ㄉㄧㄢˇ)語(ㄩˇ)詞(ㄘˊ)，把(ㄅㄚˇ)句(ㄐㄩˋ)子(˙ㄗ)空(ㄎㄨㄥˋ)格(ㄍㄜˇ)填(ㄊㄧㄢˊ)起(ㄑㄧˇ)來(ㄌㄞˊ)。" });
+G1.fixGame("fixBox", FIX_ROUNDS, { page: page, id: "fix", onDone: marks,
+  intro: "句(ㄐㄩˋ)子(˙ㄗ)裡(ㄌㄧˇ)有(ㄧㄡˇ)一(ㄧˊ)個(˙ㄍㄜ)字(ㄗˋ)寫(ㄒㄧㄝˇ)錯(ㄘㄨㄛˋ)了(˙ㄌㄜ)，先(ㄒㄧㄢ)點(ㄉㄧㄢˇ)它(ㄊㄚ)，再(ㄗㄞˋ)選(ㄒㄩㄢˇ)正(ㄓㄥˋ)確(ㄑㄩㄝˋ)的(˙ㄉㄜ)字(ㄗˋ)。" });
+
 
 /* ---------------- 語詞 ---------------- */
 $("wordCards").innerHTML = WORDS.map(function (x) {

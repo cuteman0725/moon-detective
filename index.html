@@ -5,89 +5,52 @@
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4d96ff">
-<title>瑄瑄的學習樂園 📚</title>
+<title>瑄瑄跟霈霈的學習樂園 📚</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#fff4e6}
 body{margin:0;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;color:#2b2d42;min-height:100vh;
  background:radial-gradient(circle at 15% 10%,#ffe5ec 0,transparent 40%),radial-gradient(circle at 90% 20%,#d8f3dc 0,transparent 40%),linear-gradient(180deg,#e0f2fe,#fff4e6 60%);padding:0 0 40px}
 header{text-align:center;padding:28px 16px 8px;padding-top:calc(28px + env(safe-area-inset-top))}
-header h1{margin:0;font-size:clamp(28px,8vw,46px);letter-spacing:2px}
-header p{margin:8px 0 0;font-size:18px;color:#555}
-main{max-width:960px;margin:0 auto;padding:12px 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:12px}
+header h1{margin:0;font-size:clamp(26px,7.2vw,44px);letter-spacing:2px;line-height:1.25}
+header p{margin:10px 0 0;font-size:18px;color:#555}
+main{max-width:720px;margin:0 auto;padding:12px 16px}
+.pick{display:flex;flex-direction:column;gap:16px;margin-top:18px}
 .card{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:#fff;border-radius:24px;padding:18px;min-height:120px;
  box-shadow:0 7px 0 var(--c,#4d96ff);border:4px solid var(--c,#4d96ff);transition:transform .15s}
 a.card:hover,a.card:focus{transform:translateY(-3px)}a.card:active{transform:translateY(4px);box-shadow:0 2px 0 var(--c)}
 .card .ico{font-size:52px;width:76px;height:76px;flex:0 0 76px;display:flex;align-items:center;justify-content:center;border-radius:20px;background:var(--bg,#e6f0ff)}
-.card h2{margin:0;font-size:26px}.card h3{margin:0;font-size:22px}
+.card h2{margin:0;font-size:clamp(24px,6vw,30px)}
 .card p{margin:6px 0 0;font-size:16px;color:#555;line-height:1.5}
-.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--bg,#eee);margin-top:6px}
-.card.soon{opacity:.55;filter:grayscale(.6);box-shadow:0 7px 0 #bbb;border-color:#ccc;border-style:dashed}
-.back{display:inline-block;margin:0 0 4px;text-decoration:none;font-weight:800;font-size:18px;color:#fff;background:#4d96ff;border-radius:999px;padding:10px 18px;box-shadow:0 4px 0 #2b6ad8;min-height:48px}
-.unit{font-size:20px;margin:24px 0 4px;padding-left:4px}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--bg,#eee);margin-top:8px}
 footer{text-align:center;color:#888;font-size:14px;margin-top:30px}
 </style>
 </head>
 <body>
 <header>
-  <h1>📚 瑄瑄的學習樂園</h1>
-  <p>四年級上學期・選一個科目開始探險吧！</p>
+  <h1>📚 瑄瑄跟霈霈的學習樂園</h1>
+  <p>先選誰要開始玩吧！</p>
 </header>
 <main>
-  <!-- 一年級入口 START（一年級的頁面和紀錄都在 g1/ 裡面，和四年級分開） -->
-  <a href="g1/" id="g1Link" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#d8f3dc,#e0f7fa);color:#2b2d42;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.1);border:3px solid #2a9d8f"><span style="font-size:40px;line-height:1">🌱</span><span style="flex:1;min-width:0"><b style="display:block;font-size:clamp(19px,5vw,24px)">一年級入口</b><span style="font-size:15px;color:#555">一年級的小朋友從這裡進去：字大、有注音，題目會念給你聽</span></span><span style="font-size:26px">➜</span></a>
-  <!-- 一年級入口 END -->
-  <!-- 今天的複習 START -->
-  <a href="review/" id="todayReview" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:16px;border-radius:22px;background:linear-gradient(135deg,#d9cfff,#ffe1f0);color:#2b2d42;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.1);border:3px solid #7b61ff"><span style="font-size:44px;line-height:1">🧠</span><span style="flex:1;min-width:0"><b id="trTitle" style="display:block;font-size:clamp(20px,5.4vw,26px)">今天的複習</b><span id="trSub" style="font-size:15px;color:#555">每天 5～10 分鐘，國語、數學、自然、社會、英語混著練，越練記越牢</span></span><span id="trGo" style="font-size:16px;font-weight:800;background:#7b61ff;color:#fff;border-radius:999px;padding:8px 14px;white-space:nowrap">開始 ➜</span></a>
-  <!-- 今天的複習 END -->
-  <!-- 考卷魔王塔 START（入口而已，塔在 review/ 裡面） -->
-  <a href="review/#tower" id="twLink" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#e6dcff,#ffe9c7);color:#2b2d42;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.1);border:3px solid #a898ff"><span style="font-size:40px;line-height:1">🏰</span><span style="flex:1;min-width:0"><b style="display:block;font-size:clamp(19px,5vw,24px)">考卷魔王塔</b><span style="font-size:15px;color:#555">一層樓是一張考卷：答對打魔王，把每一層都打倒！</span></span><span style="font-size:26px">➜</span></a>
-  <!-- 考卷魔王塔 END -->
-  <!-- 10/31 考卷錯題複習 START -->
-  <a href="review-1031/" id="r1031" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#fff1a8,#ffd6e5);color:#2b2d42;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.1);border:3px solid #ffd166"><span style="font-size:40px;line-height:1">📝</span><span style="flex:1;min-width:0"><b style="display:block;font-size:clamp(19px,5vw,24px)">10/31 考卷錯題複習</b><span style="font-size:15px;color:#555">國語、數學、英文：老師扣分的題目，每題都能單獨重做</span></span><span style="font-size:26px">➜</span></a>
-  <!-- 10/31 考卷錯題複習 END -->
-  <!-- 11/03 錯題大挑戰 START -->
-  <a href="mistakes/" id="mistakes" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#c3f0ff,#d8f5d0);color:#2b2d42;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.1);border:3px solid #4fc3f7"><span style="font-size:40px;line-height:1">🏝️</span><span style="flex:1;min-width:0"><b style="display:block;font-size:clamp(19px,5vw,24px)">錯題大挑戰（11/03＋11/05 錯題）</b><span style="font-size:15px;color:#555">社會、國語、數學 50 題（含 11/05 新錯題 25 題）：答錯的進「再練一次」，連續答對 2 次就會了</span></span><span style="font-size:26px">➜</span></a>
-  <!-- 11/03 錯題大挑戰 END -->
-  <!-- 錯題封印寶箱 START -->
-  <a href="vault/" id="vault" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#f3e8ff,#ffe9f5);color:#2b2d42;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.1);border:3px solid #9b5de5"><span style="font-size:40px;line-height:1">🏺</span><span style="flex:1;min-width:0"><b style="display:block;font-size:clamp(19px,5vw,24px)">錯題封印寶箱</b><span style="font-size:15px;color:#555">看看你打倒並封印了哪些錯題小怪物，見證自己的成長！</span></span><span style="font-size:26px">➜</span></a>
-  <!-- 錯題封印寶箱 END -->
-  <div class="grid" id="subjects"></div>
-  <footer>⭐ 每一課的星星都會自動記在這台裝置上</footer>
+  <div class="pick">
+    <a class="card" style="--c:#4d96ff;--bg:#e6f0ff" href="g4/">
+      <div class="ico">👧</div>
+      <div>
+        <h2>瑄瑄</h2>
+        <p>四年級上學期：今天的複習、考卷魔王塔、各科單元探險</p>
+        <span class="tag">四年級入口 ➜</span>
+      </div>
+    </a>
+    <a class="card" style="--c:#2a9d8f;--bg:#d8f3dc" href="g1/">
+      <div class="ico">🌱</div>
+      <div>
+        <h2>霈霈</h2>
+        <p>一年級：字大、有注音，題目會念給你聽</p>
+        <span class="tag">一年級入口 ➜</span>
+      </div>
+    </a>
+  </div>
+  <footer>⭐ 四年級和一年級的學習紀錄分開存放在這台裝置上</footer>
 </main>
-<script>
-/* 新增科目：在這個陣列加一筆就好（href 留空 = 即將推出） */
-var SUBJECTS = [
-  { name: "自然", icon: "🔬", color: "#4d96ff", bg: "#e6f0ff", href: "nature/", desc: "轉轉月相轉盤、觀察月相的祕密，再到水邊認識水生植物和動物，還能打造自己的池塘、玩翻牌配對，跟著闖關地圖集滿偵探卡！還有物質變化實驗室：做巧克力和紫色高麗菜實驗，看溫度、酸鹼怎麼讓物質改變！第四單元有聲光實驗室：看振動怎麼產生聲音、聲音怎麼傳播，光怎麼直線前進和反射，還能轉萬花筒！", count: 9 },
-  { name: "社會", icon: "🗺️", color: "#2a9d8f", bg: "#d8f3dc", href: "social/", desc: "地圖、五大地形、氣候、家鄉的人口，還有多元文化（飲食、服飾、語言）和節慶禮俗！期末的探究與實作，換你當家鄉故事導覽員！", count: 9 },
-  { name: "數學", icon: "🔢", color: "#ff9f1c", bg: "#fff1d6", href: "math/", desc: "一億以內的大數、乘法和除法直式、量角器和旋轉角、公里、三角形，還有小數、四則計算、分數和統計圖！", count: 10 },
-  { name: "國語", icon: "📖", color: "#ff6b9a", bg: "#ffe6ef", href: "chinese/", desc: "南一版：第 1～12 課 (含第八課「四季的頭髮」完整版 🍃、第九課「阿白觀察記」🐦、第十課「老鼠嫁女兒」🐭、第十一課「豆粥婆婆」🥣、第十二課「戴斗笠的地藏」⛩️)，練習生字、語詞、句型和修辭，還有改錯字練習，以及語文天地三・四（遊記、安排段落、讀故事和說故事）🌳！", count: 14 },
-  { name: "英語", icon: "🔤", color: "#9b5de5", bg: "#f3e8ff", href: "english/", desc: "康軒 Wonder World 3：Unit 1 The Big Wind（天氣）、Unit 2 Going Back Home（時間）、Unit 3 Be Honest（文具）、Unit 4 Earthquake Drill（位置），單字、句型、Magic e 發音、課本韻文、聽力和拼字遊戲，還有 Review 1 期中複習、Review 2 複習和 Let's Write 寫作、Halloween 萬聖節！", count: 7 }
-];
-document.getElementById("subjects").innerHTML = SUBJECTS.map(function (s) {
-  var inner = '<div class="ico">' + s.icon + '</div><div><h2>' + s.name + '</h2><p>' + s.desc + '</p>' +
-    '<span class="tag">' + (s.href ? (s.count || 0) + " 個單元活動 ➜" : "🚧 即將推出") + '</span></div>';
-  var st = 'style="--c:' + s.color + ';--bg:' + s.bg + '"';
-  return s.href ? '<a class="card" ' + st + ' href="' + s.href + '">' + inner + '</a>'
-                : '<div class="card soon" ' + st + ' aria-disabled="true">' + inner + '</div>';
-}).join("");
-</script>
-<script src="review/srs.js"></script>
-<script src="review/bank.js"></script>
-<script>
-/* 今天的複習：顯示今天要做幾張、連續幾天（資料在 review/） */
-(function () {
-  if (!window.SRS || !window.REVIEW_BANK) return;
-  var st = SRS.load(), p = SRS.plan(REVIEW_BANK, st), n = SRS.streak(st), started = Object.keys(st.cards).length > 0;
-  var t = document.getElementById("trTitle"), s = document.getElementById("trSub"), g = document.getElementById("trGo");
-  if (p.done) { t.textContent = "✅ 今天的複習完成了！"; s.textContent = "🔥 連續 " + n + " 天・⭐ " + SRS.stars(st).left + " 顆星星，明天見！"; g.textContent = "看看 ➜"; }
-  else if (!p.queue.length) { t.textContent = "今天的複習"; s.textContent = "今天沒有要複習的卡，太厲害了！"; g.textContent = "看看 ➜"; }
-  else if (started) {
-    var d = SRS.dayNum(), mon = SRS.monsters(REVIEW_BANK, st).filter(function (c) { return st.cards[c.id].due <= d; }).length;
-    t.textContent = "今天的複習：" + p.queue.length + " 張"; s.textContent = "大約 " + SRS.minutes(p.queue.length) + " 分鐘" + (mon ? "・👾 " + mon + " 隻小怪物在等你" : "") + (n ? "・🔥 連續 " + n + " 天" : "");
-  }
-})();
-</script>
 </body>
 </html>

@@ -11,6 +11,7 @@
    5. 分頁        G1.tabs()
    6. 描寫板      G1.pad(元素, 設定)
    7. 活動        G1.quiz(選擇題)  G1.order(排句子)  G1.progHTML  G1.finishPanel
+                 G1.fixGame(改錯字)  G1.fillGame(選詞填空)
    8. 國語生字卡   G1.charCards(設定)
    9. 紀錄頁      G1.record(元素, page, 設定)
    10. 檢查工具    G1.missing()  找出畫面上沒有注音的國字
@@ -527,12 +528,14 @@ G1.quiz = function (host, items, opt) {
   function draw() {
     var it = list[i], s = it.src, h = progHTML(list, i);
     locked = false;
-    if (s.pic) h += '<div class="g1-qpic" data-nozy>' + s.pic + "</div>";
+    if (s.char) h += '<div class="g1-qpic"><span class="g1-bigzh" data-nozy>' + G1.esc(s.char) + "</span></div>";
+    else if (s.pic) h += '<div class="g1-qpic" data-nozy>' + s.pic + "</div>";
     h += '<div class="g1-qrow"><div class="g1-qt">' + G1.zy(s.q) + '</div><button type="button" class="g1-say g1-qsay" aria-label="念題目">🔊</button></div>';
     if (s.bare && s.zyHint) h += '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-white g1-zyshow">' + G1.zy(T.seeZy) + '</button></div><div class="g1-zyhint g1-hidden">' + G1.zyCol(s.zyHint) + "</div>";
-    h += '<div class="g1-opts' + (s.bare ? " g1-bare" : "") + (s.cols ? " g1-cols" + s.cols : "") + '">';
+    h += '<div class="g1-opts' + (s.bare ? " g1-bare" : "") + (s.zyOnly ? " g1-zyonly" : "") + (s.cols ? " g1-cols" + s.cols : "") + '">';
     it.opts.forEach(function (o, k) {
-      h += '<button type="button" class="g1-opt" data-k="' + k + '"' + (s.bare ? " data-nozy" : "") + ">" + (s.bare ? G1.esc(G1.stripZy(o)) : G1.zy(o)) + "</button>";
+      h += '<button type="button" class="g1-opt" data-k="' + k + '"' + (s.bare || s.zyOnly ? " data-nozy" : "") + ">" +
+        (s.zyOnly ? G1.zyCol(o) : s.bare ? G1.esc(G1.stripZy(o)) : G1.zy(o)) + "</button>";
     });
     h += '</div><div class="g1-fb" aria-live="polite"></div><div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next g1-hidden">' +
       G1.zy(i < list.length - 1 ? T.next : T.seeResult) + "</button></div>";
@@ -582,6 +585,160 @@ G1.quiz = function (host, items, opt) {
   }
   if (opt.intro) intro(); else begin();
   return { restart: opt.intro ? intro : begin };
+};
+
+/* 7-1b 改錯字：點句子裡的錯字，再選正確的字。一輪 { parts: ["字(注音)", ...], wrong: 第幾個(0起), opts: ["正確", ...] } */
+G1.fixGame = function (host, items, opt) {
+  host = $(host); opt = opt || {};
+  var page = opt.page, list = [], i = 0, right = 0, phase = "pick";
+  function plainParts(p) { return p.map(function (x) { return G1.stripZy(x); }).join(""); }
+  function begin() {
+    list = (typeof items === "function" ? items() : items).slice();
+    i = 0; right = 0;
+    draw();
+  }
+  function draw() {
+    phase = "pick";
+    var it = list[i];
+    host.innerHTML = G1.progHTML(list, i) +
+      '<div class="g1-qrow"><div class="g1-qt">' + G1.zy(opt.q || "句(ㄐㄩˋ)子(˙ㄗ)裡(ㄌㄧˇ)有(ㄧㄡˇ)一(ㄧˊ)個(˙ㄍㄜ)錯(ㄘㄨㄛˋ)字(ㄗˋ)，點(ㄉㄧㄢˇ)出(ㄔㄨ)來(ㄌㄞˊ)！") + "</div>" +
+      G1.sayBtn(plainParts(it.parts), "念句子") + "</div>" +
+      '<div class="g1-fixsent">' + it.parts.map(function (p, k) {
+        var plain = G1.stripZy(p), onlyPunc = !/[\u4e00-\u9fff]/.test(plain);
+        return '<button type="button" class="g1-fixch" data-k="' + k + '"' + (onlyPunc ? " data-nozy" : "") + ">" +
+          (onlyPunc ? G1.esc(plain) : G1.zy(p)) + "</button>";
+      }).join("") + '</div><div class="g1-fb" aria-live="polite"></div>';
+    G1.each(host.querySelectorAll(".g1-fixch"), function (b) {
+      b.addEventListener("click", function () { onPick(+b.getAttribute("data-k"), b); });
+    });
+    if (opt.autoSay !== false) G1.say(plainParts(it.parts));
+  }
+  function onPick(k, btn) {
+    if (phase !== "pick") return;
+    var it = list[i], fb = host.querySelector(".g1-fb");
+    if (k === it.wrong) {
+      phase = "fix";
+      G1.beep(true);
+      btn.classList.add("bad");
+      G1.each(host.querySelectorAll(".g1-fixch"), function (b) { b.disabled = true; });
+      host.insertAdjacentHTML("beforeend",
+        '<div class="g1-qt" style="text-align:center;margin-top:8px">' + G1.zy("選(ㄒㄩㄢˇ)出(ㄔㄨ)正(ㄓㄥˋ)確(ㄑㄩㄝˋ)的(˙ㄉㄜ)字(ㄗˋ)：") + "</div>" +
+        '<div class="g1-opts g1-cols2">' + G1.shuffle(it.opts.slice()).map(function (o) {
+          var c = G1.stripZy(o);
+          return '<button type="button" class="g1-opt g1-fixopt" data-c="' + G1.esc(c) + '">' + G1.zy(o) + "</button>";
+        }).join("") + "</div>");
+      G1.each(host.querySelectorAll(".g1-fixopt"), function (b) {
+        b.addEventListener("click", function () { onFix(b); });
+      });
+    } else {
+      G1.beep(false);
+      btn.classList.remove("try"); void btn.offsetWidth; btn.classList.add("try");
+      G1.fb(fb, "try", "💡 " + (opt.hint || "再(ㄘㄞˋ)找(ㄓㄠˇ)找(ㄓㄠˇ)，哪(ㄋㄚˇ)個(˙ㄍㄜ)字(ㄗˋ)不(ㄅㄨˋ)對(ㄉㄨㄟˋ)？"));
+    }
+  }
+  function onFix(btn) {
+    if (phase !== "fix") return;
+    phase = "done";
+    var it = list[i], fb = host.querySelector(".g1-fb"), ans = G1.stripZy(it.opts[0]), pick = btn.getAttribute("data-c"), ok = pick === ans;
+    G1.each(host.querySelectorAll(".g1-fixopt"), function (b) {
+      b.disabled = true;
+      if (b.getAttribute("data-c") === ans) b.classList.add("ok");
+      else if (b === btn && !ok) b.classList.add("try");
+      else b.classList.add("g1-dim");
+    });
+    if (ok) {
+      right++; G1.beep(true); page && page.addStars(1, btn);
+      G1.fb(fb, "good", G1.T.right);
+    } else {
+      G1.beep(false);
+      G1.fb(fb, "try", G1.T.answerIs + "「" + it.opts[0] + "」。");
+      G1.say("答案是，" + G1.plain(it.opts[0]));
+    }
+    host.insertAdjacentHTML("beforeend",
+      '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next">' +
+      G1.zy(i < list.length - 1 ? G1.T.next : G1.T.seeResult) + "</button></div>");
+    host.querySelector(".g1-next").addEventListener("click", function () {
+      i++; if (i < list.length) draw(); else finish();
+    });
+  }
+  function finish() {
+    var bonus = opt.bonus == null ? 1 : opt.bonus;
+    if (page) { page.addStars(bonus, host); if (opt.id) page.finish(opt.id, right, list.length); }
+    G1.finishPanel(host, right, list.length, right + bonus, begin);
+    if (opt.onDone) opt.onDone(right, list.length);
+  }
+  if (opt.intro) {
+    host.innerHTML = '<div class="g1-qt" style="text-align:center">' + G1.zy(opt.intro) + '</div><div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-start">' + G1.zy(G1.T.start) + "</button></div>";
+    host.querySelector(".g1-start").addEventListener("click", begin);
+  } else begin();
+  return { restart: begin };
+};
+
+/* 7-1c 選詞填空：點語詞 chip 填入空格。{ lines: [{ chunks: ["前", null, "後"], ans: 語詞索引 }, ...], pool: ["語(ㄩ)詞", ...] } */
+G1.fillGame = function (host, data, opt) {
+  host = $(host); opt = opt || {};
+  var page = opt.page, lines = data.lines, pool = data.pool, li = 0, bi = 0, right = 0, picks = [];
+  function begin() { li = 0; bi = 0; right = 0; picks = []; draw(); }
+  function curLine() { return lines[li]; }
+  function blankCount(line) { return line.chunks.filter(function (c) { return c === null; }).length; }
+  function draw() {
+    var line = curLine(), used = {};
+    picks.forEach(function (p) { if (p.li === li) used[p.wi] = true; });
+    host.innerHTML = G1.progHTML(lines, li) +
+      '<div class="g1-fillpool g1-chips">' + pool.map(function (w, wi) {
+        var off = used[wi];
+        return '<button type="button" class="g1-chip g1-fillw' + (off ? " off" : "") + '" data-wi="' + wi + '"' + (off ? " disabled" : "") + ">" + G1.zy(w) + "</button>";
+      }).join("") + "</div>" +
+      '<div class="g1-fillsent">' + line.chunks.map(function (c, ci) {
+        if (c !== null) return '<span class="g1-fillt">' + G1.zy(c) + "</span>";
+        var filled = picks.filter(function (p) { return p.li === li && p.ci === ci; })[0];
+        return '<span class="g1-fillblank' + (filled ? " ok" : "") + '" data-ci="' + ci + '">' +
+          (filled ? G1.zy(pool[filled.wi]) : "＿＿") + "</span>";
+      }).join("") + '</div><div class="g1-fb" aria-live="polite"></div>';
+    G1.each(host.querySelectorAll(".g1-fillw"), function (b) {
+      b.addEventListener("click", function () { place(+b.getAttribute("data-wi")); });
+    });
+  }
+  function nextBlank() {
+    var line = curLine(), bi = 0;
+    for (var ci = 0; ci < line.chunks.length; ci++) {
+      if (line.chunks[ci] !== null) continue;
+      if (!picks.some(function (p) { return p.li === li && p.ci === ci; })) return { ci: ci, bi: bi };
+      bi++;
+    }
+    return null;
+  }
+  function place(wi) {
+    var line = curLine(), nb = nextBlank(), fb = host.querySelector(".g1-fb");
+    if (!nb) return;
+    if (wi !== line.ans[nb.bi]) {
+      G1.beep(false);
+      G1.fb(fb, "try", "💡 " + (opt.tryMsg || "試(ㄕˋ)試(ㄕˋ)別(ㄅㄧㄝˊ)的(˙ㄉㄜ)語(ㄩˇ)詞(ㄘˊ)！"));
+      return;
+    }
+    G1.beep(true);
+    picks.push({ li: li, ci: nb.ci, wi: wi });
+    var btn = host.querySelector('.g1-fillw[data-wi="' + wi + '"]');
+    if (page && btn) page.addStars(1, btn);
+    if (picks.filter(function (p) { return p.li === li; }).length >= blankCount(line)) {
+      right++;
+      if (li < lines.length - 1) {
+        G1.fb(fb, "good", G1.T.right);
+        setTimeout(function () { li++; draw(); }, 600);
+      } else finish();
+    } else draw();
+  }
+  function finish() {
+    var bonus = opt.bonus == null ? 1 : opt.bonus;
+    if (page) { page.addStars(bonus, host); if (opt.id) page.finish(opt.id, right, lines.length); }
+    G1.finishPanel(host, right, lines.length, right + bonus, begin);
+    if (opt.onDone) opt.onDone(right, lines.length);
+  }
+  if (opt.intro) {
+    host.innerHTML = '<div class="g1-qt" style="text-align:center">' + G1.zy(opt.intro) + '</div><div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-start">' + G1.zy(G1.T.start) + "</button></div>";
+    host.querySelector(".g1-start").addEventListener("click", begin);
+  } else begin();
+  return { restart: begin };
 };
 
 /* 7-2 排句子 ─────────────────────────────────────────────

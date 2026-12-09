@@ -301,7 +301,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
 </head>
 <body>
 <header>
-  <a class="back" href="../">← 首頁</a>
+  <a class="back" href="../g4/">← 首頁</a>
   <h1>🧠 今天的複習</h1>
   <span class="flame" id="starChip" title="星星">⭐ 0</span>
   <span class="flame" id="flame" title="連續天數">🔥 0 天</span>
@@ -1570,7 +1570,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     $('doneCard').innerHTML = '<div class="doneBox"><b class="big">🎉 今天的複習完成了！</b>'
       + '第一次就答對 <b>' + run.ok + '</b> / ' + run.first + ' 張（' + pct + '%）<br>新學了 <b>' + run.fresh + '</b> 張・記牢了 <b>' + master + '</b> 張<br>' + (run.beat ? '💥 打倒了 <b>' + run.beat + '</b> 隻小怪物<br>' : '') + (run.mon ? '👾 新出現 <b>' + run.mon + '</b> 隻小怪物，明天再來打倒牠們<br>' : '') + '🔥 連續 <b>' + S.streak(st) + '</b> 天' + (gain ? '<br>⭐ 得到 <b>' + gain + '</b> 顆星星（現在有 ' + S.stars(st).left + ' 顆）' : '') + '</div>'
       + '<p class="lead" style="text-align:center">明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張。' + (pct >= 90 ? '你今天超專心！' : pct >= 60 ? '答錯的卡明天會再來，多練幾次就記住了。' : '今天的卡比較難，明天再練一次就會更熟。') + '</p>'
-      + '<div class="btns col"><button class="btn" type="button" id="homeBtn">🌳 看我的記憶樹</button>' + (p.freshLeft ? '<button class="btn white" type="button" id="more2">➕ 還想玩：再學 5 張新卡</button>' : '') + '<a class="btn white" href="../" style="text-align:center;text-decoration:none">← 回首頁</a></div>';
+      + '<div class="btns col"><button class="btn" type="button" id="homeBtn">🌳 看我的記憶樹</button>' + (p.freshLeft ? '<button class="btn white" type="button" id="more2">➕ 還想玩：再學 5 張新卡</button>' : '') + '<a class="btn white" href="../g4/" style="text-align:center;text-decoration:none">← 回首頁</a></div>';
     run = null;
     show('vDone');
     $('homeBtn').addEventListener('click', function () { renderHome(); show('vHome'); });

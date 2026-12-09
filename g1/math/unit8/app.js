@@ -113,6 +113,12 @@ var POP_COUNT = "戳(ㄔㄨㄛ)破(ㄆㄛˋ)了(˙ㄌㄜ)";
 var POP_ASK = "還(ㄏㄞˊ)剩(ㄕㄥˋ)下(ㄒㄧㄚˋ)幾(ㄐㄧˇ)個(˙ㄍㄜ)氣(ㄑㄧˋ)球(ㄑㄧㄡˊ)？";
 var POP_UNIT = "個(˙ㄍㄜ)氣(ㄑㄧˋ)球(ㄑㄧㄡˊ)";
 
+/* 算式配對（答案相同的減法） */
+var EM_N = 5;
+var EM_INTRO = "點(ㄉㄧㄢˇ)兩(ㄌㄧㄤˇ)張(ㄓㄤ)答(ㄉㄚˊ)案(ㄢˋ)一(ㄧˊ)樣(ㄧㄤˋ)的(˙ㄉㄜ)減(ㄐㄧㄢˇ)法(ㄈㄚˇ)算(ㄙㄨㄢˋ)式(ㄕˋ)，配(ㄆㄟˋ)成(ㄔㄥˊ)一(ㄧˊ)對(ㄉㄨㄟˋ)！";
+var EM_Q = "哪(ㄋㄚˇ)兩(ㄌㄧㄤˇ)個(˙ㄍㄜ)減(ㄐㄧㄢˇ)法(ㄈㄚˇ)算(ㄙㄨㄢˋ)式(ㄕˋ)的(˙ㄉㄜ)答(ㄉㄚˊ)案(ㄢˋ)一(ㄧˊ)樣(ㄧㄤˋ)？";
+var EM_TRY = "不(ㄅㄨˋ)一(ㄧˊ)樣(ㄧㄤˋ)喔(ㄛ)！{e1} 和(ㄏㄢˋ) {e2}。";
+
 /* 紀錄要列出來的活動 */
 var REC = {
   marks: [{ group: "seen", name: "學(ㄒㄩㄝˊ)一(ㄧˋ)學(ㄒㄩㄝˊ)", total: 4 }],
@@ -122,6 +128,7 @@ var REC = {
     { id: "calc", name: "算(ㄙㄨㄢˋ)算(ㄙㄨㄢˋ)看(ㄎㄢˋ)" },
     { id: "word", name: "用(ㄩㄥˋ)算(ㄙㄨㄢˋ)式(ㄕˋ)記(ㄐㄧˋ)記(ㄐㄧˋ)看(ㄎㄢˋ)" },
     { id: "game", name: "戳(ㄔㄨㄛ)氣(ㄑㄧˋ)球(ㄑㄧㄡˊ)" },
+    { id: "eqMatch", name: "算(ㄙㄨㄢˋ)式(ㄕˋ)配(ㄆㄟˋ)對(ㄉㄨㄟˋ)" },
     { id: "quiz", name: "小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)" }
   ]
 };
@@ -136,7 +143,7 @@ function marks() {
   tabs.setDone("p-cmp", page.has("seen", "cmp") && page.isDone("cmp"));
   tabs.setDone("p-calc", page.isDone("calc"));
   tabs.setDone("p-word", page.isDone("word"));
-  tabs.setDone("p-game", page.isDone("game"));
+  tabs.setDone("p-game", page.isDone("game") && page.isDone("eqMatch"));
   tabs.setDone("p-quiz", page.isDone("quiz"));
 }
 /* 學一學看完一個：第一次得 1 顆星 */
@@ -360,6 +367,83 @@ G1M.drill("wordBox", function () {
     page.addStars(1, box);
     page.finish("game", right, seq.length);
     G1.finishPanel(box, right, seq.length, right + 1, begin);
+    marks();
+  }
+  intro();
+})();
+
+/* ---------------- 遊戲：算式配對（減法，答案相同） ---------------- */
+/* 配對卡只顯示算式本身，不印出答案（不改 G1M.eqText，回饋仍可用完整算式） */
+function eqFace(q) { return q.a + " " + G1M.SYM[q.op] + " " + q.b; }
+function pickEqMatchCards(n) {
+  var by = {}, c, pool = G1M.poolSub({}), out = [], sums = [], pair;
+  pool.forEach(function (q) {
+    c = G1M.calc(q);
+    if (!by[c]) by[c] = [];
+    if (by[c].length < 4 && !by[c].some(function (x) { return x.a === q.a && x.b === q.b; })) by[c].push(q);
+  });
+  sums = G1M.shuffle(Object.keys(by).filter(function (key) { return by[key].length >= 2; })).slice(0, n);
+  sums.forEach(function (key) {
+    pair = G1M.shuffle(by[key]).slice(0, 2);
+    out.push({ q: pair[0], c: +key, done: false }, { q: pair[1], c: +key, done: false });
+  });
+  return { cards: G1M.shuffle(out), n: sums.length };
+}
+(function eqMatchGame() {
+  var box = $("eqMatchBox"), cards, first, right, made, missed, prog;
+  function intro() {
+    box.innerHTML = '<div class="g1-qt g1m-center">' + zy(EM_INTRO) + '</div><div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org" id="emStart">' + zy(G1.T.start) + "</button></div>";
+    $("emStart").addEventListener("click", begin);
+  }
+  function begin() {
+    var pack = pickEqMatchCards(EM_N);
+    cards = pack.cards;
+    first = -1; right = 0; made = 0; missed = false;
+    prog = []; for (var k = 0; k < pack.n; k++) prog.push({ ok: null });
+    box.innerHTML = '<div class="em-prog"></div><div class="g1-qrow"><div class="g1-qt">' + zy(EM_Q) + "</div>" + G1.sayBtn(EM_Q, "念題目") + "</div>" +
+      '<div class="em-cards">' + cards.map(function (c, k) {
+        return '<button type="button" class="g1m-card em-card" data-k="' + k + '"><span class="g1m-fbeq">' + eqFace(c.q) + "</span></button>";
+      }).join("") + '</div><div class="g1-fb" aria-live="polite"></div>' +
+      '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next g1-hidden">' + zy(G1.T.seeResult) + "</button></div>";
+    G1.each(box.querySelectorAll(".em-card"), function (b) { b.addEventListener("click", function () { tap(+b.getAttribute("data-k")); }); });
+    box.querySelector(".g1-next").addEventListener("click", finish);
+    showProg();
+  }
+  function showProg() { box.querySelector(".em-prog").innerHTML = G1.progHTML(prog, made); }
+  function btn(k) { return box.querySelector('.em-card[data-k="' + k + '"]'); }
+  function tap(k) {
+    var fb = box.querySelector(".g1-fb"), a, b, partner, j;
+    if (cards[k].done) return;
+    if (first < 0) { first = k; btn(k).classList.add("on"); G1M.fb(fb, ""); G1.say(G1M.readEq(cards[k].q) + "。"); return; }
+    if (k === first) { btn(k).classList.remove("on"); first = -1; return; }
+    a = cards[first]; b = cards[k];
+    if (a.c === b.c && (a.q.a !== b.q.a || a.q.b !== b.q.b)) {
+      a.done = b.done = true;
+      [first, k].forEach(function (x) { var c = btn(x); c.classList.remove("on", "g1m-glow"); c.classList.add("ok"); c.disabled = true; });
+      G1.beep(true);
+      prog[made].ok = !missed;
+      if (!missed) { right++; page.addStars(1, btn(k)); }
+      made++; first = -1; missed = false;
+      G1M.fb(fb, "good", "✅ " + '<span class="g1m-fbeq">' + G1M.eqText(a.q) + "</span>＝<span class=\"g1m-fbeq\">" + G1M.eqText(b.q) + "</span>", "答案都是" + G1M.numSay(a.c) + "。");
+      G1.say("答案都是" + G1M.numSay(a.c) + "。");
+      showProg();
+      if (made === EM_N) { box.querySelector(".g1-next").classList.remove("g1-hidden"); G1M.reveal(box.querySelector(".g1-next")); }
+    } else {
+      missed = true;
+      G1.beep(false);
+      btn(k).classList.remove("try"); void btn(k).offsetWidth; btn(k).classList.add("try");
+      partner = -1;
+      for (j = 0; j < cards.length; j++) if (j !== first && !cards[j].done && cards[j].c === a.c && (cards[j].q.a !== a.q.a || cards[j].q.b !== a.q.b)) { partner = j; break; }
+      if (partner >= 0) btn(partner).classList.add("g1m-glow");
+      var html = fmt(EM_TRY, { e1: G1M.eqText(a.q), e2: G1M.eqText(b.q) });
+      G1M.fb(fb, "try", "💡 " + zy(html), G1M.readEq(a.q) + "，" + G1M.readEq(b.q) + "。");
+      G1.say(G1M.readEq(a.q) + "，" + G1M.readEq(b.q) + "。");
+    }
+  }
+  function finish() {
+    page.addStars(1, box);
+    page.finish("eqMatch", right, EM_N);
+    G1.finishPanel(box, right, EM_N, right + 1, begin);
     marks();
   }
   intro();

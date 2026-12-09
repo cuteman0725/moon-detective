@@ -233,10 +233,84 @@ var REC = {
     { id: "pic", name: "看(ㄎㄢˋ)圖(ㄊㄨˊ)選(ㄒㄩㄢˇ)拼(ㄆㄧㄣ)音(ㄧㄣ)" },
     { id: "blend", name: "拼(ㄆㄧㄣ)拼(ㄆㄧㄣ)看(ㄎㄢˋ)" },
     { id: "tone", name: "聲(ㄕㄥ)調(ㄉㄧㄠˋ)" },
+    { id: "sent", name: "讀(ㄉㄨˊ)句(ㄐㄩˋ)子(˙ㄗ)" },
+    { id: "find", name: "哪(ㄋㄚˇ)些(ㄒㄧㄝ)圖(ㄊㄨˊ)有(ㄧㄡˇ)這(ㄓㄜˋ)個(˙ㄍㄜ)音(ㄧㄣ)" },
+    { id: "pair", name: "兩(ㄌㄧㄤˇ)個(˙ㄍㄜ)音(ㄧㄣ)配(ㄆㄟˋ)成(ㄔㄥˊ)詞(ㄘˊ)" },
+    { id: "half", name: "前(ㄑㄧㄢˊ)半(ㄅㄢˋ)句(ㄐㄩˋ)接(ㄐㄧㄝ)後(ㄏㄡˋ)半(ㄅㄢˋ)句(ㄐㄩˋ)" },
+    { id: "blank", name: "句(ㄐㄩˋ)子(˙ㄗ)裡(ㄌㄧˇ)缺(ㄑㄩㄝ)的(˙ㄉㄜ)音(ㄧㄣ)" },
     { id: "quiz", name: "小(ㄒㄧㄠˇ)測(ㄘㄜˋ)驗(ㄧㄢˋ)" }
   ]
 };
 var N_LISTEN = 8, N_PIC = 6, N_BLEND = 6, N_TONE = 8;       /* 每個活動一次幾題 */
+var N_SENT = 6, N_FIND = 5, N_PAIR = 5, N_HALF = 5, N_BLANK = 6;
+
+/* 9. 句子題（Z1／Z4）：pic 圖、ok 正確句子（純注音字串用空格隔開音節）、bad 錯的句子、L 最晚用到第幾課、blank 挖空的是第幾個音節（從 0 算，給 Z4）
+   句子用首冊語詞自編，不是測驗卷原文。音節寫法和 SAY／WORDS 一致。 */
+var SENT = [
+  { pic: "🐱🏃", ok: "ㄇㄠ ㄇㄧ ㄆㄠˇ", bad: ["ㄜˊ ㄅㄠˇ ˙ㄅㄠ ㄆㄠˇ", "ㄨ ㄍㄨㄟ ㄆㄠˇ"], L: 1, blank: 2 },
+  { pic: "🦢👶", ok: "ㄜˊ ㄅㄠˇ ˙ㄅㄠ ㄏㄚ ㄏㄚ ㄏㄚ", bad: ["ㄇㄠ ㄇㄧ ㄏㄚ ㄏㄚ ㄏㄚ", "ㄏㄜˊ ㄇㄚˇ ㄏㄚ ㄏㄚ ㄏㄚ"], L: 2, blank: 0 },
+  { pic: "🦛🛁", ok: "ㄏㄜˊ ㄇㄚˇ ㄧㄠˋ ㄑㄩˋ ㄆㄠˋ ㄗㄠˇ", bad: ["ㄏㄜˊ ㄌㄧˊ ㄧㄠˋ ㄑㄩˋ ㄆㄠˋ ㄗㄠˇ", "ㄜˊ ㄇㄚ ˙ㄇㄚ ㄧㄠˋ ㄑㄩˋ ㄆㄠˋ ㄗㄠˇ"], L: 3, blank: 0 },
+  { pic: "🎒😄", ok: "ㄅㄟ ˙ㄓㄜ ㄕㄨ ㄅㄠ ㄒㄧㄠˋ ㄒㄧ ㄒㄧ", bad: ["ㄅㄟ ˙ㄓㄜ ㄌㄨㄛˊ ˙ㄅㄛ ㄒㄧㄠˋ ㄒㄧ ㄒㄧ", "ㄕㄡˇ ㄌㄚ ㄕㄡˇ ㄒㄧㄠˋ ㄒㄧ ㄒㄧ"], L: 4, blank: 2 },
+  { pic: "👫🛝", ok: "ㄏㄠˇ ㄆㄥˊ ㄧㄡˇ ㄧˋ ㄑㄧˇ ㄨㄢˊ ㄑㄧㄠˋ ㄑㄧㄠˋ ㄅㄢˇ", bad: ["ㄏㄠˇ ㄆㄥˊ ㄧㄡˇ ㄧˋ ㄑㄧˇ ㄉㄨˊ ㄕㄨ", "ㄒㄧㄠˇ ㄋㄧㄠˇ ㄧˋ ㄑㄧˇ ㄨㄢˊ ㄑㄧㄠˋ ㄑㄧㄠˋ ㄅㄢˇ"], L: 5, blank: 1 },
+  { pic: "🌺🙏", ok: "ㄙㄨㄥˋ ㄧˋ ㄉㄨㄛˇ ㄒㄧㄠˇ ㄏㄨㄥˊ ㄏㄨㄚ ㄒㄧㄝˋ ˙ㄒㄧㄝ ㄌㄠˇ ㄕ", bad: ["ㄙㄨㄥˋ ㄧˋ ㄓ ㄒㄧㄠˇ ㄍㄡˇ ㄒㄧㄝˋ ˙ㄒㄧㄝ ㄌㄠˇ ㄕ", "ㄙㄨㄥˋ ㄧˋ ㄉㄨㄛˇ ㄌㄨㄛˊ ˙ㄅㄛ ㄒㄧㄝˋ ˙ㄒㄧㄝ ㄌㄠˇ ㄕ"], L: 6, blank: 5 },
+  { pic: "🐢🐰🏁", ok: "ㄨ ㄍㄨㄟ ㄏㄢˋ ㄊㄨˋ ˙ㄗ ㄅㄧˇ ㄙㄞˋ", bad: ["ㄨ ㄍㄨㄟ ㄏㄢˋ ㄒㄧㄠˇ ㄍㄡˇ ㄅㄧˇ ㄙㄞˋ", "ㄏㄨㄤˊ ㄋㄧㄡˊ ㄏㄢˋ ㄊㄨˋ ˙ㄗ ㄅㄧˇ ㄙㄞˋ"], L: 7, blank: 3 },
+  { pic: "🥕🐘", ok: "ㄉㄚˋ ㄒㄧㄤˋ ㄅㄚˊ ㄌㄨㄛˊ ˙ㄅㄛ", bad: ["ㄊㄨˋ ˙ㄗ ㄅㄚˊ ㄌㄨㄛˊ ˙ㄅㄛ", "ㄉㄚˋ ㄒㄧㄤˋ ㄅㄚˊ ㄏㄨㄤˊ ㄋㄧㄡˊ"], L: 8, blank: 0 },
+  { pic: "🦚🎭", ok: "ㄎㄨㄥˇ ㄑㄩㄝˋ ㄗㄞˋ ㄅㄧㄠˇ ㄧㄢˇ", bad: ["ㄎㄨㄥˇ ㄑㄩㄝˋ ㄗㄞˋ ㄉㄨˊ ㄕㄨ", "ㄒㄧㄠˇ ㄧㄤˊ ㄗㄞˋ ㄅㄧㄠˇ ㄧㄢˇ"], L: 9, blank: 0 },
+  { pic: "🐶🥛", ok: "ㄒㄧㄠˇ ㄍㄡˇ ㄏㄜ ㄋㄧㄡˊ ㄋㄞˇ", bad: ["ㄒㄧㄠˇ ㄍㄡˇ ㄏㄜ ㄔㄚˊ", "ㄒㄧㄠˇ ㄋㄧㄠˇ ㄏㄜ ㄋㄧㄡˊ ㄋㄞˇ"], L: 5, blank: 3 },
+  { pic: "🍎🌈", ok: "ㄆㄧㄥˊ ㄍㄨㄛˇ ㄏㄢˋ ㄘㄞˇ ㄏㄨㄥˊ", bad: ["ㄆㄧㄥˊ ㄍㄨㄛˇ ㄏㄢˋ ㄌㄨㄛˊ ˙ㄅㄛ", "ㄩˋ ㄇㄧˇ ㄏㄢˋ ㄘㄞˇ ㄏㄨㄥˊ"], L: 6, blank: 3 },
+  { pic: "🌙☁️", ok: "ㄩㄝˋ ㄌㄧㄤˋ ㄏㄢˋ ㄅㄞˊ ㄩㄣˊ", bad: ["ㄩㄝˋ ㄌㄧㄤˋ ㄏㄢˋ ㄌㄧˋ ㄓ", "ㄊㄤˊ ㄍㄨㄛˇ ㄏㄢˋ ㄅㄞˊ ㄩㄣˊ"], L: 9, blank: 4 }
+];
+/* Z2：題目符號 → 含這個符號的語詞（從 EX／WORDS），再配幾個不含的當干擾 */
+var FIND_SYMS = [
+  { sym: "ㄛ", L: 3 }, { sym: "ㄢ", L: 3 }, { sym: "ㄤ", L: 3 },
+  { sym: "ㄈ", L: 2 }, { sym: "ㄨ", L: 2 }, { sym: "ㄩ", L: 3 },
+  { sym: "ㄐ", L: 6 }, { sym: "ㄩㄝ", L: 9 }, { sym: "ㄨㄣ", L: 9 }, { sym: "ㄩㄣ", L: 9 }
+];
+/* Z3：兩個音節的語詞（左邊第一音、右邊第二音） */
+var PAIR_WORDS = [
+  ["貓(ㄇㄠ)咪(ㄇㄧ)", "🐱"], ["皮(ㄆㄧˊ)包(ㄅㄠ)", "👛"], ["毛(ㄇㄠˊ)衣(ㄧ)", "🧥"], ["稻(ㄉㄠˋ)米(ㄇㄧˇ)", "🌾"],
+  ["河(ㄏㄜˊ)馬(ㄇㄚˇ)", "🦛"], ["泡(ㄆㄠˋ)澡(ㄗㄠˇ)", "🛁"], ["書(ㄕㄨ)包(ㄅㄠ)", "🎒"], ["耳(ㄦˇ)朵(˙ㄉㄨㄛ)", "👂"],
+  ["小(ㄒㄧㄠˇ)狗(ㄍㄡˇ)", "🐶"], ["大(ㄉㄚˋ)海(ㄏㄞˇ)", "🌊"], ["蜜(ㄇㄧˋ)蜂(ㄈㄥ)", "🐝"], ["讀(ㄉㄨˊ)書(ㄕㄨ)", "📖"],
+  ["蘋(ㄆㄧㄥˊ)果(ㄍㄨㄛˇ)", "🍎"], ["氣(ㄑㄧˋ)球(ㄑㄧㄡˊ)", "🎈"], ["西(ㄒㄧ)瓜(ㄍㄨㄚ)", "🍉"], ["糖(ㄊㄤˊ)果(ㄍㄨㄛˇ)", "🍬"],
+  ["日(ㄖˋ)曆(ㄌㄧˋ)", "📅"], ["磁(ㄘˊ)鐵(ㄊㄧㄝˇ)", "🧲"], ["游(ㄧㄡˊ)泳(ㄩㄥˇ)", "🏊"], ["菜(ㄘㄞˋ)園(ㄩㄢˊ)", "🥦"],
+  ["開(ㄎㄞ)心(ㄒㄧㄣ)", "😄"], ["金(ㄐㄧㄣ)魚(ㄩˊ)", "🐠"], ["白(ㄅㄞˊ)雲(ㄩㄣˊ)", "☁️"], ["花(ㄏㄨㄚ)朵(ㄉㄨㄛˇ)", "🌸"]
+];
+/* Z1 前半句接後半句：a 前半、b 後半（給孩子看的中文＋注音）、pic 圖、say 念整句、L 最晚課次。
+   自編，不照抄測驗卷。語詞優先用 WORDS；在詞界切開成真正半句（不拆語詞），a+b 是完整一句話。 */
+var HALF_SENTS = [
+  /* 1～3 */
+  { a: "弟(ㄉㄧˋ)弟(˙ㄉㄧ)用(ㄩㄥˋ)毛(ㄇㄠˊ)筆(ㄅㄧˇ)", b: "寫(ㄒㄧㄝˇ)字(ㄗˋ)", pic: "👦🖌️", say: "弟弟用毛筆寫字", L: 1 },
+  { a: "鵝(ㄜˊ)寶(ㄅㄠˇ)寶(˙ㄅㄠ)在(ㄗㄞˋ)水(ㄕㄨㄟˇ)裡(ㄌㄧˇ)", b: "游(ㄧㄡˊ)來(ㄌㄞˊ)游(ㄧㄡˊ)去(ㄑㄩˋ)", pic: "🦢💦", say: "鵝寶寶在水裡游來游去", L: 2 },
+  /* 不用「……是｜河馬」：1～9 池與其他名詞後半句交叉會通順（是雪人／是老師） */
+  { a: "河(ㄏㄜˊ)馬(ㄇㄚˇ)在(ㄗㄞˋ)泥(ㄋㄧˊ)巴(˙ㄅㄚ)", b: "裡(ㄌㄧˇ)泡(ㄆㄠˋ)澡(ㄗㄠˇ)", pic: "🦛🛁", say: "河馬在泥巴裡泡澡", L: 3 },
+  /* 4～6 */
+  { a: "媽(ㄇㄚ)媽(˙ㄇㄚ)背(ㄅㄟˋ)上(ㄕㄤˋ)", b: "新(ㄒㄧㄣ)書(ㄕㄨ)包(ㄅㄠ)", pic: "👩🎒", say: "媽媽背上新書包", L: 4 },
+  { a: "小(ㄒㄧㄠˇ)狗(ㄍㄡˇ)把(ㄅㄚˇ)牛(ㄋㄧㄡˊ)奶(ㄋㄞˇ)", b: "喝(ㄏㄜ)光(ㄍㄨㄤ)了(˙ㄌㄜ)", pic: "🐶🥛", say: "小狗把牛奶喝光了", L: 5 },
+  /* 「滾走了」可接到「小狗把牛奶」；改成「不見了」 */
+  { a: "好(ㄏㄠˇ)朋(ㄆㄥˊ)友(ㄧㄡˇ)的(˙ㄉㄜ)球(ㄑㄧㄡˊ)", b: "不(ㄅㄨˊ)見(ㄐㄧㄢˋ)了(˙ㄌㄜ)", pic: "⚽", say: "好朋友的球不見了", L: 5 },
+  { a: "我(ㄨㄛˇ)謝(ㄒㄧㄝˋ)謝(˙ㄒㄧㄝ)", b: "老(ㄌㄠˇ)師(ㄕ)", pic: "🙏👩‍🏫", say: "我謝謝老師", L: 6 },
+  { a: "我(ㄨㄛˇ)吃(ㄔ)了(˙ㄌㄜ)一(ㄧˋ)顆(ㄎㄜ)", b: "蘋(ㄆㄧㄥˊ)果(ㄍㄨㄛˇ)", pic: "🍎", say: "我吃了一顆蘋果", L: 6 },
+  /* 7～9 */
+  { a: "兔(ㄊㄨˋ)子(˙ㄗ)比(ㄅㄧˇ)烏(ㄨ)龜(ㄍㄨㄟ)", b: "跑(ㄆㄠˇ)得(˙ㄉㄜ)快(ㄎㄨㄞˋ)", pic: "🐰🐢🏁", say: "兔子比烏龜跑得快", L: 7 },
+  { a: "大(ㄉㄚˋ)象(ㄒㄧㄤˋ)把(ㄅㄚˇ)蘿(ㄌㄨㄛˊ)蔔(˙ㄅㄛ)", b: "拔(ㄅㄚˊ)起(ㄑㄧˇ)來(ㄌㄞˊ)了(˙ㄌㄜ)", pic: "🐘🥕", say: "大象把蘿蔔拔起來了", L: 8 },
+  { a: "孔(ㄎㄨㄥˇ)雀(ㄑㄩㄝˋ)表(ㄅㄧㄠˇ)演(ㄧㄢˇ)", b: "結(ㄐㄧㄝˊ)束(ㄙㄨˋ)了(˙ㄌㄜ)", pic: "🦚🎭", say: "孔雀表演結束了", L: 9 },
+  /* 「天上有｜月亮」×「……｜雪人」→「天上有雪人」通順；改月亮句 */
+  { a: "月(ㄩㄝˋ)亮(ㄌㄧㄤˋ)出(ㄔㄨ)來(ㄌㄞˊ)了(˙ㄌㄜ)", b: "又(ㄧㄡˋ)圓(ㄩㄢˊ)又(ㄧㄡˋ)亮(ㄌㄧㄤˋ)", pic: "🌙", say: "月亮出來了又圓又亮", L: 9 },
+  { a: "大(ㄉㄚˋ)家(ㄐㄧㄚ)堆(ㄉㄨㄟ)好(ㄏㄠˇ)了(˙ㄌㄜ)", b: "雪(ㄒㄩㄝˇ)人(ㄖㄣˊ)", pic: "⛄", say: "大家堆好了雪人", L: 9 }
+];
+var TXT_SENT = {
+  sentIntro: "看(ㄎㄢˋ)圖(ㄊㄨˊ)，選(ㄒㄩㄢˇ)出(ㄔㄨ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)句(ㄐㄩˋ)子(˙ㄗ)。",
+  sentQ: "哪(ㄋㄚˇ)一(ㄧˊ)句(ㄐㄩˋ)和(ㄏㄢˋ)圖(ㄊㄨˊ)一(ㄧˊ)樣(ㄧㄤˋ)？",
+  findIntro: "題(ㄊㄧˊ)目(ㄇㄨˋ)有(ㄧㄡˇ)一(ㄧˊ)個(˙ㄍㄜ)符(ㄈㄨˊ)號(ㄏㄠˋ)，點(ㄉㄧㄢˇ)出(ㄔㄨ)所(ㄙㄨㄛˇ)有(ㄧㄡˇ)含(ㄏㄢˊ)這(ㄓㄜˋ)個(˙ㄍㄜ)音(ㄧㄣ)的(˙ㄉㄜ)圖(ㄊㄨˊ)，再(ㄗㄞˋ)按(ㄢˋ)「好(ㄏㄠˇ)了(˙ㄌㄜ)」。",
+  findQ: "哪(ㄋㄚˇ)些(ㄒㄧㄝ)圖(ㄊㄨˊ)有(ㄧㄡˇ)這(ㄓㄜˋ)個(˙ㄍㄜ)音(ㄧㄣ)？",
+  findDone: "好(ㄏㄠˇ)了(˙ㄌㄜ)",
+  pairIntro: "左(ㄗㄨㄛˇ)邊(ㄅㄧㄢ)點(ㄉㄧㄢˇ)一(ㄧˊ)個(˙ㄍㄜ)音(ㄧㄣ)，右(ㄧㄡˋ)邊(ㄅㄧㄢ)點(ㄉㄧㄢˇ)另(ㄌㄧㄥˋ)一(ㄧˊ)個(˙ㄍㄜ)，配(ㄆㄟˋ)成(ㄔㄥˊ)一(ㄧˊ)個(˙ㄍㄜ)語(ㄩˇ)詞(ㄘˊ)。",
+  pairQ: "把(ㄅㄚˇ)兩(ㄌㄧㄤˇ)個(˙ㄍㄜ)音(ㄧㄣ)配(ㄆㄟˋ)成(ㄔㄥˊ)語(ㄩˇ)詞(ㄘˊ)。",
+  halfIntro: "左(ㄗㄨㄛˇ)邊(ㄅㄧㄢ)點(ㄉㄧㄢˇ)前(ㄑㄧㄢˊ)半(ㄅㄢˋ)句(ㄐㄩˋ)，右(ㄧㄡˋ)邊(ㄅㄧㄢ)點(ㄉㄧㄢˇ)後(ㄏㄡˋ)半(ㄅㄢˋ)句(ㄐㄩˋ)，配(ㄆㄟˋ)成(ㄔㄥˊ)一(ㄧˋ)句(ㄐㄩˋ)話(ㄏㄨㄚˋ)。",
+  halfQ: "把(ㄅㄚˇ)前(ㄑㄧㄢˊ)半(ㄅㄢˋ)句(ㄐㄩˋ)和(ㄏㄢˋ)後(ㄏㄡˋ)半(ㄅㄢˋ)句(ㄐㄩˋ)配(ㄆㄟˋ)成(ㄔㄥˊ)一(ㄧˋ)句(ㄐㄩˋ)話(ㄏㄨㄚˋ)。",
+  blankIntro: "看(ㄎㄢˋ)圖(ㄊㄨˊ)，選(ㄒㄩㄢˇ)出(ㄔㄨ)句(ㄐㄩˋ)子(˙ㄗ)裡(ㄌㄧˇ)缺(ㄑㄩㄝ)的(˙ㄉㄜ)音(ㄧㄣ)。",
+  blankQ: "「？」是(ㄕˋ)哪(ㄋㄚˇ)個(˙ㄍㄜ)音(ㄧㄣ)？"
+};
 
 /* ====================================================================
    二、把資料整理成好用的樣子
@@ -393,6 +467,70 @@ function makeBlend(n) {
 /* 小測驗：聽音 4 題＋看圖選拼音 3 題＋聲調 3 題，混在一起 */
 function makeQuiz() { return G1.shuffle(makeListen(4).concat(makePic(3), makeTone(3))); }
 
+/* ---- Z1～Z4 出題 ---- */
+function sylCols(spaceSep) {
+  return spaceSep.split(/\s+/).map(function (z) { return col(z); }).join("");
+}
+function makeSent(n) {
+  var pool = SENT.filter(function (s) { return inRange(s.L); });
+  return G1.pick(pool, Math.min(n, pool.length)).map(function (s) {
+    var opts = G1.shuffle([s.ok].concat(s.bad.slice(0, 2)));
+    return { pic: s.pic, ok: s.ok, opts: opts, a: opts.indexOf(s.ok), say: s.ok.replace(/\s+/g, ""), L: s.L };
+  });
+}
+/* 語詞有沒有「這個符號」：只看聲母／韻母（或結合韻）整段相相等，避免 ㄛ 誤判進 ㄨㄛ */
+function wordHasSym(w, sym) {
+  return w.chars.some(function (c) { return c.i === sym || c.f === sym; });
+}
+function makeFind(n) {
+  var pool = FIND_SYMS.filter(function (x) { return inRange(x.L) && LV[x.sym] <= RANGE[1]; });
+  return G1.pick(pool, Math.min(n, pool.length)).map(function (x) {
+    var yes = WLIST.filter(function (w) { return inRange(w.L) && wordHasSym(w, x.sym); });
+    var no = WLIST.filter(function (w) { return inRange(w.L) && !wordHasSym(w, x.sym); });
+    var picks = G1.pick(yes, Math.min(3, yes.length)).concat(G1.pick(no, Math.min(3, no.length)));
+    picks = G1.shuffle(picks).slice(0, 6);
+    var ans = {};
+    picks.forEach(function (w, i) { if (wordHasSym(w, x.sym)) ans[i] = 1; });
+    return { sym: x.sym, items: picks, ans: ans, say: (EX[x.sym] || ["", ""])[0] };
+  });
+}
+function makePair(n) {
+  var pool = PAIR_WORDS.map(wordOf).filter(function (w) { return w.chars.length === 2 && inRange(w.L); });
+  var picked = G1.pick(pool, Math.min(n, pool.length));
+  var rights = picked.map(function (w) { return w.chars[1].z; });
+  var extra = WLIST.filter(function (w) { return w.chars.length >= 2 && inRange(w.L); });
+  G1.shuffle(extra).forEach(function (w) {
+    var z = w.chars[1].z;
+    if (rights.indexOf(z) < 0 && rights.length < n + 2) rights.push(z);
+  });
+  return {
+    left: picked.map(function (w) { return { z: w.chars[0].z, w: w }; }),
+    right: G1.shuffle(rights.slice(0, Math.max(picked.length + 1, Math.min(rights.length, picked.length + 2)))),
+    map: picked.reduce(function (m, w) { m[w.chars[0].z] = w; return m; }, {})
+  };
+}
+function makeHalf(n) {
+  var pool = HALF_SENTS.filter(function (s) { return inRange(s.L); });
+  var picked = G1.pick(pool, Math.min(n, pool.length));
+  var rights = picked.map(function (s) { return s.b; });
+  G1.shuffle(pool).forEach(function (s) {
+    if (rights.indexOf(s.b) < 0 && rights.length < picked.length + 2) rights.push(s.b);
+  });
+  return {
+    left: picked.map(function (s) { return { a: s.a, s: s }; }),
+    right: G1.shuffle(rights.slice(0, Math.max(picked.length + 1, Math.min(rights.length, picked.length + 2)))),
+    map: picked.reduce(function (m, s) { m[s.a] = s; return m; }, {})
+  };
+}
+function makeBlank(n) {
+  var pool = SENT.filter(function (s) { return inRange(s.L); });
+  return G1.pick(pool, Math.min(n, pool.length)).map(function (s) {
+    var parts = s.ok.split(/\s+/), k = Math.min(s.blank, parts.length - 1), need = parts[k], p = parse(need);
+    var o = sylOptions(p.body, p.tone);
+    return { pic: s.pic, parts: parts, k: k, need: need, opts: o.opts, a: o.a, say: s.ok.replace(/\s+/g, "") };
+  });
+}
+
 /* ====================================================================
    四、畫面上的小零件
    ==================================================================== */
@@ -509,7 +647,7 @@ function mcq(host, make, opt) {
    ==================================================================== */
 var redrawRec = null, curTab = "", busy = {};
 /* 選課次的那一列：紀錄分頁不用；活動做到一半也先收起來（不小心按到會重來，而且手機畫面才放得下題目） */
-var ACT_TAB = { listen: "p-listen", pic: "p-spell", blend: "p-spell", tone: "p-tone", quiz: "p-quiz" };
+var ACT_TAB = { listen: "p-listen", pic: "p-spell", blend: "p-spell", tone: "p-tone", sent: "p-sent", find: "p-sent", pair: "p-sent", half: "p-sent", blank: "p-sent", quiz: "p-quiz" };
 function showRangeBar() {
   var hide = curTab === "p-rec";
   Object.keys(busy).forEach(function (id) { if (busy[id] && ACT_TAB[id] === curTab) hide = true; });
@@ -527,6 +665,7 @@ function marks() {
   tabs.setDone("p-listen", page.isDone("listen"));
   tabs.setDone("p-spell", page.isDone("pic") && page.isDone("blend"));
   tabs.setDone("p-tone", page.isDone("tone"));
+  tabs.setDone("p-sent", page.isDone("sent") && page.isDone("find") && page.isDone("pair") && page.isDone("half") && page.isDone("blank"));
   tabs.setDone("p-quiz", page.isDone("quiz"));
 }
 
@@ -681,7 +820,286 @@ $("toneInfo").innerHTML = TONE_CARDS.map(function (t) {
 }).join("");
 var actTone = mcq("toneBox", function () { return makeTone(N_TONE); }, { id: "tone", intro: TXT.toneIntro, onDone: marks });
 
-/* ---------------- 分頁五：小測驗 ---------------- */
+/* ---------------- 分頁五：句子（Z1～Z4） ---------------- */
+/* Z1 讀句子：看圖選對的注音句子 */
+var actSent = (function () {
+  var box = $("sentBox"), seq, i, right, cur;
+  function intro() {
+    setBusy("sent", false);
+    box.innerHTML = introHTML(TXT_SENT.sentIntro);
+    box.querySelector(".g1-start").addEventListener("click", begin);
+  }
+  function begin() { seq = makeSent(N_SENT); i = 0; right = 0; setBusy("sent", true); draw(); }
+  function draw() {
+    cur = seq[i];
+    box.innerHTML = G1.progHTML(seq, i) + headHTML(cur.pic, "") +
+      '<div class="g1-qrow"><div class="g1-qt">' + G1.zy(TXT_SENT.sentQ) + "</div>" + G1.sayBtn(TXT_SENT.sentQ) + "</div>" +
+      '<div class="zy-sentopts">' + cur.opts.map(function (o, k) {
+        return '<button type="button" class="zy-sentopt" data-k="' + k + '">' + sylCols(o) + "</button>";
+      }).join("") + "</div>" + nextHTML(i === seq.length - 1);
+    G1.each(box.querySelectorAll(".zy-sentopt"), function (b) { b.addEventListener("click", function () { tap(+b.getAttribute("data-k")); }); });
+    box.querySelector(".g1-next").addEventListener("click", function () { i++; if (i < seq.length) draw(); else finish(); });
+  }
+  function tap(k) {
+    if (box.querySelector(".g1-next:not(.g1-hidden)")) return;
+    var fb = box.querySelector(".g1-fb"), btns = box.querySelectorAll(".zy-sentopt"), ok = k === cur.a;
+    G1.each(btns, function (b, j) {
+      b.disabled = true;
+      if (j === cur.a) b.classList.add(ok && j === k ? "hit" : "glow");
+      else if (j === k) b.classList.add("try");
+      else b.classList.add("dim");
+    });
+    cur.ok = ok;
+    if (ok) { right++; page.addStars(1, btns[k]); G1.beep(true); fbShow(fb, "good", "✅ " + sylCols(cur.ok), cur.say); }
+    else { G1.beep(false); fbShow(fb, "try", ansBox(G1.zy(G1.T.answerIs), sylCols(cur.ok)), cur.say); }
+    G1.say(cur.say);
+    box.querySelector(".g1-next").classList.remove("g1-hidden");
+  }
+  function finish() {
+    page.addStars(1, box); page.finish("sent", right, seq.length); setBusy("sent", false);
+    G1.finishPanel(box, right, seq.length, right + 1, begin); marks();
+  }
+  intro();
+  return { restart: intro };
+})();
+
+/* Z2 哪些圖有這個音：多選後按「好了」 */
+var actFind = (function () {
+  var box = $("findBox"), seq, i, right, cur, picked;
+  function intro() {
+    setBusy("find", false);
+    box.innerHTML = introHTML(TXT_SENT.findIntro);
+    box.querySelector(".g1-start").addEventListener("click", begin);
+  }
+  function begin() { seq = makeFind(N_FIND); i = 0; right = 0; setBusy("find", true); draw(); }
+  function draw() {
+    cur = seq[i]; picked = {};
+    box.innerHTML = G1.progHTML(seq, i) +
+      '<div class="zy-head"><span class="zy-pic" data-nozy>🔎</span><div class="zy-show">' + col(cur.sym, true) + "</div></div>" +
+      '<div class="g1-qrow"><div class="g1-qt">' + G1.zy(TXT_SENT.findQ) + "</div>" + G1.sayBtn(TXT_SENT.findQ) + "</div>" +
+      '<div class="zy-findgrid">' + cur.items.map(function (w, k) {
+        return '<button type="button" class="zy-find" data-k="' + k + '"><span class="zy-pic" data-nozy>' + w.e + "</span>" + G1.zy(w.w) + "</button>";
+      }).join("") + '</div><div class="g1-fb" aria-live="polite"></div>' +
+      '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-ok">' + G1.zy(TXT_SENT.findDone) + "</button>" +
+      '<button type="button" class="g1-btn g1-org g1-next g1-hidden">' + G1.zy(i === seq.length - 1 ? G1.T.seeResult : G1.T.next) + "</button></div>";
+    G1.each(box.querySelectorAll(".zy-find"), function (b) {
+      b.addEventListener("click", function () {
+        if (box.querySelector(".g1-next:not(.g1-hidden)")) return;
+        var k = +b.getAttribute("data-k");
+        if (picked[k]) { delete picked[k]; b.classList.remove("on"); }
+        else { picked[k] = 1; b.classList.add("on"); }
+      });
+    });
+    box.querySelector(".g1-ok").addEventListener("click", check);
+    box.querySelector(".g1-next").addEventListener("click", function () { i++; if (i < seq.length) draw(); else finish(); });
+    if (cur.say) G1.say(cur.say);
+  }
+  function check() {
+    var fb = box.querySelector(".g1-fb"), ok = true, k, keys = Object.keys(cur.ans);
+    for (k = 0; k < cur.items.length; k++) {
+      var want = !!cur.ans[k], got = !!picked[k], b = box.querySelector('.zy-find[data-k="' + k + '"]');
+      b.disabled = true; b.classList.remove("on");
+      if (want && got) b.classList.add("hit");
+      else if (want && !got) { b.classList.add("glow"); ok = false; }
+      else if (!want && got) { b.classList.add("miss"); ok = false; }
+      else b.classList.add("dim");
+    }
+    if (keys.length === 0) ok = false;
+    cur.ok = ok;
+    if (ok) { right++; page.addStars(1, box.querySelector(".g1-ok")); G1.beep(true); fbShow(fb, "good", "✅", cur.say); }
+    else { G1.beep(false); fbShow(fb, "try", G1.zy("💡 有(ㄧㄡˇ)這(ㄓㄜˋ)個(˙ㄍㄜ)音(ㄧㄣ)的(˙ㄉㄜ)會(ㄏㄨㄟˋ)亮(ㄌㄧㄤˋ)起(ㄑㄧˇ)來(ㄌㄞˊ)。"), cur.say); }
+    box.querySelector(".g1-ok").classList.add("g1-hidden");
+    box.querySelector(".g1-next").classList.remove("g1-hidden");
+  }
+  function finish() {
+    page.addStars(1, box); page.finish("find", right, seq.length); setBusy("find", false);
+    G1.finishPanel(box, right, seq.length, right + 1, begin); marks();
+  }
+  intro();
+  return { restart: intro };
+})();
+
+/* Z3 兩個音節配成詞 */
+var actPair = (function () {
+  var box = $("pairBox"), board, first, right, made, missed, prog, N;
+  function intro() {
+    setBusy("pair", false);
+    box.innerHTML = introHTML(TXT_SENT.pairIntro);
+    box.querySelector(".g1-start").addEventListener("click", begin);
+  }
+  function begin() {
+    board = makePair(N_PAIR); first = null; right = 0; made = 0; missed = false; N = board.left.length;
+    prog = []; for (var k = 0; k < N; k++) prog.push({ ok: null });
+    setBusy("pair", true); draw();
+  }
+  function draw() {
+    box.innerHTML = '<div class="ten-prog">' + G1.progHTML(prog, made) + "</div>" +
+      '<div class="g1-qrow"><div class="g1-qt">' + G1.zy(TXT_SENT.pairQ) + "</div>" + G1.sayBtn(TXT_SENT.pairQ) + "</div>" +
+      '<div class="zy-pair"><div class="zy-paircol" data-side="L">' + board.left.map(function (x, k) {
+        return '<button type="button" class="zy-pcard" data-side="L" data-k="' + k + '"' + (x.done ? " disabled" : "") + ">" + (x.done ? G1.zy(x.w.w) : col(x.z)) + "</button>";
+      }).join("") + '</div><div class="zy-paircol" data-side="R">' + board.right.map(function (z, k) {
+        return '<button type="button" class="zy-pcard" data-side="R" data-k="' + k + '"' + (board.rightDone && board.rightDone[k] ? " disabled" : "") + ">" + col(z) + "</button>";
+      }).join("") + '</div></div><div class="g1-fb" aria-live="polite"></div>' +
+      '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next g1-hidden">' + G1.zy(G1.T.seeResult) + "</button></div>";
+    if (!board.rightDone) board.rightDone = {};
+    G1.each(box.querySelectorAll(".zy-pcard"), function (b) {
+      if (b.disabled) { b.classList.add("hit", "dim"); return; }
+      b.addEventListener("click", function () { tap(b.getAttribute("data-side"), +b.getAttribute("data-k")); });
+    });
+    box.querySelector(".g1-next").addEventListener("click", finish);
+  }
+  function btn(side, k) { return box.querySelector('.zy-pcard[data-side="' + side + '"][data-k="' + k + '"]'); }
+  function tap(side, k) {
+    var fb = box.querySelector(".g1-fb"), L, R, w;
+    if (side === "L") {
+      if (board.left[k].done) return;
+      if (first && first.side === "L") btn("L", first.k).classList.remove("on");
+      first = { side: "L", k: k }; btn("L", k).classList.add("on"); fbShow(fb, "", ""); return;
+    }
+    if (!first || first.side !== "L") return;
+    L = board.left[first.k]; R = board.right[k]; w = board.map[L.z];
+    if (!w || w.chars[1].z !== R) {
+      missed = true; G1.beep(false);
+      btn("R", k).classList.remove("try"); void btn("R", k).offsetWidth; btn("R", k).classList.add("try");
+      fbShow(fb, "try", G1.zy("💡 再(ㄗㄞˋ)試(ㄕˋ)試(ㄕˋ)看(ㄎㄢˋ)。"), L.z);
+      return;
+    }
+    L.done = true; board.rightDone[k] = 1;
+    btn("L", first.k).classList.remove("on"); btn("L", first.k).classList.add("hit"); btn("L", first.k).disabled = true;
+    btn("L", first.k).innerHTML = G1.zy(w.e + " " + w.w);
+    btn("R", k).classList.add("hit", "dim"); btn("R", k).disabled = true;
+    G1.beep(true);
+    prog[made].ok = !missed;
+    if (!missed) { right++; page.addStars(1, btn("R", k)); }
+    made++; first = null; missed = false;
+    fbShow(fb, "good", "✅ " + w.e + " " + G1.zy(w.w), w.plain);
+    G1.say(w.plain);
+    if (made === N) box.querySelector(".g1-next").classList.remove("g1-hidden");
+  }
+  function finish() {
+    page.addStars(1, box); page.finish("pair", right, N); setBusy("pair", false);
+    G1.finishPanel(box, right, N, right + 1, begin); marks();
+  }
+  intro();
+  return { restart: intro };
+})();
+
+/* Z1 前半句接後半句 */
+var actHalf = (function () {
+  var box = $("halfBox"), board, first, right, made, missed, prog, N;
+  function intro() {
+    setBusy("half", false);
+    box.innerHTML = introHTML(TXT_SENT.halfIntro);
+    box.querySelector(".g1-start").addEventListener("click", begin);
+  }
+  function begin() {
+    board = makeHalf(N_HALF); first = null; right = 0; made = 0; missed = false; N = board.left.length;
+    prog = []; for (var k = 0; k < N; k++) prog.push({ ok: null });
+    setBusy("half", true); draw();
+  }
+  function draw() {
+    box.innerHTML = '<div class="ten-prog">' + G1.progHTML(prog, made) + "</div>" +
+      '<div class="g1-qrow"><div class="g1-qt">' + G1.zy(TXT_SENT.halfQ) + "</div>" + G1.sayBtn(TXT_SENT.halfQ) + "</div>" +
+      '<div class="zy-pair zy-halfpair"><div class="zy-paircol" data-side="L"><div class="zy-halflab">' + G1.zy("前(ㄑㄧㄢˊ)半(ㄅㄢˋ)句(ㄐㄩˋ)") + "</div>" + board.left.map(function (x, k) {
+        return '<button type="button" class="zy-pcard zy-half" data-side="L" data-k="' + k + '"' + (x.done ? " disabled" : "") + ">" +
+          (x.done ? (x.s.pic + " " + G1.zy(x.s.a + x.s.b)) : G1.zy(x.a)) + "</button>";
+      }).join("") + '</div><div class="zy-paircol" data-side="R"><div class="zy-halflab">' + G1.zy("後(ㄏㄡˋ)半(ㄅㄢˋ)句(ㄐㄩˋ)") + "</div>" + board.right.map(function (t, k) {
+        return '<button type="button" class="zy-pcard zy-half" data-side="R" data-k="' + k + '"' + (board.rightDone && board.rightDone[k] ? " disabled" : "") + ">" + G1.zy(t) + "</button>";
+      }).join("") + '</div></div><div class="g1-fb" aria-live="polite"></div>' +
+      '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next g1-hidden">' + G1.zy(G1.T.seeResult) + "</button></div>";
+    if (!board.rightDone) board.rightDone = {};
+    G1.each(box.querySelectorAll(".zy-pcard"), function (b) {
+      if (b.disabled) { b.classList.add("hit", "dim"); return; }
+      b.addEventListener("click", function () { tap(b.getAttribute("data-side"), +b.getAttribute("data-k")); });
+    });
+    box.querySelector(".g1-next").addEventListener("click", finish);
+  }
+  function btn(side, k) { return box.querySelector('.zy-pcard[data-side="' + side + '"][data-k="' + k + '"]'); }
+  function tap(side, k) {
+    var fb = box.querySelector(".g1-fb"), L, R, s;
+    if (side === "L") {
+      if (board.left[k].done) return;
+      if (first && first.side === "L") btn("L", first.k).classList.remove("on");
+      first = { side: "L", k: k }; btn("L", k).classList.add("on"); fbShow(fb, "", ""); return;
+    }
+    if (!first || first.side !== "L") return;
+    L = board.left[first.k]; R = board.right[k]; s = board.map[L.a];
+    if (!s || s.b !== R) {
+      missed = true; G1.beep(false);
+      btn("R", k).classList.remove("try"); void btn("R", k).offsetWidth; btn("R", k).classList.add("try");
+      fbShow(fb, "try", G1.zy("💡 再(ㄗㄞˋ)試(ㄕˋ)試(ㄕˋ)看(ㄎㄢˋ)。"), L.a);
+      return;
+    }
+    L.done = true; board.rightDone[k] = 1;
+    btn("L", first.k).classList.remove("on"); btn("L", first.k).classList.add("hit"); btn("L", first.k).disabled = true;
+    btn("L", first.k).innerHTML = s.pic + " " + G1.zy(s.a + s.b);
+    btn("R", k).classList.add("hit", "dim"); btn("R", k).disabled = true;
+    G1.beep(true);
+    prog[made].ok = !missed;
+    if (!missed) { right++; page.addStars(1, btn("R", k)); }
+    made++; first = null; missed = false;
+    fbShow(fb, "good", "✅ " + s.pic + " " + G1.zy(s.a + s.b), s.say);
+    G1.say(s.say);
+    if (made === N) box.querySelector(".g1-next").classList.remove("g1-hidden");
+  }
+  function finish() {
+    page.addStars(1, box); page.finish("half", right, N); setBusy("half", false);
+    G1.finishPanel(box, right, N, right + 1, begin); marks();
+  }
+  intro();
+  return { restart: intro };
+})();
+
+/* Z4 句子裡缺的音節 */
+var actBlank = (function () {
+  var box = $("blankBox"), seq, i, right, cur;
+  function intro() {
+    setBusy("blank", false);
+    box.innerHTML = introHTML(TXT_SENT.blankIntro);
+    box.querySelector(".g1-start").addEventListener("click", begin);
+  }
+  function begin() { seq = makeBlank(N_BLANK); i = 0; right = 0; setBusy("blank", true); draw(); }
+  function showParts(parts, k, fill) {
+    return '<div class="zy-blankline">' + parts.map(function (z, j) {
+      return j === k ? (fill || '<span class="zy-blank">？</span>') : col(z);
+    }).join("") + "</div>";
+  }
+  function draw() {
+    cur = seq[i];
+    box.innerHTML = G1.progHTML(seq, i) + headHTML(cur.pic, showParts(cur.parts, cur.k)) +
+      '<div class="g1-qrow"><div class="g1-qt">' + G1.zy(TXT_SENT.blankQ) + "</div>" + G1.sayBtn(TXT_SENT.blankQ) + "</div>" +
+      '<div class="g1-opts zy-opts n' + cur.opts.length + '">' + cur.opts.map(function (z, k) {
+        return '<button type="button" class="g1-opt" data-k="' + k + '">' + col(z) + "</button>";
+      }).join("") + "</div>" + nextHTML(i === seq.length - 1);
+    G1.each(box.querySelectorAll(".g1-opt"), function (b) { b.addEventListener("click", function () { tap(+b.getAttribute("data-k")); }); });
+    box.querySelector(".g1-next").addEventListener("click", function () { i++; if (i < seq.length) draw(); else finish(); });
+  }
+  function tap(k) {
+    if (box.querySelector(".g1-next:not(.g1-hidden)")) return;
+    var fb = box.querySelector(".g1-fb"), btns = box.querySelectorAll(".g1-opt"), ok = k === cur.a;
+    G1.each(btns, function (b, j) {
+      b.disabled = true;
+      if (j === cur.a) b.classList.add("ok");
+      else if (j === k) b.classList.add("bad");
+      else b.classList.add("dim");
+    });
+    var show = box.querySelector(".zy-show");
+    if (show) show.innerHTML = showParts(cur.parts, cur.k, col(cur.need));
+    cur.ok = ok;
+    if (ok) { right++; page.addStars(1, btns[k]); G1.beep(true); fbShow(fb, "good", "✅ " + col(cur.need), cur.say); }
+    else { G1.beep(false); fbShow(fb, "try", ansBox(G1.zy(G1.T.answerIs), col(cur.need)), cur.say); }
+    G1.say(cur.say);
+    box.querySelector(".g1-next").classList.remove("g1-hidden");
+  }
+  function finish() {
+    page.addStars(1, box); page.finish("blank", right, seq.length); setBusy("blank", false);
+    G1.finishPanel(box, right, seq.length, right + 1, begin); marks();
+  }
+  intro();
+  return { restart: intro };
+})();
+
+/* ---------------- 分頁六：小測驗 ---------------- */
 var actQuiz = mcq("quizBox", makeQuiz, { id: "quiz", intro: TXT.quizIntro, bonus: 2, onDone: marks });
 
 /* ---------------- 選範圍 ---------------- */
@@ -693,7 +1111,7 @@ function setRange(a, b) {
   });
   G1.stop();
   drawTable();
-  [actListen, actPic, actBlend, actTone, actQuiz].forEach(function (x) { x.restart(); });      /* 做到一半的活動回到「開始」 */
+  [actListen, actPic, actBlend, actTone, actSent, actFind, actPair, actHalf, actBlank, actQuiz].forEach(function (x) { x.restart(); });
 }
 G1.each(document.querySelectorAll(".zy-rbtn"), function (b) {
   b.setAttribute("aria-pressed", b.classList.contains("on") ? "true" : "false");
@@ -712,7 +1130,7 @@ root.ZHUYIN = {
   LESSONS: LESSONS, LV: LV, KIND: KIND, EX: EX, SAY: SAY, SAY_LIST: SAY_LIST, WORDS: WLIST, VALID: VALID, CI: CI, CF: CF,
   ROWS_I: ROWS_I, ROWS_F: ROWS_F, ROWS_C: ROWS_C,
   parse: parse, lessonOf: lessonOf, distract: distract,
-  make: { listen: makeListen, pic: makePic, tone: makeTone, blend: makeBlend, quiz: makeQuiz },
+  make: { listen: makeListen, pic: makePic, tone: makeTone, blend: makeBlend, sent: makeSent, find: makeFind, pair: makePair, half: makeHalf, blank: makeBlank, quiz: makeQuiz },
   range: function () { return RANGE.slice(); }, setRange: setRange
 };
 })(window);

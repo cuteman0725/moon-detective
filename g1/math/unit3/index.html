@@ -32,6 +32,12 @@ button.u3-it:disabled{cursor:default}
 .u3-it.hit{border-color:var(--g1-ok-d);background:var(--g1-ok)}
 .u3-it.try{border-color:var(--g1-try-d);background:var(--g1-try);animation:g1shake .4s}
 .u3-first{display:block;text-align:left;font-size:.8em;font-weight:800;color:#1d4ed8;line-height:1.7}
+/* 上下方向：直排一列 */
+.u3-linewrap.u3-vert{display:flex;flex-direction:column;align-items:center;gap:4px}
+.u3-vend{display:flex;justify-content:center;margin:0}
+.u3-vend b{min-width:2em}
+.u3-vline{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:min(100%,96px);margin:0 auto}
+.u3-vline .u3-it{font-size:clamp(22px,7vw,40px);min-height:56px}
 
 /* 數字火車 */
 .u3-train{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;vertical-align:middle}
