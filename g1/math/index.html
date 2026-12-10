@@ -28,6 +28,7 @@
   var SUBJECT = G1_PAGES.math, LESSONS = SUBJECT.pages || [];
   var DONE = "✅ 測(ㄘㄜˋ)驗(ㄧㄢˋ)做(ㄗㄨㄛˋ)完(ㄨㄢˊ)了(˙ㄌㄜ)";
   var GO = "開(ㄎㄞ)始(ㄕˇ) ➜";
+  var PLAYED = "✅ 玩(ㄨㄢˊ)過(ㄍㄨㄛˋ)了(˙ㄌㄜ)";      /* 加強練習頁沒有「測驗」這個活動，玩過任何一個就打勾 */
   var SOON = "🚧 快(ㄎㄨㄞˋ)好(ㄏㄠˇ)了(˙ㄌㄜ)";
   var units = [], html = "";
   LESSONS.forEach(function (l) { if (units.indexOf(l.unit) < 0) units.push(l.unit); });
@@ -38,7 +39,7 @@
       var info = G1.pageInfo(l.id);                      /* 這個單元的紀錄（只讀 g1:page:<id>） */
       html += '<a class="g1-tile" style="--c:' + SUBJECT.color + ";--bg:" + SUBJECT.bg + '" href="../' + l.href + '">' +
         '<div class="g1-ico">' + l.icon + '</div><div class="g1-tilebody"><h3>' + G1.zy(l.lesson + "　" + l.title) + "</h3><p>" +
-        (info.stars ? "⭐ " + info.stars + "　" : "") + G1.zy(info.acts.quiz ? DONE : GO) + "</p></div></a>";
+        (info.stars ? "⭐ " + info.stars + "　" : "") + G1.zy(info.acts.quiz ? DONE : l.focus && Object.keys(info.acts).length ? PLAYED : GO) + "</p></div></a>";
     });
     html += "</div>";
   });

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>加強練習（一）💪｜康軒國語 一上 第一課</title>
+<link rel="stylesheet" href="../../g1.css">
+<style>
+/* 這一頁自己的樣式（都用 p1- 開頭）。共用的樣式在 g1.css。 */
+/* 選項排幾欄：minmax(0,1fr) 才不會被字撐到比畫面寬 */
+.g1-opts.p1-c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g1-opts.p1-c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g1-opts.p1-c2 .g1-opt,.g1-opts.p1-c3 .g1-opt{padding:6px 4px}
+.g1-opts.p1-c3 .g1-opt{font-size:1em}
+.g1-opts.p1-big .g1-opt{font-size:1.5em;min-height:92px}
+.p1-emo{font-size:1.3em;line-height:1.2;margin-right:8px;vertical-align:middle}
+/* 選對的字：上面的大語詞，空格是一個虛線框，答完會填進去 */
+.p1-show{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;font-size:1.45em;font-weight:800;line-height:1.5;margin:2px 0 8px}
+.p1-blank{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;margin:0 6px;padding:0 4px;
+  border:4px dashed var(--g1-pink);border-radius:14px;background:#fff5f8;color:var(--g1-pink)}
+.p1-blank.ok{border-style:solid;border-color:var(--g1-ok-d);background:var(--g1-ok);color:var(--g1-ink)}
+/* 找注音：題目裡那個大大的注音符號；答完把選項裡的同一個符號標成紅色 */
+.p1-sym{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;font-size:2.9em;line-height:1;min-width:1em;min-height:1em;
+  margin:0 6px;padding:3px 2px;border:4px solid var(--g1-blue);border-radius:14px;background:#eef5ff;color:#1d4ed8}
+.p1-sym .g1-zy{padding:0;width:1.6em;font-weight:800}
+.g1-fb .p1-sym{font-size:2.3em;border-width:3px}
+.g1-zy i.p1-hit{color:#d00000}
+/* 看清楚題目：「不」「不是」「沒有」這些字要很顯眼（紅字＋框＋底線） */
+.p1-no{display:inline-block;white-space:nowrap;color:#c1121f;background:#ffe3e3;border:3px solid #c1121f;border-bottom-width:7px;border-radius:12px;
+  padding:0 5px;margin:2px 4px;line-height:1.5}
+/* 左手右手：小動物的圖和「面對／背對」的小提示 */
+.p1-animal{max-width:240px;margin:0 auto;line-height:0;background:var(--g1-soft);border-radius:24px}
+.p1-animal > svg{display:block;width:100%;height:auto}
+.p1-pic{line-height:1.25}
+.p1-hint{text-align:center;font-size:.92em;font-weight:800;line-height:1.7;background:#fffbea;border:3px dashed var(--g1-sun);border-radius:16px;padding:2px 10px;margin:8px auto;max-width:640px}
+.p1-step{margin-top:6px}
+</style>
+</head>
+<body class="g1">
+<!-- 一年級國語「加強練習（一）」：第一課〈拍拍手〉學完以後常見的弱點，做成五個小練習。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；題庫和遊戲在 app.js。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫，元素加上 data-zy 就會自動排成直排注音。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回國語目錄">⬅️</a>
+  <h1 data-zy>加(ㄐㄧㄚ)強(ㄑㄧㄤˊ)練(ㄌㄧㄢˋ)習(ㄒㄧˊ)（一(ㄧ)）</h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- ========== 分頁一：選對的字（同音字、長得像的字） ========== -->
+<section class="g1-page" id="p-pick">
+  <div class="g1-card">
+    <h2 data-zy>✏️ 選(ㄒㄩㄢˇ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)字(ㄗˋ)</h2>
+    <div class="g1-tip g1-sayrow">
+      <div id="pickTip" data-zy>💡 有(ㄧㄡˇ)些(ㄒㄧㄝ)字(ㄗˋ)很(ㄏㄣˇ)像(ㄒㄧㄤˋ)，要(ㄧㄠˋ)看(ㄎㄢˋ)清(ㄑㄧㄥ)楚(˙ㄔㄨ)！</div>
+      <button type="button" class="g1-say" data-say-el="pickTip" aria-label="念出來">🔊</button>
+    </div>
+    <div id="pickBox"></div>
+  </div>
+  <p class="g1-adult">給大人：這一頁是康軒版國語一上第一課〈拍拍手〉學完以後的加強練習，題目和句子都是自編的，不是課本或評量的題目。「選對的字」練同音字（手／首）和長得像的字（拍／白、左／右、也／他）。每次 7 題，答錯不扣分，會馬上說明正確答案。</p>
+</section>
+
+<!-- ========== 分頁二：找一找注音 ========== -->
+<section class="g1-page" id="p-find">
+  <div class="g1-card">
+    <h2 data-zy>🔎 找(ㄓㄠˇ)一(ㄧˋ)找(ㄓㄠˇ)注(ㄓㄨˋ)音(ㄧㄣ)</h2>
+    <div class="g1-tip g1-sayrow">
+      <div id="findTip" data-zy>💡 看(ㄎㄢˋ)一(ㄧˊ)看(ㄎㄢˋ)字(ㄗˋ)旁(ㄆㄤˊ)邊(ㄅㄧㄢ)的(˙ㄉㄜ)注(ㄓㄨˋ)音(ㄧㄣ)。</div>
+      <button type="button" class="g1-say" data-say-el="findTip" aria-label="念出來">🔊</button>
+    </div>
+    <div id="findBox"></div>
+  </div>
+  <p class="g1-adult">給大人：練習把一個字的注音拆開來看（例如「右」是 ㄧ＋ㄡ＋四聲）。選項的字是第一到六課的生字。題目有時會問「沒有」哪個符號，這兩個字會用紅框標出來。答完以後，選項裡的那個符號會變成紅色。</p>
+</section>
+
+<!-- ========== 分頁三：左手右手 ========== -->
+<section class="g1-page" id="p-hand">
+  <div class="g1-card">
+    <h2 data-zy>🖐️ 左(ㄗㄨㄛˇ)手(ㄕㄡˇ)右(ㄧㄡˋ)手(ㄕㄡˇ)</h2>
+    <div class="g1-tip g1-sayrow">
+      <div id="handTip" data-zy>💡 先(ㄒㄧㄢ)看(ㄎㄢˋ)牠(ㄊㄚ)是(ㄕˋ)面(ㄇㄧㄢˋ)對(ㄉㄨㄟˋ)我(ㄨㄛˇ)們(˙ㄇㄣ)，還(ㄏㄞˊ)是(ㄕˋ)背(ㄅㄟˋ)對(ㄉㄨㄟˋ)我(ㄨㄛˇ)們(˙ㄇㄣ)。</div>
+      <button type="button" class="g1-say" data-say-el="handTip" aria-label="念出來">🔊</button>
+    </div>
+    <div id="handBox"></div>
+  </div>
+  <p class="g1-adult">給大人：孩子常把「畫面的左邊」當成「牠的左手」。小動物背對我們時，左右和我們一樣；面對我們時，左右相反（答完會說明方法）。可以請孩子站起來，轉成和小動物一樣的方向，再舉起同一邊的手。每次 8 題，四種情形各 2 題。</p>
+</section>
+
+<!-- ========== 分頁四：看清楚題目 ========== -->
+<section class="g1-page" id="p-care">
+  <div class="g1-card">
+    <h2 data-zy>👀 看(ㄎㄢˋ)清(ㄑㄧㄥ)楚(˙ㄔㄨ)題(ㄊㄧˊ)目(ㄇㄨˋ)</h2>
+    <div class="g1-tip g1-sayrow">
+      <div id="careTip" data-zy>💡 先(ㄒㄧㄢ)把(ㄅㄚˇ)題(ㄊㄧˊ)目(ㄇㄨˋ)念(ㄋㄧㄢˋ)一(ㄧˊ)次(ㄘˋ)，看(ㄎㄢˋ)看(ㄎㄢˋ)有(ㄧㄡˇ)沒(ㄇㄟˊ)有(ㄧㄡˇ)<span class="g1-nb">「<span class="p1-no">不(ㄅㄨˋ)</span>」。</span></div>
+      <button type="button" class="g1-say" data-say-el="careTip" aria-label="念出來">🔊</button>
+    </div>
+    <div id="careBox"></div>
+  </div>
+  <p class="g1-adult">給大人：練習把題目讀完再作答。每次 8 題，一半的題目有「不是」「不會」「不可以」「不應該」（用紅框標出來），一半沒有。可以請孩子先把題目念出來，再用手指著紅框的字。</p>
+</section>
+
+<!-- ========== 分頁五：誰＋做什麼 ========== -->
+<section class="g1-page" id="p-who">
+  <div class="g1-card">
+    <h2 data-zy>🧩 誰(ㄕㄟˊ)＋做(ㄗㄨㄛˋ)什(ㄕㄣˊ)麼(˙ㄇㄜ)</h2>
+    <div class="g1-formula"><span data-zy>誰(ㄕㄟˊ)</span>＋<span data-zy>做(ㄗㄨㄛˋ)什(ㄕㄣˊ)麼(˙ㄇㄜ)</span></div>
+    <div class="g1-sayrow">
+      <p id="whoTip" data-zy>先(ㄒㄧㄢ)說(ㄕㄨㄛ)「誰(ㄕㄟˊ)」，再(ㄗㄞˋ)說(ㄕㄨㄛ)「做(ㄗㄨㄛˋ)什(ㄕㄣˊ)麼(˙ㄇㄜ)」，就(ㄐㄧㄡˋ)是(ㄕˋ)一(ㄧˊ)個(˙ㄍㄜ)句(ㄐㄩˋ)子(˙ㄗ)。</p>
+      <button type="button" class="g1-say" data-say-el="whoTip" aria-label="念出來">🔊</button>
+    </div>
+    <div id="whoBox"></div>
+  </div>
+  <p class="g1-adult">給大人：句型「誰＋做什麼」分成兩步驟。每次 6 題，兩步驟都選對才算答對一題。做完一句，可以請孩子自己再說一個一樣的句子。</p>
+</section>
+
+<!-- ========== 分頁六：紀錄 ========== -->
+<section class="g1-page" id="p-rec">
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:chinese-p1），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這一頁。</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-pick"><span class="g1-ico">✏️</span><span data-zy>選(ㄒㄩㄢˇ)字(ㄗˋ)</span></button>
+  <button type="button" data-tab="p-find"><span class="g1-ico">🔎</span><span data-zy>注(ㄓㄨˋ)音(ㄧㄣ)</span></button>
+  <button type="button" data-tab="p-hand"><span class="g1-ico">🖐️</span><span data-zy>左(ㄗㄨㄛˇ)右(ㄧㄡˋ)</span></button>
+  <button type="button" data-tab="p-care"><span class="g1-ico">👀</span><span data-zy>看(ㄎㄢˋ)題(ㄊㄧˊ)</span></button>
+  <button type="button" data-tab="p-who"><span class="g1-ico">🧩</span><span data-zy>句(ㄐㄩˋ)子(˙ㄗ)</span></button>
+  <button type="button" data-tab="p-rec"><span class="g1-ico">⭐</span><span data-zy>紀(ㄐㄧˋ)錄(ㄌㄨˋ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

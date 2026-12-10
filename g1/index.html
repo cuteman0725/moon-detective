@@ -16,6 +16,7 @@
 </header>
 <main class="g1-main">
   <div class="g1-mystars"><span data-zy>我(ㄨㄛˇ)的(˙ㄉㄜ)星(ㄒㄧㄥ)星(˙ㄒㄧㄥ)</span><b>⭐ <span data-g1-stars>0</span></b><span data-zy>顆(ㄎㄜ)</span></div>
+  <div id="today"></div>
   <div id="subjects"></div>
   <div class="g1-foot">
     <a class="g1-btn g1-white" href="../" id="toG4" data-zy>🏠 回(ㄏㄨㄟˊ)選(ㄒㄩㄢˇ)擇(ㄗㄜˊ)頁(ㄧㄝˋ)</a>
@@ -49,6 +50,62 @@
     html += "</section>";
   });
   document.getElementById("subjects").innerHTML = html;
+})();
+</script>
+<script>
+/* 「今天練習這些」：從做過的頁面裡挑該複習的，最多 3 頁。只看每一頁的紀錄（g1:page:*），不另外出題。
+   怎麼挑：① pages.js 標 focus 的加強練習，還沒玩過的先排（最多 2 頁）
+           ② 玩過、而且不是今天玩的：還沒全對的排前面，其次是最久沒玩的
+           ③ 還有位子就放一頁沒玩過的（國語、數學一天換一科）
+   當天第一次打開時挑好，記在 g1:today，同一天不會變；當天玩過的那一頁會打勾。一頁都沒玩過就不顯示。 */
+(function () {
+  var T = {
+    title: "📅 今(ㄐㄧㄣ)天(ㄊㄧㄢ)練(ㄌㄧㄢˋ)習(ㄒㄧˊ)這(ㄓㄜˋ)些(ㄒㄧㄝ)",
+    focus: "💪 加(ㄐㄧㄚ)強(ㄑㄧㄤˊ)練(ㄌㄧㄢˋ)習(ㄒㄧˊ)",
+    miss: "還(ㄏㄞˊ)沒(ㄇㄟˊ)全(ㄑㄩㄢˊ)對(ㄉㄨㄟˋ)，再(ㄗㄞˋ)玩(ㄨㄢˊ)一(ㄧˊ)次(ㄘˋ)",
+    old: "好(ㄏㄠˇ)幾(ㄐㄧˇ)天(ㄊㄧㄢ)沒(ㄇㄟˊ)玩(ㄨㄢˊ)了(˙ㄌㄜ)",
+    again: "再(ㄗㄞˋ)複(ㄈㄨˋ)習(ㄒㄧˊ)一(ㄧˊ)次(ㄘˋ)",
+    fresh: "🆕 還(ㄏㄞˊ)沒(ㄇㄟˊ)玩(ㄨㄢˊ)過(ㄍㄨㄛˋ)",
+    played: "今(ㄐㄧㄣ)天(ㄊㄧㄢ)玩(ㄨㄢˊ)過(ㄍㄨㄛˋ)了(˙ㄌㄜ)",
+    done: "今(ㄐㄧㄣ)天(ㄊㄧㄢ)都(ㄉㄡ)做(ㄗㄨㄛˋ)完(ㄨㄢˊ)了(˙ㄌㄜ)，好(ㄏㄠˇ)棒(ㄅㄤˋ)！"
+  };
+  function ymd(d) { function p(n) { return (n < 10 ? "0" : "") + n; } return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+  function days(a, b) { var x = /^(\d{4})-(\d\d)-(\d\d)$/.exec(a), y = /^(\d{4})-(\d\d)-(\d\d)$/.exec(b); if (!x || !y) return 0;
+    return Math.round((Date.UTC(+y[1], y[2] - 1, +y[3]) - Date.UTC(+x[1], x[2] - 1, +x[3])) / 86400000); }
+  var today = ymd(new Date()), all = [], byId = {};
+  Object.keys(G1_PAGES).forEach(function (key, si) {
+    G1_PAGES[key].pages.forEach(function (p) {
+      var acts = G1.pageInfo(p.id).acts, last = "", miss = false, n = 0;
+      Object.keys(acts).forEach(function (k) { var a = acts[k] || {}; n++;
+        if (typeof a.last === "string" && a.last > last) last = a.last;
+        if (a.best < a.total) miss = true; });
+      var o = { p: p, si: si, played: n > 0, last: last, miss: miss, today: last === today, ago: last ? days(last, today) : 0 };
+      all.push(o); byId[p.id] = o;
+    });
+  });
+  if (!all.some(function (o) { return o.played; })) return;
+  var saved = G1.store.get("today", null), list;
+  if (saved && saved.d === today && saved.items instanceof Array) list = saved.items.filter(function (it) { return it && byId[it.id]; });
+  if (!list || !list.length) {
+    list = [];
+    var add = function (o, why) { if (list.length < 3 && !list.some(function (it) { return it.id === o.p.id; })) list.push({ id: o.p.id, why: why }); };
+    all.filter(function (o) { return o.p.focus && !o.played; }).slice(0, 2).forEach(function (o) { add(o, "focus"); });
+    all.filter(function (o) { return o.played && o.ago >= 1; })
+      .sort(function (a, b) { return (b.miss - a.miss) || (b.ago - a.ago); }).slice(0, 2)
+      .forEach(function (o) { add(o, o.miss ? "miss" : o.ago >= 3 ? "old" : "again"); });
+    var fresh = all.filter(function (o) { return !o.played && !o.p.focus; });
+    if (fresh.length) { var want = days("2026-01-01", today) % 2, pick = fresh.filter(function (o) { return o.si % 2 === want; })[0] || fresh[0]; add(pick, "fresh"); }
+    G1.store.set("today", { d: today, items: list });
+  }
+  if (!list.length) return;
+  var left = 0, html = '<section class="g1-card" id="todayCard"><h2>' + G1.zy(T.title) + '</h2><ul class="g1-sub">';
+  list.forEach(function (it) {
+    var o = byId[it.id], p = o.p; if (!o.today) left++;
+    html += '<li><a href="' + p.href + '"><span>' + p.icon + '</span><span>' + G1.zy(p.lesson + "　" + p.title) +
+      '<br><small class="g1-why">' + G1.zy(o.today ? T.played : T[it.why] || T.again) + '</small></span><span class="g1-go">' + (o.today ? "✅" : "➜") + "</span></a></li>";
+  });
+  html += "</ul>" + (left ? "" : "<p>" + G1.zy("🎉 " + T.done) + "</p>") + "</section>";
+  document.getElementById("today").innerHTML = html;
 })();
 </script>
 </body>

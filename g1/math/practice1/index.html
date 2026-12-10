@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a9d8f">
+<title>加強練習（一）💪｜康軒數學 一上</title>
+<link rel="stylesheet" href="../../g1.css">
+<link rel="stylesheet" href="../math.css">
+<style>
+/* 這一頁自己的樣式。共用的樣式在 g1.css（一年級）和 math.css（數學）。 */
+
+/* 一輪題目（app.js 的 round）：回答的地方。捲進畫面的時候下面要留分頁列的高度 */
+.rq-ans{margin:6px 0;scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom));scroll-margin-top:80px}
+.rq-pic{min-height:64px}
+/* 按「下一題」以後，新的一題要捲回畫面上（app.js 的 topOnNext）：上面留標題列的高度 */
+#zeroBox,#targetBox,#sameBox,#wordBox,#readBox{scroll-margin-top:84px}
+.g1m .g1-fb{scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom))}
+.p1-dim{opacity:.5}
+/* 題目裡最要緊的詞：答完（或提示「再看一次題目」）才塗上顏色 */
+.p1-key{font-weight:inherit;border-radius:10px;transition:background .3s,box-shadow .3s}
+.p1-key.on{background:#ffe08a;box-shadow:0 0 0 4px #ffe08a}
+
+/* 算式小卡裡的兩行：上面是算式，下面是「＝ ？」（答完換成「＝ 8」） */
+.p1-face,.p1-res{display:block;white-space:nowrap;line-height:1.35}
+.p1-res{font-size:.85em;color:#7d8799}
+.ok>.p1-res,.p1-miss>.p1-res,.p1-shown>.p1-res{color:var(--g1-main-d)}
+
+/* 答案是幾：目標數、4 張可以點起來的算式卡 */
+.p1-target{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;height:1.7em;padding:0 .25em;border-radius:999px;
+  background:var(--g1-sun);font-size:2em;font-weight:900;line-height:1;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.p1-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:560px;margin:8px auto}
+.p1-cards .g1m-card{min-width:0;min-height:76px;padding:8px 4px}
+.p1-sel{position:relative}
+.p1-sel.on::after{content:"✓";position:absolute;right:6px;top:6px;width:1.5em;height:1.5em;border-radius:50%;background:var(--g1-pink);color:#fff;
+  font-size:16px;font-weight:900;line-height:1.5;text-align:center}
+.p1-sel:disabled{cursor:default;box-shadow:none;color:var(--g1-ink)}
+.p1-sel.p1-miss{border-color:var(--g1-try-d);background:var(--g1-try)}
+
+/* 一樣嗎：兩個算式排在一起，下面兩顆大按鈕 */
+.p1-pair{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.p1-eq{display:inline-block;min-width:4.4em;padding:8px 10px;border-radius:16px;border:4px solid var(--g1-line);background:#fff;
+  font-size:1.2em;font-weight:900;text-align:center}
+.p1-eq.p1-shown{border-color:var(--g1-sun);background:#fffbea}
+.p1-and{font-weight:800}
+.p1-two{grid-template-columns:repeat(2,1fr);max-width:560px;margin:0 auto}
+
+/* 按數字：答完正確的那一顆變綠色，按錯的變黃色 */
+.p1-keys .g1m-key:disabled{cursor:default;box-shadow:none;color:var(--g1-ink)}
+.p1-keys .g1m-key.ok{background:var(--g1-ok);border-color:var(--g1-ok-d)}
+.p1-keys .g1m-key.p1-miss{background:var(--g1-try);border-color:var(--g1-try-d)}
+
+/* 直線和曲線：4 條線排成 2 × 2，一條線一顆按鈕 */
+.p1-lines{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:620px;margin:0 auto}
+.p1-line,.p1-col{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;margin:0;border:4px solid var(--g1-line);border-radius:16px;
+  background:#f6f9fc;color:inherit;font:inherit;line-height:0;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.p1-line{min-width:0;min-height:60px;padding:4px}
+.p1-line>svg,.p1-col>svg{display:block;width:100%;height:auto}
+.p1-line.on{border-color:var(--g1-pink);background:#ffe6ef}
+.p1-line.ok,.p1-col.hit{border-color:var(--g1-ok-d);background:var(--g1-ok)}
+.p1-col.try{border-color:var(--g1-try-d);background:var(--g1-try);animation:g1shake .4s}
+.p1-col:disabled{cursor:default;box-shadow:none}
+
+/* 比高矮：三個小朋友一人一欄，腳下是同一條地面；答完每個人旁邊出現「腳底到頭頂」的線 */
+.p1-cols{display:flex;justify-content:center;align-items:flex-end;gap:6px;width:100%;margin:0 auto}
+.p1-col{flex:1 1 0;min-width:0;max-width:132px;padding:6px 2px 0;overflow:hidden}
+@media (min-width:700px){.p1-col{max-width:180px}}
+.p1-bar{opacity:0;transition:opacity .5s}
+.p1-show .p1-bar{opacity:1}
+/* 答錯的示範：三條線排在同一條地面上比 */
+.p1-bars{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin-top:6px}
+.p1-barcol{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 8px;border-radius:12px;border:3px solid transparent}
+.p1-barcol.hit{border-color:var(--g1-ok-d);background:var(--g1-ok)}
+.p1-barcol>i{display:block;width:16px;border-radius:6px 6px 0 0;box-shadow:0 4px 0 #c9a57a}
+.p1-barcol>small{font-size:.8em;font-weight:800;line-height:1.5}
+</style>
+</head>
+<body class="g1 g1m">
+<!-- 一年級數學「加強練習（一）」：把幾種容易錯的題型集中練習。做法照範本單元 ../unit7/、../unit8/、../unit2/。
+     這個檔放版面和固定的文字（每個分頁一個 <section class="g1-page">）；題目、圖和遊戲在 app.js。
+     共用元件：../../g1.js（注音、念出來、紀錄、分頁）＋ ../math.js（出題工具、花片、比多少、數字鍵盤、算式填空）。
+     出題範圍：加法兩個加數 0～10、和不超過 10；減法被減數不超過 10、差不小於 0；只有橫式；沒有 ＞＜＝ 比較符號。
+     給孩子看的中文都要寫注音：字(ㄗˋ) 這樣寫；數字和 ＋ － ＝ 不用注音。 -->
+<header class="g1-top">
+  <a class="g1-back" href="../" aria-label="回數學目錄">⬅️</a>
+  <h1 data-zy><span class="g1m-t">數(ㄕㄨˋ)學(ㄒㄩㄝˊ)</span> <span class="g1m-t">加(ㄐㄧㄚ)強(ㄑㄧㄤˊ)練(ㄌㄧㄢˋ)習(ㄒㄧˊ)（一(ㄧ)）</span></h1>
+  <span class="g1-stars" aria-label="我的星星">⭐ <span data-g1-stars>0</span></span>
+</header>
+
+<main class="g1-main">
+
+<!-- ========== 分頁一：加 0、減 0 ========== -->
+<section class="g1-page" id="p-zero">
+  <div class="g1-card">
+    <h2 data-zy>🥚 加(ㄐㄧㄚ) 0、減(ㄐㄧㄢˇ) 0</h2>
+    <div id="zeroBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 加(ㄐㄧㄚ) 0、減(ㄐㄧㄢˇ) 0，數(ㄕㄨˋ)量(ㄌㄧㄤˋ)不(ㄅㄨˊ)變(ㄅㄧㄢˋ)。全(ㄑㄩㄢˊ)部(ㄅㄨˋ)拿(ㄋㄚˊ)走(ㄗㄡˇ)，就(ㄐㄧㄡˋ)剩(ㄕㄥˋ) 0。</div>
+      <button type="button" class="g1-say" data-say="加零、減零，數量不變。全部拿走，就剩零。" aria-label="念出來">🔊</button>
+    </div>
+    <p class="g1-adult">給大人：一輪 6 題，都是有 0 的算式（幾＋0、0＋幾、幾－0、同數相減），數字每次隨機。按數字就直接對答案；答完會說一句規則，答錯再用花片排一次給孩子看。</p>
+  </div>
+  <p class="g1-adult">給大人：這一頁把幾種容易錯的題型集中在一起練習（有 0 的加減、答案一樣的算式、多幾個少幾個、全部裡的一部分、先看清楚題目問什麼）。題目和情境都是自編的，數字每次隨機；加減都在 10 以內、只有橫式。</p>
+</section>
+
+<!-- ========== 分頁二：答案是幾 ========== -->
+<section class="g1-page" id="p-target">
+  <div class="g1-card">
+    <h2 data-zy>🎯 答(ㄉㄚˊ)案(ㄢˋ)是(ㄕˋ)幾(ㄐㄧˇ)？</h2>
+    <div id="targetBox"></div>
+    <p class="g1-adult">給大人：黃色圓圈裡是目標數。4 個算式裡有 2～3 個的答案等於目標數，其中一定有一個是加 0 或減 0。把對的都點起來（再點一次可以取消），再按「選好了」。第一次沒選對只會提示「漏了幾個、多選了幾個」，可以再改一次；第二次才公布答案。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁三：一樣嗎 ========== -->
+<section class="g1-page" id="p-same">
+  <div class="g1-card">
+    <h2 data-zy>⚖️ 一(ㄧˊ)樣(ㄧㄤˋ)嗎(˙ㄇㄚ)？</h2>
+    <div id="sameBox"></div>
+    <p class="g1-adult">給大人：兩個算式都要先算出來再比，一輪 6 題裡有 3 題一樣、3 題不一樣（不一樣的只差 1 或 2）。答完兩邊的答案都會顯示出來；答錯會用花片上下排一次。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁四：多幾個、少幾個，和全部裡的一部分 ========== -->
+<section class="g1-page" id="p-word">
+  <div class="g1-card">
+    <h2 data-zy>🍎 多(ㄉㄨㄛ)幾(ㄐㄧˇ)個(˙ㄍㄜ)？少(ㄕㄠˇ)幾(ㄐㄧˇ)個(˙ㄍㄜ)？</h2>
+    <div id="wordBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 「多(ㄉㄨㄛ)幾(ㄐㄧˇ)個(˙ㄍㄜ)」和(ㄏㄢˋ)「少(ㄕㄠˇ)幾(ㄐㄧˇ)個(˙ㄍㄜ)」，都(ㄉㄡ)是(ㄕˋ)一(ㄧˊ)個(˙ㄍㄜ)對(ㄉㄨㄟˋ)一(ㄧˊ)個(˙ㄍㄜ)以(ㄧˇ)後(ㄏㄡˋ)，多(ㄉㄨㄛ)出(ㄔㄨ)來(ㄌㄞˊ)的(˙ㄉㄜ)那(ㄋㄚˋ)幾(ㄐㄧˇ)個(˙ㄍㄜ)。</div>
+      <button type="button" class="g1-say" data-say="多幾個，和少幾個，都是一個對一個以後，多出來的那幾個。" aria-label="念出來">🔊</button>
+    </div>
+    <p class="g1-adult">給大人：題目會自動念出來（也可以按 🔊 再聽一次）。兩種題目混著出：①兩排東西比多少，同一組數字會用「多幾個」和「少幾個」各問一次；②「全部有幾個，其中幾個是…，另一種有幾個」。只要按答案，不用寫算式；答完會顯示算式。答錯時，比較的題目會連線並把多出來的標成黃色，另一種會提示「先找全部，再拿掉知道的那一部分」。</p>
+  </div>
+</section>
+
+<!-- ========== 分頁五：看清楚題目＋紀錄 ========== -->
+<section class="g1-page" id="p-read">
+  <div class="g1-card">
+    <h2 data-zy>👀 看(ㄎㄢˋ)清(ㄑㄧㄥ)楚(˙ㄔㄨ)題(ㄊㄧˊ)目(ㄇㄨˋ)</h2>
+    <div id="readBox"></div>
+    <div class="g1-tip g1-sayrow">
+      <div data-zy>💡 先(ㄒㄧㄢ)看(ㄎㄢˋ)題(ㄊㄧˊ)目(ㄇㄨˋ)要(ㄧㄠˋ)找(ㄓㄠˇ)什(ㄕㄣˊ)麼(˙ㄇㄜ)，再(ㄗㄞˋ)動(ㄉㄨㄥˋ)手(ㄕㄡˇ)。比(ㄅㄧˇ)高(ㄍㄠ)矮(ㄞˇ)要(ㄧㄠˋ)從(ㄘㄨㄥˊ)腳(ㄐㄧㄠˇ)底(ㄉㄧˇ)量(ㄌㄧㄤˊ)到(ㄉㄠˋ)頭(ㄊㄡˊ)頂(ㄉㄧㄥˇ)。</div>
+      <button type="button" class="g1-say" data-say="先看題目要找什麼，再動手。比高矮要從腳底量到頭頂。" aria-label="念出來">🔊</button>
+    </div>
+    <p class="g1-adult">給大人：兩種題目混著出。①4 條線：題目有時候要找直線、有時候要找曲線，要先看清楚再點（把對的都點起來，再按「選好了」）。②三個小朋友，有一個站在箱子上：問「誰最高」或「誰最矮」，要比的是腳底到頭頂有多長，不是誰的頭頂位置最高。答完每個人旁邊會出現一條「腳底到頭頂」的橘色線；答錯會把三條線排在一起比。位置都用「左邊、中間、右邊」說，和顏色沒有關係。</p>
+  </div>
+  <div class="g1-card">
+    <h2 data-zy>⭐ 我(ㄨㄛˇ)的(˙ㄉㄜ)紀(ㄐㄧˋ)錄(ㄌㄨˋ)</h2>
+    <div id="recBox"></div>
+    <p class="g1-adult">給大人：紀錄只存在這台裝置的瀏覽器裡（鍵名 g1:page:math-p1），和四年級的紀錄分開。「清除這一頁紀錄」只會清掉這一頁。</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="g1-tabs" aria-label="分頁">
+  <button type="button" data-tab="p-zero"><span class="g1-ico">🥚</span><span data-zy>加(ㄐㄧㄚ)減(ㄐㄧㄢˇ) 0</span></button>
+  <button type="button" data-tab="p-target"><span class="g1-ico">🎯</span><span data-zy>答(ㄉㄚˊ)案(ㄢˋ)</span></button>
+  <button type="button" data-tab="p-same"><span class="g1-ico">⚖️</span><span data-zy>一(ㄧˊ)樣(ㄧㄤˋ)</span></button>
+  <button type="button" data-tab="p-word"><span class="g1-ico">🍎</span><span data-zy>多(ㄉㄨㄛ)少(ㄕㄠˇ)</span></button>
+  <button type="button" data-tab="p-read"><span class="g1-ico">👀</span><span data-zy>讀(ㄉㄨˊ)題(ㄊㄧˊ)</span></button>
+</nav>
+
+<script src="../../g1.js"></script>
+<script src="../math.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

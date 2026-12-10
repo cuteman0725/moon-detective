@@ -633,7 +633,7 @@ G1.fixGame = function (host, items, opt) {
     } else {
       G1.beep(false);
       btn.classList.remove("try"); void btn.offsetWidth; btn.classList.add("try");
-      G1.fb(fb, "try", "💡 " + (opt.hint || "再(ㄘㄞˋ)找(ㄓㄠˇ)找(ㄓㄠˇ)，哪(ㄋㄚˇ)個(˙ㄍㄜ)字(ㄗˋ)不(ㄅㄨˋ)對(ㄉㄨㄟˋ)？"));
+      G1.fb(fb, "try", "💡 " + (opt.hint || "再(ㄘㄞˋ)找(ㄓㄠˇ)找(ㄓㄠˇ)，哪(ㄋㄚˇ)個(˙ㄍㄜ)字(ㄗˋ)不(ㄅㄨˊ)對(ㄉㄨㄟˋ)？"));
     }
   }
   function onFix(btn) {
