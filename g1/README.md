@@ -13,6 +13,7 @@
 | `index.html` | 一年級首頁（科目、做好的頁面、星星總數、回四年級首頁、「今天練習這些」）。 |
 | `chinese/index.html` | 國語目錄。 |
 | `chinese/lesson1/` | 第一課〈拍拍手〉──**範本頁**（`index.html` 放版面和固定文字，`app.js` 放資料和遊戲）。 |
+| `chinese/practice1/` | 加強練習（一）（頁面代號 `chinese-p1`，`pages.js` 標 `focus: true`）：第一課學完後容易錯的地方──選對的字（手／首、拍／白、也／他）、找注音、左手右手、看清楚題目（有沒有「不」）、誰＋做什麼。題目都是自己出的。用自己的 `choiceGame`（題目可以夾標出來的字和行內 SVG、答錯會把原因也念出來）；「左手右手」的對應關係集中在 `whichHand(facing, screenSide)`；網址加 `?selftest` 才有 `window.__p1Test`，給測試用。數學的加強練習在 `math/practice1/`。 |
 
 ## 一年級的操作原則
 
