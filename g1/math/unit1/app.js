@@ -566,7 +566,6 @@ round("zeroBox", GEN.zero, { page: page, id: "zero", onDone: marks });
 /* ---------------- 遊戲：數字配對（國字 ↔ 數字） ---------------- */
 (function numMatchGame() {
   var box = $("numMatchBox"), pairs, first, right, made, missed, prog;
-  function zhPlain(n) { return G1.plain(G1M.numZy(n)); }
   function intro() {
     box.innerHTML = '<div class="g1-qt g1m-center">' + zy(NM_INTRO) + '</div><div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org" id="nmStart">' + zy(G1.T.start) + "</button></div>";
     $("nmStart").addEventListener("click", begin);
@@ -600,7 +599,7 @@ round("zeroBox", GEN.zero, { page: page, id: "zero", onDone: marks });
       return;
     }
     want = +first.getAttribute("data-n");
-    map = { n: want, zh: zhPlain(want) };
+    map = { n: want, zh: G1M.numZy(want) };
     if (n === want) {
       [first, b].forEach(function (c) { c.classList.remove("on", "g1m-glow"); c.classList.add("ok"); c.disabled = true; });
       G1.beep(true);
@@ -617,7 +616,7 @@ round("zeroBox", GEN.zero, { page: page, id: "zero", onDone: marks });
       G1.beep(false);
       b.classList.remove("try"); void b.offsetWidth; b.classList.add("try");
       box.querySelectorAll('.g1m-card[data-n="' + want + '"]').forEach(function (c) { if (!c.classList.contains("ok")) c.classList.add("g1m-glow"); });
-      text = fmt(NM_HINT, { n: want, zh: zhPlain(want) });
+      text = fmt(NM_HINT, { n: want, zh: G1M.numZy(want) });
       G1M.fb(fb, "try", "💡 " + zy(text), G1M.numSay(want) + "要配數字" + want + "。");
       G1.say(G1M.numSay(want) + "要配數字" + want + "。");
     }

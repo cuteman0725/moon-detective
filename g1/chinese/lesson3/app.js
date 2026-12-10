@@ -414,7 +414,7 @@ function zyPickList() {
   var pool = CHARS.filter(function (ch) { return ch.c !== "和"; });
   var base = G1.pick(pool, 6).map(function (ch) {
     return { char: ch.c, q: ZY_PICK_Q, zyOnly: true, say: ch.c + "。要念哪一個？", opts: zyOpts(ch.zy, ZY_ALT[ch.c]),
-      tip: "「" + ch.c + "」念(ㄋㄧㄢˋ)「" + ch.zy + "」。" };
+      tip: "「" + ch.c + "(" + ch.zy + ")」念(ㄋㄧㄢˋ)「" + ch.zy + "」。" };
   });
   return base.concat(ZY_PICK_EXTRA.map(function (x) {
     /* 被考的字不標注音（句子裡、引號裡都用 data-nozy），避免把答案寫在題目上 */
@@ -433,7 +433,7 @@ G1.quiz("strokesBox", function () {
     var others = G1.pick(CHARS.filter(function (x) { return x.tot !== ch.tot; }), 2);
     return { q: "「" + ch.c + "(" + ch.zy + ")」有(ㄧㄡˇ)幾(ㄐㄧˇ)畫(ㄏㄨㄚˋ)？",
       opts: [String(ch.tot)].concat(others.map(function (x) { return String(x.tot); })),
-      tip: "「" + ch.c + "」有(ㄧㄡˇ) " + ch.tot + " 畫(ㄏㄨㄚˋ)。" };
+      tip: "「" + ch.c + "(" + ch.zy + ")」有(ㄧㄡˇ) " + ch.tot + " 畫(ㄏㄨㄚˋ)。" };
   });
 }, { page: page, id: "strokes", onDone: marks,
      intro: "數(ㄕㄨˇ)一(ㄧˋ)數(ㄕㄨˇ)筆(ㄅㄧˇ)畫(ㄏㄨㄚˋ)，選(ㄒㄩㄢˇ)出(ㄔㄨ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)數(ㄕㄨˋ)字(ㄗˋ)。" });

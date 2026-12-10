@@ -162,6 +162,8 @@
 
 ## 6. 給 Grok：要加題目或改複習功能時
 
+共用的規則（不放人名、不照抄、id 不能變）在根目錄的 `AGENTS.md`。加完卡片跑 `node tests/check-bank.js`（幾秒，不用安裝東西）；每個 PR 也會自動跑，說明在 `tests/README.md`。
+
 **加卡片**：在 `review/bank.js` 加。
 
 - 國語：生字資料是從各課頁面的 `CHARS` 整理出來的，欄位是 `l`（課次）、`c`、`zy`、`bs`、`tot`、`w`、`tx`。`tx` 必須是含那個字的課文句子。加新課時，同時在 `UNITS` 加 `cn7` 等單元。

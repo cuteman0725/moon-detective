@@ -1577,6 +1577,8 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     if ($('more2')) $('more2').addEventListener('click', function () { start(S.extra(B, st, 5), true); });
   }
 
+  // 給 tests/check-pages.js 用的（網址加 ?selftest 才有，平常不會用到）：指定幾張卡直接開始、看現在出的是哪一題。
+  if (/[?&]selftest\b/.test(location.search)) window.__reviewTest = { start: function (ids) { start(ids.map(function (i) { return CARD[i]; }), true); }, now: function () { var x = run && run.q[run.i]; return x && x.Q ? { id: x.c.id, Q: x.Q } : null; } };
   renderHome();
   if (location.hash === '#parent') { renderParent(); show('vParent'); }
   // 從首頁的「考卷魔王塔」進來：直接捲到塔那一格
