@@ -26,12 +26,14 @@
     { k: 'cn8', s: 'cn', name: '第 8 課 四季的頭髮', href: 'chinese/lesson8-seasons-hair/' },
     // 第 9 課：2026/12/01 的評量她已經寫完綜合練習，表示學校教到了，拿掉 later（預設出題；不想出可以在「給爸媽」關掉）
     { k: 'cn9', s: 'cn', name: '第 9 課 阿白觀察記', href: 'chinese/lesson9-birding/' },
-    // 第 10～12 課學校還沒教：標 later，預設不出題，教到時爸媽在「給爸媽」打勾
-    { k: 'cn10', s: 'cn', name: '第 10 課 老鼠嫁女兒', href: 'chinese/lesson10-mouse-wedding/', later: true },
+    // 第 10 課：2026/12/04 的作業已經在寫第 10 課的生字，拿掉 later（2026/12/10）
+    { k: 'cn10', s: 'cn', name: '第 10 課 老鼠嫁女兒', href: 'chinese/lesson10-mouse-wedding/' },
+    // 第 11、12 課學校還沒教：標 later，預設不出題，教到時爸媽在「給爸媽」打勾
     { k: 'cn11', s: 'cn', name: '第 11 課 豆粥婆婆', href: 'chinese/lesson11-porridge-grandma/', later: true },
     { k: 'cn12', s: 'cn', name: '第 12 課 戴斗笠的地藏', href: 'chinese/lesson12-jizo-hats/', later: true },
     { k: 'cnq', s: 'cn', name: '考卷錯題（第 5～8 課）', href: 'review/' },
     { k: 'cnq2', s: 'cn', name: '評量錯題（第 7～9 課）', href: 'review/' },
+    { k: 'cnq3', s: 'cn', name: '作業和小考錯題（12 月）', href: 'review/' },
     { k: 'ma1', s: 'ma', name: '一億以內的數', href: 'math/big-numbers/' },
     { k: 'ma2', s: 'ma', name: '整數的乘法', href: 'math/multiplication/' },
     { k: 'ma3', s: 'ma', name: '角度', href: 'math/angles/' },
@@ -40,24 +42,25 @@
     { k: 'ma6', s: 'ma', name: '三角形', href: 'math/triangles/' },
     // later：學校還沒教的單元，預設關掉，爸媽在「給爸媽」打勾才出題
     { k: 'ma7', s: 'ma', name: '小數', href: 'math/decimals/' }, // 2026/12/01 的評量她已經寫完第 7 單元，拿掉 later
-    { k: 'ma8', s: 'ma', name: '整數四則計算', href: 'math/mixed-ops/', later: true },
+    { k: 'ma8', s: 'ma', name: '整數四則計算', href: 'math/mixed-ops/' }, // 2026/12/01～12/09 的習作和活動單都在寫四則計算，拿掉 later（2026/12/10）
     { k: 'ma9', s: 'ma', name: '分數', href: 'math/fractions/', later: true },
     { k: 'ma10', s: 'ma', name: '統計圖', href: 'math/charts/', later: true },
     { k: 'na1', s: 'na', name: '第一單元 閃亮的天空', href: 'nature/moon-detective/#lesson1' },
     { k: 'na2', s: 'na', name: '第二單元 水域環境', href: 'nature/moon-detective/#lesson2' },
     { k: 'na3', s: 'na', name: '第三單元 物質變變變', href: 'nature/matter-changes/' },
-    // later：學校還沒教到第四單元，預設關掉，爸媽在「給爸媽」打勾才出題
-    { k: 'na4', s: 'na', name: '第四單元 聲光世界真有趣', href: 'nature/sound-light/', later: true },
+    // 第四單元：2026/12/08 已經寫了第四單元的評量，拿掉 later（2026/12/10）
+    { k: 'na4', s: 'na', name: '第四單元 聲光世界真有趣', href: 'nature/sound-light/' },
     { k: 'so1', s: 'so', name: '閱讀生活中的地圖', href: 'social/reading-maps/' },
     { k: 'so2', s: 'so', name: '善用地圖好生活', href: 'social/map-life/' },
     { k: 'so3', s: 'so', name: '高低起伏的地形', href: 'social/landforms/' },
     { k: 'so4', s: 'so', name: '千變萬化的氣候', href: 'social/climate/' },
     { k: 'so5', s: 'so', name: '家鄉的人口組成', href: 'social/population/' },
     { k: 'so6', s: 'so', name: '人口變化與發展', href: 'social/population-change/' },
-    { k: 'so7', s: 'so', name: '家鄉的多元飲食文化', href: 'social/multicultural/', later: true },
-    { k: 'so8', s: 'so', name: '家鄉的多元服飾', href: 'social/multicultural/', later: true },
-    { k: 'so9', s: 'so', name: '家鄉的多元語言與命名', href: 'social/multicultural/', later: true },
-    { k: 'so10', s: 'so', name: '家鄉的傳統節慶', href: 'social/festivals/', later: true },
+    // 第四單元（so7～so9）和 5-1（so10）：2026/12/08～12/09 的作業和考卷已經寫到，拿掉 later（2026/12/10）。so11 以後還沒教。
+    { k: 'so7', s: 'so', name: '家鄉的多元飲食文化', href: 'social/multicultural/' },
+    { k: 'so8', s: 'so', name: '家鄉的多元服飾', href: 'social/multicultural/' },
+    { k: 'so9', s: 'so', name: '家鄉的多元語言與命名', href: 'social/multicultural/' },
+    { k: 'so10', s: 'so', name: '家鄉的傳統節慶', href: 'social/festivals/' },
     { k: 'so11', s: 'so', name: '家鄉的現代節日', href: 'social/festivals/', later: true },
     { k: 'so12', s: 'so', name: '家鄉的生命禮俗', href: 'social/festivals/', later: true },
     { k: 'so13', s: 'so', name: '家鄉故事導覽員（探究與實作）', href: 'social/hometown-stories/', later: true },
@@ -814,6 +817,15 @@
       return { q: '<b class="num">' + fmtD(m) + '</b> 是幾個 0.01？', fields: [{ pre: '', unit: '個' }], ans: [m], ex: fmtD(m) + ' 是 <b>' + m + ' 個 0.01</b>' + (m % 10 === 0 ? '（' + (m / 10) + ' 整條，每條 10 格）' : '') + '。',
         dg: function (v) { if (m % 10 === 0 && v[0] === m / 10) return fmtD(m) + ' 是 ' + (m / 10) + ' 個 0.1，也就是 ' + m + ' 個 0.01。'; return ''; } };
     },
+    // 作業錯題（2026/12）：題目問「幾個 0.1」，要填的是個數，不是把小數再寫一次
+    decTenths: function () {
+      var n = pick([ri(2, 9), ri(2, 9), ri(11, 29)]), v = (n / 10).toFixed(2), q, how = '';
+      if (Math.random() < .5) q = '<b class="num">' + v + '</b> 是幾個 0.1？';
+      else { var b = ri(1, 9), big = ((n * 10 + b) / 100).toFixed(2); q = '<b class="num">' + big + ' － 0.0' + b + '</b> 的答案，是幾個 0.1？'; how = big + ' － 0.0' + b + ' ＝ ' + v + '。'; }
+      return { q: q, fields: [{ pre: '', unit: '個 0.1' }], ans: [n],
+        ex: how + v + ' 和 ' + fmtD(n * 10) + ' 一樣大，是 <b>' + n + ' 個 0.1</b>。題目問「幾個」，要填個數 ' + n + '，不是填 ' + fmtD(n * 10) + '。',
+        dg: function (x) { if (x[0] === n * 10) return n * 10 + ' 是「幾個 0.01」。題目問的是幾個 0.1。'; return ''; } };
+    },
     decPlace: function () {
       var d; do { d = [ri(1, 9), ri(0, 9), ri(1, 9), ri(1, 9)]; } while (new Set(d).size < 4);
       var h = d[0] * 1000 + d[1] * 100 + d[2] * 10 + d[3], k = ri(0, 3), nm = ['十位', '個位', '十分位', '百分位'][k];
@@ -1211,6 +1223,9 @@
         if (t <= 3) { b = pick([ri(12, 99), ri(101, 249)]); c = ri(2, 9); } else { c = ri(2, 9); b = c * ri(4, 60); }
         a = pick([ri(20, 99), ri(101, 300), 100, 500, 1000]);
         var p = t <= 3 ? b * c : b / c;
+        // 減法的題目要夠減（以前偶爾會試 200 次都不夠減，就出了負數的答案）
+        if ((t === 3 || t === 7) && a >= p) a = ri(1, p - 1);
+        if ((t === 1 || t === 5) && a <= p) a = p + ri(1, 200);
         if (t === 0) { e = a + ' ＋ ' + b + ' × ' + c; ans = a + p; lr = (a + b) * c; }
         else if (t === 1) { e = a + ' － ' + b + ' × ' + c; ans = a - p; lr = (a - b) * c; }
         else if (t === 2) { e = b + ' × ' + c + ' ＋ ' + a; ans = p + a; lr = b * (c + a); }
@@ -1274,6 +1289,27 @@
     ordWrite: function () {
       var T = story8(), opts = [T.right].concat(T.wrong.slice(0, 2));
       return { kind: 'pick', q: T.q + '<br>把問題用<b>一個算式</b>記下來，下面哪一個是對的？', opts: opts, a: 0, ex: '可以寫成 <b>' + T.right + '</b>' + (T.alt ? '（也可以寫成 ' + T.alt + '）' : '') + '，答案是 ' + T.ans + ' ' + T.unit + '。' + (T.note || '') };
+    },
+    // 作業錯題（2026/12）：答案算對了，但是第一行的算式沒有列完整、列反了，或是括號裡用錯數字
+    ordOneLine: function () {
+      var t = ri(0, 2), q, right, wrong, ex;
+      if (t === 0) {
+        var a = ri(30, 90), b = ri(12, 60), c; do { c = ri(5, 40); } while (c === b);
+        q = '池塘裡原來有 ' + a + ' 隻鴨子，又游來 ' + b + ' 隻，後來游走 ' + c + ' 隻。現在池塘裡有幾隻鴨子？';
+        right = a + ' ＋ ' + b + ' － ' + c; wrong = [a + ' ＋ ' + b, a + ' － ' + b + ' ＋ ' + c];
+        ex = '三個數都要寫進同一個算式：<b>' + right + '</b> ＝ ' + (a + b) + ' － ' + c + ' ＝ ' + (a + b - c) + '（隻）。只寫「' + a + ' ＋ ' + b + '」是只做了第一步。';
+      } else if (t === 1) {
+        var n = ri(2, 5), u = ri(12, 40) * 10, T = u * n, P = u + ri(5, 40) * 10;
+        q = n + ' 盒芒果一共 ' + T + ' 元，1 盒草莓 ' + P + ' 元。1 盒芒果比 1 盒草莓便宜多少元？';
+        right = P + ' － (' + T + ' ÷ ' + n + ')'; wrong = ['(' + T + ' ÷ ' + n + ') － ' + P, '(' + P + ' － ' + T + ') ÷ ' + n];
+        ex = '先算 1 盒芒果：' + T + ' ÷ ' + n + ' ＝ ' + u + ' 元。問「便宜多少」，要用<b>貴的減便宜的</b>：<b>' + right + '</b> ＝ ' + P + ' － ' + u + ' ＝ ' + (P - u) + '（元）。寫成 (' + T + ' ÷ ' + n + ') － ' + P + ' 是小的減大的，不夠減。';
+      } else {
+        var p = ri(12, 45), k = ri(2, 4), M = p * k < 100 ? 100 : 200;
+        q = '一個飯糰 ' + p + ' 元，買 ' + k + ' 個，付 ' + M + ' 元，可以找回多少元？';
+        right = M + ' － (' + p + ' × ' + k + ')'; wrong = [M + ' － (' + p + ' × ' + p + ')', '(' + M + ' － ' + p + ') × ' + k];
+        ex = '先算 ' + k + ' 個飯糰的錢：' + p + ' × ' + k + ' ＝ ' + (p * k) + ' 元，再用付的錢去減：<b>' + right + '</b> ＝ ' + M + ' － ' + (p * k) + ' ＝ ' + (M - p * k) + '（元）。括號裡要乘「買幾個」的 ' + k + '，不是把價錢乘兩次。';
+      }
+      return { kind: 'pick', q: q + '<br>把問題用<b>一個算式</b>記下來，下面哪一個是對的？', opts: [right].concat(wrong), a: 0, ex: ex };
     },
     ordWord: function () {
       var T = story8();
@@ -2653,6 +2689,35 @@
     cards.push({ id: 'cnq2:' + x[0], s: 'cn', u: 'cnq2', type: 'pick', must: true, label: x[1], q: x[2], opts: x[3], ai: x[4], ex: x[5] });
   });
 
+  // 作業和小考錯題（2026/11/20～12/09 的作業、隨堂測驗、第 8 課考卷）：她寫錯的字和格式，做成自己出的同類型題目（不是原題）。標 must。
+  // 這一批最常錯的是：同音字和形近字（戴／載、板／版、辦／辨／辮、得／的）、漏字、沒有照題目指定的語詞或格式寫。
+  [['daiyue', '改錯字：披星戴月', ['爸爸每天', '披星載月', '地工作，', '非常辛苦。'], 1, '要寫成「披星<b>戴</b>月」。', '「戴」是把東西放在頭上、身上（戴帽子）；「載」是用車、船裝東西（載貨）。披星戴月是頭上頂著星星和月亮，形容很早出門、很晚才回家。'],
+   ['yangyu', '改錯字：養育', ['爸媽', '辛苦地', '養孝我們', '長大。'], 2, '要寫成「養<b>育</b>我們」。', '「養育」是照顧、教養孩子。「孝」是孝順，是孩子對長輩的心意。寫完用意思檢查一遍：爸媽對孩子是「養育」。'],
+   ['guban', '改錯字：古板', ['爺爺的想法', '有點古版，', '不太喜歡', '新東西。'], 1, '要寫成「古<b>板</b>」。', '「古板」是想法守舊、不肯改變，用木板的「板」。「版」用在出版、版本、版畫。'],
+   ['renao', '改錯字：熱鬧', ['過年的時候，', '街上人來人往，', '十分樂鬧。'], 2, '要寫成「<b>熱</b>鬧」。', '人很多、很有活力叫「熱鬧」。「樂」是快樂，沒有「樂鬧」這個語詞。'],
+   ['de-chi', '改錯字：得', ['今天的午餐', '很好吃，', '我吃的', '很飽。'], 2, '要寫成「我吃<b>得</b>很飽」。', '動作後面接「做得怎麼樣」，用「得」：吃得很飽、跑得很快。「的」後面接東西：我的便當。']
+  ].forEach(function (x) {
+    cards.push({ id: 'cnq3:' + x[0], s: 'cn', u: 'cnq3', type: 'spot', must: true, label: x[1], q: '這句話有一個<b>錯字</b>，錯在哪一段？把它點出來。', parts: x[2], bad: x[3], fix: x[4], ex: x[5] });
+  });
+  cards.push({ id: 'cnq3:jue-miss', s: 'cn', u: 'cnq3', type: 'spot', must: true, label: '找漏字：覺得', q: '這句話<b>漏了一個字</b>，漏在哪一段？把它點出來。', parts: ['我覺', '這次的', '表演', '很精采。'], bad: 0,
+    fix: '少了「得」，要寫成「我<b>覺得</b>」：我覺得這次的表演很精采。', ex: '寫完句子要從頭念一遍，漏掉的字念出來就會發現。' });
+  [['dai-hat', '形近字：戴、載', '「出門前，弟弟＿上帽子。」空格是哪一個字？', ['戴', '載', '栽'], 0, '把東西放在頭上、身上，用「<b>戴</b>」：戴帽子、戴手套。「載」是用車、船裝東西；「栽」是種植物。'],
+   ['zai-truck', '形近字：載、戴', '「貨車＿著滿滿的水果。」空格是哪一個字？', ['載', '戴', '裁'], 0, '用車、船裝東西，用「<b>載</b>」：載貨、載客。「戴」是戴在頭上、身上；「裁」是裁紙、裁判。'],
+   ['jia', '字形：臉頰', '「冷風把妹妹的臉＿吹得紅通通的。」空格是哪一個字？', ['頰', '夾', '峽'], 0, '臉<b>頰</b>是臉的兩邊，右邊是「頁」（和頭有關的字常有頁：頭、額、頸）。「夾」是夾子；「峽」是海峽。'],
+   ['mou', '字形：眼眸', '「小貓有一雙明亮的眼＿。」空格是哪一個字？', ['眸', '牟', '謀'], 0, '眼<b>眸</b>就是眼睛，所以是「目」字旁。'],
+   ['li', '同音字：一日千里', '「他每天練習，進步一日千＿。」空格是哪一個字？', ['里', '裡', '理'], 0, '「一日千里」是一天能走一千里，形容進步很快。「<b>里</b>」是算距離的單位；「裡」是裡面。'],
+   ['ban-zy', '形近字的注音：辦', '「<b>辦</b>法」的「辦」注音是哪一個？', ['ㄅㄢˋ', 'ㄅㄧㄢˋ', 'ㄆㄢˋ'], 0, '<b>辦</b>（中間是力）念 ㄅㄢˋ：辦法、辦理。辮子的「辮」、分辨的「辨」才念 ㄅㄧㄢˋ。'],
+   ['bian-word', '形近字造詞：辨', '下面哪一個語詞寫對了？', ['分辨', '辨法', '辨子'], 0, '<b>辨</b>是分清楚：分辨、辨別。想辦法用「辦」（中間是力）；綁辮子用「辮」（中間是糹）。'],
+   ['cheng-zy', '多音字：乘', '古時候把兵車很多的大國叫做「萬<b>乘</b>之國」。這個「乘」怎麼念？', ['ㄕㄥˋ', 'ㄔㄥˊ', 'ㄔㄥˇ'], 0, '「乘著風」「乘客」「乘法」念 ㄔㄥˊ。古時候算兵車有幾輛（一乘、萬乘之國）念 <b>ㄕㄥˋ</b>。'],
+   ['jianjian', '照樣寫：一＋重複的量詞', '「一個個紅燈籠」是「一＋重複的量詞」的寫法。下面哪一個也是這樣寫？', ['一件件新衣服', '兩件新衣服', '一件新的衣服'], 0, '量詞要重複：一<b>件件</b>、一<b>朵朵</b>、一<b>本本</b>，表示很多、一個接一個。「兩件」只是說數量，沒有照格式。'],
+   ['bude-bu', '造句要用指定的語詞', '題目要用「<b>不得不</b>」造句。哪一句有照題目的要求？', ['下大雨了，我們不得不取消野餐。', '下大雨了，我們只好取消野餐。', '下大雨了，所以我們取消野餐。'], 0, '三句的意思都通，但題目指定「不得不」。寫完要回頭看：題目要用的語詞有沒有寫進去？'],
+   ['moqiang', '成語用字：臨陣磨槍', '「考試前一天才開始讀書，真是臨陣磨＿。」空格是哪一個字？', ['槍', '搶', '蒼'], 0, '「臨陣磨槍」是快上戰場了才磨兵器，比喻事情到了眼前才準備。兵器的「<b>槍</b>」是木字旁。'],
+   ['pangran', '成語用字：龐然大物', '「大象走過來，真是個＿然大物。」空格是哪一個字？', ['龐', '寵', '旁'], 0, '「<b>龐</b>然大物」形容又高又大的東西。龐是「广」下面一個「龍」，和臉龐的龐是同一個字。「寵」是寵物、寵愛。'],
+   ['fenfen', '字形：紛紛', '「下課鐘響，同學們＿＿走出教室。」空格是哪一個語詞？', ['紛紛', '分分', '芬芬'], 0, '一個接一個、很多的樣子叫「<b>紛紛</b>」，是糹字旁。']
+  ].forEach(function (x) {
+    cards.push({ id: 'cnq3:' + x[0], s: 'cn', u: 'cnq3', type: 'pick', must: true, label: x[1], q: x[2], opts: x[3], ai: x[4], ex: x[5] });
+  });
+
   // 數學：一型一張卡
   [['ma1', 'place', '數字表示多少'], ['ma1', 'write', '大數寫成數字'], ['ma1', 'addsub', '大數加減'], ['ma1', 'seq', '依序加 1000、10000'], ['ma1', 'compose', '幾個萬、幾個千合起來'], ['ma1', 'wan', '用「萬」當單位'],
    ['ma2', 'mul41', '四位數 × 一位數'], ['ma2', 'mul22', '一、二位數 × 二位數'], ['ma2', 'mul32', '三位數 × 二位數'], ['ma2', 'mul42', '四位數 × 二位數'], ['ma2', 'quick', '補 0 快算'],
@@ -2666,9 +2731,9 @@
    ['ma7', 'decName', '小數的位名'], ['ma7', 'decLongest', '哪一個長度最長'], ['ma7', 'decAlign', '小數直式怎麼對齊'], ['ma7', 'decFill', '□ 可以填哪些數字'],
    ['ma7', 'decVert', '直式填空'], ['ma7', 'decWord2', '小數兩步驟應用題'], ['ma7', 'decTable', '看表格算小數'],
    ['ma6', 'congJudge', '全等圖形'], ['ma6', 'congCorr', '全等三角形的對應'], ['ma6', 'isoParts', '等腰三角形的部位名稱'], ['ma6', 'isoRight', '等腰直角三角形'], ['ma6', 'foldCut', '對摺剪出三角形'],
-   ['ma6', 'spotFormat', '找錯：答案寫完整'], ['ma6', 'isoPerim', '等腰三角形的周長'], ['ma7', 'decPuzzle', '定位板猜小數'], ['ma7', 'decBetween', '□ 可以填哪些數字（兩個條件）'],
+   ['ma6', 'spotFormat', '找錯：答案寫完整'], ['ma6', 'isoPerim', '等腰三角形的周長'], ['ma7', 'decPuzzle', '定位板猜小數'], ['ma7', 'decTenths', '幾個 0.1（填個數）'], ['ma7', 'decBetween', '□ 可以填哪些數字（兩個條件）'],
    ['ma8', 'ordAS', '加減兩步驟的併式'], ['ma8', 'ordMD', '乘除兩步驟的併式'], ['ma8', 'ordMix', '先乘除後加減'], ['ma8', 'ordMixP', '有括號先算括號'], ['ma8', 'ordSteps', '遞等式一步一步算'],
-   ['ma8', 'ordFirst', '先算哪一段'], ['ma8', 'ordSame', '拿掉括號答案相同嗎'], ['ma8', 'ordWrite', '把問題用一個算式記下來'], ['ma8', 'ordWord', '兩步驟應用題'], ['ma8', 'ordPuzzle', '三個數字填符號'],
+   ['ma8', 'ordFirst', '先算哪一段'], ['ma8', 'ordSame', '拿掉括號答案相同嗎'], ['ma8', 'ordWrite', '把問題用一個算式記下來'], ['ma8', 'ordOneLine', '一個算式要列完整'], ['ma8', 'ordWord', '兩步驟應用題'], ['ma8', 'ordPuzzle', '三個數字填符號'],
    ['ma9', 'fracPic', '看圖寫帶分數、假分數'], ['ma9', 'fracKind', '真分數、假分數、帶分數'], ['ma9', 'mixToImp', '帶分數換成假分數'], ['ma9', 'impToMix', '假分數換成帶分數'], ['ma9', 'fracCmp', '分數比大小'],
    ['ma9', 'fracAdd', '同分母分數相加'], ['ma9', 'fracAddMix', '帶分數加法'], ['ma9', 'fracSub', '整數減分數'], ['ma9', 'fracSubB', '帶分數減法（借 1）'], ['ma9', 'fracMul', '分數的整數倍'],
    ['ma9', 'fracMulMix', '帶分數的整數倍'], ['ma9', 'fracWord', '分數應用題'],
@@ -2967,6 +3032,13 @@
   N('na4', 's3NotSoundApp', '下列哪一個「不是」聲音的應用？', '太陽能路燈照亮道路', ['語音輸入', '火災警報器的警鈴'], '太陽能路燈是光（電）的應用；語音輸入和警鈴才是聲音的應用。');
 
   // 找錯小偵探：4-1～4-3（其他段和課本一樣，只有一段不一樣）
+  // 2026/12/08 自然評量（第 3、4 單元）的錯題：直進和反射分不清、紫色高麗菜的變色、只能用文章裡寫到的事回答。都是自己出的同類型題目，id 加進 MUST。
+  N('na4', 'hwShadowWhy', '影子會出現，主要是因為光的哪一個性質？', '光直線前進，被不透明的東西擋住', ['光碰到東西會反射回來', '光會轉彎繞到東西後面'], '光是直線前進的，照到不透明的東西過不去，後面就出現影子。影子是「直進」，不是「反射」。');
+  N('na4', 'hwBeam', '從窗簾的縫照進來的陽光，看起來是一道直直的光。這主要說明什麼？', '光是直線前進的', ['光碰到窗簾反射了', '光會自己轉彎'], '看到「一道直直的光」（門縫、窗簾縫、樹林間的光線、雷射光束），說的都是光的直進。');
+  N('na4', 'hwReflectWhich', '下面哪一個是光的「反射」現象？', '平靜的湖面映出山的倒影', ['手電筒照出一道直直的光', '太陽下旗桿的影子', '從門縫透出來的光'], '鏡子、水面、玻璃這些光滑的表面把光反射回來，才看得到倒影。光束和影子說的是光的直進。');
+  N('na4', 'hwReflectNot', '下面哪一個「不是」利用光的反射做的？', '橡皮擦', ['汽車遮陽板', '反光背心', '腳踏車的反光片'], '遮陽板把陽光反射回去、反光背心和反光片把車燈的光反射回去，都是利用反射。別漏了遮陽板。');
+  N('na4', 'hwEvidence', '<span class="dsent">潛水員在海裡聽到遠處傳來鯨魚的叫聲。原來鯨魚會用聲音和同伴聯絡。</span><br>只看這段文字，可以知道什麼？', '聲音可以在水中傳播', ['聲音可以在空氣中傳播', '聲音不能在固體中傳播'], '聲音也能在空氣中傳播，但是這段文字只寫了海裡的事。題目問「只看這段文字」，就只能選文章裡有寫到的。');
+  N('na3', 'hwAlkali', '把紫色高麗菜汁滴進下面哪一種液體，會變成藍綠色？', '包鹼粽用的鹼水', ['乳酸飲料', '檸檬汁'], '變藍綠色是遇到鹼性，鹼水是鹼性。乳酸飲料和檸檬汁喝起來酸酸的，是酸性，會變紅色系。');
   X('na4', 's1Vibrate', ['當物體發出聲音時，', '發出聲音的部位', '會有變色的現象。'], 2, '發出聲音的部位會有<b>振動</b>的現象。');
   X('na4', 's1Stop', ['當物體的振動停止，', '聲音', '就變得更大了。'], 2, '當振動停止，聲音也就<b>消失</b>了。');
   X('na4', 's1Medium', ['聲音必須透過物質才能傳播，', '空氣是一種物質，', '水不是物質。'], 2, '<b>水也是一種物質</b>，所以聲音可以透過水傳播。');
@@ -3819,9 +3891,9 @@
      還沒教的單元（later）要等爸媽在「給爸媽」打勾才會開；同一科全部打倒，才會出現 final 的期末大魔王。 */
   var TOWER = [
     { k: 'ma6', s: 'ma', boss: '三角尖尖龍', em: '🔺', parts: [['選選看', 3, ['ma:triAngle', 'ma:triSide', 'ma:triLook', 'ma:isoParts', 'ma:isoRight']], ['填填看', 3, ['ma:triIso', 'ma:triEqui', 'ma:foldCut', 'ma:isoPerim']], ['全等三角形', 3, ['ma:congJudge', 'ma:congCorr']], ['畫圖和找錯', 2, ['ma:equiDraw', 'ma:spotEqui', 'ma:spotFormat']], ['分類', 1, ['mad:tri']]] },
-    { k: 'ma7', s: 'ma', boss: '小數點點怪', em: '0.1', parts: [['選選看', 3, ['ma:decName', 'ma:decRead', 'ma:decLongest', 'ma:decAlign', 'ma:decCmp', 'ma:decBetween']], ['填填看', 4, ['ma:decSeq', 'ma:decPlace', 'ma:decBuild', 'ma:decCount', 'ma:decCm', 'ma:decM', 'ma:decFill', 'mad:decOrder', 'ma:decPuzzle']],
+    { k: 'ma7', s: 'ma', boss: '小數點點怪', em: '0.1', parts: [['選選看', 3, ['ma:decName', 'ma:decRead', 'ma:decLongest', 'ma:decAlign', 'ma:decCmp', 'ma:decBetween']], ['填填看', 4, ['ma:decSeq', 'ma:decPlace', 'ma:decBuild', 'ma:decCount', 'ma:decCm', 'ma:decM', 'ma:decFill', 'mad:decOrder', 'ma:decPuzzle', 'ma:decTenths']],
       ['用直式算算看', 2, ['ma:decAdd', 'ma:decSub']], ['直式填空', 1, ['ma:decVert']], ['應用題', 2, ['ma:decWord', 'ma:decWord2', 'ma:decTable']]] },
-    { k: 'ma8', s: 'ma', boss: '括號大王', em: '( )', parts: [['選選看', 2, ['ma:ordFirst', 'ma:ordSame', 'ma:ordPuzzle']], ['算算看', 3, ['ma:ordAS', 'ma:ordMD', 'ma:ordMix', 'ma:ordMixP', 'ma:ordSteps']], ['找錯', 1, ['ma:spotOrd']], ['選算式再算答案', 1, ['ma:ordChoose', 'ma:ordWrite']], ['應用題', 3, ['ma:ordWord', 'ma:ordTimes', 'ma:ordReverse', 'ma:ordSale', 'ma:ordUnitPrice']], ['情境素養題', 2, ['ma:priceTable', 'ma:priceCalc', 'ma:ordChain']]] },
+    { k: 'ma8', s: 'ma', boss: '括號大王', em: '( )', parts: [['選選看', 2, ['ma:ordFirst', 'ma:ordSame', 'ma:ordPuzzle']], ['算算看', 3, ['ma:ordAS', 'ma:ordMD', 'ma:ordMix', 'ma:ordMixP', 'ma:ordSteps']], ['找錯', 1, ['ma:spotOrd']], ['選算式再算答案', 1, ['ma:ordChoose', 'ma:ordWrite', 'ma:ordOneLine']], ['應用題', 3, ['ma:ordWord', 'ma:ordTimes', 'ma:ordReverse', 'ma:ordSale', 'ma:ordUnitPrice']], ['情境素養題', 2, ['ma:priceTable', 'ma:priceCalc', 'ma:ordChain']]] },
     { k: 'ma9', s: 'ma', boss: '披薩分分怪', em: '🍕', parts: [['選選看', 3, ['ma:fracKind', 'ma:fracRead', 'ma:fracCmp', 'ma:fracRank']], ['填填看', 3, ['ma:fracPic', 'ma:fracCup', 'ma:fracUnits', 'ma:fracSort', 'ma:mixToImp', 'ma:impToMix']], ['算算看', 3, ['ma:fracAdd', 'ma:fracAddMix', 'ma:fracAddImp', 'ma:fracSub', 'ma:fracSubB', 'ma:fracMul', 'ma:fracMulMix']], ['找錯', 1, ['ma:spotFrac']], ['應用題', 2, ['ma:fracWord', 'ma:fracWord2']]] },
     { k: 'ma10', s: 'ma', boss: '長條圖巨人', em: '📊', parts: [['圖示和長條圖', 3, ['ma:picRead', 'ma:picMake', 'ma:barRead', 'ma:scaleUnit', 'ma:barMaxMin', 'ma:barCalc', 'ma:barHoriz']], ['畫長條圖', 2, ['ma:barDraw', 'ma:scalePick', 'ma:barFinish']], ['折線圖', 3, ['ma:lineRead', 'ma:lineTrend', 'ma:lineDrop', 'ma:lineSpan', 'ma:waveMark', 'ma:unitRead']], ['兩組資料的圖', 2, ['ma:twoSeries', 'ma:twoLineRead', 'ma:twoLineCmp']], ['看圖判斷', 1, ['ma:chartTF']], ['找錯', 1, ['ma:spotChart']]] },
     // mix：期末大魔王每一層出幾題。照評量「期末成績考查」的配分（三角形 24、小數 13、四則 22、分數 23、統計圖 18 分）換算成 15 題
@@ -3862,8 +3934,14 @@
   // 考卷錯題：一定要先複習（排程會排在最前面，不受每天新卡張數的限制；第一次答對也隔天再考）
   // 2026/12 講義式評量（第 6、7 單元）的錯題：全等的對應、等腰的名稱、對摺、答案沒寫完整、定位板、直式填空（借位）、兩步驟和重疊、補 0 連續借位
   var MUST = { 'ma:triLook': 1, 'ma:equiDraw': 1, 'ma:spotEqui': 1, 'ma:congJudge': 1, 'ma:congCorr': 1, 'ma:isoParts': 1, 'ma:isoRight': 1, 'ma:foldCut': 1, 'ma:spotFormat': 1,
-    'ma:decPuzzle': 1, 'ma:decBetween': 1, 'ma:decVert': 1, 'ma:decWord2': 1, 'ma:decSub': 1 };
+    'ma:decPuzzle': 1, 'ma:decBetween': 1, 'ma:decVert': 1, 'ma:decWord2': 1, 'ma:decSub': 1,
+    // 2026/11/20～12/09 作業和小考的錯題：公分換公尺、位值、幾個 0.1、一個算式列完整、有括號的除法
+    'ma:decCm': 1, 'ma:decBuild': 1, 'ma:decTenths': 1, 'ma:ordOneLine': 1, 'ma:ordMixP': 1,
+    // 2026/12/08 自然評量：直進和反射、振動停止、紫色高麗菜、看文章回答
+    'na:hwShadowWhy': 1, 'na:hwBeam': 1, 'na:hwReflectWhich': 1, 'na:hwReflectNot': 1, 'na:hwEvidence': 1, 'na:hwAlkali': 1, 'na:s1Stop': 1, 'nad:lightLineRefPair': 1,
+    // 2026/12/09 社會考卷：名字裡的祝福和期許
+    'so:so9:15q4tlf': 1 };
   cards.forEach(function (c) { if (MUST[c.id]) c.must = true; });
 
-  root.REVIEW_BANK = { tower: TOWER, renamed: RENAMED, subjects: SUBJECTS, units: UNITS, cards: cards, make: make, readNum: readNum, moonSVG: moonSVG, GEN: GEN, fmtD: fmtD, readD: readD, gridSVG: gridSVG, protSVG: protSVG, triLookSVG: triLookSVG, fq: fq, mx: mx, fracBars: fracBars, barSVG: barSVG, lineSVG: lineSVG, pictoHTML: pictoHTML, barChart: barChart };
+  root.REVIEW_BANK = { tower: TOWER, renamed: RENAMED, mustIds: Object.keys(MUST), subjects: SUBJECTS, units: UNITS, cards: cards, make: make, readNum: readNum, moonSVG: moonSVG, GEN: GEN, fmtD: fmtD, readD: readD, gridSVG: gridSVG, protSVG: protSVG, triLookSVG: triLookSVG, fq: fq, mx: mx, fracBars: fracBars, barSVG: barSVG, lineSVG: lineSVG, pictoHTML: pictoHTML, barChart: barChart };
 })(typeof window !== 'undefined' ? window : this);
