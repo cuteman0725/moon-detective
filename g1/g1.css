@@ -239,6 +239,7 @@ a.g1-tile:active{transform:translateY(4px);box-shadow:0 2px 0 var(--c,#2a9d8f)}
 .g1-sub a{display:flex;align-items:center;gap:10px;min-height:64px;padding:6px 14px;border-radius:20px;background:#fff;border:4px solid var(--g1-line);color:inherit;text-decoration:none;font-weight:800}
 .g1-sub a:active{background:var(--g1-soft)}
 .g1-sub a .g1-go{margin-left:auto;white-space:nowrap}
+.g1-sub a .g1-why{font-size:.92em;font-weight:700;color:#8a5a00}
 /* 給大人看的小字：出處、說明。不用注音，也不算在「內文至少 22px」裡 */
 .g1-adult{font-size:15px;line-height:1.6;color:#5b6472;font-weight:400}
 .g1-adult a{color:#1c7268}
