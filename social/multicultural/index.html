@@ -560,7 +560,7 @@ var SOC = (function () {
   }
   /* 從題庫抽某幾課的社會題（和今天的複習同一套），選項順序打亂 */
   function deck(units, n, TIPS) {
-    var B = window.REVIEW_BANK, pool = B.cards.filter(function (c) { return units.indexOf(c.u) >= 0; }), d = [];
+    var B = window.REVIEW_BANK, pool = B.cards.filter(function (c) { return units.indexOf(c.u) >= 0 && c.type === 'pick'; }), d = [];   /* 只抽選擇題：拖曳題和自己對答案的題目這一頁不會出 */
     return function (i) {
       if (i === 0 || !d.length) { d = M.shuffle(pool).slice(0, n); while (d.length < n) d = d.concat(M.shuffle(pool)); }
       var c = d[i % d.length], Q = B.make(c), ord = M.shuffle(Q.opts.map(function (_, j) { return j; }));

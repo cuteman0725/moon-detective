@@ -111,6 +111,9 @@ Object.keys(B.renamed || {}).forEach(function (old) {
   if (!byId[to]) bad('RENAMED ' + old, '對照到的新 id 找不到卡：' + to);
 });
 
+/* 3b.「一定先複習」的清單（MUST）裡的 id 都要找得到卡 */
+(B.mustIds || []).forEach(function (id) { if (!byId[id]) bad('MUST ' + id, '清單裡的 id 找不到卡（卡片改名或刪掉了？）'); });
+
 /* 4. 魔王塔用到的卡都要找得到 */
 (B.tower || []).forEach(function (t) {
   (t.parts || []).forEach(function (p) {
