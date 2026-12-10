@@ -6,6 +6,9 @@
 
 導覽結構圖：見 [`index.md`](index.md)、[`g4/index.md`](g4/index.md)。
 
+**要改網站（不管是人還是 AI 工具）先看 [`AGENTS.md`](AGENTS.md)**：不放人名、不照抄課本、複習卡 id 不能變、一年級要有注音。
+每個 PR 會自動檢查，說明在 [`tests/README.md`](tests/README.md)。
+
 ## 結構
 
 ```
@@ -49,6 +52,8 @@
 /review-1031/ /mistakes/  考卷錯題複習
 /vault/                   錯題封印寶箱（唯讀顯示 studyReviewV1 與 mistakesV1 的精熟與小怪物狀態，視覺化成長紀錄）
 /docs/learning-design.md  學習設計說明（給爸媽和 Grok，改網站前先看）
+/tests/                   自動檢查（題庫、檔案、用瀏覽器開每一頁）；每個 PR 由 .github/workflows/check.yml 自動跑
+/AGENTS.md                給所有 AI 工具的共用規則（CLAUDE.md 只是指過來）
 ```
 
 所有連結都是相對路徑，可放在任何子路徑下（例如 `/moon-detective/`）。

@@ -1,4 +1,9 @@
 {
+  "private": true,
+  "scripts": {
+    "check": "node tests/check-files.js && node tests/check-bank.js",
+    "check:pages": "node tests/check-pages.js"
+  },
   "devDependencies": {
     "jsdom": "^31.0.1",
     "playwright": "^1.65.1"

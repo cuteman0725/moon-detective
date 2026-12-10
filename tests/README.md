@@ -1,0 +1,63 @@
+# 自動檢查
+
+每個 PR 和每次合併到 `main`，GitHub 會自動跑這裡的三個檢查（設定在 `.github/workflows/check.yml`）。
+PR 頁面下方會看到綠色勾勾或紅色叉叉；紅的就先不要合併，點進去看是哪一項。
+
+| 檔案 | 要不要安裝東西 | 檢查什麼 |
+|---|---|---|
+| `check-files.js` | 不用 | 每個 `.js` 和網頁裡的 `<script>` 語法正確；站內連結、圖片、程式檔都找得到 |
+| `check-bank.js` | 不用 | 複習題庫 `review/bank.js`：能執行、id 不重複、選項不重複、答案在選項裡、出題函式跑很多次都正常、`RENAMED` 和魔王塔指到的卡都存在 |
+| `check-pages.js` | 要 playwright | 用瀏覽器（寬 390）開每一頁：沒有程式錯誤、沒有超出畫面、沒有連到外面；一年級每個國字都有注音、只寫 `g1:` 的紀錄；每日複習照正確答案作答都要判成答對 |
+
+## 在自己電腦上跑
+
+```bash
+node tests/check-files.js
+```
+
+```bash
+node tests/check-bank.js
+```
+
+和舊版題庫比（舊卡的 id 不能不見）：
+
+```bash
+git show origin/main:review/bank.js > /tmp/old-bank.js
+```
+
+```bash
+node tests/check-bank.js --base /tmp/old-bank.js
+```
+
+瀏覽器的檢查（第一次要先安裝）：
+
+```bash
+npm install
+```
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+node tests/check-pages.js
+```
+
+只跑一部分：`node tests/check-pages.js review`（只做複習作答）、`node tests/check-pages.js pages g1/`（只開路徑裡有 `g1/` 的頁面）。
+
+## 這些檢查看不出來的事
+
+檢查只能抓「程式壞掉」和「格式不對」。下面這些還是要人看：
+
+- 題目的答案對不對、說明有沒有寫錯（例如部首、圖畫錯）
+- 題目有沒有照抄課本或評量
+- 有沒有放了人名（檢查程式裡不能列出真實人名，所以抓不到）
+- 題目會不會太簡單、和現有的卡重複
+
+`check-pages.js` 的一年級檢查會隨機點按鈕，所以偶爾會在不同次抓到不同的缺注音。抓到的都是真的問題，照訊息去補注音就好。
+
+## 檢查沒過的時候
+
+修內容，不要改檢查程式讓它變綠。如果是檢查本身判斷錯了，在 PR 說明寫清楚為什麼要改檢查。
+
+`review/index.html` 最後面有一行 `window.__reviewTest`，只有網址加 `?selftest` 才會出現，是給 `check-pages.js` 作答用的，不要刪。

@@ -233,7 +233,7 @@ G1.quiz("listenBox", function () {
 G1.quiz("zyPickBox", function () {
   return G1.pick(CHARS, 7).map(function (ch) {
     return { q: ZY_PICK_Q, char: ch.c, zyOnly: true, say: ch.c + "。要念哪一個？", opts: zyOpts(ch.zy, ZY_ALT[ch.c]),
-      tip: "「" + ch.c + "」念(ㄋㄧㄢˋ)「" + ch.zy + "」。" };
+      tip: "「" + ch.c + "(" + ch.zy + ")」念(ㄋㄧㄢˋ)「" + ch.zy + "」。" };
   });
 }, { page: page, id: "zyPick", onDone: marks,
      intro: "看(ㄎㄢˋ)大(ㄉㄚˋ)字(ㄗˋ)，選(ㄒㄩㄢˇ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)注(ㄓㄨˋ)音(ㄧㄣ)。" });
@@ -242,7 +242,7 @@ G1.quiz("strokesBox", function () {
     var others = G1.pick(CHARS.filter(function (x) { return x.tot !== ch.tot; }), 2);
     return { q: "「" + ch.c + "(" + ch.zy + ")」有(ㄧㄡˇ)幾(ㄐㄧˇ)畫(ㄏㄨㄚˋ)？",
       opts: [String(ch.tot)].concat(others.map(function (x) { return String(x.tot); })),
-      tip: "「" + ch.c + "」有(ㄧㄡˇ) " + ch.tot + " 畫(ㄏㄨㄚˋ)。" };
+      tip: "「" + ch.c + "(" + ch.zy + ")」有(ㄧㄡˇ) " + ch.tot + " 畫(ㄏㄨㄚˋ)。" };
   });
 }, { page: page, id: "strokes", onDone: marks,
      intro: "數(ㄕㄨˇ)一(ㄧˋ)數(ㄕㄨˇ)筆(ㄅㄧˇ)畫(ㄏㄨㄚˋ)，選(ㄒㄩㄢˇ)出(ㄔㄨ)對(ㄉㄨㄟˋ)的(˙ㄉㄜ)數(ㄕㄨˋ)字(ㄗˋ)。" });

@@ -1,0 +1,56 @@
+# 每個 PR、每次合併到 main 都自動檢查網站。檢查的內容和怎麼在自己電腦上跑，寫在 tests/README.md。
+name: 網站檢查
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  files:
+    name: 題庫和檔案
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 程式語法和站內連結
+        run: node tests/check-files.js
+      - name: 找出要比對的舊版題庫
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BASE_REF" ]; then OLD="origin/$BASE_REF"; else OLD="$BEFORE"; fi
+          if ! git cat-file -e "$OLD:review/bank.js" 2>/dev/null; then OLD="HEAD~1"; fi
+          if git show "$OLD:review/bank.js" > "$RUNNER_TEMP/old-bank.js" 2>/dev/null; then echo "和 $OLD 的題庫比對"; else rm -f "$RUNNER_TEMP/old-bank.js"; echo "找不到舊版題庫，只檢查現在的"; fi
+      - name: 複習題庫
+        run: |
+          if [ -f "$RUNNER_TEMP/old-bank.js" ]; then node tests/check-bank.js --runs 1000 --base "$RUNNER_TEMP/old-bank.js"; else node tests/check-bank.js --runs 1000; fi
+
+  pages:
+    name: 用瀏覽器開每一頁
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安裝瀏覽器
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: 開每一頁、每日複習作答
+        run: node tests/check-pages.js
