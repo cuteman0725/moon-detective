@@ -455,6 +455,9 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   function renderHome() {
     st = S.load(); flame();
     var p = S.plan(B, st), body = '', title = '今天要複習';
+    // 今天的量都答過了，只剩「再試一次」沒做就先休息：也算今天完成
+    if (!p.done && !p.queue.length && p.used) { S.finish(st); flame(); p = S.plan(B, st); }
+    var nMust = p.queue.filter(function (c) { return c.must; }).length;
     if (p.done) {
       title = '今天完成了！';
       var tm = S.plan(B, st, p.day + 1);
@@ -465,7 +468,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       body = '<p class="lead">新卡都學完了，到期的卡也都複習過了。太厲害了！</p>';
     } else {
       body = '<div class="plan"><div><b>' + p.dueTake.length + '</b><span>張要複習</span></div><div><b>' + p.newTake.length + '</b><span>張新卡</span></div><div><b>' + S.minutes(p.queue.length) + '</b><span>分鐘左右</span></div></div>'
-        + (p.mustTake && p.mustTake.length ? '<p class="small" style="background:#ffe3e3;color:#a11d1d;border-radius:12px;padding:8px 12px;font-weight:700">📝 其中 ' + p.mustTake.length + ' 張是考卷錯題，會排在最前面。</p>' : '')
+        + (nMust ? '<p class="small" style="background:#ffe3e3;color:#a11d1d;border-radius:12px;padding:8px 12px;font-weight:700">📝 其中 ' + nMust + ' 張是考卷錯題，會混在裡面出。</p>' : '')
         + '<div class="btns col"><button class="btn big" type="button" id="goBtn">▶️ 開始今天的複習</button></div>'
         + (Object.keys(st.cards).length ? '' : '<p class="small">第一次玩：先學幾張新卡，明天開始就會有「要複習」的卡了。</p>');
     }
