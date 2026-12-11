@@ -3,6 +3,7 @@
    - 首頁和 review/ 都會載入這個檔，進度存在這台裝置的瀏覽器（localStorage）。
    - 卡片分在 1～6 號盒子：答對就往後一盒、隔更久再出現；答錯回到 1 號盒、明天再來。
    - 每天先複習到期的卡，再補新卡；各科交錯排，不會同一科連在一起。
+   - 一天的量固定（cap 張），考卷錯題最多占四成，盡量有幾張動手題（見 plan 前面的說明）。
    說明文件：docs/learning-design.md
    ===================================================================== */
 (function (root) {
@@ -59,45 +60,103 @@
     return out;
   }
 
-  /* 今天的清單：先到期的舊卡（最久沒複習的先），再補新卡 */
+  /* 每天的配方（2026/12/11，爸媽同意後改的；盒子和間隔沒有動）
+     - 一天的量就是 cap 張：做完就是「今天完成了」，沒排到的留到明天，不會做完又冒出一批。
+     - 考卷錯題（must）最多占四成（20 張裡 8 張）：到期的先排，有空位才放還沒做過的。小怪物一定會在說好的那一天出現，不受這個限制。
+       隔開來連對兩次（到 3 號盒）的錯題卡就當一般的卡排，不再占這四成。
+     - 盡量有幾張動手題（拖曳、拼字、排句子）：到期的動手題先排，不夠再從新卡裡拿。
+     - 全部混在一起，各科輪流出，選擇題平均分散在其他題型中間；第一張盡量是動手題、不是錯題卡，先暖身。 */
+  var MUST_SHARE = 0.4;
+  var HANDS = { drag: 1, spell: 1, order: 1 };
+  function mustCap(cap) { return Math.round(cap * MUST_SHARE); }
+  // 還在「一定先複習」階段的錯題卡：沒做過，或還在 1、2 號盒
+  function mustHot(st, c) { var r = st.cards[c.id]; return !!c.must && (!r || r.b <= 2); }
+  function handsWant(cap) { return Math.max(2, Math.round(cap * 0.15)); }
+  // 照 key 分組後輪流拿（每一組裡面維持原本的順序）
+  function roundRobin(list, key) {
+    var g = {}, ks = [], out = [], more = true;
+    list.forEach(function (c) { var k = c[key]; if (!g[k]) { g[k] = []; ks.push(k); } g[k].push(c); });
+    while (more) { more = false; ks.forEach(function (k) { if (g[k].length) { out.push(g[k].shift()); more = true; } }); }
+    return out;
+  }
+  // 同一科裡面，不同題型輪流（不然選擇題會連在一起）
+  function mixTypes(list) {
+    var g = {}, ks = [], out = [];
+    list.forEach(function (c) { if (!g[c.s]) { g[c.s] = []; ks.push(c.s); } g[c.s].push(c); });
+    ks.forEach(function (k) { out = out.concat(roundRobin(g[k], 'type')); });
+    return out;
+  }
+
+  // 把 b 平均插進 a 裡面（兩邊各自的順序不變）
+  function spread(a, b) {
+    var out = [], i = 0, j = 0, n = a.length + b.length;
+    while (out.length < n) {
+      if (j >= b.length || (i < a.length && (i + 1) * b.length <= (j + 1) * a.length)) out.push(a[i++]); else out.push(b[j++]);
+    }
+    return out;
+  }
+
+  /* 今天的清單 */
   function plan(bank, st, d) {
     d = d === undefined ? dayNum() : d;
+    var rec = st.days[d] || {}, cap = st.set.cap, fin = !!rec.fin, used = rec.q || 0;
+    var left = fin ? 0 : Math.max(0, cap - used);
     var cards = bank.cards.filter(function (c) { return inScope(st, c); });
     var due = cards.filter(function (c) { var r = st.cards[c.id]; return r && r.b > 0 && r.due <= d; })
       .sort(function (a, b) { var ra = st.cards[a.id], rb = st.cards[b.id]; return (ra.due - rb.due) || (ra.b - rb.b); });
-    // 考卷錯題（卡片標 must）：還沒做過的一定要先複習，排在最前面，也不受「每天幾張新卡」的限制
     var must = cards.filter(function (c) { return c.must && !st.cards[c.id]; });
     var fresh = cards.filter(function (c) { return !c.must && !st.cards[c.id]; });
-    // 新卡也各科輪流（每科照課次順序）
-    var bySub = {}, subs = [];
-    fresh.forEach(function (c) { if (!bySub[c.s]) { bySub[c.s] = []; subs.push(c.s); } bySub[c.s].push(c); });
-    var freshMix = [], more = true;
-    while (more) { more = false; subs.forEach(function (s) { if (bySub[s].length) { freshMix.push(bySub[s].shift()); more = true; } }); }
-    var rec = st.days[d] || { nw: 0 };
-    var cap = st.set.cap, mustTake = must.slice(0, cap), dueTake = due.slice(0, cap - mustTake.length);
-    var newAllow = Math.max(0, Math.min(st.set.newPerDay - (rec.nw || 0), cap - mustTake.length - dueTake.length));
-    var restTake = freshMix.slice(0, newAllow), newTake = mustTake.concat(restTake);
+    var take = [], taken = {}, mustTake = [], restTake = [];
+    function room() { return left - take.length; }
+    function add(c) { take.push(c); taken[c.id] = 1; }
+    // 1. 小怪物：說好哪一天來，就哪一天來
+    due.forEach(function (c) { if (room() > 0 && st.cards[c.id].res === 'fail') add(c); });
+    // 2. 考卷錯題：到期的先，再補還沒做過的，合起來不超過四成
+    var mLeft = Math.max(0, mustCap(cap) - (rec.mu || 0) - take.filter(function (c) { return mustHot(st, c); }).length);
+    due.forEach(function (c) { if (mustHot(st, c) && !taken[c.id] && mLeft > 0 && room() > 0) { add(c); mLeft--; } });
+    must.forEach(function (c) { if (mLeft > 0 && room() > 0) { add(c); mustTake.push(c); mLeft--; } });
+    // 3. 動手題：到期的先排，不夠再從新卡裡拿（還是算在「每天幾張新卡」裡）
+    var need = Math.max(0, handsWant(cap) - (rec.hd || 0) - take.filter(function (c) { return HANDS[c.type]; }).length);
+    var newLeft = Math.max(0, st.set.newPerDay - (rec.nf === undefined ? (rec.nw || 0) : rec.nf));
+    due.forEach(function (c) { if (!mustHot(st, c) && !taken[c.id] && HANDS[c.type] && need > 0 && room() > 0) { add(c); need--; } });
+    roundRobin(fresh.filter(function (c) { return HANDS[c.type]; }), 's').forEach(function (c) {
+      if (need > 0 && newLeft > 0 && room() > 0) { add(c); restTake.push(c); need--; newLeft--; }
+    });
+    // 4. 其他到期的卡（最久沒複習的先）
+    due.forEach(function (c) { if (!mustHot(st, c) && !taken[c.id] && room() > 0) add(c); });
+    // 5. 新卡：各科輪流（每科照課次順序）
+    roundRobin(fresh.filter(function (c) { return !taken[c.id]; }), 's').forEach(function (c) {
+      if (newLeft > 0 && room() > 0) { add(c); restTake.push(c); newLeft--; }
+    });
+    // 6. 還有空位：把超過四成、還在等的到期錯題也排進來
+    due.forEach(function (c) { if (!taken[c.id] && room() > 0) add(c); });
+    // 順序：選擇題和其他題型各自照科目輪流，再把少的那一邊平均插進多的那一邊
+    var queue = spread(interleave(take.filter(function (c) { return c.type === 'pick'; })), interleave(mixTypes(take.filter(function (c) { return c.type !== 'pick'; }))));
+    // 第一張暖身：先找不是錯題卡、不是小怪物的動手題，沒有就找任何一張不是錯題卡、不是小怪物的
+    function hard(c) { return mustHot(st, c) || isMonster(st, c); }
+    function toFront(ok) { for (var i = 0; i < queue.length; i++) if (ok(queue[i])) { queue.unshift(queue.splice(i, 1)[0]); return true; } return false; }
+    if (!toFront(function (c) { return HANDS[c.type] && !hard(c); })) toFront(function (c) { return !hard(c); });
+    var newTake = mustTake.concat(restTake);
     return {
-      day: d, due: due.length, dueTake: dueTake, newTake: newTake, mustTake: mustTake, freshLeft: freshMix.length + must.length - mustTake.length,
-      queue: interleave(mustTake).concat(interleave(dueTake.concat(restTake))), done: !!(st.days[d] && st.days[d].fin) && !dueTake.length && !newTake.length
+      day: d, due: due.length, dueTake: take.filter(function (c) { return !!st.cards[c.id]; }), newTake: newTake, mustTake: mustTake,
+      freshLeft: fresh.length + must.length - newTake.length, used: used, queue: queue, done: fin
     };
   }
   /* 額外加練：今天已完成，再多拿幾張新卡 */
   function extra(bank, st, n) {
     var fresh = bank.cards.filter(function (c) { return inScope(st, c) && !st.cards[c.id]; });
-    var bySub = {}, subs = [], out = [];
-    fresh.forEach(function (c) { if (!bySub[c.s]) { bySub[c.s] = []; subs.push(c.s); } bySub[c.s].push(c); });
-    while (out.length < n && subs.some(function (s) { return bySub[s].length; })) subs.forEach(function (s) { if (out.length < n && bySub[s].length) out.push(bySub[s].shift()); });
-    return interleave(out);
+    return interleave(roundRobin(fresh, 's').slice(0, n));
   }
 
   /* 記錄一次作答：res = 'ok'（答對／寫對）、'hard'（有一點錯）、'fail'（答錯／想不起來） */
-  function grade(st, card, res, d) {
+  function grade(st, card, res, d, free) {
     d = d === undefined ? dayNum() : d;
     var r = st.cards[card.id], isNew = !r;
     if (!r) r = st.cards[card.id] = { b: 0, due: d, n: 0, ok: 0, ng: 0 };
-    var day = dayRec(st, d), wasMonster = r.res === 'fail';
+    var day = dayRec(st, d), wasMonster = r.res === 'fail', hot = mustHot(st, card) || (isNew && !!card.must);
     if (isNew) day.nw++;
+    // 今天的量（plan 用）：q 做了幾張、mu 其中幾張還在 1、2 號盒的考卷錯題、nf 幾張一般新卡、hd 幾張動手題。魔王塔裡的作答（free）不算
+    if (!free) { day.q = (day.q || 0) + 1; if (hot) day.mu = (day.mu || 0) + 1; if (isNew && !card.must) day.nf = (day.nf || 0) + 1; if (HANDS[card.type]) day.hd = (day.hd || 0) + 1; }
     day.n++; r.n++; r.last = d; r.res = res;
     // 各科每天的題數和答對數（給爸媽看的學習紀錄用）
     if (!day.s) day.s = {};
@@ -120,7 +179,7 @@
     d = d === undefined ? dayNum() : d;
     var r = st.cards[card.id];
     if (r && r.due > d && res === 'ok') return null;
-    return grade(st, card, res, d);
+    return grade(st, card, res, d, true);
   }
   /* 魔王塔的紀錄：st.tw = { f: { 樓層: { n 挑戰幾次, win 打倒幾次, best 打倒時最少掉幾顆心, hit 沒打倒時最多打掉幾滴血, d 最後一次是哪一天 } }, star: 在塔裡得到的星星 } */
   function tw(st) { if (!st.tw || typeof st.tw !== 'object') st.tw = {}; if (!st.tw.f || typeof st.tw.f !== 'object') st.tw.f = {}; if (typeof st.tw.star !== 'number') st.tw.star = 0; return st.tw; }
