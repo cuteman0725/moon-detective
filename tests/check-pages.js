@@ -160,6 +160,25 @@ async function checkReview(browser, base) {
   console.log('  作答 ' + n + ' 題 ' + JSON.stringify(count) + '，最大寬度 ' + width);
   if (!done && !problems.some(p => /卡住|沒有出來/.test(p))) bad('review/', '題目做完了卻沒有出現完成畫面');
   if (width > WIDTH + 1) bad('review/', '作答時畫面比手機寬（' + width + '）');
+  // 考考爸媽（做完以後換孩子出題）：選擇題、填數字題各抽幾張，從出題、看答案、改爸媽的答案走到成績
+  if (!(await page.evaluate(() => typeof __reviewTest.quiz === 'function'))) bad('review/', '找不到考考爸媽的測試入口 __reviewTest.quiz');
+  else {
+    const qids = await page.evaluate(() => { const C = REVIEW_BANK.cards, some = a => a.slice().sort(() => Math.random() - 0.5).slice(0, 6).map(c => c.id); return some(C.filter(c => c.type === 'pick' && !c.listen)).concat(some(C.filter(c => c.type === 'num'))); });
+    await page.evaluate(list => __reviewTest.quiz(list), qids);
+    let qn = 0, qw = 0;
+    try {
+      for (; qn < qids.length; qn++) {
+        const id = await page.evaluate(() => (__reviewTest.quizNow() || {}).id);
+        await page.click('#qzSee');
+        qw = Math.max(qw, await page.evaluate(() => document.documentElement.scrollWidth));
+        if (!(await page.$('#quizCard .qzOpts li.ok, #quizCard .kbox.ok'))) bad('考考爸媽 ' + id, '按了看答案，卻沒有標出正確答案');
+        await page.click(qn % 2 ? '#qzNo' : '#qzOk'); await page.click('#qzNext'); await page.waitForTimeout(30);
+      }
+      if (!(await page.$('#qzHome'))) bad('review/', '考考爸媽：題目考完了卻沒有出現成績');
+    } catch (e) { bad('review/', '考考爸媽走到第 ' + (qn + 1) + ' 題卡住：' + e.message.split('\n')[0].slice(0, 120)); }
+    console.log('  考考爸媽 ' + qn + ' 題，最大寬度 ' + qw);
+    if (qw > WIDTH + 1) bad('review/', '考考爸媽的畫面比手機寬（' + qw + '）');
+  }
   if (errs.length) bad('review/', '程式錯誤：' + uniq(errs).slice(0, 3).join('；'));
   if (ext.length) bad('review/', '連到外面的網站：' + uniq(ext).slice(0, 3).join('、'));
   await ctx.close();

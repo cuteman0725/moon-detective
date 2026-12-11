@@ -252,6 +252,15 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .dtray.row1{flex-wrap:nowrap;gap:6px;min-height:0;margin:8px 0 4px}
 .dtray.row1 .dchip{min-width:0;min-height:46px;padding:6px 6px;font-size:17px;white-space:nowrap}
 .tile.word.zh{font-family:inherit;letter-spacing:0}
+/* 考考爸媽 */
+.qzHead{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:6px 10px;border-radius:16px;background:linear-gradient(135deg,#fff7d6,#ffe9f1)}
+.qzHead svg{flex:none}.qzHead b{font-size:20px;line-height:1.3}.qzHead small{display:block;font-size:14px;font-weight:700;color:#6b5a3a}
+.qzOpts{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px;counter-reset:qz}
+.qzOpts li{counter-increment:qz;display:flex;align-items:center;gap:10px;border:3px solid #ddd6f3;border-radius:16px;padding:10px 12px;font-size:19px;line-height:1.4;background:#fff}
+.qzOpts li::before{content:counter(qz);flex:none;width:30px;height:30px;border-radius:50%;background:#efeaff;color:#4f3bc4;font-weight:900;display:flex;align-items:center;justify-content:center}
+.qzOpts li span{min-width:0;flex:1}
+.qzOpts li.ok{border-color:var(--green);background:#eafaf0}.qzOpts li.ok::before{content:"✓";background:var(--green);color:#fff}
+.think.teach{background:#fff3e0;border:2px dashed #ffb703}
 .dslot.full{border-style:solid;border-color:var(--green);background:#eafaf0}
 .dslot .got{font-size:22px;font-weight:900;color:#1b6b40}
 .dchar .dslot .got{font-size:min(84px,22vw);font-family:"BiauKai","DFKai-SB","Kaiti TC",serif;color:#2b2d42}
@@ -471,6 +480,12 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   <div class="card" id="doneCard"></div>
 </section>
 
+<!-- ===== 考考爸媽 ===== -->
+<section id="vQuiz" hidden>
+  <div class="card" id="quizCard" aria-live="polite"></div>
+  <div class="btns"><button class="btn white" type="button" id="quizQuit">← 先不考了，回去</button></div>
+</section>
+
 </main>
 <div class="modal" id="pinModal" hidden role="dialog" aria-modal="true" aria-labelledby="pinTitle">
   <div class="mbox">
@@ -494,7 +509,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   var UNIT = {}; B.units.forEach(function (u) { UNIT[u.k] = u; });
   var CARD = {}; B.cards.forEach(function (c) { CARD[c.id] = c; });
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function show(v) { ['vHome', 'vRun', 'vDone', 'vParent'].forEach(function (k) { $(k).hidden = k !== v; }); window.scrollTo(0, 0); }
+  function show(v) { ['vHome', 'vRun', 'vDone', 'vParent', 'vQuiz'].forEach(function (k) { $(k).hidden = k !== v; }); window.scrollTo(0, 0); }
   function flame() { var n = S.streak(st); $('flame').textContent = '🔥 ' + n + ' 天'; $('starChip').textContent = '⭐ ' + S.stars(st).left; }
 
   /* ---------------- 首頁 ---------------- */
@@ -508,10 +523,10 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       title = '今天完成了！';
       var tm = S.plan(B, st, p.day + 1);
       body = '<div class="doneBox"><b class="big">🎉 做完了</b>明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張等你。</div>'
-        + (p.freshLeft ? '<div class="btns col"><button class="btn white" type="button" id="moreBtn">➕ 還想玩：再學 5 張新卡</button></div>' : '');
+        + '<div class="btns col">' + quizBtn() + (p.freshLeft ? '<button class="btn white" type="button" id="moreBtn">➕ 還想玩：再學 5 張新卡</button>' : '') + '</div>';
     } else if (!p.queue.length) {
       title = '今天沒有要複習的卡';
-      body = '<p class="lead">新卡都學完了，到期的卡也都複習過了。太厲害了！</p>';
+      body = '<p class="lead">新卡都學完了，到期的卡也都複習過了。太厲害了！</p><div class="btns col">' + quizBtn() + '</div>';
     } else {
       body = '<div class="plan"><div><b>' + p.dueTake.length + '</b><span>張要複習</span></div><div><b>' + p.newTake.length + '</b><span>張新卡</span></div><div><b>' + S.minutes(p.queue.length) + '</b><span>分鐘左右</span></div></div>'
         + (nMust ? '<p class="small" style="background:#ffe3e3;color:#a11d1d;border-radius:12px;padding:8px 12px;font-weight:700">📝 其中 ' + nMust + ' 張是考卷錯題，會混在裡面出。</p>' : '')
@@ -522,6 +537,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     renderPal(p);
     if ($('goBtn')) $('goBtn').addEventListener('click', function () { start(p.queue, false); });
     if ($('moreBtn')) $('moreBtn').addEventListener('click', function () { start(S.extra(B, st, 5), true); });
+    bindQuiz($('todayBody'));
     renderTower(); renderMonsters(); renderRewards(); renderTree(); renderSubs(); renderSettings(); renderRwSet(); renderBackup();
   }
   /* ---- 夥伴：她自己選的角色（畫法和配件在 pal.js） ---- */
@@ -1712,6 +1728,81 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     return '・魔王塔：挑戰過 ' + tried.length + ' 層，打倒 ' + won.length + ' 層' + (won.length ? '（' + won.map(function (f) { return SUB[f.s].name + twName(f) + medal(T.f[f.k].best); }).join('、') + '）' : '');
   }
 
+  /* ---------------- 考考爸媽：換她當小老師 ----------------
+     今天的複習做完以後，從她「今天答對」的卡挑 3 張（不夠就拿最近答對的補），題目重新出一次（數字題會換數字）。
+     她把題目念給爸媽聽 → 爸媽回答 → 她按「看答案」自己對 → 按爸媽答對或答錯；答錯就換她教爸媽。
+     只出選擇題和填數字題（用說的就能考）。不改排程、不給星星；只記「考了幾次」：st.pq = { n 次數, d 最後一天 }，
+     一天最多算一次，夥伴的小老師帽（pal.js 的 quiz）看這個數字。 */
+  var quiz = null, QUIZ_N = 3;
+  function quizCards() {
+    var d = S.dayNum(), ok = function (c) { var r = st.cards[c.id]; return r && r.res === 'ok' && (c.type === 'num' || (c.type === 'pick' && !c.listen)) && UNIT[c.u] && S.unitOn(st, c.u, UNIT[c.u].later); };
+    var all = S.shuffle(B.cards.filter(ok)), out = [], seen = {};
+    // 以前錯過、現在會了的排前面（最適合拿來教人）
+    var hard = function (a, b) { return (st.cards[b.id].ng ? 1 : 0) - (st.cards[a.id].ng ? 1 : 0); };
+    var today = all.filter(function (c) { return st.cards[c.id].last === d; }).sort(hard);
+    var older = all.filter(function (c) { return st.cards[c.id].last !== d; }).sort(function (a, b) { return (st.cards[b.id].last || 0) - (st.cards[a.id].last || 0); });
+    var take = function (list, oneEach) { list.forEach(function (c) { if (out.length >= QUIZ_N || out.indexOf(c) >= 0 || (oneEach && seen[c.s])) return; seen[c.s] = 1; out.push(c); }); };
+    take(today, true); take(today, false); take(older, true); take(older, false); // 先一科一張，再補滿
+    return out;
+  }
+  function quizBtn() { return quizCards().length ? '<button class="btn sun" type="button" data-quiz>🎓 考考爸媽：換你當小老師</button>' : ''; }
+  function bindQuiz(box) { var b = box && box.querySelector('[data-quiz]'); if (b) b.addEventListener('click', function () { startQuiz(quizCards()); }); }
+  function startQuiz(cards) {
+    if (!cards.length) return;
+    quiz = { q: cards, i: 0, ok: 0, teach: 0 };
+    show('vQuiz'); quizNext();
+  }
+  function quizNext() {
+    if (quiz.i >= quiz.q.length) { quizEnd(); return; }
+    var c = quiz.q[quiz.i], Q = B.make(c), sb = SUB[c.s], isPick = Q.kind === 'pick', n = quiz.q.length, last = quiz.i === n - 1;
+    var order = isPick ? S.shuffle(Q.opts.map(function (_, j) { return j; })) : [];
+    quiz.now = { id: c.id, Q: Q };
+    $('quizCard').innerHTML = '<div class="qzHead">' + PL.svg(palNow(), 52, 'happy') + '<b>小老師出題<small>第 ' + (quiz.i + 1) + ' 題，共 ' + n + ' 題</small></b></div>'
+      + '<span class="chip" style="background:' + sb.bg + ';color:#333">' + sb.icon + ' ' + sb.name + '</span><span class="unit">' + esc(UNIT[c.u].name) + '</span>'
+      + '<p class="kicker">📣 把題目念給爸媽聽（也可以拿給他們看）</p>' + (Q.img ? '<div class="img">' + Q.img + '</div>' : '') + '<div class="q">' + Q.q + '</div>'
+      + (isPick ? '<ol class="qzOpts">' + order.map(function (j) { return '<li data-j="' + j + '"><span>' + Q.opts[j] + '</span></li>'; }).join('') + '</ol>'
+        : '<div class="fields qzFields">' + fieldsHTML(Q) + '</div><p class="small">爸媽可以拿紙筆算。</p>')
+      + '<div id="qzStep"><p class="think">🤫 等爸媽回答。你也先在心裡想好答案，再按下面的按鈕對答案。</p><div class="btns col"><button class="btn" type="button" id="qzSee">👀 爸媽回答了，看答案</button></div></div>';
+    // 填數字題的格子只拿來顯示（把 id 拿掉，才不會和作答畫面的格子撞名）
+    var boxes = $('quizCard').querySelectorAll('.kbox');
+    Array.prototype.forEach.call(boxes, function (b) { b.removeAttribute('id'); b.classList.remove('on'); b.disabled = true; });
+    $('qzSee').addEventListener('click', function () {
+      var ansTxt;
+      if (isPick) { var li = $('quizCard').querySelector('.qzOpts li[data-j="' + Q.a + '"]'); if (li) li.classList.add('ok'); ansTxt = Q.ansText || '「' + Q.opts[Q.a] + '」'; }
+      else { Array.prototype.forEach.call(boxes, function (b) { b.textContent = String(Math.round(Q.ans[+b.dataset.j] * 1000) / 1000); b.classList.add('ok'); }); ansTxt = Q.ansText ? '<b>' + Q.ansText + '</b>' : '上面綠色格子裡的數字'; }
+      $('qzStep').innerHTML = '<div class="fb ok">✅ 答案是' + ansTxt + '。' + (Q.ex ? '<br>' + Q.ex : '') + '</div>'
+        + '<p class="think">爸媽答對了嗎？<b>你來改。</b></p><div class="btns"><button class="btn green" type="button" id="qzOk">⭕ 爸媽答對了</button><button class="btn red" type="button" id="qzNo">❌ 爸媽答錯了</button></div>';
+      var judge = function (right) {
+        if (right) quiz.ok++; else quiz.teach++;
+        $('qzStep').querySelector('.think').outerHTML = right ? '<p class="think">👏 爸媽答對了！也可以請他們說說看：為什麼是這個答案？</p>'
+          : '<p class="think teach">🧑‍🏫 <b>換你教爸媽</b>：用自己的話，把上面的說明講給他們聽。講完再按下面的按鈕。</p>';
+        $('qzStep').querySelector('.btns').outerHTML = '<div class="btns col"><button class="btn" type="button" id="qzNext">' + (last ? '看爸媽的成績 ➜' : '下一題 ➜') + '</button></div>';
+        $('qzNext').addEventListener('click', function () { quiz.i++; window.scrollTo(0, 0); quizNext(); });
+        $('qzNext').focus();
+      };
+      $('qzOk').addEventListener('click', function () { judge(true); });
+      $('qzNo').addEventListener('click', function () { judge(false); });
+    });
+  }
+  function quizEnd() {
+    var d = S.dayNum(), n = quiz.q.length, okN = quiz.ok, teach = quiz.teach;
+    if (!st.pq || typeof st.pq !== 'object') st.pq = { n: 0, d: 0 };
+    var first = st.pq.d !== d; if (first) { st.pq.n = (+st.pq.n || 0) + 1; st.pq.d = d; }
+    S.save(st);
+    var nw = PL.fresh(st).filter(function (x) { return x.id === 'grad'; }), nd = PL.need(st, 'grad');
+    $('quizCard').innerHTML = '<div class="doneBox"><b class="big">🎓 小老師下課了！</b>' + PL.svg(palNow(), 110, 'happy')
+      + '<div class="grow"><span>爸媽答對 <b>' + okN + '</b> / ' + n + ' 題</span>' + (teach ? '<span>🧑‍🏫 你教了爸媽 <b>' + teach + '</b> 題</span>' : '') + '</div>'
+      + '<div class="sub">' + (okN === n ? '爸媽全部答對！下次挑更難的考他們。' : '能把題目講給別人聽，表示你真的懂了。') + '<br>你已經當過 <b>' + st.pq.n + '</b> 次小老師' + (first ? '' : '（今天已經算過一次了）') + '。</div>'
+      + (nw.length ? '<div class="gift">🎁 拿到新配件：<b>小老師帽</b>！回去點夥伴就可以戴上。</div>' : nd ? '<div class="sub">' + esc(nd.more) + '，夥伴就可以戴<b>小老師帽</b>。</div>' : '') + '</div>'
+      + '<div class="btns col"><button class="btn" type="button" id="qzHome">🐾 回去看夥伴和記憶樹</button>' + (quizCards().length ? '<button class="btn white" type="button" id="qzAgain">🎓 再考爸媽 ' + Math.min(QUIZ_N, quizCards().length) + ' 題</button>' : '') + '</div>';
+    quiz = null;
+    $('quizQuit').hidden = true;
+    $('qzHome').addEventListener('click', function () { quizLeave(); });
+    if ($('qzAgain')) $('qzAgain').addEventListener('click', function () { $('quizQuit').hidden = false; startQuiz(quizCards()); });
+  }
+  function quizLeave() { quiz = null; $('quizCard').innerHTML = ''; $('quizQuit').hidden = false; renderHome(); show('vHome'); }
+  $('quizQuit').addEventListener('click', quizLeave);
+
   function finish() {
     if (run.key) { document.removeEventListener('keydown', run.key); run.key = null; }
     var wasFin = !!(st.days[S.dayNum()] && st.days[S.dayNum()].fin), gain = (run.isExtra || wasFin ? 0 : S.STAR_DAY) + run.beat * S.STAR_BEAT;
@@ -1727,15 +1818,16 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       + (nw.length ? '<div class="gift">🎁 拿到新配件：<b>' + nw.map(function (x) { return esc(x.name); }).join('、') + '</b>！回去點夥伴就可以戴上。</div>' : nx ? '<div class="sub">' + esc(nx.more) + '，夥伴就可以戴<b>' + esc(nx.name) + '</b>。</div>' : '')
       + '<div class="sub">第一次就答對 <b>' + run.ok + '</b> / ' + run.first + ' 張（' + pct + '%）・記牢了 <b>' + master + '</b> 張・🔥 連續 <b>' + S.streak(st) + '</b> 天' + (gain ? '<br>⭐ 得到 <b>' + gain + '</b> 顆星星（現在有 ' + S.stars(st).left + ' 顆）' : '') + (run.mon ? '<br>👾 新出現 <b>' + run.mon + '</b> 隻小怪物，明天再來打倒牠們' : '') + '</div></div>'
       + '<p class="lead" style="text-align:center">明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張。' + (pct >= 90 ? '你今天超專心！' : pct >= 60 ? '答錯的卡明天會再來，多練幾次就記住了。' : '今天的卡比較難，明天再練一次就會更熟。') + '</p>'
-      + '<div class="btns col"><button class="btn" type="button" id="homeBtn">🐾 回去看夥伴和記憶樹</button>' + (p.freshLeft ? '<button class="btn white" type="button" id="more2">➕ 還想玩：再學 5 張新卡</button>' : '') + '<a class="btn white" href="../g4/" style="text-align:center;text-decoration:none">← 回首頁</a></div>';
+      + '<div class="btns col"><button class="btn" type="button" id="homeBtn">🐾 回去看夥伴和記憶樹</button>' + quizBtn() + (p.freshLeft ? '<button class="btn white" type="button" id="more2">➕ 還想玩：再學 5 張新卡</button>' : '') + '<a class="btn white" href="../g4/" style="text-align:center;text-decoration:none">← 回首頁</a></div>';
     run = null;
     show('vDone');
     $('homeBtn').addEventListener('click', function () { renderHome(); show('vHome'); });
+    bindQuiz($('doneCard'));
     if ($('more2')) $('more2').addEventListener('click', function () { start(S.extra(B, st, 5), true); });
   }
 
   // 給 tests/check-pages.js 用的（網址加 ?selftest 才有，平常不會用到）：指定幾張卡直接開始、看現在出的是哪一題。
-  if (/[?&]selftest\b/.test(location.search)) window.__reviewTest = { start: function (ids) { start(ids.map(function (i) { return CARD[i]; }), true); }, now: function () { var x = run && run.q[run.i]; return x && x.Q ? { id: x.c.id, Q: x.Q } : null; } };
+  if (/[?&]selftest\b/.test(location.search)) window.__reviewTest = { start: function (ids) { start(ids.map(function (i) { return CARD[i]; }), true); }, now: function () { var x = run && run.q[run.i]; return x && x.Q ? { id: x.c.id, Q: x.Q } : null; }, quiz: function (ids) { startQuiz(ids.map(function (i) { return CARD[i]; })); }, quizNow: function () { return quiz && quiz.now ? quiz.now : null; } };
   renderHome();
   if (location.hash === '#parent') { renderParent(); show('vParent'); }
   // 從首頁的「考卷魔王塔」進來：直接捲到塔那一格
