@@ -17,12 +17,13 @@
     ['cape', '勇者披風', 'back', 'beat', 5],
     ['straw', '草帽', 'head', 'days', 7],
     ['glasses', '博士眼鏡', 'face', 'master', 20],
+    ['grad', '小老師帽', 'head', 'quiz', 3],
     ['crown', '皇冠', 'head', 'floors', 1],
     ['wizard', '魔法帽', 'head', 'days', 14],
     ['wreath', '花環', 'head', 'days', 21],
     ['halo', '星星光環', 'head', 'days', 30]
   ];
-  var UNIT = { days: ['做完', '天'], beat: ['打倒', '隻小怪物'], master: ['記牢', '張'], floors: ['魔王塔打倒', '層'] };
+  var UNIT = { days: ['做完', '天'], beat: ['打倒', '隻小怪物'], master: ['記牢', '張'], floors: ['魔王塔打倒', '層'], quiz: ['考爸媽', '次'] };
   var ITEM = {}; ITEMS.forEach(function (it) { ITEM[it[0]] = it; });
 
   // 樣子和顏色都沒選過時回傳 null
@@ -37,9 +38,9 @@
   }
   function ensure(st) { if (!get(st)) st.pal = { k: 'cat', c: 0, w: {}, got: {} }; return get(st); }
 
-  // 努力的數字：完成幾天、打倒幾隻小怪物、記牢幾張、魔王塔打倒幾層
+  // 努力的數字：完成幾天、打倒幾隻小怪物、記牢幾張、魔王塔打倒幾層、考爸媽幾次（一天最多算一次，紀錄在 st.pq）
   function metrics(st) {
-    var m = { days: 0, beat: (st && st.beat) || 0, master: 0, floors: 0 }, k;
+    var m = { days: 0, beat: (st && st.beat) || 0, master: 0, floors: 0, quiz: (st && st.pq && +st.pq.n) || 0 }, k;
     for (k in (st.days || {})) if (st.days[k] && st.days[k].fin) m.days++;
     for (k in (st.cards || {})) if (st.cards[k] && st.cards[k].b >= 4) m.master++;
     if (st.tw && st.tw.f) for (k in st.tw.f) if (st.tw.f[k] && st.tw.f[k].win) m.floors++;
@@ -80,6 +81,7 @@
     var h = w.head;
     if (h === 'bow') s += '<g transform="translate(17 -33) rotate(14)"><path d="M0 0 L-14 -9 L-14 9Z M0 0 L14 -9 L14 9Z" fill="#ff6b9a" stroke="#b0456a" stroke-width="2" stroke-linejoin="round"/><circle r="4.4" fill="#ff9ebd" stroke="#b0456a" stroke-width="2"/></g>';
     else if (h === 'straw') s += '<ellipse cx="0" cy="-31" rx="38" ry="8" fill="#f2d27a" stroke="#a37d00" stroke-width="2.2"/><path d="M-20 -32 Q-20 -54 0 -54 Q20 -54 20 -32Z" fill="#f7dd8f" stroke="#a37d00" stroke-width="2.2"/><path d="M-20 -36 Q0 -30 20 -36 L20 -31 Q0 -25 -20 -31Z" fill="#e5484d"/>';
+    else if (h === 'grad') s += '<path d="M-15 -41 V-30 Q0 -23 15 -30 V-41Z" fill="#3a3f5c" stroke="#1f2238" stroke-width="2.2" stroke-linejoin="round"/><path d="M-30 -43 L0 -54 L30 -43 L0 -32Z" fill="#4a5078" stroke="#1f2238" stroke-width="2.2" stroke-linejoin="round"/><path d="M0 -43 L22 -40 V-28" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 -28 h6 l1 8 h-8Z" fill="#ffd166" stroke="#c98a00" stroke-width="1.2" stroke-linejoin="round"/>';
     else if (h === 'crown') s += '<path d="M-17 -32 L-21 -52 L-9 -42 L0 -57 L9 -42 L21 -52 L17 -32Z" fill="#ffd166" stroke="#c98a00" stroke-width="2.2" stroke-linejoin="round"/><circle cx="0" cy="-39" r="3" fill="#e5484d"/><circle cx="-11" cy="-38" r="2" fill="#4d96ff"/><circle cx="11" cy="-38" r="2" fill="#4d96ff"/>';
     else if (h === 'wizard') s += '<path d="M-22 -30 Q-6 -52 8 -74 Q12 -50 22 -30Z" fill="#7b61ff" stroke="#3a2f6b" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="0" cy="-30" rx="32" ry="7" fill="#6447b8" stroke="#3a2f6b" stroke-width="2.2"/><path d="M2 -50 l1.8 3.6 4 .6 -2.9 2.8 .7 4 -3.6 -1.9 -3.6 1.9 .7 -4 -2.9 -2.8 4 -.6Z" fill="#ffd166"/><circle cx="-8" cy="-38" r="1.8" fill="#ffd166"/>';
     else if (h === 'wreath') { [-22, -11, 0, 11, 22].forEach(function (x, i) { var y = -33 - (2 - Math.abs(i - 2)) * 2.4, c = ['#ff8fab', '#ffd166', '#ff6b9a', '#ffd166', '#ff8fab'][i]; s += '<g transform="translate(' + x + ' ' + y + ')"><circle cx="0" cy="-3.4" r="3.2" fill="' + c + '"/><circle cx="3.2" cy="-1" r="3.2" fill="' + c + '"/><circle cx="2" cy="2.8" r="3.2" fill="' + c + '"/><circle cx="-2" cy="2.8" r="3.2" fill="' + c + '"/><circle cx="-3.2" cy="-1" r="3.2" fill="' + c + '"/><circle r="2.2" fill="#fff"/></g>'; }); s += '<path d="M-28 -30 q4 -3 8 0 M20 -30 q4 -3 8 0" stroke="#34803f" stroke-width="3" fill="none" stroke-linecap="round"/>'; }
