@@ -34,6 +34,8 @@ footer{text-align:center;color:#888;font-size:14px;margin-top:30px}
   <a class="back" href="../">🏠 回選擇頁</a>
   <h1>📚 瑄瑄的學習樂園</h1>
   <p>四年級上學期・選一個科目開始探險吧！</p>
+  <!-- 夥伴（在「今天的複習」裡選的角色） -->
+  <a id="g4pal" href="../review/" style="display:none;align-items:center;gap:10px;margin:12px auto 0;padding:6px 16px 6px 8px;border-radius:999px;background:#fff;color:#2b2d42;text-decoration:none;font-weight:800;font-size:16px;line-height:1.4;box-shadow:0 4px 0 rgba(0,0,0,.1);max-width:100%;text-align:left"></a>
 </header>
 <main>
   <!-- 今天的複習 START -->
@@ -72,6 +74,7 @@ document.getElementById("subjects").innerHTML = SUBJECTS.map(function (s) {
 }).join("");
 </script>
 <script src="../review/srs.js"></script>
+<script src="../review/pal.js"></script>
 <script src="../review/bank.js"></script>
 <script>
 /* 今天的複習：顯示今天要做幾張、連續幾天（資料在 review/） */
@@ -85,6 +88,15 @@ document.getElementById("subjects").innerHTML = SUBJECTS.map(function (s) {
     var d = SRS.dayNum(), mon = SRS.monsters(REVIEW_BANK, st).filter(function (c) { return st.cards[c.id].due <= d; }).length;
     t.textContent = "今天的複習：" + p.queue.length + " 張"; s.textContent = "大約 " + SRS.minutes(p.queue.length) + " 分鐘" + (mon ? "・👾 " + mon + " 隻小怪物在等你" : "") + (n ? "・🔥 連續 " + n + " 天" : "");
   }
+})();
+/* 夥伴：在「今天的複習」裡選的角色，畫法在 review/pal.js */
+(function () {
+  var el = document.getElementById("g4pal");
+  if (!el || !window.SRS || !window.PAL) return;
+  var st = SRS.load(), pal = PAL.get(st), nx = PAL.next(st), days = PAL.metrics(st).days;
+  el.innerHTML = '<span style="line-height:0;flex:0 0 auto">' + PAL.svg(pal || { k: "cat", c: 0, w: {} }, 56, "idle") + "</span><span>"
+    + (pal ? "🌸 記憶樹開了 " + days + " 朵花" + (nx ? "<br>" + nx.more + "，就能拿到" + nx.name : "") : "來選一個夥伴陪你複習 ➜") + "</span>";
+  el.style.display = "inline-flex";
 })();
 </script>
 </body>
