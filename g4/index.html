@@ -27,6 +27,13 @@ a.card:hover,a.card:focus{transform:translateY(-3px)}a.card:active{transform:tra
 .back{display:inline-block;margin:0 0 4px;text-decoration:none;font-weight:800;font-size:18px;color:#fff;background:#4d96ff;border-radius:999px;padding:10px 18px;box-shadow:0 4px 0 #2b6ad8;min-height:48px}
 .unit{font-size:20px;margin:24px 0 4px;padding-left:4px}
 footer{text-align:center;color:#888;font-size:14px;margin-top:30px}
+/* 錯題專區：平常收起來，點一下展開 */
+.zone{margin:0 0 14px;border-radius:22px;background:linear-gradient(135deg,#fffbe6,#fff3f8);border:3px solid #ffd166;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.zone summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;border-radius:19px}
+.zone summary::-webkit-details-marker{display:none}
+.zone .arr{font-size:26px;transition:transform .2s}.zone[open] .arr{transform:rotate(180deg)}
+.zone .zoneIn{padding:0 10px 2px}
+@media (prefers-reduced-motion:reduce){.zone .arr{transition:none}}
 </style>
 </head>
 <body>
@@ -44,6 +51,10 @@ footer{text-align:center;color:#888;font-size:14px;margin-top:30px}
   <!-- 考卷魔王塔 START（入口而已，塔在 review/ 裡面） -->
   <a href="../review/#tower" id="twLink" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#e6dcff,#ffe9c7);color:#2b2d42;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.1);border:3px solid #a898ff"><span style="font-size:40px;line-height:1">🏰</span><span style="flex:1;min-width:0"><b style="display:block;font-size:clamp(19px,5vw,24px)">考卷魔王塔</b><span style="font-size:15px;color:#555">一層樓是一張考卷：答對打魔王，把每一層都打倒！</span></span><span style="font-size:26px">➜</span></a>
   <!-- 考卷魔王塔 END -->
+  <!-- 錯題專區 START：三個錯題入口收在一起，點一下才展開（裡面三段的 START／END 標記照舊） -->
+  <details id="mistakeZone" class="zone">
+    <summary><span style="font-size:40px;line-height:1">📂</span><span style="flex:1;min-width:0"><b style="display:block;font-size:clamp(19px,5vw,24px)">錯題專區</b><span style="font-size:15px;color:#555">考卷錯題複習、錯題大挑戰、封印寶箱，都在這裡</span></span><span class="arr" aria-hidden="true">▾</span></summary>
+    <div class="zoneIn">
   <!-- 10/31 考卷錯題複習 START -->
   <a href="../review-1031/" id="r1031" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#fff1a8,#ffd6e5);color:#2b2d42;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.1);border:3px solid #ffd166"><span style="font-size:40px;line-height:1">📝</span><span style="flex:1;min-width:0"><b style="display:block;font-size:clamp(19px,5vw,24px)">10/31 考卷錯題複習</b><span style="font-size:15px;color:#555">國語、數學、英文：老師扣分的題目，每題都能單獨重做</span></span><span style="font-size:26px">➜</span></a>
   <!-- 10/31 考卷錯題複習 END -->
@@ -53,6 +64,9 @@ footer{text-align:center;color:#888;font-size:14px;margin-top:30px}
   <!-- 錯題封印寶箱 START -->
   <a href="../vault/" id="vault" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#f3e8ff,#ffe9f5);color:#2b2d42;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.1);border:3px solid #9b5de5"><span style="font-size:40px;line-height:1">🏺</span><span style="flex:1;min-width:0"><b style="display:block;font-size:clamp(19px,5vw,24px)">錯題封印寶箱</b><span style="font-size:15px;color:#555">看看你打倒並封印了哪些錯題小怪物，見證自己的成長！</span></span><span style="font-size:26px">➜</span></a>
   <!-- 錯題封印寶箱 END -->
+    </div>
+  </details>
+  <!-- 錯題專區 END -->
   <div class="grid" id="subjects"></div>
   <footer>⭐ 每一課的星星都會自動記在這台裝置上</footer>
 </main>
