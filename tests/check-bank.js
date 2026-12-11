@@ -80,6 +80,8 @@ function checkQ(c, Q) {
       items[x.id] = 1;
       if (x.slot) { need++; if (!slots[x.slot]) bad(at, '拖曳題的牌子要放到不存在的格子：' + x.slot); }
     });
+    if (Q.mode !== 'baskets') { var took = {}; (Q.items || []).forEach(function (x) { if (!x.slot) return; if (took[x.slot]) bad(at, '有兩張牌子要放到同一個格子（一個格子只能放一張）：' + x.slot); took[x.slot] = 1; }); }
+    if (Q.mode === 'board') (Q.slots || []).forEach(function (s) { if (!(s.x >= 0 && s.x <= 100 && s.y >= 0 && s.y <= 100)) bad(at, '格子的位置跑到板子外面', short(s)); });
     if (!need) bad(at, '拖曳題沒有要放的牌子');
     if (Q.need != null && Q.need !== need) bad(at, 'need（' + Q.need + '）和要放的牌子數（' + need + '）不一樣');
   } else if (Q.kind === 'selfcheck') {
@@ -89,6 +91,14 @@ function checkQ(c, Q) {
     if (!/^[a-z]+(-[a-z]+)*$/.test(Q.w || '')) bad(at, '拼字題的單字只能是小寫英文字母（可以有連字號）：' + Q.w);
   } else if (Q.kind === 'order') {
     if (!Q.sent || Q.words.length < 2) bad(at, '排句子的句子太短');
+    else {
+      var key = Q.words.slice().sort().join('|');
+      (Q.alts || []).forEach(function (x) {
+        if (x === Q.sent) bad(at, '「其他也算對的排法」裡有一個和原句一樣');
+        if (x.split(' ').sort().join('|') !== key) bad(at, '「其他也算對的排法」用的積木和原句不一樣：' + x);
+      });
+      if (Q.zh && !Q.pat) bad(at, '句型積木沒有寫是哪一個句型');
+    }
   }
 }
 B.cards.forEach(function (c) {
