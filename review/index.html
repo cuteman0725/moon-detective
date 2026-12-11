@@ -261,6 +261,19 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .qzOpts li span{min-width:0;flex:1}
 .qzOpts li.ok{border-color:var(--green);background:#eafaf0}.qzOpts li.ok::before{content:"✓";background:var(--green);color:#fff}
 .think.teach{background:#fff3e0;border:2px dashed #ffb703}
+/* 今天想從哪裡開始／明天預告 */
+.goAsk{margin:12px 0 0;font-size:18px;font-weight:800}
+.goAsk span{display:block;font-size:14px;font-weight:400;color:#555}
+.goGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 4px}
+.goGrid .btn{width:100%;margin:0}
+.goGrid .btn.big{grid-column:1/-1}
+.goGrid .btn.white{font-size:19px;padding:10px 8px}
+.goGrid .btn small{display:block;font-size:13px;font-weight:400;color:#555;line-height:1.35;margin-top:2px}
+.goSubs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:10px;border-radius:14px;background:#f7f5ff}
+.chipBtn{appearance:none;border:2px solid rgba(0,0,0,.12);border-radius:999px;background:#fff;padding:9px 14px;min-height:44px;font:inherit;font-size:17px;font-weight:800;color:var(--ink);cursor:pointer}
+.tease{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#efe6ff;border:2px dashed #b9a2f5;font-size:17px;line-height:1.55;text-align:left}
+.tease b{display:block;font-size:15px;color:#4b2fa8}
+.tease span{display:block;font-size:14px;color:#555}
 /* 用猜的／升級題 */
 .think.sure{margin:10px 0 0;background:none;padding:0 2px;font-weight:800}
 .sureTip{margin:6px 2px 0;color:#555}
@@ -403,6 +416,8 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     <h2>💡 怎麼玩</h2>
     <ul>
       <li><b>夥伴和記憶樹</b>：點夥伴可以換樣子、顏色和配件。每做完一天，樹上開一朵花；配件要靠努力拿到（做完幾天、打倒小怪物、記牢卡片、打倒魔王）。</li>
+      <li><b>自己選從哪裡開始</b>：可以照排好的順序、先打怪、先動手，或是選一科先來。卡片一樣，只是順序不同。</li>
+      <li><b>明天預告</b>：做完的時候會先看到明天的第一題（只有題目）。先想想看，明天揭曉答案。</li>
       <li><b>先想再看</b>：每一張都要先在腦袋裡想出答案，再看答案或選項。想得出來，才記得牢。</li>
       <li><b>答對了</b>：這張卡會隔久一點才出現（2 天、4 天、一週、兩週……）。</li>
       <li><b>用猜的也沒關係</b>：選擇題答對以後，老實按「本來就知道」或「其實是用猜的」。兩個都算答對；用猜的那一張，明天會再確認一次。</li>
@@ -526,11 +541,11 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     var p = S.plan(B, st), body = '', title = '今天要複習';
     // 今天的量都答過了，只剩「再試一次」沒做就先休息：也算今天完成
     if (!p.done && !p.queue.length && p.used) { S.finish(st); flame(); p = S.plan(B, st); }
-    var nMust = p.queue.filter(function (c) { return c.must; }).length;
+    var nMust = p.queue.filter(function (c) { return c.must; }).length, tz = p.done ? null : teaseToday(p.queue);
     if (p.done) {
       title = '今天完成了！';
       var tm = S.plan(B, st, p.day + 1);
-      body = '<div class="doneBox"><b class="big">🎉 做完了</b>明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張等你。</div>'
+      body = '<div class="doneBox"><b class="big">🎉 做完了</b>明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張等你。</div>' + teaseTomorrow(false)
         + '<div class="btns col">' + quizBtn() + (p.freshLeft ? '<button class="btn white" type="button" id="moreBtn">➕ 還想玩：再學 5 張新卡</button>' : '') + '</div>';
     } else if (!p.queue.length) {
       title = '今天沒有要複習的卡';
@@ -538,16 +553,79 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     } else {
       body = '<div class="plan"><div><b>' + p.dueTake.length + '</b><span>張要複習</span></div><div><b>' + p.newTake.length + '</b><span>張新卡</span></div><div><b>' + S.minutes(p.queue.length) + '</b><span>分鐘左右</span></div></div>'
         + (nMust ? '<p class="small" style="background:#ffe3e3;color:#a11d1d;border-radius:12px;padding:8px 12px;font-weight:700">📝 其中 ' + nMust + ' 張是考卷錯題，會混在裡面出。</p>' : '')
-        + '<div class="btns col"><button class="btn big" type="button" id="goBtn">▶️ 開始今天的複習</button></div>'
+        + (tz ? '<div class="tease"><b>🔮 昨天的預告</b>「' + teaseTxt(tz.c) + '」<span>想到答案了嗎？今天第一張就是它！</span></div>' : '')
+        + goHTML(tz ? tz.q.slice(1) : p.queue, p.queue.length)
         + (Object.keys(st.cards).length ? '' : '<p class="small">第一次玩：先學幾張新卡，明天開始就會有「要複習」的卡了。</p>');
     }
     $('todayTitle').textContent = title; $('todayBody').innerHTML = body;
     renderPal(p);
-    if ($('goBtn')) $('goBtn').addEventListener('click', function () { start(p.queue, false); });
+    // 今天想從哪裡開始：一樣是今天這幾張，只是順序不同；昨天預告的那一張一定排第一張
+    Array.prototype.forEach.call($('todayBody').querySelectorAll('[data-go]'), function (b) {
+      b.addEventListener('click', function () {
+        var m = b.dataset.go, rest = tz ? tz.q.slice(1) : p.queue;
+        if (m === 'sub') { $('goSubs').hidden = !$('goSubs').hidden; b.setAttribute('aria-expanded', String(!$('goSubs').hidden)); return; }
+        if (m === 'any') { var ss = goSubs(rest); m = ss[Math.floor(Math.random() * ss.length)]; }
+        start((tz ? [tz.c] : []).concat(goOrder(rest, m)), false);
+      });
+    });
     if ($('moreBtn')) $('moreBtn').addEventListener('click', function () { start(S.extra(B, st, 5), true); });
     bindQuiz($('todayBody'));
     renderTower(); renderMonsters(); renderRewards(); renderTree(); renderSubs(); renderSettings(); renderRwSet(); renderBackup();
   }
+  /* ---- 今天想從哪裡開始：讓她自己決定一件事。一樣是今天排好的那幾張，只是順序不同 ---- */
+  function hardNow(c) { var r = st.cards[c.id]; return S.isMonster(st, c) || (!!c.must && (!r || r.b <= 2)); }
+  function goSubs(queue) { var seen = {}, out = []; queue.forEach(function (c) { if (!seen[c.s]) { seen[c.s] = 1; out.push(c.s); } }); return Object.keys(SUB).filter(function (k) { return seen[k]; }); }
+  // mode：''（照排好的順序）、'mon'（小怪物和考卷錯題先來）、'hands'（動手題先來）、科目代號（那一科先來 4 張，其他照原本的交錯順序）
+  function goOrder(queue, mode) {
+    var front;
+    if (mode === 'mon') front = queue.filter(hardNow);
+    else if (mode === 'hands') front = queue.filter(function (c) { return S.HANDS[c.type]; });
+    else if (SUB[mode]) front = queue.filter(function (c) { return c.s === mode; }).slice(0, 4);
+    else return queue.slice();
+    return front.concat(queue.filter(function (c) { return front.indexOf(c) < 0; }));
+  }
+  function goHTML(queue, total) {
+    var nMon = queue.filter(hardNow).length, nHand = queue.filter(function (c) { return S.HANDS[c.type]; }).length, subs = goSubs(queue);
+    var h = '<p class="goAsk">今天想從哪裡開始？<span>一樣是今天這 ' + total + ' 張，只是順序不同。</span></p><div class="goGrid">'
+      + '<button class="btn big" type="button" id="goBtn" data-go="">▶️ 照排好的順序</button>';
+    if (nMon) h += '<button class="btn white" type="button" data-go="mon">👾 先打怪<small>小怪物和考卷錯題先來（' + nMon + ' 張）</small></button>';
+    if (nHand >= 2) h += '<button class="btn white" type="button" data-go="hands">🖐️ 先動手<small>拖一拖、拼一拼先來（' + nHand + ' 張）</small></button>';
+    if (subs.length >= 2) h += '<button class="btn white" type="button" data-go="sub" aria-expanded="false">📚 選一科先來<small>自己選，或是抽驚喜</small></button>';
+    h += '</div>';
+    if (subs.length >= 2) h += '<div class="goSubs" id="goSubs" hidden>' + subs.map(function (k) { return '<button class="chipBtn" type="button" data-go="' + k + '" style="background:' + SUB[k].bg + '">' + SUB[k].icon + ' ' + SUB[k].name + '</button>'; }).join('') + '<button class="chipBtn" type="button" data-go="any">🎲 驚喜</button></div>';
+    return h;
+  }
+
+  /* ---- 明天預告：做完的時候先看一題明天的新卡（只有題目，不給答案），隔天第一張就是它 ----
+     紀錄在 st.tz = { id 哪一張, d 哪一天預告的 }。只挑社會、自然還沒學過、不看選項也能回答的選擇題（就是能當升級題的那些，卡片有 bd）。 */
+  function teaseOk(c) { return !!c && !!c.bd && !c.must && !st.cards[c.id] && S.unitOn(st, c.u, c.later); }
+  function teaseTxt(c) { return esc(String(c.q).replace(/<[^>]+>/g, '')); }
+  // 做完今天的以後挑一張：上次預告的還沒出現就沿用；不然先從明天排到的新卡裡挑，沒有再從還沒學過的卡裡挑
+  function teasePick() {
+    var cur = st.tz && CARD[st.tz.id];
+    if (teaseOk(cur)) return cur;
+    var pool = S.plan(B, st, S.dayNum() + 1).newTake.filter(teaseOk);
+    if (!pool.length) pool = B.cards.filter(teaseOk);
+    if (!pool.length) { if (st.tz) { delete st.tz; S.save(st); } return null; }
+    var c = pool[Math.floor(Math.random() * pool.length)];
+    st.tz = { id: c.id, d: S.dayNum() }; S.save(st);
+    return c;
+  }
+  function teaseTomorrow(pick) {
+    var c = pick ? teasePick() : (st.tz && st.tz.d === S.dayNum() && teaseOk(CARD[st.tz.id]) ? CARD[st.tz.id] : null);
+    return c ? '<div class="tease"><b>🔮 明天的第一題</b>「' + teaseTxt(c) + '」<span>先想想看，明天揭曉答案。</span></div>' : '';
+  }
+  // 今天：昨天（或更早）預告的那一張排到第一張。今天沒排到它，就換掉最後一張一般的新卡（張數不變）；今天沒有新卡的位置就留到之後
+  function teaseToday(queue) {
+    var t = st.tz, c = t && CARD[t.id];
+    if (!c || t.d >= S.dayNum() || !teaseOk(c)) return null;
+    var q = queue.slice(), i = q.indexOf(c);
+    if (i < 0) for (var j = q.length - 1; j >= 0; j--) if (!st.cards[q[j].id] && !q[j].must && !S.HANDS[q[j].type]) { i = j; break; }
+    if (i < 0) return null;
+    q.splice(i, 1); q.unshift(c);
+    return { c: c, q: q };
+  }
+
   /* ---- 夥伴：她自己選的角色（畫法和配件在 pal.js） ---- */
   var PL = window.PAL, palOpen = null;
   function palNow() { return PL.get(st) || { k: 'cat', c: 0, w: {} }; }
@@ -908,6 +986,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     return '<span class="chip" style="background:' + sb.bg + ';color:#333">' + sb.icon + ' ' + sb.name + '</span><span class="unit">' + esc(UNIT[c.u].name) + '</span>'
       + (c.must ? ' <span class="chip" style="background:#ffe3e3;color:#a11d1d">📝 考卷錯題</span>' : '')
       + (again ? ' <span class="chip" style="background:#fff3e0;color:#8a4b00">🔁 再試一次</span>' : !st.cards[c.id] ? ' <span class="chip" style="background:#e3f8ec;color:#1b6b40">✨ 新卡</span>' : '')
+      + (!again && st.tz && st.tz.id === c.id && !st.cards[c.id] ? ' <span class="chip" style="background:#efe6ff;color:#4b2fa8">🔮 昨天的預告</span>' : '')
       + (!again && S.isMonster(st, c) ? '<div class="monHead">' + monsterSVG(c, 40) + '<span>小怪物來了！答對就能打倒牠！</span></div>' : '');
   }
   function next() {
@@ -1874,6 +1953,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       + '<div class="grow">' + (!wasFin && !run.isExtra ? '<span>🌸 樹上開了第 <b>' + days + '</b> 朵花</span>' : '') + (run.fresh ? '<span>🌱 新長 <b>' + run.fresh + '</b> 片小芽</span>' : '') + (run.grow ? '<span>🌿 <b>' + run.grow + '</b> 片長大了</span>' : '') + (run.beat ? '<span>💥 打倒 <b>' + run.beat + '</b> 隻小怪物</span>' : '') + '</div>'
       + (nw.length ? '<div class="gift">🎁 拿到新配件：<b>' + nw.map(function (x) { return esc(x.name); }).join('、') + '</b>！回去點夥伴就可以戴上。</div>' : nx ? '<div class="sub">' + esc(nx.more) + '，夥伴就可以戴<b>' + esc(nx.name) + '</b>。</div>' : '')
       + '<div class="sub">第一次就答對 <b>' + run.ok + '</b> / ' + run.first + ' 張（' + pct + '%）・記牢了 <b>' + master + '</b> 張・🔥 連續 <b>' + S.streak(st) + '</b> 天' + (gain ? '<br>⭐ 得到 <b>' + gain + '</b> 顆星星（現在有 ' + S.stars(st).left + ' 顆）' : '') + (run.mon ? '<br>👾 新出現 <b>' + run.mon + '</b> 隻小怪物，明天再來打倒牠們' : '') + (run.guess ? '<br>🎲 有 <b>' + run.guess + '</b> 張你老實說是用猜的，明天再確認一次' : '') + '</div></div>'
+      + teaseTomorrow(true)
       + '<p class="lead" style="text-align:center">明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張。' + (pct >= 90 ? '你今天超專心！' : pct >= 60 ? '答錯的卡明天會再來，多練幾次就記住了。' : '今天的卡比較難，明天再練一次就會更熟。') + '</p>'
       + '<div class="btns col"><button class="btn" type="button" id="homeBtn">🐾 回去看夥伴和記憶樹</button>' + quizBtn() + (p.freshLeft ? '<button class="btn white" type="button" id="more2">➕ 還想玩：再學 5 張新卡</button>' : '') + '<a class="btn white" href="../g4/" style="text-align:center;text-decoration:none">← 回首頁</a></div>';
     run = null;
@@ -1884,7 +1964,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   }
 
   // 給 tests/check-pages.js 用的（網址加 ?selftest 才有，平常不會用到）：指定幾張卡直接開始、看現在出的是哪一題。
-  if (/[?&]selftest\b/.test(location.search)) window.__reviewTest = { start: function (ids, o) { start(ids.map(function (i) { return CARD[i]; }), true, o && o.build); }, now: function () { var x = run && run.q[run.i]; return x && x.Q ? { id: x.c.id, Q: x.Q, build: !!x.build, again: !!x.again } : null; }, quiz: function (ids) { startQuiz(ids.map(function (i) { return CARD[i]; })); }, quizNow: function () { return quiz && quiz.now ? quiz.now : null; } };
+  if (/[?&]selftest\b/.test(location.search)) window.__reviewTest = { queue: function () { return run ? run.q.map(function (x) { return x.c.id; }) : null; }, start: function (ids, o) { start(ids.map(function (i) { return CARD[i]; }), true, o && o.build); }, now: function () { var x = run && run.q[run.i]; return x && x.Q ? { id: x.c.id, Q: x.Q, build: !!x.build, again: !!x.again } : null; }, quiz: function (ids) { startQuiz(ids.map(function (i) { return CARD[i]; })); }, quizNow: function () { return quiz && quiz.now ? quiz.now : null; } };
   renderHome();
   if (location.hash === '#parent') { renderParent(); show('vParent'); }
   // 從首頁的「考卷魔王塔」進來：直接捲到塔那一格

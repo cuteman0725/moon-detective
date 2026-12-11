@@ -198,6 +198,28 @@ async function checkReview(browser, base) {
       if (width > WIDTH + 1) bad('review/', '用猜的／升級題的畫面比手機寬（' + width + '）');
     } catch (e) { bad('review/', '用猜的／升級題做到一半卡住：' + e.message.split('\n')[0].slice(0, 120)); }
   }
+  // 首頁「今天想從哪裡開始」：每一種選法出來的卡都要和排好的那一批一樣，只是順序不同
+  try {
+    await page.evaluate(() => localStorage.removeItem('studyReviewV1'));
+    await page.reload(); await page.waitForTimeout(300);
+    const modes = await page.evaluate(() => [...document.querySelectorAll('#todayBody [data-go]')].map(b => b.dataset.go));
+    if (!modes.length || modes.indexOf('') < 0) bad('review/', '首頁找不到「開始」的按鈕（[data-go]）');
+    width = Math.max(width, await page.evaluate(() => document.documentElement.scrollWidth));
+    let base0 = null;
+    for (const m of modes) {
+      if (m === 'sub') continue;
+      await page.reload(); await page.waitForTimeout(200);
+      if (await page.evaluate(k => { const b = document.querySelector('#goSubs [data-go="' + k + '"]'); return !!b; }, m)) await page.click('#todayBody [data-go="sub"]');
+      await page.click(m === '' ? '#goBtn' : `#todayBody [data-go="${m}"]`); await page.waitForTimeout(60);
+      const q = await page.evaluate(() => __reviewTest.queue());
+      if (!q || !q.length) { bad('review/', '選「' + (m || '照排好的順序') + '」以後沒有開始出題'); continue; }
+      const key = q.slice().sort().join();
+      if (base0 === null) base0 = key; else if (key !== base0) bad('review/', '選「' + m + '」以後，卡片和排好的那一批不一樣（應該只換順序）');
+      if (new Set(q).size !== q.length) bad('review/', '選「' + m + '」以後，同一張卡出現兩次');
+    }
+    console.log('  今天想從哪裡開始：' + modes.filter(m => m !== 'sub').length + ' 種選法');
+    if (width > WIDTH + 1) bad('review/', '首頁的選法按鈕比手機寬（' + width + '）');
+  } catch (e) { bad('review/', '首頁「今天想從哪裡開始」卡住：' + e.message.split('\n')[0].slice(0, 120)); }
   // 考考爸媽（做完以後換孩子出題）：選擇題、填數字題各抽幾張，從出題、看答案、改爸媽的答案走到成績
   if (!(await page.evaluate(() => typeof __reviewTest.quiz === 'function'))) bad('review/', '找不到考考爸媽的測試入口 __reviewTest.quiz');
   else {
