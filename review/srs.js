@@ -148,7 +148,7 @@
     return interleave(roundRobin(fresh, 's').slice(0, n));
   }
 
-  /* 記錄一次作答：res = 'ok'（答對／寫對）、'hard'（有一點錯）、'fail'（答錯／想不起來） */
+  /* 記錄一次作答：res = 'ok'（答對／寫對）、'hard'（有一點錯）、'fail'（答錯／想不起來）。答對以後說是用猜的，再呼叫 guess()，res 會變成 'guess' */
   function grade(st, card, res, d, free) {
     d = d === undefined ? dayNum() : d;
     var r = st.cards[card.id], isNew = !r;
@@ -170,6 +170,18 @@
     if (res === 'ok') { r.ok++; day.ok++; r.b = isNew ? (card.must ? 1 : 3) : Math.min(6, r.b + 1); r.due = d + INTERVAL[r.b]; }
     else if (res === 'hard') { r.ng++; r.b = Math.max(1, isNew ? 1 : r.b); r.due = d + 1; }
     else { r.ng++; r.b = 1; r.due = d + 1; }
+    save(st);
+    return r;
+  }
+  /* 選擇題、找錯題答對以後，孩子說「其實是用猜的」：照樣算答對（答對數、星星、打倒小怪物都不變，老實說才不會吃虧），
+     只是這一次不往後排：退回前一個盒子（最高到 3 號盒，所以不算「記牢了」），明天再確認一次。
+     prevB＝這一次作答以前在幾號盒（新卡是 0）。只能改今天剛答對的那一次；回傳 null 表示沒有改 */
+  function guess(st, card, prevB, d) {
+    d = d === undefined ? dayNum() : d;
+    var r = st.cards[card.id];
+    if (!r || r.res !== 'ok' || r.last !== d) return null;
+    r.b = Math.max(1, Math.min((prevB || 0) - 1, MASTER_BOX - 1)); r.due = d + 1; r.res = 'guess'; r.gs = (r.gs || 0) + 1;
+    var day = dayRec(st, d); day.gs = (day.gs || 0) + 1;
     save(st);
     return r;
   }
@@ -228,5 +240,5 @@
   }
   function minutes(n) { return Math.max(1, Math.round(n * 25 / 60)); }
 
-  root.SRS = { gradeTower: gradeTower, tw: tw, STAR_BOSS: STAR_BOSS, STAR_FINAL: STAR_FINAL, stars: stars, rw: rw, pinHash: pinHash, STAR_DAY: STAR_DAY, STAR_BEAT: STAR_BEAT, monsters: monsters, isMonster: isMonster, KEY: KEY, INTERVAL: INTERVAL, MASTER_BOX: MASTER_BOX, dayNum: dayNum, load: load, save: save, plan: plan, extra: extra, grade: grade, finish: finish, streak: streak, stats: stats, minutes: minutes, shuffle: shuffle, interleave: interleave, blank: blank, unitOn: unitOn, setUnit: setUnit };
+  root.SRS = { guess: guess, gradeTower: gradeTower, tw: tw, STAR_BOSS: STAR_BOSS, STAR_FINAL: STAR_FINAL, stars: stars, rw: rw, pinHash: pinHash, STAR_DAY: STAR_DAY, STAR_BEAT: STAR_BEAT, monsters: monsters, isMonster: isMonster, KEY: KEY, INTERVAL: INTERVAL, MASTER_BOX: MASTER_BOX, dayNum: dayNum, load: load, save: save, plan: plan, extra: extra, grade: grade, finish: finish, streak: streak, stats: stats, minutes: minutes, shuffle: shuffle, interleave: interleave, blank: blank, unitOn: unitOn, setUnit: setUnit };
 })(typeof window !== 'undefined' ? window : this);

@@ -4001,10 +4001,10 @@
   /* 出題：把卡片變成這一次要作答的題目 */
   function make(card) {
     if (card.gen) { var g = GEN[card.gen](card); g.kind = g.kind || 'num'; return g; }
-    if (card.type === 'pick' && card.w) { var opts = [card.a].concat(card.w); return { kind: 'pick', q: card.q, opts: opts, a: 0, ex: card.ex, wi: card.wi }; }
+    if (card.type === 'pick' && card.w) { var opts = [card.a].concat(card.w); return { kind: 'pick', q: card.q, opts: opts, a: 0, ex: card.ex, wi: card.wi, bd: card.bd ? buildTiles(card) : null }; }
     if (card.type === 'selfcheck') return { kind: 'selfcheck', q: card.q, ans: card.ans, ex: card.ex };
     if (card.type === 'spot') return { kind: 'spot', block: false, q: card.q, parts: card.parts, bad: card.bad, fix: card.fix, ex: card.ex };
-    if (card.type === 'pick' && card.opts) return { kind: 'pick', q: card.q, opts: card.opts, a: card.ai, ex: card.ex };
+    if (card.type === 'pick' && card.opts) return { kind: 'pick', q: card.q, opts: card.opts, a: card.ai, ex: card.ex, bd: card.bd ? buildTiles(card) : null };
     if (card.type === 'pick' && card.listen) {
       var same = cards.filter(function (c) { return c.listen && c.u === card.u && c.m !== card.m; }), others = cards.filter(function (c) { return c.listen && c.u !== card.u; });
       var pool = (same.length >= 2 ? same : same.concat(others)).slice().sort(function () { return Math.random() - .5; }).slice(0, 2);
@@ -4034,7 +4034,45 @@
     'so:so9:15q4tlf': 1 };
   cards.forEach(function (c) { if (MUST[c.id]) c.must = true; });
 
+  /* 升級題（拼出答案）：社會、自然的選擇題，答案是 2～4 個字的詞語時，孩子答對過、排到 2 號盒以後就不再給選項，
+     改成用字卡把答案拼出來（畫面在 review/index.html 的 renderBuild）。卡片和 id 都不變，只是換一種問法。
+     不改的：要看選項才答得出來的題目（「下面哪一個…」「哪一個不是…」）、選項裡有「一定」「只有」這種判斷句的題目。
+     NO_BUILD：照規則會被選到、但答案不是一個固定說法（或太短、一看字卡就知道）的卡，一張一張列出來。 */
+  var NO_BUILD = {
+    'na:m3FourKids': 1, // 答案是角色的代稱
+    'na:s2Moon': 1,     // 不會
+    'na:s2Dir': 1,      // 也會不同
+    'na:s2HoseS': 1,    // 可以通過
+    'na:s2Laser': 1,    // 直的
+    'so:so6:nmf9r6': 1  // 老年人口占的比例會怎樣：變高
+  };
+  var BD_CJK = /^[\u4e00-\u9fff]+$/, BD_Q = /下面哪|下列哪|以下哪|不是|不會|不能|不屬於|不適合|不包括|不容易|沒有|比較可能|最像/, BD_O = /一定|只有|完全|都不|都一樣|無關/;
+  function bdAns(c) { return c.w ? c.a : c.opts ? c.opts[c.ai] : null; }
+  function bdOpts(c) { return c.w ? [c.a].concat(c.w) : c.opts; }
+  cards.forEach(function (c) {
+    if (c.type !== 'pick' || c.gen || c.listen || (c.s !== 'so' && c.s !== 'na') || NO_BUILD[c.id]) return;
+    var a = bdAns(c), o = bdOpts(c);
+    if (!a || !BD_CJK.test(a) || a.length < 2 || a.length > 4) return;
+    if (!o.every(function (x) { return BD_CJK.test(x) && x.length <= 6 && !BD_O.test(x); })) return;
+    if (BD_Q.test(String(c.q).replace(/<[^>]+>/g, ''))) return;
+    c.bd = true;
+  });
+  // 同一個單元其他升級題的答案用字：拿來補字卡，字卡才不會只有原本那幾個選項的字
+  var BD_POOL = {};
+  cards.forEach(function (c) { if (c.bd) (BD_POOL[c.u] = BD_POOL[c.u] || []).push(bdAns(c)); });
+  function buildTiles(card) {
+    var a = bdAns(card), tiles = a.split(''), seen = {}, extra = [], more = [], rnd = function () { return Math.random() - .5; };
+    tiles.forEach(function (ch) { seen[ch] = 1; });
+    bdOpts(card).forEach(function (o) { if (o !== a) o.split('').forEach(function (ch) { if (!seen[ch]) { seen[ch] = 1; extra.push(ch); } }); });
+    (BD_POOL[card.u] || []).forEach(function (w) { w.split('').forEach(function (ch) { if (!seen[ch]) { seen[ch] = 1; more.push(ch); } }); });
+    extra = extra.sort(rnd).slice(0, 6); more.sort(rnd);
+    while (tiles.length + extra.length < 8 && more.length) extra.push(more.pop());
+    var all, n = 0;
+    do { all = tiles.concat(extra).sort(rnd); } while (all.slice(0, a.length).join('') === a && n++ < 9);
+    return { w: a, tiles: all };
+  }
+
   // 換過兩次 id 的卡（甲→乙、乙→丙）直接對到最後那一張，srs.js 搬紀錄時才不用管先後順序
   Object.keys(RENAMED).forEach(function (k) { var t = RENAMED[k], n = 0; while (RENAMED[t] && n++ < 9) t = RENAMED[t]; RENAMED[k] = t; });
-  root.REVIEW_BANK = { tower: TOWER, renamed: RENAMED, mustIds: Object.keys(MUST), subjects: SUBJECTS, units: UNITS, cards: cards, make: make, readNum: readNum, moonSVG: moonSVG, GEN: GEN, fmtD: fmtD, readD: readD, gridSVG: gridSVG, protSVG: protSVG, triLookSVG: triLookSVG, fq: fq, mx: mx, fracBars: fracBars, barSVG: barSVG, lineSVG: lineSVG, pictoHTML: pictoHTML, barChart: barChart };
+  root.REVIEW_BANK = { noBuild: Object.keys(NO_BUILD), tower: TOWER, renamed: RENAMED, mustIds: Object.keys(MUST), subjects: SUBJECTS, units: UNITS, cards: cards, make: make, readNum: readNum, moonSVG: moonSVG, GEN: GEN, fmtD: fmtD, readD: readD, gridSVG: gridSVG, protSVG: protSVG, triLookSVG: triLookSVG, fq: fq, mx: mx, fracBars: fracBars, barSVG: barSVG, lineSVG: lineSVG, pictoHTML: pictoHTML, barChart: barChart };
 })(typeof window !== 'undefined' ? window : this);

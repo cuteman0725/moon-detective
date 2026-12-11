@@ -160,6 +160,44 @@ async function checkReview(browser, base) {
   console.log('  作答 ' + n + ' 題 ' + JSON.stringify(count) + '，最大寬度 ' + width);
   if (!done && !problems.some(p => /卡住|沒有出來/.test(p))) bad('review/', '題目做完了卻沒有出現完成畫面');
   if (width > WIDTH + 1) bad('review/', '作答時畫面比手機寬（' + width + '）');
+  // 「其實是用猜的」和升級題（拼出答案）
+  if (done) {
+    try {
+      // 用猜的：選擇題答對後按「其實是用猜的」，那張卡要照算答對、排到明天
+      const gid = await page.evaluate(() => { localStorage.removeItem('studyReviewV1'); return REVIEW_BANK.cards.find(c => c.type === 'pick' && !c.gen && !c.listen).id; });
+      await page.reload(); await page.waitForTimeout(300);
+      await page.evaluate(list => __reviewTest.start(list), [gid, gid]);
+      const g = await page.evaluate(() => __reviewTest.now());
+      await page.click('#thinkBtn'); await page.click(`#pickBox .opt[data-j="${g.Q.a}"]`); await page.waitForTimeout(60);
+      if (!(await page.$('#guessBtn'))) bad('review/', '選擇題答對以後，沒有出現「其實是用猜的」按鈕');
+      else {
+        width = Math.max(width, await page.evaluate(() => document.documentElement.scrollWidth));
+        await page.click('#guessBtn'); await page.waitForTimeout(60);
+        const r = await page.evaluate(id => { const s = JSON.parse(localStorage.getItem('studyReviewV1')), d = SRS.dayNum(); return { c: s.cards[id], gs: (s.days[d] || {}).gs, ok: (s.days[d] || {}).ok, d: d }; }, gid);
+        if (!r.c || r.c.b !== 1 || r.c.due !== r.d + 1 || r.c.res !== 'guess' || r.c.ok !== 1 || r.gs !== 1 || r.ok !== 1) bad('review/', '按了「其實是用猜的」，紀錄不對（應該照算答對、1 號盒、明天到期）：' + JSON.stringify(r).slice(0, 160));
+      }
+      // 升級題：每一張都用字卡把答案拼出來
+      const bids = await page.evaluate(() => { localStorage.removeItem('studyReviewV1'); return REVIEW_BANK.cards.filter(c => c.bd).map(c => c.id); });
+      await page.reload(); await page.waitForTimeout(300);
+      await page.evaluate(list => __reviewTest.start(list, { build: true }), bids);
+      let bn = 0;
+      for (; bn < bids.length; bn++) {
+        const it = await page.evaluate(() => JSON.parse(JSON.stringify(__reviewTest.now())));
+        if (!it || !it.build) { bad('升級題 ' + (it ? it.id : bids[bn]), '應該是升級題，卻沒有用字卡出題'); break; }
+        width = Math.max(width, await page.evaluate(() => document.documentElement.scrollWidth));
+        const over = await page.evaluate(() => [...document.querySelectorAll('#qCard .tile, #qCard .spBox')].filter(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).length);
+        if (over) bad('升級題 ' + it.id, '字卡超出畫面');
+        const used = {}; for (const ch of it.Q.bd.w) { const j = it.Q.bd.tiles.findIndex((t, k) => t === ch && !used[k]); used[j] = 1; await page.click(`#bdTiles .tile[data-j="${j}"]`); }
+        await page.waitForTimeout(40);
+        const fb = await page.evaluate(() => (document.querySelector('#qCard .fb') || {}).className || '');
+        if (!/\bok\b/.test(fb)) bad('升級題 ' + it.id, '照正確答案拼，卻沒有被判成答對（答案：' + it.Q.bd.w + '）');
+        await page.click('#nextBtn'); await page.waitForTimeout(20);
+      }
+      console.log('  用猜的 1 張、升級題 ' + bn + ' 張，最大寬度 ' + width);
+      if (bn === bids.length && !(await page.$('#vDone:not([hidden])'))) bad('review/', '升級題做完了卻沒有出現完成畫面');
+      if (width > WIDTH + 1) bad('review/', '用猜的／升級題的畫面比手機寬（' + width + '）');
+    } catch (e) { bad('review/', '用猜的／升級題做到一半卡住：' + e.message.split('\n')[0].slice(0, 120)); }
+  }
   // 考考爸媽（做完以後換孩子出題）：選擇題、填數字題各抽幾張，從出題、看答案、改爸媽的答案走到成績
   if (!(await page.evaluate(() => typeof __reviewTest.quiz === 'function'))) bad('review/', '找不到考考爸媽的測試入口 __reviewTest.quiz');
   else {
