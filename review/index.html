@@ -261,6 +261,11 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .qzOpts li span{min-width:0;flex:1}
 .qzOpts li.ok{border-color:var(--green);background:#eafaf0}.qzOpts li.ok::before{content:"✓";background:var(--green);color:#fff}
 .think.teach{background:#fff3e0;border:2px dashed #ffb703}
+/* 給爸媽看：這一週的我 */
+.week{list-style:none;margin:8px 0;padding:0;display:grid;gap:10px}
+.week li{background:#f4f1ff;border-radius:16px;padding:12px 14px;font-size:19px;line-height:1.55}
+.week li span{display:block;font-size:14px;font-weight:800;color:#6b5bd6;letter-spacing:1px}
+.examSet input[type=text]{flex:1;min-width:0}
 /* 記牢地圖 */
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .mcell{border:2px solid #e6e1f7;border-radius:14px;padding:8px 10px;background:#fff;min-width:0}
@@ -391,6 +396,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     <div class="palrow"><button class="palbtn" type="button" id="palBtn" aria-label="換夥伴的樣子"></button><div class="bubble" id="palSay"></div></div>
     <h2 id="todayTitle">今天要複習</h2>
     <div id="todayBody"></div>
+    <div id="jarBox" hidden></div>
   </div>
   <div class="card palcard" id="palCard" hidden></div>
 
@@ -460,6 +466,9 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       <p class="small" id="bkMsg" aria-live="polite"></p>
       <h3>🎁 獎勵設定</h3>
       <div id="rwSet"></div>
+      <h3>🫙 全家罐</h3>
+      <p class="small" style="margin:0 0 6px">瑄瑄做完一天的複習、霈霈有一天做完一年級的活動，各加一格；裝滿就換全家一起的獎勵。會顯示在這一頁和最前面選人的那一頁。</p>
+      <div id="jarSet"></div>
       <h3>期末考是哪一天</h3>
       <p class="small" style="margin:0 0 6px">填了以後，首頁的地圖會倒數還有幾天。不填也可以，不會改變出題。</p>
       <div class="examSet"><input type="date" id="setExam" aria-label="期末考日期"><button class="btn white" type="button" id="setExamClr">清掉</button></div>
@@ -518,6 +527,11 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
 </section>
 
 <!-- ===== 考考爸媽 ===== -->
+<section id="vWeek" hidden>
+  <div class="card" id="weekCard"></div>
+  <div class="btns"><button class="btn white" type="button" id="weekBack">← 回去</button></div>
+</section>
+
 <section id="vQuiz" hidden>
   <div class="card" id="quizCard" aria-live="polite"></div>
   <div class="btns"><button class="btn white" type="button" id="quizQuit">← 先不考了，回去</button></div>
@@ -534,6 +548,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   </div>
 </div>
 <script src="srs.js"></script>
+<script src="jar.js"></script>
 <script src="pal.js"></script>
 <script src="../social/map-life/tw-shapes.js"></script>
 <script src="bank.js"></script>
@@ -546,7 +561,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   var UNIT = {}; B.units.forEach(function (u) { UNIT[u.k] = u; });
   var CARD = {}; B.cards.forEach(function (c) { CARD[c.id] = c; });
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function show(v) { ['vHome', 'vRun', 'vDone', 'vParent', 'vQuiz'].forEach(function (k) { $(k).hidden = k !== v; }); window.scrollTo(0, 0); }
+  function show(v) { ['vHome', 'vRun', 'vDone', 'vParent', 'vQuiz', 'vWeek'].forEach(function (k) { $(k).hidden = k !== v; }); window.scrollTo(0, 0); }
   function flame() { var n = S.streak(st); $('flame').textContent = '🔥 ' + n + ' 天'; $('starChip').textContent = '⭐ ' + S.stars(st).left; }
 
   /* ---------------- 首頁 ---------------- */
@@ -560,7 +575,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       title = '今天完成了！';
       var tm = S.plan(B, st, p.day + 1);
       body = '<div class="doneBox"><b class="big">🎉 做完了</b>明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張等你。</div>' + teaseTomorrow(false)
-        + '<div class="btns col">' + quizBtn() + (p.freshLeft ? '<button class="btn white" type="button" id="moreBtn">➕ 還想玩：再學 5 張新卡</button>' : '') + '</div>';
+        + '<div class="btns col">' + quizBtn() + weekBtn() + (p.freshLeft ? '<button class="btn white" type="button" id="moreBtn">➕ 還想玩：再學 5 張新卡</button>' : '') + '</div>';
     } else if (!p.queue.length) {
       title = '今天沒有要複習的卡';
       body = '<p class="lead">新卡都學完了，到期的卡也都複習過了。太厲害了！</p><div class="btns col">' + quizBtn() + '</div>';
@@ -583,8 +598,8 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       });
     });
     if ($('moreBtn')) $('moreBtn').addEventListener('click', function () { start(S.extra(B, st, 5), true); });
-    bindQuiz($('todayBody'));
-    renderTower(); renderMonsters(); renderRewards(); renderTree(); renderSubs(); renderSettings(); renderRwSet(); renderBackup();
+    bindQuiz($('todayBody')); bindWeek($('todayBody'));
+    renderTower(); renderMonsters(); renderRewards(); renderTree(); renderSubs(); renderSettings(); renderRwSet(); renderBackup(); renderJar(); renderJarSet();
   }
   /* ---- 今天想從哪裡開始：讓她自己決定一件事。一樣是今天排好的那幾張，只是順序不同 ---- */
   function hardNow(c) { var r = st.cards[c.id]; return S.isMonster(st, c) || (!!c.must && (!r || r.b <= 2)); }
@@ -1933,6 +1948,56 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     take(today, true); take(today, false); take(older, true); take(older, false); // 先一科一張，再補滿
     return out;
   }
+  /* ---------------- 給爸媽看：這一週的我（孩子自己按，拿給爸媽看的一頁） ---------------- */
+  function weekBtn() { return '<button class="btn white" type="button" data-week>📣 給爸媽看：這一週的我</button>'; }
+  function bindWeek(box) { var b = box && box.querySelector('[data-week]'); if (b) b.addEventListener('click', function () { renderWeek(); show('vWeek'); }); }
+  function weekData() {
+    var d = S.dayNum(), W = { days: 0, n: 0, beat: 0, nw: 0, gs: 0, up: null }, a = {}, b = {};
+    for (var i = 0; i < 14; i++) {
+      var r = st.days[d - i]; if (!r) continue;
+      if (i < 7) { if (r.fin) W.days++; W.n += r.n || 0; W.beat += r.beat || 0; W.nw += r.nw || 0; W.gs += r.gs || 0; }
+      var to = i < 7 ? a : b;
+      Object.keys(r.s || {}).forEach(function (k) { var o = to[k] || (to[k] = { n: 0, ok: 0 }); o.n += r.s[k].n || 0; o.ok += r.s[k].ok || 0; });
+    }
+    // 進步最多的一科：這 7 天和前 7 天都做了 6 張以上，答對率多 10 個百分點以上
+    Object.keys(a).forEach(function (k) {
+      if (!SUB[k] || !b[k] || a[k].n < 6 || b[k].n < 6) return;
+      var p1 = Math.round(a[k].ok / a[k].n * 100), p0 = Math.round(b[k].ok / b[k].n * 100);
+      if (p1 - p0 >= 10 && (!W.up || p1 - p0 > W.up.p1 - W.up.p0)) W.up = { k: k, p0: p0, p1: p1 };
+    });
+    return W;
+  }
+  function renderWeek() {
+    st = S.load();
+    var W = weekData(), nq = quizCards().length, best;
+    if (W.up) best = SUB[W.up.k].icon + ' ' + SUB[W.up.k].name + '的答對率從 ' + W.up.p0 + '% 進步到 <b>' + W.up.p1 + '%</b>';
+    else if (W.beat) best = '💥 打倒了 <b>' + W.beat + '</b> 隻小怪物：以前答錯的，現在會了';
+    else if (W.nw) best = '🌱 新學了 <b>' + W.nw + '</b> 張卡';
+    else best = '這一週才剛開始，先從每天打開做起';
+    $('weekCard').innerHTML = '<h2>📣 瑄瑄這一週</h2>'
+      + '<ol class="week"><li><span>這 7 天</span>做完 <b>' + W.days + '</b> 天，一共 <b>' + W.n + '</b> 張・🔥 連續 ' + S.streak(st) + ' 天</li>'
+      + '<li><span>最進步的一件事</span>' + best + '</li>'
+      + '<li><span>換我考你</span>' + (nq ? '我準備了 <b>' + nq + '</b> 題要考你！<div class="btns col">' + quizBtn() + '</div>' : '今天沒有可以考你的題目，明天做完再來。') + '</li></ol>'
+      + '<p class="think teach" style="font-size:15px"><b>給爸媽：</b>' + (W.gs ? '這一週她有 ' + W.gs + ' 張老實說是用猜的。可以稱讚她誠實，這比答對更難。' : '可以問她「這一題你是怎麼記住的？」。問方法，比說「你好聰明」更能讓她想再做。') + '</p>';
+    bindQuiz($('weekCard'));
+  }
+  $('weekBack').addEventListener('click', function () { renderHome(); show('vHome'); });
+
+  /* ---------------- 全家罐的設定（畫面和算法在 jar.js） ---------------- */
+  function renderJar() { FAMILY_JAR.mount($('jarBox'), st); }
+  function renderJarSet() {
+    var J = st.jar, on = !!FAMILY_JAR.state(st), goal = on ? J.goal : 20;
+    $('jarSet').innerHTML = '<div class="seg" id="jarGoal">' + FAMILY_JAR.GOALS.map(function (g) { return '<button type="button" aria-pressed="' + (g === goal) + '" data-v="' + g + '">' + g + ' 格</button>'; }).join('') + '</div>'
+      + '<div class="examSet" style="margin-top:8px"><input type="text" id="jarName" maxlength="20" placeholder="獎勵，例如：全家去吃冰" aria-label="全家獎勵" value="' + esc(on ? J.name || '' : '') + '"></div>'
+      + '<div class="btns"><button class="btn" type="button" id="jarStart">' + (on ? '🔄 存起來，從今天重新開始一罐' : '▶️ 開始全家罐') + '</button>' + (on ? '<button class="btn white" type="button" id="jarSave">💾 只改格數和獎勵</button><button class="btn white" type="button" id="jarOff">關掉</button>' : '') + '</div>';
+    var g = goal;
+    Array.prototype.forEach.call($('jarGoal').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { g = +b.dataset.v; Array.prototype.forEach.call($('jarGoal').querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }); });
+    var put = function (d0) { st = S.load(); st.jar = { goal: g, name: $('jarName').value.trim().slice(0, 20), d0: d0 }; S.save(st); renderHome(); };
+    $('jarStart').addEventListener('click', function () { put(S.dayNum()); });
+    if ($('jarSave')) $('jarSave').addEventListener('click', function () { put(J.d0); });
+    if ($('jarOff')) $('jarOff').addEventListener('click', function () { st = S.load(); delete st.jar; S.save(st); renderHome(); });
+  }
+
   function quizBtn() { return quizCards().length ? '<button class="btn sun" type="button" data-quiz>🎓 考考爸媽：換你當小老師</button>' : ''; }
   function bindQuiz(box) { var b = box && box.querySelector('[data-quiz]'); if (b) b.addEventListener('click', function () { startQuiz(quizCards()); }); }
   function startQuiz(cards) {
@@ -2010,11 +2075,11 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       + newLit
       + teaseTomorrow(true)
       + '<p class="lead" style="text-align:center">明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張。' + (pct >= 90 ? '你今天超專心！' : pct >= 60 ? '答錯的卡明天會再來，多練幾次就記住了。' : '今天的卡比較難，明天再練一次就會更熟。') + '</p>'
-      + '<div class="btns col"><button class="btn" type="button" id="homeBtn">🐾 回去看夥伴和記憶樹</button>' + quizBtn() + (p.freshLeft ? '<button class="btn white" type="button" id="more2">➕ 還想玩：再學 5 張新卡</button>' : '') + '<a class="btn white" href="../g4/" style="text-align:center;text-decoration:none">← 回首頁</a></div>';
+      + '<div class="btns col"><button class="btn" type="button" id="homeBtn">🐾 回去看夥伴和記憶樹</button>' + quizBtn() + weekBtn() + (p.freshLeft ? '<button class="btn white" type="button" id="more2">➕ 還想玩：再學 5 張新卡</button>' : '') + '<a class="btn white" href="../g4/" style="text-align:center;text-decoration:none">← 回首頁</a></div>';
     run = null;
     show('vDone');
     $('homeBtn').addEventListener('click', function () { renderHome(); show('vHome'); });
-    bindQuiz($('doneCard'));
+    bindQuiz($('doneCard')); bindWeek($('doneCard'));
     if ($('more2')) $('more2').addEventListener('click', function () { start(S.extra(B, st, 5), true); });
   }
 

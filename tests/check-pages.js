@@ -220,6 +220,20 @@ async function checkReview(browser, base) {
     console.log('  今天想從哪裡開始：' + modes.filter(m => m !== 'sub').length + ' 種選法');
     if (width > WIDTH + 1) bad('review/', '首頁的選法按鈕比手機寬（' + width + '）');
   } catch (e) { bad('review/', '首頁「今天想從哪裡開始」卡住：' + e.message.split('\n')[0].slice(0, 120)); }
+  // 全家罐：爸媽設定以後，根目錄選擇頁要看得到，而且選擇頁只讀不寫
+  try {
+    await page.evaluate(() => { const s = SRS.load(), d = SRS.dayNum(); s.jar = { goal: 10, name: '測試', d0: d }; s.days[d] = { n: 1, ok: 1, nw: 0, fin: true }; SRS.save(s); const t = new Date(), p = n => (n < 10 ? '0' : '') + n, g = {}; g[t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate())] = 1; localStorage.setItem('g1:days', JSON.stringify(g)); });
+    const snap = () => page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));
+    const before = await snap();
+    await page.goto(base); await page.waitForTimeout(200);
+    const jar = await page.evaluate(() => { const b = document.getElementById('jarBox'); return b && !b.hidden ? b.innerText.replace(/\s+/g, ' ') : ''; });
+    if (!/2 \/ 10/.test(jar)) bad('index.html', '全家罐：四年級和一年級今天各做完一次，選擇頁應該顯示 2 / 10（看到的是「' + jar.slice(0, 40) + '」）');
+    if (await page.evaluate(() => document.documentElement.scrollWidth) > WIDTH + 1) bad('index.html', '有全家罐的時候畫面比手機寬');
+    if (before !== await snap()) bad('index.html', '選擇頁改了紀錄（全家罐應該只讀不寫）');
+    await page.evaluate(() => localStorage.removeItem('g1:days'));
+    await page.goto(base + 'review/?selftest'); await page.waitForTimeout(300);
+    console.log('  全家罐：' + jar.slice(0, 30));
+  } catch (e) { bad('review/', '全家罐的檢查卡住：' + e.message.split('\n')[0].slice(0, 120)); }
   // 考考爸媽（做完以後換孩子出題）：選擇題、填數字題各抽幾張，從出題、看答案、改爸媽的答案走到成績
   if (!(await page.evaluate(() => typeof __reviewTest.quiz === 'function'))) bad('review/', '找不到考考爸媽的測試入口 __reviewTest.quiz');
   else {

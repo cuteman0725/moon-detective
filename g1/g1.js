@@ -222,6 +222,15 @@ G1.store = {
     return out;
   }
 };
+/* g1:days ＝ 哪幾天有做完活動 { "2026-12-11": 做完幾次 }。給根目錄選擇頁的「全家罐」算格子用；只留最近 120 天。 */
+function logDay() {
+  var d = G1.store.get("days", null), t = today(), ks;
+  if (!d || typeof d !== "object") d = {};
+  d[t] = (d[t] || 0) + 1;
+  ks = Object.keys(d).sort();
+  while (ks.length > 120) delete d[ks.shift()];
+  G1.store.set("days", d);
+}
 function today() { var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
 function cleanPageData(o) {
   var d = { v: 1, stars: 0, acts: {}, marks: {} };
@@ -256,6 +265,7 @@ Page.prototype.finish = function (act, right, total) {
   a.last = today();
   this.data.acts[act] = a;
   this.save();
+  logDay();
 };
 Page.prototype.isDone = function (act) { return !!this.data.acts[act]; };
 /* 做記號，例如 page.mark("wrote","拍") 記下「拍」寫過了。第一次記回傳 true。 */
