@@ -41,6 +41,37 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .plan span{font-size:14px;color:#555}
 .doneBox{background:linear-gradient(135deg,#e3f8ec,#fff7d6);border-radius:18px;padding:14px;text-align:center;font-size:19px;line-height:1.6}
 .doneBox b.big{font-size:30px;display:block}
+/* 夥伴 */
+.palrow{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.palbtn{appearance:none;border:none;background:#f4f1ff;border-radius:20px;padding:4px 6px 0;cursor:pointer;flex:0 0 auto;line-height:0;box-shadow:0 3px 0 #d9d0f5;font-family:inherit}
+.palbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #d9d0f5}
+.bubble{position:relative;background:#fff7d6;border-radius:16px;padding:10px 12px;font-size:17px;font-weight:700;line-height:1.5;flex:1;min-width:0}
+.bubble:before{content:"";position:absolute;left:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#fff7d6;border-left:0}
+.palbig{display:flex;justify-content:center;margin:0 0 4px}
+.palcard h3{margin:14px 0 8px;font-size:18px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:600px){.pick{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.pick button,.items button{appearance:none;border:3px solid #e2dcf5;background:#fff;border-radius:16px;padding:6px 2px 8px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);line-height:1.3;min-width:0;position:relative}
+.pick button svg,.items button svg{display:block;margin:0 auto}
+.pick button.on,.items button.on{border-color:var(--violet);background:#f4f1ff}
+.dots{display:flex;gap:12px;flex-wrap:wrap}
+.dots button{appearance:none;width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #d9d0f5;cursor:pointer;padding:0}
+.dots button.on{box-shadow:0 0 0 4px var(--violet)}
+.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.items button.lock{cursor:default;background:#f6f5fa;color:#777}
+.items button.lock svg{filter:grayscale(1);opacity:.45}
+.items button small{display:block;font-size:13px;font-weight:700;color:#777;line-height:1.35}
+.items .newtag{position:absolute;top:-8px;right:-6px;background:var(--red);color:#fff;border-radius:999px;font-size:13px;padding:2px 8px}
+.runpal{flex:0 0 auto;line-height:0}
+.runpal.hop{animation:hop .55s}
+@keyframes hop{30%{transform:translateY(-10px)}60%{transform:translateY(0)}80%{transform:translateY(-4px)}}
+.grow{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;margin:8px 0 4px}
+.grow span{background:#fff;border-radius:999px;padding:4px 12px;font-size:17px;font-weight:700}
+.gift{background:#fff;border:3px dashed var(--sun);border-radius:16px;padding:8px 12px;margin:8px 0 0;font-size:18px;font-weight:700}
+.doneBox .sub{font-size:16px;color:#555;margin-top:6px;line-height:1.6}
+.tree .gnew{animation:sprout .7s both;transform-box:fill-box;transform-origin:center}
+@keyframes sprout{from{transform:scale(0)}60%{transform:scale(1.6)}to{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.runpal.hop,.tree .gnew{animation:none}}
 /* 記憶樹 */
 .tree{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:15px;margin-top:6px}
@@ -311,9 +342,19 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
 <!-- ===== 首頁：今天的計畫 ===== -->
 <section id="vHome">
   <div class="card" id="todayCard">
+    <div class="palrow"><button class="palbtn" type="button" id="palBtn" aria-label="換夥伴的樣子"></button><div class="bubble" id="palSay"></div></div>
     <h2 id="todayTitle">今天要複習</h2>
     <div id="todayBody"></div>
   </div>
+  <div class="card palcard" id="palCard" hidden></div>
+
+  <div class="card">
+    <h2>🌳 我的記憶樹</h2>
+    <svg class="tree" id="tree" viewBox="0 0 320 280" role="img" aria-label="記憶樹"></svg>
+    <div class="legend" id="legend"></div>
+    <p class="small" style="text-align:center;margin:6px 0 0">每做完一天的複習，樹上就開一朵花。學過的卡會長出小芽，答對越多次芽越大；隔一週以上還記得，就變成彩色的葉子（記牢了）。學過的卡越多，樹也長得越大。</p>
+  </div>
+
 
   <div class="card" id="twCard">
     <h2>🏰 考卷魔王塔</h2>
@@ -331,13 +372,6 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   </div>
 
   <div class="card">
-    <h2>🌳 我的記憶樹</h2>
-    <svg class="tree" id="tree" viewBox="0 0 320 280" role="img" aria-label="記憶樹"></svg>
-    <div class="legend" id="legend"></div>
-    <p class="small" style="text-align:center;margin:6px 0 0">學過的卡會長出小綠芽；隔一週以上還記得，就變成彩色的葉子（記牢了）。</p>
-  </div>
-
-  <div class="card">
     <h2>📊 各科進度</h2>
     <div class="subs" id="subs"></div>
   </div>
@@ -345,6 +379,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   <div class="card how">
     <h2>💡 怎麼玩</h2>
     <ul>
+      <li><b>夥伴和記憶樹</b>：點夥伴可以換樣子、顏色和配件。每做完一天，樹上開一朵花；配件要靠努力拿到（做完幾天、打倒小怪物、記牢卡片、打倒魔王）。</li>
       <li><b>先想再看</b>：每一張都要先在腦袋裡想出答案，再看答案或選項。想得出來，才記得牢。</li>
       <li><b>答對了</b>：這張卡會隔久一點才出現（2 天、4 天、一週、兩週……）。</li>
       <li><b>答錯了</b>：沒關係！這張卡會變成<b>小怪物</b>。等一下會再出現一次，明天複習時答對，就能打倒牠。</li>
@@ -415,6 +450,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     </div>
   </div>
   <div class="runhead" id="runHead">
+    <span class="runpal" id="runPal"></span>
     <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
     <span class="count" id="progTxt"></span>
   </div>
@@ -438,6 +474,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   </div>
 </div>
 <script src="srs.js"></script>
+<script src="pal.js"></script>
 <script src="bank.js"></script>
 <script>
 (function () {
@@ -473,10 +510,62 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
         + (Object.keys(st.cards).length ? '' : '<p class="small">第一次玩：先學幾張新卡，明天開始就會有「要複習」的卡了。</p>');
     }
     $('todayTitle').textContent = title; $('todayBody').innerHTML = body;
+    renderPal(p);
     if ($('goBtn')) $('goBtn').addEventListener('click', function () { start(p.queue, false); });
     if ($('moreBtn')) $('moreBtn').addEventListener('click', function () { start(S.extra(B, st, 5), true); });
     renderTower(); renderMonsters(); renderRewards(); renderTree(); renderSubs(); renderSettings(); renderRwSet(); renderBackup();
   }
+  /* ---- 夥伴：她自己選的角色（畫法和配件在 pal.js） ---- */
+  var PL = window.PAL, palOpen = null;
+  function palNow() { return PL.get(st) || { k: 'cat', c: 0, w: {} }; }
+  function daysDone() { return PL.metrics(st).days; }
+  function renderPal(p) {
+    var has = !!PL.get(st), nw = PL.fresh(st), nx = PL.next(st), d = S.dayNum(), msg;
+    var mon = S.monsters(B, st).filter(function (c) { return st.cards[c.id].due <= d; }).length;
+    if (palOpen === null) palOpen = !has; // 第一次來：先讓她選
+    if (!has) msg = '選一個夥伴陪你複習吧！';
+    else if (nw.length) msg = '🎁 拿到新配件：' + nw.map(function (x) { return esc(x.name); }).join('、') + '！點我戴戴看。';
+    else if (p.done) msg = '今天做完了！樹上開了第 ' + daysDone() + ' 朵花 🌸' + (nx ? '<br>' + esc(nx.more) + '，我就可以戴' + esc(nx.name) + '了！' : '');
+    else if (mon) msg = '今天有 ' + mon + ' 隻小怪物，我們一起打倒牠們！';
+    else if (nx) msg = esc(nx.more) + '，我就可以戴' + esc(nx.name) + '了！';
+    else msg = '今天也一起加油！';
+    $('palBtn').innerHTML = PL.svg(palNow(), 76, p.done ? 'happy' : 'idle');
+    $('palSay').innerHTML = msg;
+    renderPalCard();
+  }
+  function renderPalCard() {
+    var box = $('palCard'); box.hidden = !palOpen; if (!palOpen) return;
+    var has = !!PL.get(st), pal = palNow(), un = PL.unlocked(st), got = (PL.get(st) || {}).got || {};
+    var h = '<h2>🐾 ' + (has ? '我的夥伴' : '選一個夥伴') + '</h2><div class="palbig">' + PL.svg(pal, 132, 'happy') + '</div>'
+      + '<h3>樣子</h3><div class="pick">' + PL.KINDS.map(function (k) { return '<button type="button" data-k="' + k[0] + '"' + (has && pal.k === k[0] ? ' class="on" aria-pressed="true"' : '') + '>' + PL.svg({ k: k[0], c: pal.c, w: {} }, 64, 'idle') + k[1] + '</button>'; }).join('') + '</div>';
+    if (has) {
+      h += '<h3>顏色</h3><div class="dots">' + PL.COLORS.map(function (c, i) { return '<button type="button" data-c="' + i + '" style="background:' + c[0] + '"' + (pal.c === i ? ' class="on" aria-pressed="true"' : '') + ' aria-label="顏色 ' + (i + 1) + '"></button>'; }).join('') + '</div>'
+        + '<h3>配件</h3><div class="items">' + PL.ITEMS.map(function (it) {
+          var id = it[0], on = pal.w[it[2]] === id, w = {}; w[it[2]] = id;
+          if (!un[id]) return '<button type="button" class="lock" disabled>' + PL.svg({ k: pal.k, c: pal.c, w: w }, 58, 'idle') + '🔒 ' + it[1] + '<small>' + esc(PL.need(st, id).text) + '</small></button>';
+          return '<button type="button" data-i="' + id + '"' + (on ? ' class="on" aria-pressed="true"' : '') + '>' + (got[id] ? '' : '<span class="newtag">新</span>') + PL.svg({ k: pal.k, c: pal.c, w: w }, 58, 'idle') + it[1] + '<small>' + (on ? '戴著（點一下拿下）' : '點一下戴上') + '</small></button>';
+        }).join('') + '</div>'
+        + '<div class="btns col"><button class="btn" type="button" id="palOk">✅ 好了</button></div>';
+    } else h += '<p class="small">選好以後還可以換顏色、戴配件，之後隨時都能再換。</p>';
+    box.innerHTML = h;
+    // 看過了：新配件的「新」標籤下次就不再出現
+    if (has && PL.fresh(st).length) { PL.ack(st); S.save(st); }
+  }
+  function palRefresh() { S.save(st); renderPal(S.plan(B, st)); renderTree(); }
+  $('palBtn').addEventListener('click', function () { palOpen = !palOpen; renderPalCard(); if (palOpen) $('palCard').scrollIntoView({ block: 'nearest', behavior: REDUCE ? 'auto' : 'smooth' }); });
+  $('palCard').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null; if (!b || b.disabled) return;
+    if (b.id === 'palOk') { palOpen = false; renderPalCard(); window.scrollTo(0, 0); return; }
+    if (b.dataset.k) { PL.ensure(st).k = b.dataset.k; palRefresh(); }
+    else if (b.dataset.c) { PL.ensure(st).c = +b.dataset.c; palRefresh(); }
+    else if (b.dataset.i) { PL.wear(st, b.dataset.i); palRefresh(); }
+  });
+  function runPal(mood) {
+    var el = $('runPal'); if (!el) return;
+    el.innerHTML = PL.svg(palNow(), 40, mood || 'idle');
+    el.classList.remove('hop'); if (mood === 'happy') { void el.offsetWidth; el.classList.add('hop'); }
+  }
+
   /* ---- 星星和獎勵 ---- */
   var RW_SUGGEST = [['多玩 10 分鐘平板', 10], ['晚上多聽一個故事', 8], ['週末選一樣點心', 20], ['假日一起去公園', 30]];
   function fmtDay(d) { var t = dateOf(d); return t.m + '/' + t.dd; }
@@ -605,19 +694,42 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     }
     return pts.sort(function (a, b) { return a[2] - b[2]; });
   })();
-  function renderTree() {
-    var s = '<rect width="320" height="280" fill="#f3fbff" rx="18"/><ellipse cx="160" cy="262" rx="150" ry="16" fill="#bfe3a8"/>'
-      + '<ellipse cx="160" cy="112" rx="146" ry="100" fill="#e2f4d8"/>'
-      + '<path d="M150 262 Q154 210 146 170 L174 170 Q166 210 172 262Z" fill="#8a5a34"/><path d="M158 176 Q132 150 112 140 M162 176 Q190 150 210 136 M160 170 Q160 140 160 120" stroke="#8a5a34" stroke-width="7" fill="none" stroke-linecap="round"/>';
-    var master = 0;
+  // 開花的位置：從葉子的位置裡固定挑一些（樹冠上半部和兩側）
+  var FLOWERS = SPOTS.filter(function (p, i) { return i % 6 === 2 && p[1] < 176; });
+  function flower(x, y, k, cls, i) {
+    var g = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (1 / k).toFixed(2) + ')">', c = ['#ff8fab', '#ffb3c7', '#ff9ec4'][i % 3];
+    g += (cls ? '<g class="gnew" style="animation-delay:.9s">' : '<g>');
+    [0, 72, 144, 216, 288].forEach(function (a) { g += '<circle cx="' + (Math.sin(a * Math.PI / 180) * 4).toFixed(1) + '" cy="' + (-Math.cos(a * Math.PI / 180) * 4).toFixed(1) + '" r="3.4" fill="' + c + '"/>'; });
+    return g + '<circle r="2.6" fill="#ffd166"/></g></g>';
+  }
+  /* 記憶樹的圖（<svg> 裡面的東西）。anim：今天碰過的葉子和今天的花會「長出來」；mood：站在樹下的夥伴的表情
+     - 樹的大小跟著學過的卡變大（學過 400 張以上就是最大）
+     - 每做完一天開一朵花；學過的卡是小芽，答對越多次（盒子越後面）芽越大；4 號盒以上變成那一科顏色的葉子 */
+  function treeInner(anim, mood) {
+    var today = S.dayNum(), seen = 0, master = 0, leaves = '', n = 0;
+    B.cards.forEach(function (c) { if (st.cards[c.id]) seen++; });
+    var k = 0.5 + 0.5 * Math.min(1, Math.sqrt(seen / 400)), u = 1 / k;
     B.cards.forEach(function (c, i) {
       var r = st.cards[c.id], p = SPOTS[i % SPOTS.length]; if (!r || !p) return;
-      if (r.b >= S.MASTER_BOX) { master++; s += '<ellipse cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" rx="6.5" ry="4" transform="rotate(' + Math.round(p[2] * 180) + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')" fill="' + SUB[c.s].color + '"/>'; }
-      else s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.6" fill="#7cc35a"/>';
+      var x = p[0].toFixed(1), y = p[1].toFixed(1), el;
+      if (r.b >= S.MASTER_BOX) { master++; el = '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (6.5 * u).toFixed(1) + '" ry="' + (4 * u).toFixed(1) + '" transform="rotate(' + Math.round(p[2] * 180) + ' ' + x + ' ' + y + ')" fill="' + SUB[c.s].color + '"/>'; }
+      else el = '<circle cx="' + x + '" cy="' + y + '" r="' + ((2 + 0.6 * Math.max(1, r.b)) * u).toFixed(1) + '" fill="' + ['#9bd67f', '#9bd67f', '#7cc35a', '#5fae46'][Math.min(3, r.b)] + '"/>';
+      if (anim && r.last === today) el = '<g class="gnew" style="animation-delay:' + (0.1 + (n++ % 12) * 0.06).toFixed(2) + 's">' + el + '</g>';
+      leaves += el;
     });
-    s += '<text x="160" y="276" text-anchor="middle" font-size="13" fill="#4a6b3a" font-weight="700">記牢了 ' + master + ' 張／共 ' + B.cards.length + ' 張</text>';
-    $('tree').innerHTML = s;
-    $('legend').innerHTML = Object.keys(SUB).map(function (k) { return '<span><i style="background:' + SUB[k].color + '"></i>' + SUB[k].name + '</span>'; }).join('') + '<span><i style="background:#7cc35a;border-radius:50%"></i>學過了</span>';
+    var days = daysDone(), bloomToday = !!(st.days[today] && st.days[today].fin), fl = '';
+    for (var j = 0; j < Math.min(days, FLOWERS.length); j++) fl += flower(FLOWERS[j][0], FLOWERS[j][1], k, anim && bloomToday && j === Math.min(days, FLOWERS.length) - 1, j);
+    return '<rect width="320" height="280" fill="#f3fbff" rx="18"/><ellipse cx="160" cy="262" rx="150" ry="16" fill="#bfe3a8"/>'
+      + '<g transform="translate(160 262) scale(' + k.toFixed(3) + ') translate(-160 -262)">'
+      + '<ellipse cx="160" cy="112" rx="146" ry="100" fill="#e2f4d8"/>'
+      + '<path d="M150 262 Q154 210 146 170 L174 170 Q166 210 172 262Z" fill="#8a5a34"/><path d="M158 176 Q132 150 112 140 M162 176 Q190 150 210 136 M160 170 Q160 140 160 120" stroke="#8a5a34" stroke-width="7" fill="none" stroke-linecap="round"/>'
+      + leaves + fl + '</g>'
+      + '<g transform="translate(54 233) scale(.48)">' + PL.inner(palNow(), mood || 'idle') + '</g>'
+      + '<text x="160" y="276" text-anchor="middle" font-size="13" fill="#4a6b3a" font-weight="700">🌸 開了 ' + days + ' 朵花・記牢了 ' + master + ' 張／共 ' + B.cards.length + ' 張</text>';
+  }
+  function renderTree() {
+    $('tree').innerHTML = treeInner(false);
+    $('legend').innerHTML = '<span>🌸 做完一天</span>' + Object.keys(SUB).map(function (k) { return '<span><i style="background:' + SUB[k].color + '"></i>' + SUB[k].name + '</span>'; }).join('') + '<span><i style="background:#7cc35a;border-radius:50%"></i>學過了</span>';
   }
   function renderSubs() {
     var ss = S.stats(B, st);
@@ -771,6 +883,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     progress();
     var it = run.q[run.i], c = it.c, Q = B.make(c);
     it.Q = Q;
+    if (!run.tw) runPal('idle');
     if (run.key) { document.removeEventListener('keydown', run.key); run.key = null; }
     if (Q.kind === 'write') renderWrite(it); else if (Q.kind === 'selfcheck') renderSelfcheck(it); else if (Q.kind === 'num') renderNum(it); else if (Q.kind === 'spot') renderSpot(it);
     else if (Q.kind === 'spell') renderSpell(it); else if (Q.kind === 'order') renderOrder(it); else if (Q.kind === 'drag') renderDrag(it); else renderPick(it);
@@ -781,6 +894,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     var wasMon = !it.again && S.isMonster(st, it.c);
     it.msg = '';
     if (!it.again) {
+      if (res === 'ok' && st.cards[it.c.id]) run.grow = (run.grow || 0) + 1; // 原本就學過的卡又答對：芽長大了
       S.grade(st, it.c, res);
       run.first++;
       if (res === 'ok') run.ok++;
@@ -788,6 +902,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       if (res === 'fail' && !wasMon) { run.mon++; it.msg = '<div class="monHead">' + monsterSVG(it.c, 34) + '<span>這張變成小怪物了，明天會再來找你！</span></div>'; }
       if (res === 'fail' && wasMon) it.msg = '<div class="monHead">' + monsterSVG(it.c, 34) + '<span>小怪物還在！明天再挑戰一次。</span></div>';
     } else if (res === 'ok') it.msg = '<div class="monHead">✨ 小怪物變弱了！明天再答對就能打倒牠。</div>';
+    runPal(res === 'ok' ? 'happy' : 'oops');
     if (res === 'ok') { run.combo++; if (btnEl) burst(btnEl); }
     else {
       run.combo = 0;
@@ -1570,10 +1685,14 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     var p = S.plan(B, st), tm = S.plan(B, st, p.day + 1), ss = S.stats(B, st), master = 0;
     Object.keys(ss).forEach(function (k) { master += ss[k].master; });
     var pct = run.first ? Math.round(run.ok / run.first * 100) : 0;
+    var days = daysDone(), nw = PL.fresh(st), nx = PL.next(st);
     $('doneCard').innerHTML = '<div class="doneBox"><b class="big">🎉 今天的複習完成了！</b>'
-      + '第一次就答對 <b>' + run.ok + '</b> / ' + run.first + ' 張（' + pct + '%）<br>新學了 <b>' + run.fresh + '</b> 張・記牢了 <b>' + master + '</b> 張<br>' + (run.beat ? '💥 打倒了 <b>' + run.beat + '</b> 隻小怪物<br>' : '') + (run.mon ? '👾 新出現 <b>' + run.mon + '</b> 隻小怪物，明天再來打倒牠們<br>' : '') + '🔥 連續 <b>' + S.streak(st) + '</b> 天' + (gain ? '<br>⭐ 得到 <b>' + gain + '</b> 顆星星（現在有 ' + S.stars(st).left + ' 顆）' : '') + '</div>'
+      + '<svg class="tree" viewBox="0 0 320 280" role="img" aria-label="記憶樹">' + treeInner(true, 'happy') + '</svg>'
+      + '<div class="grow">' + (!wasFin && !run.isExtra ? '<span>🌸 樹上開了第 <b>' + days + '</b> 朵花</span>' : '') + (run.fresh ? '<span>🌱 新長 <b>' + run.fresh + '</b> 片小芽</span>' : '') + (run.grow ? '<span>🌿 <b>' + run.grow + '</b> 片長大了</span>' : '') + (run.beat ? '<span>💥 打倒 <b>' + run.beat + '</b> 隻小怪物</span>' : '') + '</div>'
+      + (nw.length ? '<div class="gift">🎁 拿到新配件：<b>' + nw.map(function (x) { return esc(x.name); }).join('、') + '</b>！回去點夥伴就可以戴上。</div>' : nx ? '<div class="sub">' + esc(nx.more) + '，夥伴就可以戴<b>' + esc(nx.name) + '</b>。</div>' : '')
+      + '<div class="sub">第一次就答對 <b>' + run.ok + '</b> / ' + run.first + ' 張（' + pct + '%）・記牢了 <b>' + master + '</b> 張・🔥 連續 <b>' + S.streak(st) + '</b> 天' + (gain ? '<br>⭐ 得到 <b>' + gain + '</b> 顆星星（現在有 ' + S.stars(st).left + ' 顆）' : '') + (run.mon ? '<br>👾 新出現 <b>' + run.mon + '</b> 隻小怪物，明天再來打倒牠們' : '') + '</div></div>'
       + '<p class="lead" style="text-align:center">明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張。' + (pct >= 90 ? '你今天超專心！' : pct >= 60 ? '答錯的卡明天會再來，多練幾次就記住了。' : '今天的卡比較難，明天再練一次就會更熟。') + '</p>'
-      + '<div class="btns col"><button class="btn" type="button" id="homeBtn">🌳 看我的記憶樹</button>' + (p.freshLeft ? '<button class="btn white" type="button" id="more2">➕ 還想玩：再學 5 張新卡</button>' : '') + '<a class="btn white" href="../g4/" style="text-align:center;text-decoration:none">← 回首頁</a></div>';
+      + '<div class="btns col"><button class="btn" type="button" id="homeBtn">🐾 回去看夥伴和記憶樹</button>' + (p.freshLeft ? '<button class="btn white" type="button" id="more2">➕ 還想玩：再學 5 張新卡</button>' : '') + '<a class="btn white" href="../g4/" style="text-align:center;text-decoration:none">← 回首頁</a></div>';
     run = null;
     show('vDone');
     $('homeBtn').addEventListener('click', function () { renderHome(); show('vHome'); });
