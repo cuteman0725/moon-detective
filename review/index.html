@@ -244,6 +244,14 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .dart{display:block;width:100%;height:auto;border-radius:14px}
 .dslot.onb{position:absolute;transform:translate(-50%,-50%);min-width:58px;min-height:34px;padding:2px 6px;display:flex;align-items:center;justify-content:center;text-align:center;border:2px dashed #7b61ff;border-radius:10px;background:rgba(255,255,255,.88);font-size:12px;line-height:1.3;color:#4f3bc4}
 .dslot.onb.wide{font-size:11px}
+.dboard.b-tw .dslot.onb{min-width:60px;min-height:30px;padding:1px 4px;border-color:#4f3bc4}.dboard.b-tw .dslot .got{font-size:15px;white-space:nowrap}
+.dboard.b-tw.tall{max-width:300px}
+.dboard.b-place{max-width:520px}.dboard.b-place .dslot.onb{min-width:0;width:10.5%;min-height:0;height:50%;padding:0;border-radius:8px;background:rgba(255,255,255,.7)}
+.dboard.b-place .dslot .got{font-size:26px}.dboard.b-place .dslot.filled{border-style:solid;border-color:#c9cfdd;background:#f4f5f8}.dboard.b-place .dslot.filled .got{color:#8a93a8}
+.dsrc{font-size:10px;line-height:1.4;color:#7a8594;margin:2px 0 0}
+.dtray.row1{flex-wrap:nowrap;gap:6px;min-height:0;margin:8px 0 4px}
+.dtray.row1 .dchip{min-width:0;min-height:46px;padding:6px 6px;font-size:17px;white-space:nowrap}
+.tile.word.zh{font-family:inherit;letter-spacing:0}
 .dslot.full{border-style:solid;border-color:var(--green);background:#eafaf0}
 .dslot .got{font-size:22px;font-weight:900;color:#1b6b40}
 .dchar .dslot .got{font-size:min(84px,22vw);font-family:"BiauKai","DFKai-SB","Kaiti TC",serif;color:#2b2d42}
@@ -265,7 +273,7 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .dchip.ghost{position:fixed;z-index:90;pointer-events:none;opacity:.92;transform:scale(1.08)}
 .dchip.shake{animation:shake .4s}
 .dsent{font-size:1.05em}.dsent b{color:#c2362a}
-.dDone{text-align:center;font-size:20px;margin:6px 0}.dbig{font-size:54px;font-family:"BiauKai","DFKai-SB","Kaiti TC",serif;vertical-align:middle}
+.dDone{text-align:center;font-size:20px;margin:6px 0}.dDone .nb{display:inline-block;white-space:nowrap}.dbig{font-size:54px;font-family:"BiauKai","DFKai-SB","Kaiti TC",serif;vertical-align:middle}
 .small.warn{color:#c2362a;font-weight:800}
 /* 給爸媽 */
 details.parent{background:#fff;border-radius:var(--radius);padding:12px 16px;margin:12px 0;box-shadow:0 6px 0 rgba(0,0,0,.1)}
@@ -475,6 +483,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
 </div>
 <script src="srs.js"></script>
 <script src="pal.js"></script>
+<script src="../social/map-life/tw-shapes.js"></script>
 <script src="bank.js"></script>
 <script>
 (function () {
@@ -1291,24 +1300,27 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   }
   function renderOrder(it) {
     var c = it.c, Q = it.Q, ans = [], done = false;
-    $('qCard').innerHTML = head(c, it.again) + '<p class="kicker">🧩 排句子</p><div class="q">把字排成正確的句子（點字放上去，點上面的字可以拿回來）。</div>'
-      + '<div class="orAns" id="orAns"></div><div class="tiles" id="orTiles">' + Q.tiles.map(function (t, j) { return '<button type="button" class="tile word" data-j="' + j + '">' + esc(t) + '</button>'; }).join('') + '</div>'
-      + '<div class="btns"><button class="btn white" type="button" id="orHear">🔊 聽一聽（提示）</button></div><div id="orFb"></div>';
+    var zh = !!Q.zh, full = zh ? Q.sent.replace(/ /g, '') : Q.sent, wc = 'tile word' + (zh ? ' zh' : '');
+    $('qCard').innerHTML = head(c, it.again) + (zh ? '<p class="kicker">🧱 句型積木</p><div class="q">用「<b>' + esc(Q.pat) + '</b>」的句型，把積木排成一個通順的句子（點積木放上去，點上面的積木可以拿回來）。</div>'
+      : '<p class="kicker">🧩 排句子</p><div class="q">把字排成正確的句子（點字放上去，點上面的字可以拿回來）。</div>')
+      + '<div class="orAns" id="orAns"></div><div class="tiles" id="orTiles">' + Q.tiles.map(function (t, j) { return '<button type="button" class="' + wc + '" data-j="' + j + '">' + esc(t) + '</button>'; }).join('') + '</div>'
+      + (zh ? '' : '<div class="btns"><button class="btn white" type="button" id="orHear">🔊 聽一聽（提示）</button></div>') + '<div id="orFb"></div>';
     function paint() {
-      $('orAns').innerHTML = ans.length ? ans.map(function (j, i) { return '<button type="button" class="tile word on" data-i="' + i + '">' + esc(Q.tiles[j]) + '</button>'; }).join('') : '<span class="small">（還沒有放字）</span>';
+      $('orAns').innerHTML = ans.length ? ans.map(function (j, i) { return '<button type="button" class="' + wc + ' on" data-i="' + i + '">' + esc(Q.tiles[j]) + '</button>'; }).join('') : '<span class="small">（還沒有放' + (zh ? '積木' : '字') + '）</span>';
       Array.prototype.forEach.call($('orAns').querySelectorAll('.tile'), function (b) { b.disabled = done; b.addEventListener('click', function () { if (done) return; ans.splice(+b.dataset.i, 1); paint(); }); });
       Array.prototype.forEach.call($('orTiles').querySelectorAll('.tile'), function (b) { b.disabled = done || ans.indexOf(+b.dataset.j) >= 0; });
     }
     Array.prototype.forEach.call($('orTiles').querySelectorAll('.tile'), function (b) {
       b.addEventListener('click', function () { if (done) return; ans.push(+b.dataset.j); paint(); if (ans.length === Q.tiles.length) check(); });
     });
-    $('orHear').addEventListener('click', function () { speak(Q.sent); });
+    if (!zh) $('orHear').addEventListener('click', function () { speak(Q.sent); });
     function check() {
       done = true; paint();
-      var got = ans.map(function (j) { return Q.tiles[j]; }).join(' '), ok = got === Q.sent;
+      var got = ans.map(function (j) { return Q.tiles[j]; }).join(' '), ok = got === Q.sent || (Q.alts || []).indexOf(got) >= 0;
+      var show = zh ? '<b>' + esc(ok ? got.replace(/ /g, '') : full) + '</b>' : '<b class="enw">' + esc(Q.sent) + '</b>';
       result(it, ok ? 'ok' : 'fail', $('orAns'));
-      speak(Q.sent);
-      $('orFb').innerHTML = (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 排對了！' + comboTxt() + '<br><b class="enw">' + esc(Q.sent) + '</b>' : '❌ 正確是 <b class="enw">' + esc(Q.sent) + '</b>' + (it.again ? '' : '<br>等一下會再考一次。')) + '</div>' + nextBtn('', ok ? 0 : 3);
+      if (!zh) speak(Q.sent);
+      $('orFb').innerHTML = (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 排對了！' + comboTxt() + '<br>' + show + (zh ? '<br>自己小聲念一遍，聽聽看順不順。' : '') : '❌ ' + (zh ? '這樣排不太對。可以排成：' : '正確是 ') + show + (it.again ? '' : '<br>等一下會再考一次。')) + '</div>' + nextBtn('', ok ? 0 : 3);
       bindNext();
     }
     paint();
@@ -1323,7 +1335,27 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     var dots = pts.map(function (p, i) { var dx = cx - p[0], dy = cy - p[1], d = Math.hypot(dx, dy) || 1; return '<circle cx="' + f1(p[0] + dx / d * 7) + '" cy="' + f1(p[1] + dy / d * 7) + '" r="2.4" fill="#4f3bc4"/>'; }).join('');
     return '<span class="triBox"><svg viewBox="0 0 96 72" width="' + size + '" height="' + Math.round(size * .75) + '" aria-hidden="true"><polygon points="' + pts.map(function (p) { return f1(p[0]) + ',' + f1(p[1]); }).join(' ') + '" fill="#fff3d6" stroke="#c98a00" stroke-width="2"/>' + dots + '</svg><small aria-label="三個角是 ' + t.join('°、') + '°">' + t.join('°・') + '°</small></span>';
   }
-  function boardArt(k) {
+  function twArt(M) {
+    var T = window.TW_MAP, SH = T ? T.SHAPES : {}, vb = M.vb, u = vb[2] / 100, mk = {}, h, n;
+    M.marks.forEach(function (m) { mk[m.n] = m; });
+    h = '<svg viewBox="' + vb.join(' ') + '" class="dart" role="img" aria-label="臺灣縣市地圖"><rect x="' + vb[0] + '" y="' + vb[1] + '" width="' + vb[2] + '" height="' + vb[3] + '" rx="' + f1(u * 4) + '" fill="#dff1fb"/>';
+    if (vb[0] < 118 && vb[1] < 110) h += '<rect x="6" y="8" width="112" height="50" rx="8" fill="#f3f8ff" stroke="#9fb3c8" stroke-dasharray="4 3"/><rect x="6" y="64" width="112" height="46" rx="8" fill="#f3f8ff" stroke="#9fb3c8" stroke-dasharray="4 3"/>';
+    for (n in SH) h += '<path d="' + SH[n].d + '" fill="' + (mk[n] ? (mk[n].t ? '#ffd166' : '#cfe9c4') : '#eef0ea') + '" fill-rule="evenodd" stroke="#7a8b99" stroke-width="' + f1(u * .45) + '" stroke-linejoin="round"/>';
+    M.marks.forEach(function (m) {
+      var c = SH[m.n] && SH[m.n].c; if (!c) return;
+      if (m.line) h += '<path d="M' + c[0] + ' ' + c[1] + 'L' + m.x + ' ' + m.y + '" stroke="#4f3bc4" stroke-width="' + f1(u * .7) + '" stroke-linecap="round"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + f1(u * 1.4) + '" fill="#4f3bc4"/>';
+      if (!m.t) h += '<text x="' + m.x + '" y="' + f1(m.y + u * 1.5) + '" text-anchor="middle" font-size="' + f1(u * 4.2) + '" font-weight="700" fill="#3d4a3a" stroke="#fff" stroke-width="' + f1(u * 1.1) + '" paint-order="stroke">' + esc(m.n) + '</text>';
+    });
+    return h + '</svg>';
+  }
+  function placeArt() {
+    var N = ['千萬', '百萬', '十萬', '萬', '千', '百', '十', '個'], h = '<svg viewBox="0 0 320 112" class="dart" aria-hidden="true"><rect width="320" height="112" rx="12" fill="#fff"/><rect width="160" height="112" rx="12" fill="#fff3d6"/><rect x="148" width="12" height="112" fill="#fff3d6"/><rect x="160" width="160" height="112" rx="12" fill="#e6f0ff"/><rect x="160" width="12" height="112" fill="#e6f0ff"/>';
+    N.forEach(function (t, i) { h += (i ? '<path d="M' + (i * 40) + ' 0V112" stroke="' + (i === 4 ? '#8a6d1f' : '#c9cfdd') + '" stroke-width="' + (i === 4 ? 2 : 1) + '"/>' : '') + '<text x="' + (i * 40 + 20) + '" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#333">' + t + '</text>'; });
+    return h + '<path d="M0 36H320" stroke="#c9cfdd"/><rect x="1" y="1" width="318" height="110" rx="12" fill="none" stroke="#8a93a8" stroke-width="2"/></svg>';
+  }
+  function boardArt(k, Q) {
+    if (k === 'tw') return twArt(Q.map);
+    if (k === 'place') return placeArt();
     if (k === 'fish') return '<svg viewBox="0 0 320 180" class="dart" aria-hidden="true"><rect width="320" height="180" rx="14" fill="#dff4fb"/>'
       + '<path d="M150 46 Q150 16 186 18 Q176 34 182 48Z" fill="#f2a65a" stroke="#c46a2b" stroke-width="2"/><path d="M200 132 Q214 156 236 150 Q226 138 222 128Z" fill="#f2a65a" stroke="#c46a2b" stroke-width="2"/>'
       + '<path d="M150 134 Q156 160 176 158 Q170 144 168 132Z" fill="#f2a65a" stroke="#c46a2b" stroke-width="2"/><path d="M258 90 L302 56 Q292 90 302 124Z" fill="#f2a65a" stroke="#c46a2b" stroke-width="2"/>'
@@ -1337,10 +1369,12 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   function renderDrag(it) {
     var c = it.c, Q = it.Q, placed = 0, miss = 0, sel = null, done = false, h = '';
     if (Q.mode === 'char') h = '<div class="dchar ' + Q.lay + '">' + Q.slots.map(function (s) { return '<div class="dslot" data-s="' + s.id + '"><span class="ph">' + s.label + '</span></div>'; }).join('') + '</div>';
-    else if (Q.mode === 'board') h = '<div class="dboard">' + boardArt(Q.board) + Q.slots.map(function (s) { return '<div class="dslot onb' + (s.label ? ' wide' : '') + '" data-s="' + s.id + '" style="left:' + s.x + '%;top:' + s.y + '%' + (s.w ? ';width:' + s.w + '%' : '') + '"><span class="ph">' + (s.label || '？') + '</span></div>'; }).join('') + '</div>';
+    else if (Q.mode === 'board') h = '<div class="dboard b-' + Q.board + (Q.tall ? ' tall' : '') + '">' + boardArt(Q.board, Q) + Q.slots.map(function (s) { return '<div class="dslot onb' + (s.label ? ' wide' : '') + '" data-s="' + s.id + '"' + (s.fill ? ' data-f="' + s.fill + '"' : '') + ' style="left:' + s.x + '%;top:' + s.y + '%' + (s.w ? ';width:' + s.w + '%' : '') + '"><span class="ph">' + (s.ph !== undefined ? s.ph : s.label || '？') + '</span></div>'; }).join('') + '</div>'
+      + (Q.board === 'tw' && window.TW_MAP ? '<p class="dsrc">🗺️ 地圖邊界：' + esc(TW_MAP.SRC) + '。金門縣、連江縣放在左上角（縮小、不是實際位置）。</p>' : '');
     else h = '<div class="dbaskets' + (Q.cols === 4 ? ' c4' : '') + '">' + Q.slots.map(function (s) { return '<div class="dslot basket" data-s="' + s.id + '"><b>' + s.label + '</b><div class="bin"></div></div>'; }).join('') + '</div>';
-    $('qCard').innerHTML = head(c, it.again) + '<p class="kicker">🧲 放到對的位置</p><div class="q">' + Q.q + '</div>' + h
-      + '<div class="dtray" id="dTray">' + Q.items.map(function (x) { return '<button type="button" class="dchip' + (x.tri ? ' tri' : '') + (x.deg !== undefined ? ' deg' : '') + '" data-i="' + x.id + '">' + (x.tri ? triSVG(x.tri, 88) : x.deg !== undefined ? '<span class="degNum">' + x.deg + '°</span>' : x.svg ? x.html : esc(x.html)) + '</button>'; }).join('') + '</div>'
+    // 地圖很高（tall）的時候，名稱卡排成一列放在地圖上面，手機上名稱和地圖才會在同一個畫面裡
+    $('qCard').innerHTML = head(c, it.again) + '<p class="kicker">🧲 放到對的位置</p><div class="q">' + Q.q + '</div>' + (Q.tall ? '' : h)
+      + '<div class="dtray' + (Q.tall ? ' row1' : '') + '" id="dTray">' + Q.items.map(function (x) { return '<button type="button" class="dchip' + (x.tri ? ' tri' : '') + (x.deg !== undefined ? ' deg' : '') + '" data-i="' + x.id + '">' + (x.tri ? triSVG(x.tri, 88) : x.deg !== undefined ? '<span class="degNum">' + x.deg + '°</span>' : x.svg ? x.html : esc(x.html)) + '</button>'; }).join('') + '</div>' + (Q.tall ? h : '')
       + '<p class="game-msg small" id="dMsg" aria-live="polite">' + (Q.mode === 'char' ? '有兩塊是多出來的，只要放對的那兩塊。' : '') + '</p><div id="dFb"></div>';
     var item = function (id) { return Q.items.filter(function (x) { return x.id === +id; })[0]; };
     function tryPlace(chip, slot) {
@@ -1362,6 +1396,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     function finish() {
       done = true;
       Array.prototype.forEach.call($('dTray').querySelectorAll('.dchip'), function (b) { b.disabled = true; });
+      Array.prototype.forEach.call($('qCard').querySelectorAll('.dslot[data-f]:not(.full)'), function (sl) { sl.classList.add('filled'); sl.innerHTML = '<span class="got">' + esc(sl.dataset.f) + '</span>'; });
       var res = miss === 0 ? 'ok' : miss === 1 ? 'hard' : 'fail';
       result(it, res, $('dTray'));
       $('dFb').innerHTML = (it.msg || '') + (Q.done ? '<p class="dDone">' + Q.done + '</p>' : '') + '<div class="fb ' + (res === 'ok' ? 'ok' : 'no') + '">' + (res === 'ok' ? '✅ 全部放對了！' + comboTxt() : res === 'hard' ? '🤏 放錯了 1 次，明天再練一次就更熟了。' : '❌ 放錯了 ' + miss + ' 次，' + (it.again ? '明天會再來。' : '等一下會再考一次。')) + '<br>' + Q.ex + '</div>' + nextBtn('', res === 'fail' ? 3 : 0);

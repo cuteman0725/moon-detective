@@ -97,6 +97,18 @@
   }
   function bigNum(len, zp) { var s = String(ri(1, 9)); for (var i = 1; i < len; i++) s += Math.random() < zp ? '0' : String(ri(1, 9)); return +s; }
   var PLACE = ['個', '十', '百', '千', '萬', '十萬', '百萬', '千萬'];
+  /* 縣市地圖卡的分區。vb＝要看的範圍（social/map-life/tw-shapes.js 的座標，整張是 0 0 400 545）；
+     每個縣市後面兩個數字是「名牌」放的位置；第三個是 1 的，名牌放在旁邊的海上，畫面會拉一條線指到縣市（縣市太小放不下） */
+  var TW_REG = {
+    north: { name: '北部', vb: [185, 12, 195, 165], list: [['基隆市', 352, 30, 1], ['臺北市', 262, 32, 1], ['新北市', 318, 92], ['桃園市', 262, 72], ['新竹市', 207, 92, 1], ['新竹縣', 258, 116], ['宜蘭縣', 322, 135]],
+      ex: '基隆市、臺北市、新北市在最北邊（新北市把臺北市包在裡面）；往西南是桃園市、新竹縣和新竹市；宜蘭縣在東北邊、面向太平洋。' },
+    mid: { name: '中部', vb: [100, 102, 200, 205], list: [['苗栗縣', 217, 142], ['臺中市', 215, 183], ['彰化縣', 160, 223], ['南投縣', 228, 244], ['雲林縣', 140, 262]],
+      ex: '由北到南是苗栗縣、臺中市、彰化縣、雲林縣；南投縣在裡面，是臺灣唯一不靠海的縣。' },
+    south: { name: '南部', vb: [78, 272, 215, 250], list: [['嘉義市', 105, 292, 1], ['嘉義縣', 195, 302], ['臺南市', 137, 349], ['高雄市', 200, 357], ['屏東縣', 182, 414]],
+      ex: '由北到南是嘉義縣（嘉義市被它包在裡面）、臺南市、高雄市，最南邊是屏東縣。' },
+    east: { name: '東部和離島', vb: [0, 0, 400, 545], tall: true, list: [['連江縣', 165, 33, 1], ['金門縣', 165, 87, 1], ['澎湖縣', 62, 232, 1], ['花蓮縣', 338, 280, 1], ['臺東縣', 322, 400, 1]],
+      ex: '花蓮縣和臺東縣在東部，花蓮在北、臺東在南。澎湖縣在臺灣西邊的海上；金門縣和連江縣（馬祖）離臺灣比較遠，地圖把它們放在左上角的小框框裡。' }
+  };
 
   /* 月相小圖：e＝太陽和月亮的角度（0 看不到、90 右半亮、180 圓、270 左半亮） */
   function moonSVG(e, size) {
@@ -2016,6 +2028,38 @@
         done: order.join(' → '),
         ex: '先後是：<b>滿月 → 收涎 → 抓週 → 鑽七娘媽亭</b>。' };
     },
+    /* 拖曳：縣市地圖。每次從這一區挑 4 個縣市，把名稱放到地圖上；這一區沒被挑到的縣市直接寫出名字當線索 */
+    twMap: function (card) {
+      var R = TW_REG[card.reg], vb = R.vb, rnd = function () { return Math.random() - .5; }, tg = R.list.slice().sort(rnd).slice(0, 4), isT = {};
+      tg.forEach(function (p) { isT[p[0]] = 1; });
+      var pc = function (v, a, w) { return Math.round((v - a) / w * 1000) / 10; };
+      return { kind: 'drag', mode: 'board', board: 'tw', tall: !!R.tall, q: '這是臺灣的<b>' + R.name + '</b>。把縣市名稱拖到地圖上正確的位置（也可以先點名稱，再點位置）。',
+        map: { vb: vb, marks: R.list.map(function (p) { return { n: p[0], x: p[1], y: p[2], t: !!isT[p[0]], line: !!p[3] }; }) },
+        slots: tg.map(function (p) { return { id: p[0], x: pc(p[1], vb[0], vb[2]), y: pc(p[2], vb[1], vb[3]) }; }),
+        items: tg.map(function (p, i) { return { id: i + 1, html: p[0], slot: p[0] }; }).sort(rnd), need: 4, ex: R.ex };
+    },
+    /* 拖曳：月相照農曆日期的先後排好（只用課本教的四個：初三初四、上弦月、望、下弦月） */
+    moonOrder: function () {
+      var P = [[40, '初三、初四'], [90, '初七、初八（上弦月）'], [180, '十五、十六（望）'], [270, '廿二、廿三（下弦月）']];
+      return { kind: 'drag', mode: 'baskets', cols: 4, q: '農曆一個月裡，月亮的樣子會慢慢變。把這四個月亮照<b>日期的先後</b>排好（從月初到月底）。',
+        slots: ['最早', '第 2', '第 3', '最晚'].map(function (x, i) { return { id: 'p' + i, label: x }; }),
+        items: P.map(function (p, i) { return { id: i + 1, html: moonSVG(p[0], 50), svg: true, slot: 'p' + i }; }).sort(function () { return Math.random() - .5; }), need: 4,
+        done: P.map(function (p) { return '<span class="nb">' + p[1] + '</span>'; }).join(' → '),
+        ex: '上半月<b>右邊</b>亮，一天比一天胖，到十五、十六最圓；下半月換<b>左邊</b>亮，一天比一天瘦。' };
+    },
+    /* 拖曳：把數字卡放到定位板上（看國字讀法，決定每個數字在哪一位；空的位數最後補 0） */
+    placeBoard: function () {
+      var len = ri(5, 8), k = Math.min(len, ri(3, 4)), ds = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(function () { return Math.random() - .5; }).slice(0, k);
+      var pos = [], i; for (i = 0; i < len - 1; i++) pos.push(i);
+      pos = pos.sort(function () { return Math.random() - .5; }).slice(0, k - 1); pos.push(len - 1); // 最高位一定有數字
+      var n = 0; pos.forEach(function (p, j) { n += ds[j] * Math.pow(10, p); });
+      var str = String(n), grp = len > 4 ? str.slice(0, len - 4) + ' ' + str.slice(len - 4) : str;
+      var slots = []; for (i = 7; i >= 0; i--) slots.push({ id: 'd' + i, x: Math.round((6.25 + (7 - i) * 12.5) * 100) / 100, y: 68, ph: '', fill: i < len ? '0' : '' });
+      return { kind: 'drag', mode: 'board', board: 'place', q: '「<b>' + readNum(n) + '</b>」寫成數字，每張數字卡要放在哪一位？把數字卡拖到定位板上。',
+        slots: slots, items: pos.map(function (p, j) { return { id: j + 1, html: String(ds[j]), slot: 'd' + p }; }).sort(function () { return Math.random() - .5; }), need: k,
+        done: readNum(n) + ' ＝ <b>' + grp + '</b>',
+        ex: '讀法裡沒有說到的位數要補 <b>0</b>。從右邊數過來是個、十、百、千，再來是萬、十萬、百萬、千萬。' };
+    },
 
   };
   /* ---------------- 第 10 單元 統計圖：照課本的畫法（標題在圖下方、縱軸名稱在上端、橫軸名稱在右端、只有大格標數字） ---------------- */
@@ -3486,6 +3530,8 @@
   cards.push({ id: 'sod:modernFestSort', s: 'so', u: 'so11', type: 'drag', gen: 'modernFestSort', label: '現代節日分類' });
   cards.push({ id: 'sod:lifeAgeMatch', s: 'so', u: 'so12', type: 'drag', gen: 'lifeAgeMatch', label: '禮俗時間配對' });
   cards.push({ id: 'sod:lifeAgeOrder', s: 'so', u: 'so12', type: 'drag', gen: 'lifeAgeOrder', label: '禮俗先後排序' });
+  // 縣市地圖：把名稱放到地圖上（一區一張，每次挑 4 個縣市）
+  [['north', '北部'], ['mid', '中部'], ['south', '南部'], ['east', '東部和離島']].forEach(function (x) { cards.push({ id: 'sod:tw-' + x[0], s: 'so', u: 'so2', type: 'drag', gen: 'twMap', reg: x[0], label: '縣市地圖：' + x[1] }); });
 
 
   // 英語：從各課頁面的單字和句子整理。拼字（看中文和圖拼出英文）、聽音選意思、句子排順序
@@ -3576,11 +3622,13 @@
     var ch = CHARS.filter(function (c) { return c.c === x[1]; })[0];
     cards.push({ id: 'cnd:' + x[1], s: 'cn', u: 'cn' + x[0], type: 'drag', gen: 'parts', label: '部件拼字：' + x[1], c: x[1], lay: x[2], a: x[3], b: x[4], zy: ch ? ch.zy : '', tx: ch ? ch.tx : '' });
   });
+  cards.push({ id: 'nad:moonOrder', s: 'na', u: 'na1', type: 'drag', gen: 'moonOrder', label: '月相排順序' });
   cards.push({ id: 'nad:fish', s: 'na', u: 'na2', type: 'drag', gen: 'fishParts', label: '魚的身體構造' });
   cards.push({ id: 'nad:pond', s: 'na', u: 'na2', type: 'drag', gen: 'pondPlants', label: '水生植物住哪裡' });
   cards.push({ id: 'mad:tri', s: 'ma', u: 'ma6', type: 'drag', gen: 'triSort', label: '三角形分類籃子' });
   cards.push({ id: 'mad:angle', s: 'ma', u: 'ma3', type: 'drag', gen: 'angleSort', label: '角度分類籃子' });
   cards.push({ id: 'mad:decOrder', s: 'ma', u: 'ma7', type: 'drag', gen: 'decOrder', label: '小數排大小' });
+  cards.push({ id: 'mad:placeBoard', s: 'ma', u: 'ma1', type: 'drag', gen: 'placeBoard', label: '數字卡放上定位板' });
 
   /* ===== 國語：考卷常考的另外幾種題型（第 7 課起） =====
      隨堂卷除了寫國字、改錯字，還有選詞填寫、多音字／形近字、語詞意思和課文內容。這裡照這些題型自己出題：
@@ -3872,6 +3920,24 @@
     [12, 'you', '照樣寫', '照樣寫：「便宜又耐用的斗笠。」<br>寫一個「□□又□□的……」。', ['好吃又便宜的便當。', '輕巧又保暖的外套。', '聰明又可愛的小狗。'], '「又」的前後各放一個優點，最後是東西的名稱。']
   ];
   CN_V.forEach(function (x) { cards.push({ id: 'cnv' + x[0] + ':' + x[1], s: 'cn', u: 'cn' + x[0], type: 'selfcheck', label: x[2], q: x[3], ans: x[4], ex: x[5] }); });
+  /* 句型積木：把積木排成通順的句子（句子是自己寫的，用的是那一課教的句型）。
+     [課, 代號（放進 id，之後改句子也不要改代號）, 句型, 積木（用空格分開；有逗號、句號的積木自己帶著標點）, 其他也算對的排法]
+     出新句子前先把所有排法想一遍：只要是通順的排法，都要列進「其他也算對的排法」，不然孩子排對了會被判錯。 */
+  var CN_O = [
+    [7, 'youren', '有人……有人……', '公園裡， 有人 在樹下乘涼， 有人 在草地上放風箏。'],
+    [7, 'zuishi', '最……是……', '在動物園裡， 最 受歡迎的 是 長頸鹿。'],
+    [8, 'wulun', '無論是……還是……都……', '這隻小狗 無論是 白天 還是 晚上 都 守在門口。',
+      ['這隻小狗 無論是 晚上 還是 白天 都 守在門口。', '無論是 白天 還是 晚上 這隻小狗 都 守在門口。', '無論是 晚上 還是 白天 這隻小狗 都 守在門口。']],
+    [8, 'de', '……得……', '緊張 得 我 手心一直冒汗。', ['我 緊張 得 手心一直冒汗。']],
+    [9, 'budebu', '不得不', '因為路上塞車， 我們 不得不 改搭捷運。', ['我們 因為路上塞車， 不得不 改搭捷運。']],
+    [9, 'yiliji', '一……立即……', '紅燈 一 亮， 車子 立即 停了下來。'],
+    [10, 'jiran', '既然……就……', '既然 你 這麼喜歡畫畫， 就 多畫幾張吧。', ['你 既然 這麼喜歡畫畫， 就 多畫幾張吧。', '既然 這麼喜歡畫畫， 你 就 多畫幾張吧。']],
+    [10, 'suizhe', '隨著……', '樹葉 隨著 秋風 輕輕 飄落。', ['樹葉 輕輕 隨著 秋風 飄落。']],
+    [11, 'xianjie', '先……接著……最後……', '寄信要 先 把信寫好， 接著 裝進信封， 最後 投進郵筒。'],
+    [11, 'dengdao', '等到……再……', '等到 天氣放晴， 我們 再 去爬山。', ['我們 等到 天氣放晴， 再 去爬山。']],
+    [12, 'budan', '不但沒有……反而……', '他跌倒了， 不但沒有 哭， 反而 自己站了起來。']
+  ];
+  CN_O.forEach(function (x) { cards.push({ id: 'cno' + x[0] + ':' + x[1], s: 'cn', u: 'cn' + x[0], type: 'order', zh: true, pat: x[2], sent: x[3], alts: x[4] || [], label: '句型積木：' + x[2] }); });
   // 補充：還缺的照樣寫和造句（main 沒有的）
   cards.push({ id: 'cnv9:yiliji', s: 'cn', u: 'cn9', type: 'selfcheck', label: '造句：一……立即……', q: '用「一……立即……」造一個句子。', ans: ['鬧鐘一響，我立即起床。', '老師一進教室，同學們立即安靜下來。'], ex: '「一……立即……」表示一件事發生，馬上就有另一件事跟著發生。' });
   cards.push({ id: 'cnv10:spin', s: 'cn', u: 'cn10', type: 'selfcheck', label: '照樣寫', q: '照樣寫：「轉了好幾圈。」<br>請你也寫一個類似的短語（做了好幾次）。', ans: ['跳了好幾下。', '繞了好幾次。', '念了好幾遍。'], ex: '「好幾」表示次數不少。' });
@@ -3948,7 +4014,7 @@
       var letters = card.w.split(''), abc = 'abcdefghijklmnoprstuwy'.split('').filter(function (l) { return card.w.indexOf(l) < 0; }).sort(function () { return Math.random() - .5; });
       return { kind: 'spell', w: card.w, e: card.e, m: card.m, ex: card.ex, tiles: letters.concat(abc.slice(0, 2)).sort(function () { return Math.random() - .5; }) };
     }
-    if (card.type === 'order') { var ws = card.sent.split(' '); var t; do { t = ws.slice().sort(function () { return Math.random() - .5; }); } while (ws.length > 1 && t.join(' ') === card.sent); return { kind: 'order', sent: card.sent, words: ws, tiles: t }; }
+    if (card.type === 'order') { var ws = card.sent.split(' '), al = card.alts || []; var t; do { t = ws.slice().sort(function () { return Math.random() - .5; }); } while (ws.length > 1 && (t.join(' ') === card.sent || al.indexOf(t.join(' ')) >= 0)); return { kind: 'order', sent: card.sent, words: ws, tiles: t, zh: !!card.zh, pat: card.pat || '', alts: al }; }
     if (card.type === 'drag') return GEN[card.gen](card);
     return { kind: card.type };
   }

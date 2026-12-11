@@ -116,8 +116,8 @@ async function checkReview(browser, base) {
   // 出題函式的卡全部都做；其他題型各抽幾張
   const ids = await page.evaluate(() => {
     const pickN = (a, n) => a.slice().sort(() => Math.random() - 0.5).slice(0, n), C = REVIEW_BANK.cards;
-    const kind = c => c.gen ? 'gen' : c.listen ? 'listen' : c.type;
-    const want = { gen: 1e9, pick: 40, spot: 20, write: 5, selfcheck: 8, spell: 8, order: 8, listen: 5 };
+    const kind = c => c.gen ? 'gen' : c.listen ? 'listen' : c.zh ? 'zh' : c.type; // zh＝國語句型積木（畫面和英語排句子不一樣，全部都做）
+    const want = { gen: 1e9, pick: 40, spot: 20, write: 5, selfcheck: 8, spell: 8, order: 8, zh: 1e9, listen: 5 };
     let out = [];
     Object.keys(want).forEach(k => { out = out.concat(pickN(C.filter(c => kind(c) === k), want[k]).map(c => c.id)); });
     return out;
