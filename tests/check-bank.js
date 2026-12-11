@@ -124,6 +124,24 @@ Object.keys(B.renamed || {}).forEach(function (old) {
 /* 3b.「一定先複習」的清單（MUST）裡的 id 都要找得到卡 */
 (B.mustIds || []).forEach(function (id) { if (!byId[id]) bad('MUST ' + id, '清單裡的 id 找不到卡（卡片改名或刪掉了？）'); });
 
+/* 3c. 升級題（拼出答案，卡片的 bd）：字卡要拼得出答案、答案要和選擇題的答案一樣；不改成升級題的清單（NO_BUILD）裡的 id 都要找得到卡 */
+(B.noBuild || []).forEach(function (id) { if (!byId[id]) bad('NO_BUILD ' + id, '清單裡的 id 找不到卡（卡片改名或刪掉了？）'); else if (byId[id].bd) bad('NO_BUILD ' + id, '在清單裡，卻還是被當成升級題'); });
+var nBuild = 0;
+B.cards.forEach(function (c) {
+  if (!c.bd) return;
+  nBuild++;
+  if (c.type !== 'pick' || c.gen || c.listen) { bad('升級題 ' + c.id, '只有固定題目的選擇題可以當升級題'); return; }
+  for (var k = 0; k < 20; k++) {
+    var Q = B.make(c), t = Q.bd;
+    if (!t || !t.w || !t.tiles) { bad('升級題 ' + c.id, '出題時沒有附字卡（Q.bd）'); return; }
+    if (t.w !== strip(Q.opts[Q.a])) { bad('升級題 ' + c.id, '要拼的答案和選擇題的答案不一樣', t.w + ' ≠ ' + Q.opts[Q.a]); return; }
+    var pool = t.tiles.slice(), miss = t.w.split('').some(function (ch) { var i = pool.indexOf(ch); if (i < 0) return true; pool.splice(i, 1); return false; });
+    if (miss) { bad('升級題 ' + c.id, '字卡拼不出答案', t.w + ' ← ' + t.tiles.join('')); return; }
+    if (t.tiles.length < t.w.length + 2 || t.tiles.length > 10) { bad('升級題 ' + c.id, '字卡太少（一看就知道）或太多（超過 10 張）', t.tiles.join('')); return; }
+    if (t.tiles.some(function (x) { return x.length !== 1; })) { bad('升級題 ' + c.id, '字卡要一張一個字', t.tiles.join('')); return; }
+  }
+});
+
 /* 4. 魔王塔用到的卡都要找得到 */
 (B.tower || []).forEach(function (t) {
   (t.parts || []).forEach(function (p) {
@@ -158,6 +176,7 @@ if (BASE) {
 var per = {}; B.cards.forEach(function (c) { per[c.s] = (per[c.s] || 0) + 1; });
 var sum = Object.keys(B.subjects).map(function (s) { return B.subjects[s].name + ' ' + (per[s] || 0); }).join('、');
 console.log('題庫共 ' + B.cards.length + ' 張卡（' + sum + '），出題函式各跑 ' + RUNS + ' 次' + cmp);
+console.log('其中 ' + nBuild + ' 張選擇題答對過以後會變成升級題（不給選項，用字卡拼出答案）');
 if (problems.length) {
   console.log('\n✗ 找到 ' + problems.length + ' 種問題：');
   problems.slice(0, 60).forEach(function (p) { console.log(' - ' + p.k + (seen[p.k] > 1 ? '（' + seen[p.k] + ' 次）' : '') + (p.sample ? '\n     例：' + p.sample : '')); });

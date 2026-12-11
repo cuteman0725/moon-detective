@@ -261,6 +261,12 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .qzOpts li span{min-width:0;flex:1}
 .qzOpts li.ok{border-color:var(--green);background:#eafaf0}.qzOpts li.ok::before{content:"✓";background:var(--green);color:#fff}
 .think.teach{background:#fff3e0;border:2px dashed #ffb703}
+/* 用猜的／升級題 */
+.think.sure{margin:10px 0 0;background:none;padding:0 2px;font-weight:800}
+.sureTip{margin:6px 2px 0;color:#555}
+.note{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff7d6;font-size:15px;line-height:1.5}
+.spAns.zh .spBox{width:46px;font-family:inherit}
+.tile.zh{font-family:inherit;font-size:24px;padding:6px 8px}
 .dslot.full{border-style:solid;border-color:var(--green);background:#eafaf0}
 .dslot .got{font-size:22px;font-weight:900;color:#1b6b40}
 .dchar .dslot .got{font-size:min(84px,22vw);font-family:"BiauKai","DFKai-SB","Kaiti TC",serif;color:#2b2d42}
@@ -399,6 +405,8 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       <li><b>夥伴和記憶樹</b>：點夥伴可以換樣子、顏色和配件。每做完一天，樹上開一朵花；配件要靠努力拿到（做完幾天、打倒小怪物、記牢卡片、打倒魔王）。</li>
       <li><b>先想再看</b>：每一張都要先在腦袋裡想出答案，再看答案或選項。想得出來，才記得牢。</li>
       <li><b>答對了</b>：這張卡會隔久一點才出現（2 天、4 天、一週、兩週……）。</li>
+      <li><b>用猜的也沒關係</b>：選擇題答對以後，老實按「本來就知道」或「其實是用猜的」。兩個都算答對；用猜的那一張，明天會再確認一次。</li>
+      <li><b>升級題</b>：社會和自然有些卡，你答對過以後就不給選項了，要用字卡把答案拼出來。沒有選項也想得出來，才是真的記住了。</li>
       <li><b>答錯了</b>：沒關係！這張卡會變成<b>小怪物</b>。等一下會再出現一次，明天複習時答對，就能打倒牠。</li>
       <li><b>放到對的位置</b>：有些卡要把部件、名稱或圖形拖到對的地方（也可以先點一下，再點位置）。</li>
       <li><b>英語</b>：會念給你聽，有拼字、聽音選意思和排句子。</li>
@@ -435,7 +443,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       <h3>小怪物（答錯、還沒打倒的卡）</h3>
       <div class="wrong" id="wrongList"></div>
       <h3>說明</h3>
-      <p class="small">卡片分在 1～6 號盒子：答對往後一盒，下次隔 1、2、4、7、14、30 天出現（新卡第一次就答對，直接從 4 天後開始）；答錯回到 1 號盒、隔天再來，當天也會再練一次。每天先排到期的舊卡，再補新卡，各科交錯出題。國語是看注音寫國字，寫完由孩子自己對答案（可以陪她一起看），另外有改錯字；數學每次出不同的數字，自動改，答錯會說明可能錯在哪；自然是先想再選。「找錯小偵探」是看別人的算法或句子，點出第一個錯的地方。社會是各課小測驗裡的課本題；英語有拼字、聽音選意思、排句子（會用平板念出來）。「放到對的位置」是拖曳卡：國語部件拼字、魚的構造、池塘植物、三角形分類，放錯 1 次算「有一點錯」，2 次以上算答錯。自動改的題目答錯時，要等 3 秒才能按下一張，避免亂猜。答錯的卡會變成小怪物，下次複習答對就打倒。題目都對照孩子的課本。</p>
+      <p class="small">卡片分在 1～6 號盒子：答對往後一盒，下次隔 1、2、4、7、14、30 天出現（新卡第一次就答對，直接從 4 天後開始）；答錯回到 1 號盒、隔天再來，當天也會再練一次。選擇題和找錯題答對以後，孩子可以按「其實是用猜的」：照樣算答對，但那張卡退一盒、隔天再考。社會和自然答案是短詞語的選擇題，排到 2 號盒以後會變成「升級題」，不給選項，用字卡拼出答案。每天先排到期的舊卡，再補新卡，各科交錯出題。國語是看注音寫國字，寫完由孩子自己對答案（可以陪她一起看），另外有改錯字；數學每次出不同的數字，自動改，答錯會說明可能錯在哪；自然是先想再選。「找錯小偵探」是看別人的算法或句子，點出第一個錯的地方。社會是各課小測驗裡的課本題；英語有拼字、聽音選意思、排句子（會用平板念出來）。「放到對的位置」是拖曳卡：國語部件拼字、魚的構造、池塘植物、三角形分類，放錯 1 次算「有一點錯」，2 次以上算答錯。自動改的題目答錯時，要等 3 秒才能按下一張，避免亂猜。答錯的卡會變成小怪物，下次複習答對就打倒。題目都對照孩子的課本。</p>
       <p class="small">紀錄只存在這台裝置的瀏覽器裡，換一台裝置要重新開始。</p>
       <div class="btns"><button class="btn white" type="button" id="resetBtn">🗑️ 清除複習紀錄，重新開始</button></div>
       <p class="small" id="resetMsg" aria-live="polite"></p>
@@ -818,18 +826,18 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   }
   function renderParent() {
     st = S.load(); flame();
-    var d = S.dayNum(), totN = 0, totOk = 0, active = 0, n14 = 0, ok14 = 0, ss = S.stats(B, st), master = 0, seen = 0;
+    var d = S.dayNum(), totN = 0, totOk = 0, active = 0, n14 = 0, ok14 = 0, gs14 = 0, ss = S.stats(B, st), master = 0, seen = 0;
     Object.keys(st.days).forEach(function (k) { totN += st.days[k].n || 0; totOk += st.days[k].ok || 0; });
     Object.keys(ss).forEach(function (k) { master += ss[k].master; seen += ss[k].seen; });
     var cells = '';
     for (var i = 13; i >= 0; i--) {
       var x = d - i, r = st.days[x], dt = dateOf(x), cls = r && r.fin ? 'fin' : r && r.n ? 'part' : '';
-      if (r && r.n) { active++; n14 += r.n; ok14 += r.ok || 0; }
+      if (r && r.n) { active++; n14 += r.n; ok14 += r.ok || 0; gs14 += r.gs || 0; }
       cells += '<div class="' + cls + (i === 0 ? ' today' : '') + '" title="' + dt.m + '/' + dt.dd + '"><b>' + (cls === 'fin' ? '✅' : cls === 'part' ? '🟡' : '·') + '</b>' + dt.m + '/' + dt.dd + '<br>週' + dt.wd + '<br>' + (r && r.n ? r.n + ' 張' : '') + '</div>';
     }
     $('pSum').innerHTML = '<div class="tiles"><div><b>' + S.streak(st) + '</b><span>🔥 連續天數</span></div><div><b>' + totN + '</b><span>總共複習（張）</span></div><div><b>' + pctTxt(totOk, totN) + '</b><span>答對率</span></div>'
       + '<div><b>' + seen + '</b><span>學過的卡</span></div><div><b>' + master + '</b><span>記牢了</span></div><div><b>' + (st.beat || 0) + ' / ' + S.monsters(B, st).length + '</b><span>打倒／還在的小怪物</span></div></div>';
-    $('pCal').innerHTML = '<p class="lead" style="margin:0">最近 14 天做了 <b>' + active + '</b> 天，共 ' + n14 + ' 張，答對率 <b>' + pctTxt(ok14, n14) + '</b>。</p>'
+    $('pCal').innerHTML = '<p class="lead" style="margin:0">最近 14 天做了 <b>' + active + '</b> 天，共 ' + n14 + ' 張，答對率 <b>' + pctTxt(ok14, n14) + '</b>。' + (gs14 ? '答對的裡面，有 <b>' + gs14 + '</b> 張她說是用猜的（那些卡隔天會再考）。' : '') + '</p>'
       + '<div class="cal14">' + cells + '</div><p class="small" style="margin:6px 0 0">✅ 做完　🟡 有做、沒做完　· 沒有做</p>';
     var rows = unitRows(), weak = weakest(rows), h = '<table class="ptable"><thead><tr><th>單元</th><th class="n">學過</th><th class="n">答對率</th><th class="n">👾</th></tr></thead><tbody>', last = '';
     rows.forEach(function (r) {
@@ -881,9 +889,9 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
 
   /* ---------------- 作答 ---------------- */
   var run = null;
-  function start(queue, isExtra) {
+  function start(queue, isExtra, forceBuild) {
     if (!queue.length) return;
-    run = { q: queue.map(function (c) { return { c: c, again: false }; }), i: 0, total: queue.length, ok: 0, first: 0, fresh: 0, combo: 0, isExtra: isExtra, wrongIds: [], beat: 0, mon: 0, key: null };
+    run = { q: queue.map(function (c) { return { c: c, again: false }; }), i: 0, total: queue.length, ok: 0, first: 0, fresh: 0, combo: 0, isExtra: isExtra, wrongIds: [], beat: 0, mon: 0, key: null, forceBuild: !!forceBuild };
     queue.forEach(function (c) { if (!st.cards[c.id]) run.fresh++; });
     $('pauseBtn').textContent = '⏸️ 先休息，等一下再做';
     show('vRun'); next();
@@ -910,8 +918,13 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     it.Q = Q;
     if (!run.tw) runPal('idle');
     if (run.key) { document.removeEventListener('keydown', run.key); run.key = null; }
+    // 升級題：社會、自然答案是短詞語的選擇題，答對過（排到 2 號盒以後）就不給選項，改成用字卡拼出答案；剛剛拼錯的，最後「再試一次」也用拼的
+    var rec0 = st.cards[c.id];
+    it.build = !!Q.bd && (!!it.build || !!run.forceBuild || (!it.again && !!rec0 && rec0.b >= 2));
+    if (it.build) renderBuild(it); else
     if (Q.kind === 'write') renderWrite(it); else if (Q.kind === 'selfcheck') renderSelfcheck(it); else if (Q.kind === 'num') renderNum(it); else if (Q.kind === 'spot') renderSpot(it);
     else if (Q.kind === 'spell') renderSpell(it); else if (Q.kind === 'order') renderOrder(it); else if (Q.kind === 'drag') renderDrag(it); else renderPick(it);
+    if (run.note) { $('qCard').insertAdjacentHTML('afterbegin', '<p class="note">' + run.note + '</p>'); run.note = ''; }
   }
   function result(it, res, btnEl) {
     if (run.tw) { twResult(it, res, btnEl); return; }
@@ -920,6 +933,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     it.msg = '';
     if (!it.again) {
       if (res === 'ok' && st.cards[it.c.id]) run.grow = (run.grow || 0) + 1; // 原本就學過的卡又答對：芽長大了
+      it.prevB = st.cards[it.c.id] ? st.cards[it.c.id].b : 0; // 「其實是用猜的」要退回前一盒用
       S.grade(st, it.c, res);
       run.first++;
       if (res === 'ok') run.ok++;
@@ -932,15 +946,27 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     else {
       run.combo = 0;
       // 想不起來／答錯：今天最後再練一次（換數字），明天也會再出現
-      if (res === 'fail' && !it.again && run.wrongIds.indexOf(it.c.id) < 0) { run.wrongIds.push(it.c.id); run.q.push({ c: it.c, again: true }); }
+      if (res === 'fail' && !it.again && run.wrongIds.indexOf(it.c.id) < 0) { run.wrongIds.push(it.c.id); run.q.push({ c: it.c, again: true, build: it.build }); }
     }
   }
   function comboTxt() { return run.combo >= 3 ? '<span class="combo">連對 ' + run.combo + (run.tw ? ' 題！' : ' 張！') + '</span>' : ''; }
   // wait：答錯時要等幾秒才能按下一張（看清楚解說，也避免亂猜）
   function nextBtn(label, wait) { return '<div class="btns col"><button class="btn" type="button" id="nextBtn"' + (wait ? ' disabled data-wait="' + wait + '"' : '') + '>' + (label || (run && run.tw ? (run.tw.hp <= 0 || run.tw.hearts <= 0 ? '看結果 ➜' : '下一題 ➜') : '下一張 ➜')) + '</button></div>' + (wait ? '<p class="wait" id="waitTxt">先看一下解說，' + wait + ' 秒後可以繼續</p>' : ''); }
+  // 選擇題、找錯題答對以後：本來就知道，還是用猜的？兩個按鈕都是「下一張」，不多按一下。
+  // 用猜的照樣算答對（星星、小怪物都不變），只是那張卡退一盒、明天再確認（srs.js 的 guess）。魔王塔和「再試一次」不問。
+  function sureBtns(it) {
+    if (run.tw || it.again) return nextBtn();
+    return '<p class="think sure">這一題你是……</p><div class="btns col"><button class="btn" type="button" id="nextBtn">😎 本來就知道 ➜</button><button class="btn white" type="button" id="guessBtn">🎲 其實是用猜的 ➜</button></div>'
+      + '<p class="small sureTip">老實選就好，兩個都算答對。用猜的那一張，明天會再確認一次。</p>';
+  }
   function bindNext() {
-    var b = $('nextBtn'), w = +b.dataset.wait || 0, me = run;
+    var b = $('nextBtn'), w = +b.dataset.wait || 0, me = run, g = $('guessBtn');
     b.addEventListener('click', function () { if (b.disabled) return; run.i++; next(); });
+    if (g) g.addEventListener('click', function () {
+      var it = run.q[run.i];
+      if (S.guess(st, it.c, it.prevB)) { run.guess = (run.guess || 0) + 1; run.note = '🎲 謝謝你老實說！剛剛那一張明天再確認一次。'; }
+      run.i++; next();
+    });
     if (!w) { b.focus(); return; }
     var left = w, tick = setInterval(function () {
       if (run !== me || !b.isConnected) { clearInterval(tick); return; }
@@ -1517,7 +1543,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
         Array.prototype.forEach.call(btns, function (x) { x.disabled = true; if (+x.dataset.j === Q.bad) x.classList.add(ok ? 'okfound' : 'found'); });
         if (!ok) b.classList.add('no');
         result(it, ok ? 'ok' : 'fail', b);
-        $('spotFb').innerHTML = (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 找到了！' + comboTxt() + '<br>' : '❌ 第一個錯的地方是圈起來的那一格。' + (it.again ? '' : '等一下會再考一次。') + '<br>') + Q.fix + (Q.ex ? '<br>' + Q.ex : '') + '</div>' + nextBtn('', ok ? 0 : 3);
+        $('spotFb').innerHTML = (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 找到了！' + comboTxt() + '<br>' : '❌ 第一個錯的地方是圈起來的那一格。' + (it.again ? '' : '等一下會再考一次。') + '<br>') + Q.fix + (Q.ex ? '<br>' + Q.ex : '') + '</div>' + (ok ? sureBtns(it) : nextBtn('', 3));
         bindNext();
       });
     });
@@ -1540,12 +1566,43 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
           Array.prototype.forEach.call(btns, function (x) { x.disabled = true; if (+x.dataset.j === Q.a) x.classList.add('ok'); });
           if (!ok) b.classList.add('no');
           result(it, ok ? 'ok' : 'fail', b);
-          $('pickFb').innerHTML = (!ok && Q.wi ? whatIf(Q, Q.opts[+b.dataset.j]) : '') + (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 答對了！' + comboTxt() : '❌ 答案是' + (Q.ansText || '「' + Q.opts[Q.a] + '」') + '。' + (it.again ? '' : '等一下會再考一次。')) + (Q.ex ? '<br>' + Q.ex : '') + '</div>' + nextBtn('', ok ? 0 : 3);
+          $('pickFb').innerHTML = (!ok && Q.wi ? whatIf(Q, Q.opts[+b.dataset.j]) : '') + (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 答對了！' + comboTxt() : '❌ 答案是' + (Q.ansText || '「' + Q.opts[Q.a] + '」') + '。' + (it.again ? '' : '等一下會再考一次。')) + (Q.ex ? '<br>' + Q.ex : '') + '</div>' + (ok ? sureBtns(it) : nextBtn('', 3));
           bindNext();
         });
       });
       btns[0].focus();
     });
+  }
+  // 升級題：沒有選項，用字卡把答案拼出來（卡片還是原本那張選擇題，Q.bd = { w 答案, tiles 字卡 }）
+  function renderBuild(it) {
+    var c = it.c, Q = it.Q, W = Q.bd.w, T = Q.bd.tiles, ans = [], done = false;
+    $('qCard').innerHTML = head(c, it.again) + '<p class="kicker">⬆️ 升級題：這次沒有選項</p>' + (Q.img ? '<div class="img">' + Q.img + '</div>' : '') + '<div class="q">' + Q.q + '</div>'
+      + '<p class="think" style="margin-bottom:0">🤔 先在心裡想好答案，再用下面的字卡拼出來（' + W.length + ' 個字）。</p>'
+      + '<div class="spAns zh" id="bdAns"></div><div class="tiles" id="bdTiles">' + T.map(function (t, j) { return '<button type="button" class="tile zh" data-j="' + j + '">' + esc(t) + '</button>'; }).join('') + '</div>'
+      + '<div class="btns"><button class="btn white" type="button" id="bdBack">⌫ 退一格</button><button class="btn white" type="button" id="bdGive">🤷 想不起來，看答案</button></div><div id="bdFb"></div>';
+    function paint() {
+      var h = ''; for (var i = 0; i < W.length; i++) h += '<span class="spBox' + (ans[i] !== undefined ? ' on' : '') + '">' + (ans[i] !== undefined ? esc(T[ans[i]]) : '') + '</span>';
+      $('bdAns').innerHTML = h;
+      Array.prototype.forEach.call($('bdTiles').querySelectorAll('.tile'), function (b) { b.disabled = done || ans.indexOf(+b.dataset.j) >= 0; });
+    }
+    Array.prototype.forEach.call($('bdTiles').querySelectorAll('.tile'), function (b) {
+      b.addEventListener('click', function () { if (done || ans.length >= W.length) return; ans.push(+b.dataset.j); paint(); if (ans.length === W.length) check(false); });
+    });
+    $('bdBack').addEventListener('click', function () { if (!done) { ans.pop(); paint(); } });
+    $('bdGive').addEventListener('click', function () { if (!done) check(true); });
+    function check(gave) {
+      done = true; paint();
+      var got = ans.map(function (j) { return T[j]; }).join(''), ok = !gave && got === W;
+      Array.prototype.forEach.call($('bdAns').querySelectorAll('.spBox'), function (bx, i) { if (gave) { bx.textContent = W[i]; bx.classList.add('no'); } else bx.classList.add(W[i] === got[i] ? 'ok' : 'no'); });
+      $('bdBack').disabled = true; $('bdGive').disabled = true;
+      result(it, ok ? 'ok' : 'fail', $('bdAns'));
+      var picked = Q.opts.indexOf(got);
+      $('bdFb').innerHTML = (!ok && !gave && Q.wi && picked >= 0 ? whatIf(Q, got) : '') + (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">'
+        + (ok ? '✅ 拼對了！沒有選項也想得出來，這才是真的記住了。' + comboTxt() : '❌ 答案是「' + esc(W) + '」' + (gave ? '' : '（你拼的是「' + esc(got) + '」）') + '。' + (it.again ? '' : '等一下會再考一次。'))
+        + (Q.ex ? '<br>' + Q.ex : '') + '</div>' + nextBtn('', ok ? 0 : 3);
+      bindNext();
+    }
+    paint();
   }
   function burst(el) {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1816,7 +1873,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       + '<svg class="tree" viewBox="0 0 320 280" role="img" aria-label="記憶樹">' + treeInner(true, 'happy') + '</svg>'
       + '<div class="grow">' + (!wasFin && !run.isExtra ? '<span>🌸 樹上開了第 <b>' + days + '</b> 朵花</span>' : '') + (run.fresh ? '<span>🌱 新長 <b>' + run.fresh + '</b> 片小芽</span>' : '') + (run.grow ? '<span>🌿 <b>' + run.grow + '</b> 片長大了</span>' : '') + (run.beat ? '<span>💥 打倒 <b>' + run.beat + '</b> 隻小怪物</span>' : '') + '</div>'
       + (nw.length ? '<div class="gift">🎁 拿到新配件：<b>' + nw.map(function (x) { return esc(x.name); }).join('、') + '</b>！回去點夥伴就可以戴上。</div>' : nx ? '<div class="sub">' + esc(nx.more) + '，夥伴就可以戴<b>' + esc(nx.name) + '</b>。</div>' : '')
-      + '<div class="sub">第一次就答對 <b>' + run.ok + '</b> / ' + run.first + ' 張（' + pct + '%）・記牢了 <b>' + master + '</b> 張・🔥 連續 <b>' + S.streak(st) + '</b> 天' + (gain ? '<br>⭐ 得到 <b>' + gain + '</b> 顆星星（現在有 ' + S.stars(st).left + ' 顆）' : '') + (run.mon ? '<br>👾 新出現 <b>' + run.mon + '</b> 隻小怪物，明天再來打倒牠們' : '') + '</div></div>'
+      + '<div class="sub">第一次就答對 <b>' + run.ok + '</b> / ' + run.first + ' 張（' + pct + '%）・記牢了 <b>' + master + '</b> 張・🔥 連續 <b>' + S.streak(st) + '</b> 天' + (gain ? '<br>⭐ 得到 <b>' + gain + '</b> 顆星星（現在有 ' + S.stars(st).left + ' 顆）' : '') + (run.mon ? '<br>👾 新出現 <b>' + run.mon + '</b> 隻小怪物，明天再來打倒牠們' : '') + (run.guess ? '<br>🎲 有 <b>' + run.guess + '</b> 張你老實說是用猜的，明天再確認一次' : '') + '</div></div>'
       + '<p class="lead" style="text-align:center">明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張。' + (pct >= 90 ? '你今天超專心！' : pct >= 60 ? '答錯的卡明天會再來，多練幾次就記住了。' : '今天的卡比較難，明天再練一次就會更熟。') + '</p>'
       + '<div class="btns col"><button class="btn" type="button" id="homeBtn">🐾 回去看夥伴和記憶樹</button>' + quizBtn() + (p.freshLeft ? '<button class="btn white" type="button" id="more2">➕ 還想玩：再學 5 張新卡</button>' : '') + '<a class="btn white" href="../g4/" style="text-align:center;text-decoration:none">← 回首頁</a></div>';
     run = null;
@@ -1827,7 +1884,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   }
 
   // 給 tests/check-pages.js 用的（網址加 ?selftest 才有，平常不會用到）：指定幾張卡直接開始、看現在出的是哪一題。
-  if (/[?&]selftest\b/.test(location.search)) window.__reviewTest = { start: function (ids) { start(ids.map(function (i) { return CARD[i]; }), true); }, now: function () { var x = run && run.q[run.i]; return x && x.Q ? { id: x.c.id, Q: x.Q } : null; }, quiz: function (ids) { startQuiz(ids.map(function (i) { return CARD[i]; })); }, quizNow: function () { return quiz && quiz.now ? quiz.now : null; } };
+  if (/[?&]selftest\b/.test(location.search)) window.__reviewTest = { start: function (ids, o) { start(ids.map(function (i) { return CARD[i]; }), true, o && o.build); }, now: function () { var x = run && run.q[run.i]; return x && x.Q ? { id: x.c.id, Q: x.Q, build: !!x.build, again: !!x.again } : null; }, quiz: function (ids) { startQuiz(ids.map(function (i) { return CARD[i]; })); }, quizNow: function () { return quiz && quiz.now ? quiz.now : null; } };
   renderHome();
   if (location.hash === '#parent') { renderParent(); show('vParent'); }
   // 從首頁的「考卷魔王塔」進來：直接捲到塔那一格
