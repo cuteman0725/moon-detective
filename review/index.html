@@ -261,6 +261,16 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .qzOpts li span{min-width:0;flex:1}
 .qzOpts li.ok{border-color:var(--green);background:#eafaf0}.qzOpts li.ok::before{content:"✓";background:var(--green);color:#fff}
 .think.teach{background:#fff3e0;border:2px dashed #ffb703}
+/* 記牢地圖 */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mcell{border:2px solid #e6e1f7;border-radius:14px;padding:8px 10px;background:#fff;min-width:0}
+.mcell b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.mcell span{display:block;font-size:13px;color:#555;margin:2px 0 4px}
+.mcell.off{background:#f6f6f8;border-style:dashed;color:#777}
+.mcell.off span{margin-bottom:0}
+.examSet{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.examSet input{font:inherit;font-size:18px;padding:8px 10px;border:2px solid #ddd6f3;border-radius:12px;min-height:48px;max-width:100%}
+.examSet .btn{min-height:48px}
 /* 今天想從哪裡開始／明天預告 */
 .goAsk{margin:12px 0 0;font-size:18px;font-weight:800}
 .goAsk span{display:block;font-size:14px;font-weight:400;color:#555}
@@ -408,7 +418,8 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   </div>
 
   <div class="card">
-    <h2>📊 各科進度</h2>
+    <h2 id="mapTitle">🗺️ 記牢地圖</h2>
+    <p class="lead" id="mapLead" style="margin:0"></p>
     <div class="subs" id="subs"></div>
   </div>
 
@@ -449,6 +460,9 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       <p class="small" id="bkMsg" aria-live="polite"></p>
       <h3>🎁 獎勵設定</h3>
       <div id="rwSet"></div>
+      <h3>期末考是哪一天</h3>
+      <p class="small" style="margin:0 0 6px">填了以後，首頁的地圖會倒數還有幾天。不填也可以，不會改變出題。</p>
+      <div class="examSet"><input type="date" id="setExam" aria-label="期末考日期"><button class="btn white" type="button" id="setExamClr">清掉</button></div>
       <h3>每天最多學幾張新卡</h3>
       <div class="seg" id="setNew"></div>
       <h3>每次最多幾張（含複習）</h3>
@@ -842,12 +856,46 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     $('tree').innerHTML = treeInner(false);
     $('legend').innerHTML = '<span>🌸 做完一天</span>' + Object.keys(SUB).map(function (k) { return '<span><i style="background:' + SUB[k].color + '"></i>' + SUB[k].name + '</span>'; }).join('') + '<span><i style="background:#7cc35a;border-radius:50%"></i>學過了</span>';
   }
+  /* ---- 記牢地圖（期末考準備地圖）：一格是一個單元，那個單元八成的卡記牢了（4 號盒以上）就點亮。
+     爸媽在設定填了期末考日期（st.set.exam = 'YYYY-MM-DD'），標題會倒數還有幾天；只是顯示，不改出題。 ---- */
+  var LIT = 0.8;
+  function examLeft() {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(st.set.exam || '');
+    return m ? S.dayNum(new Date(+m[1], +m[2] - 1, +m[3])) - S.dayNum() : null;
+  }
+  function mapData() {
+    var per = {}, out = { subs: [], lit: [], all: 0, near: null };
+    B.cards.forEach(function (c) { var o = per[c.u] || (per[c.u] = { total: 0, seen: 0, master: 0 }), r = st.cards[c.id]; o.total++; if (r) { o.seen++; if (r.b >= S.MASTER_BOX) o.master++; } });
+    Object.keys(SUB).forEach(function (k) {
+      var row = { k: k, cells: [], lit: 0, n: 0 };
+      B.units.forEach(function (u) {
+        var o = per[u.k]; if (u.s !== k || !o) return;
+        var on = S.unitOn(st, u.k, u.later), need = Math.ceil(o.total * LIT), done = on && o.master >= need;
+        row.cells.push({ u: u, o: o, on: on, done: done, need: need });
+        if (!on) return;
+        row.n++; out.all++;
+        if (done) { row.lit++; out.lit.push(u.k); }
+        else if (o.seen && (!out.near || need - o.master < out.near.left)) out.near = { u: u, left: need - o.master };
+      });
+      if (row.cells.length) out.subs.push(row);
+    });
+    return out;
+  }
   function renderSubs() {
-    var ss = S.stats(B, st);
-    $('subs').innerHTML = Object.keys(SUB).map(function (k) {
-      var o = ss[k] || { total: 0, seen: 0, master: 0 }, m = o.master / o.total * 100, se = (o.seen - o.master) / o.total * 100;
-      return '<div class="sub"><div class="top">' + SUB[k].icon + ' ' + SUB[k].name + '<span>記牢了 ' + o.master + '・學過 ' + o.seen + '・共 ' + o.total + ' 張</span></div>'
-        + '<div class="bar"><i class="m" style="width:' + m + '%;background:' + SUB[k].color + '"></i><i class="s" style="width:' + se + '%;background:' + SUB[k].color + '"></i></div></div>';
+    var M = mapData(), left = examLeft(), exam = left !== null && left >= 0;
+    $('mapTitle').textContent = exam ? '🗺️ 期末考準備地圖' : '🗺️ 記牢地圖';
+    $('mapLead').innerHTML = (exam ? '📅 期末考' + (left === 0 ? '就是<b>今天</b>，加油！' : '還有 <b>' + left + '</b> 天。') : '') + '已經點亮 <b>' + M.lit.length + '</b> / ' + M.all + ' 格。'
+      + (M.near ? '<br>離點亮最近的是「' + esc(M.near.u.name) + '」，再記牢 <b>' + M.near.left + '</b> 張就亮了。' : '')
+      + '<span class="small" style="display:block">一格是一個單元，八成的卡記牢了就會亮。</span>';
+    $('subs').innerHTML = M.subs.map(function (row) {
+      var k = row.k;
+      return '<div class="sub"><div class="top">' + SUB[k].icon + ' ' + SUB[k].name + '<span>點亮 ' + row.lit + ' / ' + row.n + ' 格</span></div><div class="mgrid">'
+        + row.cells.map(function (x) {
+          if (!x.on) return '<div class="mcell off"><b>' + esc(x.u.name) + '</b><span>還沒教</span></div>';
+          var m = x.o.master / x.o.total * 100, se = (x.o.seen - x.o.master) / x.o.total * 100;
+          return '<div class="mcell' + (x.done ? ' lit' : '') + '" style="border-color:' + (x.done ? SUB[k].color : '#e6e1f7') + (x.done ? ';background:' + SUB[k].bg : '') + '"><b>' + (x.done ? '⭐ ' : '') + esc(x.u.name) + '</b><span>記牢 ' + x.o.master + ' / ' + x.o.total + ' 張</span>'
+            + '<div class="bar"><i class="m" style="width:' + m + '%;background:' + SUB[k].color + '"></i><i class="s" style="width:' + se + '%;background:' + SUB[k].color + '"></i></div></div>';
+        }).join('') + '</div></div>';
     }).join('');
   }
   function renderSettings() {
@@ -855,6 +903,10 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       $(id).innerHTML = vals.map(function (v) { return '<button type="button" aria-pressed="' + (v === cur) + '" data-v="' + v + '">' + v + ' 張</button>'; }).join('');
       Array.prototype.forEach.call($(id).querySelectorAll('button'), function (b) { b.addEventListener('click', function () { st.set[key] = +b.dataset.v; S.save(st); renderHome(); }); });
     };
+    // 期末考日期：只給地圖倒數用
+    $('setExam').value = /^\d{4}-\d{2}-\d{2}$/.test(st.set.exam || '') ? st.set.exam : '';
+    $('setExam').onchange = function () { var v = $('setExam').value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) st.set.exam = v; else delete st.set.exam; S.save(st); renderSubs(); };
+    $('setExamClr').onclick = function () { delete st.set.exam; S.save(st); $('setExam').value = ''; renderSubs(); };
     seg('setNew', [3, 5, 8, 12], st.set.newPerDay, 'newPerDay');
     seg('setCap', [10, 15, 20, 30], st.set.cap, 'cap');
     var h = '', last = '';
@@ -969,7 +1021,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   var run = null;
   function start(queue, isExtra, forceBuild) {
     if (!queue.length) return;
-    run = { q: queue.map(function (c) { return { c: c, again: false }; }), i: 0, total: queue.length, ok: 0, first: 0, fresh: 0, combo: 0, isExtra: isExtra, wrongIds: [], beat: 0, mon: 0, key: null, forceBuild: !!forceBuild };
+    run = { q: queue.map(function (c) { return { c: c, again: false }; }), i: 0, total: queue.length, ok: 0, first: 0, fresh: 0, combo: 0, isExtra: isExtra, wrongIds: [], beat: 0, mon: 0, key: null, forceBuild: !!forceBuild, lit0: mapData().lit };
     queue.forEach(function (c) { if (!st.cards[c.id]) run.fresh++; });
     $('pauseBtn').textContent = '⏸️ 先休息，等一下再做';
     show('vRun'); next();
@@ -1948,11 +2000,14 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     Object.keys(ss).forEach(function (k) { master += ss[k].master; });
     var pct = run.first ? Math.round(run.ok / run.first * 100) : 0;
     var days = daysDone(), nw = PL.fresh(st), nx = PL.next(st);
+    var lit0 = run.lit0 || [], litNew = mapData().lit.filter(function (k) { return lit0.indexOf(k) < 0; });
+    var newLit = litNew.length ? '<div class="gift" style="text-align:center">🗺️ 地圖上點亮了新的一格：<b>' + litNew.map(function (k) { return esc(UNIT[k].name); }).join('、') + '</b>！</div>' : '';
     $('doneCard').innerHTML = '<div class="doneBox"><b class="big">🎉 今天的複習完成了！</b>'
       + '<svg class="tree" viewBox="0 0 320 280" role="img" aria-label="記憶樹">' + treeInner(true, 'happy') + '</svg>'
       + '<div class="grow">' + (!wasFin && !run.isExtra ? '<span>🌸 樹上開了第 <b>' + days + '</b> 朵花</span>' : '') + (run.fresh ? '<span>🌱 新長 <b>' + run.fresh + '</b> 片小芽</span>' : '') + (run.grow ? '<span>🌿 <b>' + run.grow + '</b> 片長大了</span>' : '') + (run.beat ? '<span>💥 打倒 <b>' + run.beat + '</b> 隻小怪物</span>' : '') + '</div>'
       + (nw.length ? '<div class="gift">🎁 拿到新配件：<b>' + nw.map(function (x) { return esc(x.name); }).join('、') + '</b>！回去點夥伴就可以戴上。</div>' : nx ? '<div class="sub">' + esc(nx.more) + '，夥伴就可以戴<b>' + esc(nx.name) + '</b>。</div>' : '')
       + '<div class="sub">第一次就答對 <b>' + run.ok + '</b> / ' + run.first + ' 張（' + pct + '%）・記牢了 <b>' + master + '</b> 張・🔥 連續 <b>' + S.streak(st) + '</b> 天' + (gain ? '<br>⭐ 得到 <b>' + gain + '</b> 顆星星（現在有 ' + S.stars(st).left + ' 顆）' : '') + (run.mon ? '<br>👾 新出現 <b>' + run.mon + '</b> 隻小怪物，明天再來打倒牠們' : '') + (run.guess ? '<br>🎲 有 <b>' + run.guess + '</b> 張你老實說是用猜的，明天再確認一次' : '') + '</div></div>'
+      + newLit
       + teaseTomorrow(true)
       + '<p class="lead" style="text-align:center">明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張。' + (pct >= 90 ? '你今天超專心！' : pct >= 60 ? '答錯的卡明天會再來，多練幾次就記住了。' : '今天的卡比較難，明天再練一次就會更熟。') + '</p>'
       + '<div class="btns col"><button class="btn" type="button" id="homeBtn">🐾 回去看夥伴和記憶樹</button>' + quizBtn() + (p.freshLeft ? '<button class="btn white" type="button" id="more2">➕ 還想玩：再學 5 張新卡</button>' : '') + '<a class="btn white" href="../g4/" style="text-align:center;text-decoration:none">← 回首頁</a></div>';
