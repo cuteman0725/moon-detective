@@ -18,6 +18,7 @@
                           紀錄一律存在 localStorage 的 g1: 開頭的鍵，和四年級分開。整理筆記在 docs/g1/。
                           g1/math/practice1/、g1/chinese/practice1/ 是「加強練習」：照評量裡容易錯的題型自己出題；
                           首頁的「今天練習這些」會從做過的頁面挑今天該回去練的。
+                          注音修正流程圖：g1/g1.md、g1/chinese/zhuyin/app.md、g1/chinese/lesson2～6/app.md。
 /chinese/                 國語（南一版，第 1～12 課、1～6 課總複習、語文天地三・四）
                           第 8～12 課 (2026-11-18 新增)：
                           • 第八課 四季的頭髮（已對照課本）- 13 生字、多音字、疊字詞、時間順序
@@ -44,6 +45,7 @@
   hometown-stories/       家鄉故事導覽員（探究與實作，課本 p.86～97）
 /math/                    數學（康軒版，第 1～10 單元）
   big-numbers/ multiplication/ angles/ division/ kilometers/ triangles/   第 1～6 單元
+                          kilometers/ 說明與用語修正圖：math/kilometers/index.md
   decimals/               小數積木工廠（第 7 單元 小數）
   mixed-ops/              算式小館（第 8 單元 整數四則計算）
   fractions/              分數烘焙坊（第 9 單元 分數）
@@ -53,6 +55,7 @@
                           pal.js 是孩子自己選的夥伴（樣子、顏色、用努力換的配件），複習頁和 g4/ 首頁都會用到
                           jar.js 是「全家罐」（兩個孩子各自做完一天就加一格），複習頁和根目錄選擇頁都會用到；只讀紀錄
                           裡面還有「考卷魔王塔」：照單元卷、隨堂卷的題型自己出題的闖關（考卷本身不放上網站）
+                          拖曳／手寫判定流程圖：review/index.md
                           最新更新 (2026-11-10)：新增氣/棄形近字、英語 half past、數學角度題型（量角器、分類、拖曳籃子）
 /review-1031/ /mistakes/  考卷錯題複習
 /vault/                   錯題封印寶箱（唯讀顯示 studyReviewV1 與 mistakesV1 的精熟與小怪物狀態，視覺化成長紀錄）

@@ -1137,32 +1137,52 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       + '<div class="padrow"><div class="pad" id="pad"><div class="ghost" id="ghost" hidden>' + esc(c.c) + '</div><canvas id="cv"></canvas></div><div id="ansSide"></div></div>'
       + '<div class="btns" id="wBtns"><button class="btn white" type="button" id="clrBtn">🧽 擦掉重寫</button><button class="btn" type="button" id="seeBtn">👀 寫好了，看答案</button></div><div id="rateBox"></div>';
     var pad = setupPad($('cv'));
-    $('clrBtn').addEventListener('click', pad.clear);
+    function syncOkBtn() {
+      var ok = $('rateBox') && $('rateBox').querySelector('button[data-r="ok"]');
+      var warn = $('rateBox') && $('rateBox').querySelector('.ink-warn');
+      if (!ok) return;
+      var can = pad.hasInk();
+      ok.disabled = !can;
+      ok.setAttribute('aria-disabled', can ? 'false' : 'true');
+      ok.title = can ? '' : '請先在畫布上寫字';
+      if (warn) warn.hidden = can;
+    }
+    pad.onInk(syncOkBtn);
+    $('clrBtn').addEventListener('click', function () { pad.clear(); syncOkBtn(); });
     $('seeBtn').addEventListener('click', function () {
-      $('ghost').hidden = false; $('wBtns').hidden = true;
+      $('ghost').hidden = false; $('seeBtn').hidden = true;
       $('ansSide').innerHTML = '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div class="model">' + esc(c.c) + '</div><div class="info"><b>' + esc(c.c) + '</b>　' + esc(c.zy) + '<br>部首：' + esc(c.bs) + '・共 ' + c.tot + ' 畫<br>語詞：' + c.w.map(esc).join('、') + '</div></div>';
+      var canOk = pad.hasInk();
       $('rateBox').innerHTML = '<p class="think">跟你寫的比一比：淡紅色的字疊在你寫的字上面。你寫對了嗎？</p>'
-        + '<div class="rate"><button class="btn green" type="button" data-r="ok">✅<br>寫對了</button><button class="btn sun" type="button" data-r="hard">🤏<br>有一點錯</button><button class="btn red" type="button" data-r="fail">😵<br>想不起來</button></div>';
+        + '<p class="small warn ink-warn"' + (canOk ? ' hidden' : '') + '>畫布是空白的，不能按「寫對了」。請先寫字，或按「有一點錯」「想不起來」。</p>'
+        + '<div class="rate"><button class="btn green" type="button" data-r="ok"' + (canOk ? '' : ' disabled aria-disabled="true" title="請先在畫布上寫字"') + '>✅<br>寫對了</button><button class="btn sun" type="button" data-r="hard">🤏<br>有一點錯</button><button class="btn red" type="button" data-r="fail">😵<br>想不起來</button></div>';
       Array.prototype.forEach.call($('rateBox').querySelectorAll('button'), function (b) {
         b.addEventListener('click', function () {
+          if (b.disabled || (b.dataset.r === 'ok' && !pad.hasInk())) return;
           result(it, b.dataset.r, b);
           var msg = b.dataset.r === 'ok' ? '太棒了！這個字會隔久一點再考你。' + comboTxt() : b.dataset.r === 'hard' ? '差一點！明天再寫一次就會更熟。' : '沒關係，' + (it.again ? '明天會再來。' : '等一下會再出現一次。') + '多看一下「' + c.c + '」怎麼寫。';
           $('rateBox').innerHTML = (it.msg || '') + '<div class="fb ' + (b.dataset.r === 'ok' ? 'ok' : 'no') + '">' + msg + '</div>' + nextBtn();
           bindNext();
         });
       });
-      $('rateBox').querySelector('button').focus();
+      var focusBtn = $('rateBox').querySelector('button:not([disabled])') || $('rateBox').querySelector('button');
+      if (focusBtn) focusBtn.focus();
     });
   }
   function setupPad(cv, lw) {
-    var ctx = cv.getContext('2d'), drawing = false, last = null, dpr = Math.max(1, window.devicePixelRatio || 1);
+    var ctx = cv.getContext('2d'), drawing = false, last = null, ink = false, dpr = Math.max(1, window.devicePixelRatio || 1), onInk = null;
     function size() { var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1b1b2b'; ctx.lineWidth = lw || Math.max(6, r.width / 32); }
+    function markInk() { if (ink) return; ink = true; if (onInk) onInk(true); }
     size();
     function pt(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); drawing = true; last = pt(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} ctx.beginPath(); ctx.arc(last[0], last[1], ctx.lineWidth / 2, 0, 7); ctx.fillStyle = '#1b1b2b'; ctx.fill(); });
-    cv.addEventListener('pointermove', function (e) { if (!drawing) return; e.preventDefault(); var p = pt(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; });
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); drawing = true; last = pt(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} ctx.beginPath(); ctx.arc(last[0], last[1], ctx.lineWidth / 2, 0, 7); ctx.fillStyle = '#1b1b2b'; ctx.fill(); markInk(); });
+    cv.addEventListener('pointermove', function (e) { if (!drawing) return; e.preventDefault(); var p = pt(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; markInk(); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { cv.addEventListener(t, function () { drawing = false; }); });
-    return { clear: function () { ctx.clearRect(0, 0, cv.width, cv.height); } };
+    return {
+      clear: function () { ctx.clearRect(0, 0, cv.width, cv.height); ink = false; if (onInk) onInk(false); },
+      hasInk: function () { return ink; },
+      onInk: function (fn) { onInk = fn; }
+    };
   }
 
   // 數學：填數字（用畫面上的數字鍵盤，平板不會跳出系統鍵盤；電腦也可以直接打字）
@@ -1566,10 +1586,12 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       + '<p class="game-msg small" id="dMsg" aria-live="polite">' + (Q.mode === 'char' ? '有兩塊是多出來的，只要放對的那兩塊。' : '') + '</p><div id="dFb"></div>';
     var item = function (id) { return Q.items.filter(function (x) { return x.id === +id; })[0]; };
     function tryPlace(chip, slot) {
-      if (done || !chip || !slot) return;
+      if (done || !chip || !slot || !chip.isConnected) return;
       var x = item(chip.dataset.i), sid = slot.dataset.s;
+      if (!x) return;
       if (Q.mode !== 'baskets' && slot.classList.contains('full')) return;
-      if (x.slot === sid) {
+      // dataset 一律是字串；題庫的 slot 偶發若是數字，用 String 比對才不會全放對卻判錯
+      if (String(x.slot) === String(sid)) {
         placed++; chip.classList.remove('sel'); sel = null;
         if (Q.mode === 'baskets') { var tag = document.createElement('span'); tag.className = 'dchip in' + (chip.classList.contains('tri') ? ' tri' : ''); tag.innerHTML = chip.innerHTML; slot.querySelector('.bin').appendChild(tag); chip.remove(); }
         else { slot.classList.add('full'); slot.innerHTML = '<span class="got">' + (x.svg ? x.html : esc(x.html)) + '</span>'; chip.remove(); }
@@ -1590,20 +1612,33 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       $('dFb').innerHTML = (it.msg || '') + (Q.done ? '<p class="dDone">' + Q.done + '</p>' : '') + '<div class="fb ' + (res === 'ok' ? 'ok' : 'no') + '">' + (res === 'ok' ? '✅ 全部放對了！' + comboTxt() : res === 'hard' ? '🤏 放錯了 1 次，明天再練一次就更熟了。' : '❌ 放錯了 ' + miss + ' 次，' + (it.again ? '明天會再來。' : '等一下會再考一次。')) + '<br>' + Q.ex + '</div>' + nextBtn('', res === 'fail' ? 3 : 0);
       bindNext();
     }
-    // 拖曳：按住拖到格子放開；沒有移動就當作「點一下」
+    // 拖曳：按住拖到格子放開；沒有移動（或只微滑）就當作「點一下」選取，避免誤放到旁邊格子
     Array.prototype.forEach.call($('dTray').querySelectorAll('.dchip'), function (chip) {
       chip.addEventListener('pointerdown', function (e) {
         if (done || chip.disabled) return;
         var sx = e.clientX, sy = e.clientY, moved = false, ghost = null;
         var mv = function (ev) {
-          if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) { moved = true; ghost = chip.cloneNode(true); ghost.className = 'dchip ghost' + (chip.classList.contains('tri') ? ' tri' : '') + (chip.classList.contains('deg') ? ' deg' : ''); document.body.appendChild(ghost); chip.classList.add('lift'); }
+          if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 16) { moved = true; ghost = chip.cloneNode(true); ghost.className = 'dchip ghost' + (chip.classList.contains('tri') ? ' tri' : '') + (chip.classList.contains('deg') ? ' deg' : ''); document.body.appendChild(ghost); chip.classList.add('lift'); }
           if (ghost) { ghost.style.left = (ev.clientX - 30) + 'px'; ghost.style.top = (ev.clientY - 24) + 'px'; ev.preventDefault(); }
         };
         var up = function (ev) {
           document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
           chip.classList.remove('lift');
-          if (ghost) { ghost.remove(); var el = document.elementFromPoint(ev.clientX, ev.clientY), slot = el && el.closest ? el.closest('.dslot') : null; if (slot) tryPlace(chip, slot); }
-          else { if (sel === chip) { chip.classList.remove('sel'); sel = null; } else { if (sel) sel.classList.remove('sel'); sel = chip; chip.classList.add('sel'); $('dMsg').textContent = '再點一下要放的位置。'; } }
+          var dist = Math.hypot(ev.clientX - sx, ev.clientY - sy);
+          if (ghost) {
+            ghost.remove();
+            // 微滑就放開：當成點選，不要對附近格子 tryPlace（否則全放對仍可能累積 miss）
+            if (dist < 28) {
+              if (sel === chip) { chip.classList.remove('sel'); sel = null; }
+              else { if (sel) sel.classList.remove('sel'); sel = chip; chip.classList.add('sel'); $('dMsg').textContent = '再點一下要放的位置。'; }
+              return;
+            }
+            var el = document.elementFromPoint(ev.clientX, ev.clientY), slot = el && el.closest ? el.closest('.dslot') : null;
+            if (slot) tryPlace(chip, slot);
+          } else {
+            if (sel === chip) { chip.classList.remove('sel'); sel = null; }
+            else { if (sel) sel.classList.remove('sel'); sel = chip; chip.classList.add('sel'); $('dMsg').textContent = '再點一下要放的位置。'; }
+          }
         };
         document.addEventListener('pointermove', mv, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
       });

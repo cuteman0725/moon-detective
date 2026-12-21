@@ -1,18 +1,83 @@
-# 複習頁返回連結
+# 複習頁（`review/index.html`）
 
 `review/index.html` 靜態「← 首頁」與完成後程式產生的「← 回首頁」都改為 `../g4/`。不改 `srs.js`／`studyReviewV1`。
 
+## 本次修復（高優先）
+
+1. **放到對的位置**：手指微滑誤觸鄰近格會累積 `miss`，造成「全放對卻判錯」。改為微滑當點選、slot 用字串比對。
+2. **手寫卡**：畫布尚未落筆時停用「寫對了」；清除後即時重置。
+
+```mermaid
+flowchart TD
+  A[pointerdown 牌子] --> B{移動距離}
+  B -->|小於 16px| C[點選／取消選取]
+  B -->|大於等於 16px| D[出現拖曳幽靈]
+  D --> E{放開時總距離}
+  E -->|小於 28px| C
+  E -->|大於等於 28px| F[elementFromPoint 找格子]
+  F --> G[tryPlace]
+  G -->|String slot 相符| H[placed++／必要時 finish]
+  G -->|不相符| I[miss++／搖一下]
+  H --> J{miss}
+  J -->|0| K[ok 答對]
+  J -->|1| L[hard 有一點錯]
+  J -->|大於等於 2| M[fail 答錯]
+```
+
 ```mermaid
 flowchart LR
-  Review[review/index.html] -->|../g4/| G4[g4/]
-  Review --> SRS[(studyReviewV1)]
+  W[手寫卡 setupPad] --> Ink{hasInk}
+  Ink -->|false| Dis[寫對了 disabled]
+  Ink -->|true| En[寫對了可按]
+  Clr[擦掉重寫] --> Ink
+  Next[下一張手寫卡] --> W
+```
+
+```mermaid
+classDiagram
+  class setupPad {
+    +clear()
+    +hasInk() bool
+    +onInk(fn)
+  }
+  class renderWrite {
+    +syncOkBtn()
+    +seeBtn click
+  }
+  class renderDrag {
+    +tryPlace(chip, slot)
+    +finish()
+  }
+  renderWrite --> setupPad : 使用
 ```
 
 ```mermaid
 sequenceDiagram
-  participant Done as 完成畫面
-  participant Link as href ../g4/
-  participant Home as g4 首頁
-  Done->>Link: 點 ← 回首頁
-  Link->>Home: 四年級首頁
+  participant Kid as 孩子
+  participant Pad as setupPad
+  participant Ok as 寫對了按鈕
+  Kid->>Pad: pointerdown 落筆
+  Pad->>Ok: onInk(true) 啟用
+  Kid->>Pad: 擦掉重寫
+  Pad->>Ok: onInk(false) 停用
+```
+
+```mermaid
+erDiagram
+  DRAG_Q ||--o{ SLOT : has
+  DRAG_Q ||--o{ ITEM : has
+  ITEM }o--|| SLOT : slot_id
+  DRAG_Q {
+    string mode
+    int need
+    int miss
+    int placed
+  }
+  ITEM {
+    int id
+    string slot
+  }
+  SLOT {
+    string id
+  }
 ```
