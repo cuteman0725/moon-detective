@@ -134,7 +134,17 @@ async function checkReview(browser, base) {
     try {
       if (Q.kind === 'pick') { if (await page.$('#thinkBtn')) await page.click('#thinkBtn'); await page.waitForTimeout(30); }
       if (Q.kind === 'selfcheck') { await page.click('#scSee'); await page.waitForTimeout(40); }
-      if (Q.kind === 'write') { await page.click('#seeBtn'); await page.waitForTimeout(40); }
+      if (Q.kind === 'write') {
+        // 手寫卡：空白不能按「寫對了」，測試要先在畫布落筆
+        await page.$eval('#cv', (cv) => {
+          const r = cv.getBoundingClientRect();
+          const fire = (type, x, y) => cv.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: r.left + x, clientY: r.top + y, pointerId: 1, pointerType: 'mouse' }));
+          fire('pointerdown', r.width * 0.3, r.height * 0.3);
+          fire('pointermove', r.width * 0.7, r.height * 0.7);
+          fire('pointerup', r.width * 0.7, r.height * 0.7);
+        });
+        await page.click('#seeBtn'); await page.waitForTimeout(40);
+      }
       width = Math.max(width, await page.evaluate(() => document.documentElement.scrollWidth));
       const over = await page.evaluate(() => { const o = []; document.querySelectorAll('#qCard svg, #qCard .opt, #qCard .dchip, #qCard .dslot, #qCard img').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1)) o.push(e.tagName.toLowerCase()); }); return o; });
       if (over.length) bad(at, '有東西超出畫面：' + uniq(over).join('、'));
