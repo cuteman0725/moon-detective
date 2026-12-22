@@ -1481,7 +1481,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   }
   function renderSpell(it) {
     var c = it.c, Q = it.Q, ans = [], done = false;
-    $('qCard').innerHTML = head(c, it.again) + '<p class="kicker">🔤 拼拼看</p><div class="q">' + (Q.e ? '<span class="emo">' + esc(Q.e) + '</span> ' : '') + '<b>' + esc(Q.m) + '</b>　的英文怎麼拼？</div>'
+    $('qCard').innerHTML = head(c, it.again) + '<p class="kicker">🔤 拼拼看</p><div class="q">' + (Q.e ? '<span class="emo">' + esc(Q.e) + '</span> ' : '') + '<b>「' + esc(Q.m) + '」</b>的英文怎麼拼？</div>'
       + '<div class="spAns" id="spAns"></div><div class="tiles" id="spTiles">' + Q.tiles.map(function (t, j) { return '<button type="button" class="tile" data-j="' + j + '">' + esc(t) + '</button>'; }).join('') + '</div>'
       + '<div class="btns"><button class="btn white" type="button" id="spBack">⌫ 退一格</button><button class="btn white" type="button" id="spHear">🔊 聽一聽（提示）</button></div><div id="spFb"></div>';
     function paint() {
