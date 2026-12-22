@@ -1,21 +1,45 @@
 # `tests/check-pages.js`
 
-瀏覽器自動檢查：手寫卡必須先在畫布落筆，才能按「寫對了」（與複習頁空白停用規則一致）。
+瀏覽器自動檢查：手寫卡須兩筆落筆＋勾易錯點自檢，才能按「寫對了」；作答中每 5 題會出現波次畫面，測試會按「繼續第 N 波」。
 
 ```mermaid
 flowchart TD
-  W[write 題] --> Ink[在 #cv 模擬 pointer 落筆]
+  W[write 題] --> Ink[在 #cv 模擬兩筆 pointer]
   Ink --> See[按 寫好了看答案]
-  See --> Ok[按 寫對了]
+  See --> Chk[勾 #inkChk]
+  Chk --> Ok[按 寫對了]
   Ok --> Next[下一題]
+  Next --> Wave{波次畫面？}
+  Wave -->|是| Go[按 #waveGo]
+  Go --> NextQ[下一題]
+  Wave -->|否| NextQ
 ```
 
 ```mermaid
 sequenceDiagram
   participant T as check-pages
   participant P as review 頁
-  T->>P: pointerdown/move/up on #cv
+  T->>P: pointer 兩筆 on #cv
   T->>P: click #seeBtn
+  T->>P: check #inkChk
   T->>P: click #rateBox ok
   P-->>T: .fb.ok
+  T->>P: click #nextBtn
+  alt 滿 5 題
+    T->>P: wait #waveGo enabled
+    T->>P: click #waveGo
+  end
+```
+
+```mermaid
+classDiagram
+  class CheckReview {
+    +passWaveIfAny()
+    +writeInkAndCheck()
+  }
+  class ReviewTest {
+    +now() wave|card
+    +start(ids)
+  }
+  CheckReview --> ReviewTest : 使用
 ```

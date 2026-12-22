@@ -125,25 +125,42 @@ async function checkReview(browser, base) {
   console.log('每日複習作答（' + ids.length + ' 張卡，寬 ' + WIDTH + '）');
   await page.evaluate(list => __reviewTest.start(list), ids);
   const count = {}; let n = 0, width = 0;
-  for (let g = 0; g < ids.length + 5; g++) {
+  async function passWaveIfAny() {
+    // 每 5 題一波：完成畫面約 2 秒後才能按「繼續第 N 波」
+    for (let w = 0; w < 8; w++) {
+      const wave = await page.evaluate(() => { const n = __reviewTest.now(); return !!(n && n.wave); });
+      if (!wave && !(await page.$('#waveGo'))) return;
+      await page.waitForSelector('#waveGo:not([disabled])', { timeout: 5000 });
+      width = Math.max(width, await page.evaluate(() => document.documentElement.scrollWidth));
+      await page.click('#waveGo'); await page.waitForTimeout(40);
+    }
+  }
+  for (let g = 0; g < ids.length + 40; g++) {
+    if (await page.$('#vDone:not([hidden])')) break;
+    await passWaveIfAny();
     if (await page.$('#vDone:not([hidden])')) break;
     const it = await page.evaluate(() => JSON.parse(JSON.stringify(__reviewTest.now())));
     if (!it) { bad('review/', '第 ' + (n + 1) + ' 題沒有出來'); break; }
+    if (it.wave) { await passWaveIfAny(); continue; }
     const Q = it.Q, at = '複習卡 ' + it.id;
     count[Q.kind] = (count[Q.kind] || 0) + 1;
     try {
       if (Q.kind === 'pick') { if (await page.$('#thinkBtn')) await page.click('#thinkBtn'); await page.waitForTimeout(30); }
       if (Q.kind === 'selfcheck') { await page.click('#scSee'); await page.waitForTimeout(40); }
       if (Q.kind === 'write') {
-        // 手寫卡：空白不能按「寫對了」，測試要先在畫布落筆
+        // 手寫卡：至少兩筆＋勾易錯點自檢，空白不能按「寫對了」
         await page.$eval('#cv', (cv) => {
           const r = cv.getBoundingClientRect();
-          const fire = (type, x, y) => cv.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: r.left + x, clientY: r.top + y, pointerId: 1, pointerType: 'mouse' }));
-          fire('pointerdown', r.width * 0.3, r.height * 0.3);
-          fire('pointermove', r.width * 0.7, r.height * 0.7);
-          fire('pointerup', r.width * 0.7, r.height * 0.7);
+          const fire = (type, x, y, id) => cv.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: r.left + x, clientY: r.top + y, pointerId: id, pointerType: 'mouse' }));
+          fire('pointerdown', r.width * 0.25, r.height * 0.3, 1);
+          fire('pointermove', r.width * 0.55, r.height * 0.55, 1);
+          fire('pointerup', r.width * 0.55, r.height * 0.55, 1);
+          fire('pointerdown', r.width * 0.4, r.height * 0.35, 2);
+          fire('pointermove', r.width * 0.75, r.height * 0.7, 2);
+          fire('pointerup', r.width * 0.75, r.height * 0.7, 2);
         });
         await page.click('#seeBtn'); await page.waitForTimeout(40);
+        if (await page.$('#inkChk')) await page.check('#inkChk');
       }
       width = Math.max(width, await page.evaluate(() => document.documentElement.scrollWidth));
       const over = await page.evaluate(() => { const o = []; document.querySelectorAll('#qCard svg, #qCard .opt, #qCard .dchip, #qCard .dslot, #qCard img').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1)) o.push(e.tagName.toLowerCase()); }); return o; });
@@ -161,6 +178,7 @@ async function checkReview(browser, base) {
       const fb = await page.evaluate(() => (document.querySelector('#qCard .fb') || {}).className || '');
       if (!/\bok\b/.test(fb)) bad(at, '照正確答案作答，卻沒有被判成答對（答案：' + JSON.stringify(Q.ans != null ? Q.ans : Q.a).slice(0, 60) + '）');
       await page.waitForSelector('#nextBtn:not([disabled])', { timeout: 8000 }); await page.click('#nextBtn'); await page.waitForTimeout(30);
+      await passWaveIfAny();
     } catch (e) {
       bad(at, '作答到一半卡住（題型 ' + Q.kind + '）：' + e.message.split('\n')[0].slice(0, 120));
       break;
@@ -192,7 +210,9 @@ async function checkReview(browser, base) {
       await page.evaluate(list => __reviewTest.start(list, { build: true }), bids);
       let bn = 0;
       for (; bn < bids.length; bn++) {
+        await passWaveIfAny();
         const it = await page.evaluate(() => JSON.parse(JSON.stringify(__reviewTest.now())));
+        if (it && it.wave) { bn--; continue; }
         if (!it || !it.build) { bad('升級題 ' + (it ? it.id : bids[bn]), '應該是升級題，卻沒有用字卡出題'); break; }
         width = Math.max(width, await page.evaluate(() => document.documentElement.scrollWidth));
         const over = await page.evaluate(() => [...document.querySelectorAll('#qCard .tile, #qCard .spBox')].filter(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).length);
@@ -202,6 +222,7 @@ async function checkReview(browser, base) {
         const fb = await page.evaluate(() => (document.querySelector('#qCard .fb') || {}).className || '');
         if (!/\bok\b/.test(fb)) bad('升級題 ' + it.id, '照正確答案拼，卻沒有被判成答對（答案：' + it.Q.bd.w + '）');
         await page.click('#nextBtn'); await page.waitForTimeout(20);
+        await passWaveIfAny();
       }
       console.log('  用猜的 1 張、升級題 ' + bn + ' 張，最大寬度 ' + width);
       if (bn === bids.length && !(await page.$('#vDone:not([hidden])'))) bad('review/', '升級題做完了卻沒有出現完成畫面');
