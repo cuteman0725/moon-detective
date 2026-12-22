@@ -29,6 +29,8 @@ jobs:
         run: node tests/check-files.js
       - name: 手寫批改
         run: node tests/check-handwriting.js
+      - name: 字怪考卷的出題和批改
+        run: node tests/check-paper.js
       - name: 找出要比對的舊版題庫
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -56,3 +58,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: 開每一頁、每日複習作答
         run: node tests/check-pages.js
+      - name: 字怪考卷從頭寫到尾
+        run: node tests/check-paper-play.js

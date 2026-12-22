@@ -13,14 +13,16 @@
 
 ```
 /                         選擇頁：瑄瑄（四年級）／霈霈（一年級）
-/g4/                      四年級首頁（今天的複習、考卷魔王塔、錯題、各科入口；SUBJECTS 在 g4/index.html）
+/g4/                      四年級首頁（字怪考卷、今天的複習、考卷魔王塔、錯題、各科入口；SUBJECTS 在 g4/index.html）
 /g1/                      一年級區（康軒版；國語、數學）。共用元件 g1.js／g1.css，頁面清單 pages.js，說明在 g1/README.md。
                           紀錄一律存在 localStorage 的 g1: 開頭的鍵，和四年級分開。整理筆記在 docs/g1/。
                           g1/math/practice1/、g1/chinese/practice1/ 是「加強練習」：照評量裡容易錯的題型自己出題；
                           首頁的「今天練習這些」會從做過的頁面挑今天該回去練的。
                           注音修正流程圖：g1/g1.md、g1/chinese/zhuyin/app.md、g1/chinese/lesson2～6/app.md。
 /handwriting/             手寫批改：看孩子在螢幕上寫的字像不像、播教育部的筆順（全部在平板上算，不傳出去）。
-                          現在用在一年級的描寫板（G1.pad）。說明和資料授權看 handwriting/README.md。
+                          用在一年級的描寫板（G1.pad）和四年級的字怪考卷。說明和資料授權看 handwriting/README.md。
+/paper/                   字怪考卷：四年級的「寫考卷」，國語、數學、自然、社會都用手寫，交卷以後紅筆批改、馬上訂正。
+                          題目讀 review/bank.js，進度寫回每日複習的紀錄。說明看 paper/README.md。
 /chinese/                 國語（南一版，第 1～12 課、1～6 課總複習、語文天地三・四）
                           第 8～12 課 (2026-11-18 新增)：
                           • 第八課 四季的頭髮（已對照課本）- 13 生字、多音字、疊字詞、時間順序

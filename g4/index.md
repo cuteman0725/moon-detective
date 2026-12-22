@@ -4,11 +4,14 @@
 
 2026/12/11：三個錯題入口（10/31 考卷錯題複習、錯題大挑戰、錯題封印寶箱）收進一個「錯題專區」，平常收起來、點一下展開；三個連結和它們的 id 都還在。「今天的複習」區塊沒有動。
 
+2026/12/22：最上面加「字怪考卷」的入口（`paper/`）。卡片上的小字會看 `paperV1`（只讀）：寫到一半、有字怪要回來報仇、今天考幾分。
+
 ## Use Case
 
 ```mermaid
 flowchart LR
   Kid[瑄瑄] --> Home[g4 首頁]
+  Home --> Paper[字怪考卷]
   Home --> Review[今天的複習]
   Home --> Tower[考卷魔王塔]
   Home --> Mistakes[錯題／寶箱]
@@ -20,13 +23,15 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  G4[g4/index.html] -->|../review/| R[review/]
+  G4[g4/index.html] -->|../paper/| P[paper/]
+  G4 -->|../review/| R[review/]
   G4 -->|../mistakes/| M[mistakes/]
   G4 -->|../vault/| V[vault/]
   G4 -->|../review-1031/| R31[review-1031/]
   G4 -->|../nature/ 等| S[各科目錄]
   G4 -->|../| Root[選擇頁]
   G4 -->|../review/srs.js + bank.js| LS[(studyReviewV1)]
+  P -->|../review/srs.js + bank.js| LS
 ```
 
 ## 類別圖

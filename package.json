@@ -1,8 +1,8 @@
 {
   "private": true,
   "scripts": {
-    "check": "node tests/check-files.js && node tests/check-bank.js && node tests/check-handwriting.js",
-    "check:pages": "node tests/check-pages.js"
+    "check": "node tests/check-files.js && node tests/check-bank.js && node tests/check-handwriting.js && node tests/check-paper.js",
+    "check:pages": "node tests/check-pages.js && node tests/check-paper-play.js"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",

@@ -1,0 +1,206 @@
+/* =====================================================================
+   把複習卡變成「考卷上的題目」，還有批改和紀錄（畫面怎麼玩寫在 app.js）
+   題型（it.type）：
+     zi   看注音寫國字      yin  看國字寫注音      gai  改錯字（圈出來，再把對的字寫出來）
+     tian 選出正確的字寫進格子   sel  選擇題（把號碼寫在括號裡）   fill 填充題（把答案寫出來）
+     num  算出答案（數字；應用題還要寫單位）
+   一題：{ id, card, type, boxes:[{ k:'han'|'zy'|'num'|'dig', want, unit }], …題目要用的字 }
+   P.first = [{ id 卡片, as 題型 }, …]   出題以前先放這個：這些卡一定排在最前面，而且出同一種題型（昨天寫錯、今天要再考的）。用完要設回 null
+   出題只用 review/bank.js 的卡，進度寫回每日複習的紀錄（SRS），所以考卷和每日複習是同一份進度。
+   ===================================================================== */
+(function (root) {
+  'use strict';
+  var P = {}, B = root.REVIEW_BANK, S = root.SRS, HW = root.HW;
+  var SUBJ = { cn: '國語', ma: '數學', na: '自然', so: '社會' };
+  P.SUBJ = SUBJ;
+  function shuffle(a) { return S.shuffle(a); }
+  function plain(h) { return String(h || '').replace(/<[^>]+>/g, ''); }
+  function han1(s) { return typeof s === 'string' && s.length === 1 && /[\u4e00-\u9fff]/.test(s); }
+  P.plain = plain;
+
+  /* 應用題的算式，從解說裡拿：→ { show:'38 × 3 － 38 ＝ 76', ans:76, wants:['38×3-38', …] }。換個順序、分成兩步寫都算對；沒有算式的題目（看圖表）回傳 null */
+  P.expr = function (Q) {
+    if (!Q.ans || Q.ans.length !== 1 || /class="fq"/.test(Q.ex + Q.q)) return null; var ans = Math.round(Q.ans[0] * 1000) / 1000, main = null;
+    (plain(Q.ex).replace(/[（(][^\d（()）]{1,4}[)）]|°C?/g, '').match(/[\d.＋－×÷()（）＝ ]+/g) || []).forEach(function (m) {
+      m = m.replace(/ /g, '').replace(/＋/g, '+').replace(/－/g, '-').replace(/（/g, '(').replace(/）/g, ')').replace(/^\((.*＝.*)\)$/, '$1').split('＝'); if (m.length < 2) return; var v = HW.calc(m[m.length - 2]); if (v === ans && +m[m.length - 1].replace(/\.$/, '') === v && (!main || m[m.length - 2].length > main.length)) main = m[m.length - 2];
+    });
+    if (!main) return null; var i = 0;
+    function atom() { if (main[i] === '(') { i++; var v = add(); i++; return v; } var m = /^[\d.]+/.exec(main.slice(i))[0]; i += m.length; return m; }
+    function mul() { var a = atom(); while (main[i] === '×' || main[i] === '÷') { var o = main[i++]; a = { o: o, a: a, b: atom() }; } return a; }
+    function add() { var a = mul(); while (main[i] === '+' || main[i] === '-') { var o = main[i++]; a = { o: o, a: a, b: mul() }; } return a; }
+    function low(t) { return /[+\-]/.test(t.replace(/\([^()]*\)/g, '')); }
+    function forms(n, top) { // 這一段可以怎麼寫：原來的、交換的、先算出來的
+      if (typeof n === 'string') return [n]; var out = [], A = forms(n.a), B = forms(n.b), md = n.o === '×' || n.o === '÷';
+      A.forEach(function (a) { B.forEach(function (b) { var x = md && low(a) ? '(' + a + ')' : a, y = md && low(b) || n.o === '-' && low(b) || md && /[×÷]/.test(b) ? '(' + b + ')' : b; out.push(x + n.o + y); if (n.o === '+' || n.o === '×') out.push((md || !low(b) ? y : b) + n.o + (n.o === '+' && low(a) ? a : x)); }); });
+      if (!top) out.push(String(HW.calc(out[0]))); return out.slice(0, 14);
+    }
+    var w = forms(add(), true).filter(function (x, k, l) { return l.indexOf(x) === k; }).slice(0, 14);
+    return { show: main.replace(/([+\-×÷])/g, ' $1 ').replace(/\+/g, '＋').replace(/-/g, '－') + ' ＝ ' + ans, ans: ans, wants: w.concat(w.map(function (x) { return x + '=' + ans; })) };
+  };
+  /* 一題的配分：應用題的算式、答案、單位分開給分 */
+  P.parts = function (it) { var p = it.pts || 0, x = it.expr ? Math.round(p * 0.4) : 0, u = it.unit ? Math.max(1, Math.round(p * 0.2)) : 0; return { expr: x, unit: u, ans: p - x - u }; };
+
+  /* 一張卡 → 一題（不適合寫在考卷上的回傳 null）。want：指定題型 */
+  var CLEAR = { '士': '熱心人士', '式': '日式建築', '振': '雙翅振動' }, SKIP = { 'cn:蓆': 1, 'cnx11:蓆:席': 1 }; // 照注音會寫出別的字的語詞換一個說法；兩種寫法都對的（草蓆、草席）不考
+  P.item = function (card, want) {
+    if (SKIP[card.id]) return null;
+    var Q, it = { id: card.id, card: card, u: card.u, label: card.label || '' };
+    if (card.type === 'write') {
+      if (!HW.has(card.c)) return null;
+      var tx = card.tx && card.tx.length <= 8 ? card.tx : (card.w || []).slice().sort(function (a, b) { return b.length - a.length; }).filter(function (w) { return w.length <= 6; })[0] || card.tx || card.c;
+      if (tx.indexOf(card.c) < 0) tx = card.c; if (CLEAR[card.c]) tx = CLEAR[card.c]; it.text = tx; it.c = card.c; it.zy = card.zy; it.words = card.w || [];
+      it.type = want === 'yin' ? 'yin' : 'zi'; it.boxes = [];
+      if (it.type === 'yin') it.boxes.push({ k: 'zy', want: card.zy }); else tx.split('').forEach(function (c) { if (c === card.c) it.boxes.push({ k: 'han', want: c }); });
+      it.ans = it.type === 'yin' ? card.zy : card.c; it.ex = '「' + card.c + '」部首是' + card.bs + '，共 ' + card.tot + ' 畫。'; return it;
+    }
+    if (card.type === 'spot') {
+      Q = B.make(card); var m = /<b>(.+?)<\/b>/.exec(Q.fix || ''), wrong = Q.parts[Q.bad];
+      if (Q.block || !m || !han1(m[1]) || !han1(wrong) || !HW.has(m[1])) return null;
+      it.type = 'gai'; it.parts = Q.parts; it.bad = Q.bad; it.wrong = wrong; it.ans = m[1]; it.boxes = [{ k: 'han', want: m[1], also: [wrong] }]; it.ex = Q.ex; return it;
+    }
+    if (card.type === 'pick' && !card.listen) {
+      Q = B.make(card); if (!Q || Q.kind !== 'pick' || !Q.opts || Q.opts.length < 2) return null;
+      var key = Q.opts[Q.a], ord = Q.opts.indexOf('＞') >= 0 ? Q.opts : shuffle(Q.opts); Q = Object.assign({}, Q, { opts: ord, a: ord.indexOf(key) }); it.q = Q.q; it.opts = Q.opts; it.a = Q.a; it.ex = Q.ex; it.img = Q.img;
+      if (want !== 'sel' && Q.opts.every(han1) && HW.has(key) && /＿|class="blank"/.test(Q.q)) { it.type = 'tian'; it.ans = key; it.boxes = [{ k: 'han', want: key, also: Q.opts.filter(function (x) { return x !== key; }) }]; return it; }
+      if (want === 'fill') { var w = Q.bd && Q.bd.w; if (!w || w.length > 4 || !w.split('').every(function (c) { return HW.has(c); })) return null; it.type = 'fill'; it.ans = w; it.boxes = w.split('').map(function (c) { return { k: 'han', want: c }; }); return it; }
+      if (Q.opts.length > 4) return null; it.type = 'sel'; it.ans = String(Q.a + 1); it.boxes = [{ k: 'dig', want: String(Q.a + 1) }]; return it;
+    }
+    if (card.type === 'num') {
+      Q = B.make(card); if (!Q || !Q.fields || Q.fields.some(function (f) { return f.fr; }) || Q.ans.some(function (a) { return typeof a !== 'number'; })) return null; // 分數的格子先不放
+      it.type = 'num'; it.q = Q.q; it.ex = Q.ex; it.dg = Q.dg; it.Q = Q; it.calc = /\d\s*[＋－×÷]\s*\d/.test(plain(Q.q)); it.word = Q.fields.length === 1 && !!Q.fields[0].unit && !/\d/.test(Q.fields[0].unit) && plain(Q.q).length > 18 && !!(it.expr = P.expr(Q)); if (!it.word) delete it.expr;
+      it.boxes = Q.fields.map(function (f, i) { return { k: 'num', want: String(Math.round(Q.ans[i] * 1000) / 1000), pre: f.pre || '', unit: f.unit || '' }; });
+      // 應用題：單位也要自己寫（漏寫單位要扣分）
+      if (it.word) { var u = it.boxes[0].unit; if (u.split('').every(function (c) { return HW.has(c); }) && u.length <= 2) { it.boxes[0].unit = ''; it.unit = u; u.split('').forEach(function (c) { it.boxes.push({ k: 'han', want: c, isUnit: true }); }); } }
+      it.ans = Q.ansText || Q.ans.join('、'); return it;
+    }
+    return null;
+  };
+  /* 這一科現在該考哪些卡：小怪物 → 到期的 → 考卷錯題 → 新卡 → 還沒到期的（多練一次） */
+  P.cards = function (st, subj, ok, d) {
+    d = d === undefined ? S.dayNum() : d;
+    var l = B.cards.filter(function (c) { return c.s === subj && S.unitOn(st, c.u, c.later) && ok(c); }), r = function (c) { return st.cards[c.id]; };
+    var mon = l.filter(function (c) { return S.isMonster(st, c) && r(c).due <= d; }), due = l.filter(function (c) { return r(c) && !S.isMonster(st, c) && r(c).due <= d; }).sort(function (a, b) { return r(a).due - r(b).due; });
+    var must = l.filter(function (c) { return !r(c) && c.must; }), fresh = l.filter(function (c) { return !r(c) && !c.must; }), rest = shuffle(l.filter(function (c) { return r(c) && r(c).due > d; }));
+    // 新卡：從最近教的單元先拿（離下次考試比較近），混一點前面的，不要每次都從第一課開始
+    var ord = {}, top = 0; (B.units || []).forEach(function (u, i) { ord[u.k] = i; }); fresh.forEach(function (c) { top = Math.max(top, ord[c.u] || 0); });
+    fresh = fresh.map(function (c) { return { c: c, w: top - (ord[c.u] || 0) + Math.random() * 3 }; }).sort(function (a, b) { return a.w - b.w; }).map(function (x) { return x.c; });
+    var out = mon.concat(due, must, fresh, rest), f = (P.first || []).map(function (x) { return x.id; }); if (!f.length) return out;
+    return out.filter(function (c) { return f.indexOf(c.id) >= 0; }).sort(function (a, b) { return f.indexOf(a.id) - f.indexOf(b.id); }).concat(out.filter(function (c) { return f.indexOf(c.id) < 0; }));
+  };
+  /* 出一張考卷。plan：[{ type, n, pts }]，配分會湊成 100 */
+  P.build = function (st, subj, plan, d, seed) { // seed：同一個種子、同一份進度 → 出一樣的考卷（還原寫到一半的考卷用）
+    if (!seed) return build(st, subj, plan, d); var r0 = Math.random, s = seed >>> 0; Math.random = function () { s = (s + 0x6D2B79F5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    try { var p = build(st, subj, plan, d); p.seed = seed; return p; } finally { Math.random = r0; }
+  };
+  function build(st, subj, plan, d) {
+    var as = {}; (P.first || []).forEach(function (x) { as[x.id] = x.as; });
+    plan = plan || P.PLAN[subj]; var used = {}, secs = [], asked = '', shown = '';
+    // 同一張考卷：要考的字不能印在別的題目裡，也不要考兩次
+    function words(it) { return it.type === 'zi' ? it.text.split(it.c).join('') : it.type === 'yin' ? it.text : it.type === 'gai' ? it.parts.filter(function (x, i) { return i !== it.bad; }).join('') : plain((it.q || '') + (it.type === 'tian' ? '' : (it.opts || []).join(''))); }
+    function clash(it) { var w = words(it), h = it.boxes.filter(function (b) { return b.k === 'han' && !b.isUnit; }).map(function (b) { return b.want; }), i; if (it.type === 'yin') h = [it.c]; for (i = 0; i < h.length; i++) if (shown.indexOf(h[i]) >= 0 || asked.indexOf(h[i]) >= 0) return true; if (subj === 'cn') for (i = 0; i < asked.length; i++) if (w.indexOf(asked[i]) >= 0) return true; asked += h.join(''); shown += w; return false; }
+    plan.forEach(function (p) {
+      var t = p.type, src = { zi: 'write', yin: 'write', gai: 'spot', tian: 'pick', sel: 'pick', fill: 'pick', num: 'num' }[t], list = P.cards(st, subj, function (c) { return c.type === src && !used[c.id]; }, d), items = [], seen = {};
+      for (var i = 0; i < list.length && items.length < p.n; i++) { if (as[list[i].id] && as[list[i].id] !== t) continue; var it = P.item(list[i], t); if (!it || it.type !== t) continue; if (p.word !== undefined && it.type === 'num' && !!it.word !== p.word) continue; if (seen[it.ans] && t !== 'sel') continue; if (clash(it)) continue; seen[it.ans] = 1; used[list[i].id] = 1; it.pts = p.pts; items.push(it); }
+      if (items.length) secs.push({ type: t, items: items, pts: p.pts, word: p.word, bank: t === 'fill' ? bankOf(items) : null });
+    });
+    // 湊成 100 分：差的分數從最後一大題開始，一題 1 分慢慢加（減）
+    var all = []; secs.forEach(function (s) { s.items.forEach(function (x) { all.push(x); }); }); var sum = all.reduce(function (a, x) { return a + x.pts; }, 0), k = all.length - 1, step = sum < 100 ? 1 : -1, guard = 0;
+    while (sum !== 100 && all.length && guard++ < 999) { if (all[k].pts + step > 0) { all[k].pts += step; sum += step; } k = (k - 1 + all.length) % all.length; }
+    return { s: subj, secs: secs, items: all, total: 100 };
+  }
+  /* 填充題的語詞：這一大題的答案，加兩個會搞混的 */
+  function bankOf(items) {
+    var a = items.map(function (x) { return x.ans; }), o = [];
+    items.forEach(function (x) { (x.opts || []).forEach(function (w) { w = plain(w); if (w.length <= 6 && a.indexOf(w) < 0 && o.indexOf(w) < 0) o.push(w); }); });
+    return shuffle(a.concat(shuffle(o).slice(0, 2)));
+  }
+  P.PLAN = {
+    cn: [{ type: 'zi', n: 6, pts: 7 }, { type: 'yin', n: 2, pts: 5 }, { type: 'gai', n: 3, pts: 8 }, { type: 'tian', n: 2, pts: 12 }],
+    ma: [{ type: 'num', n: 4, pts: 12, word: false }, { type: 'num', n: 2, pts: 16, word: true }, { type: 'sel', n: 2, pts: 10 }],
+    na: [{ type: 'fill', n: 4, pts: 13 }, { type: 'sel', n: 4, pts: 12 }], so: [{ type: 'fill', n: 4, pts: 13 }, { type: 'sel', n: 4, pts: 12 }]
+  };
+  P.SEC = {
+    zi: ['看注音寫國字', '看旁邊的注音，把國字寫在格子裡。'], yin: ['寫注音', '幫紅色的字寫上注音，不要忘了聲調。'], gai: ['改錯字', '圈出錯字，再把正確的字寫在格子裡。'],
+    tian: ['選字填寫', '選出正確的字，寫在格子裡。'], sel: ['選選看', '把正確的號碼寫在括號裡。'], fill: ['填充題', '從框框裡選出正確的語詞，寫在格子裡。'], num: ['算算看', '算出答案，寫在格子裡。'], word: ['應用題', '算式、答案、單位都要寫。']
+  };
+  P.NO = '一二三四五六七八九十'.split('');
+
+  /* 批改一題：pads 是這一題每個格子的 Pad。回傳 { v, boxes }
+     v：'ok' 對、'part' 答案對，可是單位或算式不對（noUnit 沒寫單位、noExpr 沒寫算式）、'wrong' 錯（算式對的話 r.x.ok 是 true，有算式的分數）、'almost' 少一筆（問孩子）、'unsure' 看不清楚（問孩子）、'blank' 沒寫 */
+  P.judge = function (it, pads, work) { // work：應用題的計算區（Pad），用來看算式
+    var rs = it.boxes.map(function (b, i) { var p = pads[i]; return p ? p.check(b.want, { also: b.also }) : { v: 'blank' }; }), main = rs.filter(function (r, i) { return !it.boxes[i].isUnit; }), unit = rs.filter(function (r, i) { return it.boxes[i].isUnit; });
+    function has(l, v) { return l.some(function (r) { return r.v === v; }); }
+    // 填充題看的是語詞選得對不對：少一筆、看不太清楚都算對；只有一兩個字寫錯，給一半的分數
+    if (it.type === 'fill') {
+      rs.forEach(function (r) { if ((r.v === 'almost' || r.v === 'unsure') && !r.poor) r.v = 'ok'; }); var no = rs.filter(function (r) { return r.v !== 'ok'; }).length, bl = rs.filter(function (r) { return r.v === 'blank'; }).length;
+      return bl === rs.length ? { v: 'blank', boxes: rs } : !no ? { v: 'ok', boxes: rs } : !bl && no < rs.length / 2 ? { v: 'part', boxes: rs, typo: true } : { v: 'wrong', boxes: rs };
+    }
+    var v = main.every(function (r) { return r.v === 'blank'; }) ? 'blank' : has(main, 'other') || has(main, 'blank') ? 'wrong' : has(main, 'unsure') ? 'unsure' : has(main, 'almost') ? 'almost' : 'ok';
+    var u = true, x = null; if (unit.length) u = !(unit.every(function (r) { return r.v === 'blank'; }) || has(unit, 'other') || has(unit, 'blank') || unit.some(function (r) { return r.poor; }));
+    if (it.expr) { x = work ? HW.checkExpr(work.strokes ? work.strokes() : work, it.expr) : { v: 'blank' }; x.ok = x.v === 'ok' || x.v === 'unsure'; }
+    if (v === 'ok' && (!u || x && !x.ok)) v = 'part';
+    return { v: v, boxes: rs, x: x, unitOk: u, noUnit: v === 'part' && !u && unit.every(function (r) { return r.v === 'blank'; }), noExpr: v === 'part' && !!x && !x.ok };
+  };
+  P.pretty = function (t) { return String(t || '').replace(/([+\-×÷=])/g, ' $1 ').replace(/\+/g, '＋').replace(/-/g, '－').replace(/=/g, '＝').trim(); };
+  /* 說明哪裡不對（給孩子看的一句話） */
+  P.why = function (it, res) {
+    var i, r, b; for (i = 0; i < res.boxes.length; i++) if (res.boxes[i].v !== 'ok') { r = res.boxes[i]; b = it.boxes[i]; break; }
+    if (res.v === 'blank') return '這一題還沒寫。';
+    if (res.typo) return '語詞選對了！可是「' + b.want + '」' + (r.as ? '看起來寫成「' + r.as + '」了。' : '寫得不太對，再看清楚一次。');
+    var bl = res.boxes.filter(function (x, n) { return x.v === 'blank' && !it.boxes[n].isUnit; }).length; if (bl) return '還有 ' + bl + ' 格沒有寫完。';
+    var X = res.x; if (X && X.ok && res.v === 'wrong') return '算式列對了！可是<b>算的時候算錯了</b>，再用直式算一次。';
+    if (res.v === 'part' && res.noExpr) return '答案算對了，可是' + (X.v === 'blank' ? '<b>沒有寫算式</b>。考卷的應用題，算式也有分數喔。' : X.v === 'none' ? '老師<b>沒有看到算式</b>。要有數字，也要有 ＋ － × ÷。' : /\./.test(it.expr.show) || !X.as ? '<b>算式不太對</b>，再對對看題目的數字和 ＋ － × ÷。' : '算式看起來寫成「' + P.pretty(X.as) + '」，再對對看題目。') + (res.unitOk ? '' : '單位也要寫：「' + it.unit + '」。');
+    if (res.v === 'part') return res.noUnit ? '答案算對了，可是忘了寫單位「' + it.unit + '」。' : '答案算對了，單位再看一次：「' + it.unit + '」。';
+    if (!r) return ''; if (r.v === 'almost') return r.miss && r.miss.length ? '很接近了！好像少了一筆。' : '很接近了！好像多了一筆。';
+    if (r.v === 'other' && r.as) return b.k === 'han' ? '看起來寫成「' + r.as + '」了，應該是「' + b.want + '」。' : b.k === 'zy' ? '看起來寫成「' + r.as + '」，正確的是「' + b.want + '」。' : b.k === 'dig' ? '你寫的是 ' + r.as + '，答案是 ' + b.want + '。' : '你寫的是 ' + r.as + '，再算一次看看。';
+    if (r.v === 'unsure') return '老師看不太清楚這個字。'; return '再看一次正確的寫法。';
+  };
+  /* 記到每日複習的進度：res＝'ok'｜'hard'（少一筆、漏單位）｜'fail'。self：老師看不清楚、孩子自己說寫對 → 當作「再確認一次」，明天再考 */
+  P.record = function (st, it, res, self, d) {
+    d = d === undefined ? S.dayNum() : d; var r = st.cards[it.id], pb = r ? r.b : 0, notDue = r && r.due > d;
+    if (notDue && res === 'ok') return null; // 還沒到期，只是多練一次
+    var x = S.grade(st, it.card, res, d, notDue || !!(st.days[d] && st.days[d].fin)); if (res === 'ok' && self) S.guess(st, it.card, pb, d); return x;
+  };
+
+  /* ---------- 標準字形（教育部筆順）：先載入，才能說少了哪一筆、才能播筆順 ---------- */
+  var got = {}; P.BASE = HW.base; // 筆順檔放在 handwriting/strokes/
+  P.loadStd = function (chars) {
+    return Promise.all(chars.filter(function (c, i) { return han1(c) && chars.indexOf(c) === i; }).map(function (c) {
+      if (got[c]) return got[c];
+      return (got[c] = fetch(P.BASE + 'strokes/' + encodeURIComponent(c) + '.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) { HW.addStd(c, j.medians); P.STD[c] = j; } return j; }).catch(function () { return null; }));
+    }));
+  };
+  P.STD = {};
+  P.charsOf = function (paper) { var o = []; paper.items.forEach(function (it) { it.boxes.forEach(function (b) { if (b.k === 'han') o.push(b.want); }); }); return o; };
+  /* 播筆順：el 裡放一個 SVG，一筆一筆寫出來。opt：{ size, color, hi:[第幾筆要變紅], speed, done } */
+  P.strokeOrder = function (el, ch, opt) {
+    opt = opt || {}; var j = P.STD[ch], id = 'so' + (++P._n), sz = opt.size || 180; if (!j) { el.innerHTML = '<span class="bigKai" style="font-size:' + Math.round(sz * 0.8) + 'px;line-height:' + sz + 'px;width:' + sz + 'px;display:inline-block;text-align:center">' + ch + '</span>'; return 0; }
+    var t = 0, sp = opt.speed || 1, h = '<svg viewBox="0 0 1024 1024" width="' + sz + '" height="' + sz + '" class="order"><g transform="scale(1,-1) translate(0,-900)">' + j.strokes.map(function (s) { return '<path d="' + s + '" fill="#e9e4da"/>'; }).join('');
+    j.strokes.forEach(function (s, i) {
+      var m = j.medians[i], L = 0, k; for (k = 1; k < m.length; k++) L += Math.sqrt(Math.pow(m[k][0] - m[k - 1][0], 2) + Math.pow(m[k][1] - m[k - 1][1], 2)); L += 160;
+      var du = (0.18 + L / 2600) / sp, c = (opt.hi || []).indexOf(i) >= 0 ? '#e5484d' : (opt.color || '#23262f');
+      h += '<clipPath id="' + id + '_' + i + '"><path d="' + s + '"/></clipPath><path class="oS" clip-path="url(#' + id + '_' + i + ')" d="M' + m.map(function (p) { return p[0] + ' ' + p[1]; }).join('L') + '" fill="none" stroke="' + c + '" stroke-width="190" stroke-linecap="round" stroke-dasharray="' + L.toFixed(0) + '" stroke-dashoffset="' + L.toFixed(0) + '" style="animation:oDraw ' + du.toFixed(2) + 's ' + t.toFixed(2) + 's linear forwards"/>'; t += du + 0.12 / sp;
+    });
+    el.innerHTML = h + '</g></svg>'; if (opt.done) setTimeout(opt.done, t * 1000); return t;
+  };
+  P._n = 0;
+  /* 哪幾筆不一樣：寫成別的字的時候也找得出來。r 是 pad.check 的結果；差太多（整個字都不像）就不標 */
+  P.diff = function (pad, want, r) {
+    var std = HW.std[want]; if (!std || !r || r.miss && r.miss.length || r.extra && r.extra.length || !pad || pad.empty()) return r;
+    var m = HW.match(HW.normalize(pad.strokes()), HW.normalize(std)); if (m.miss.length + m.extra.length && m.miss.length <= std.length * 0.6) { r.miss = m.miss; r.extra = m.extra; } return r;
+  };
+
+  /* ---------- 題目的樣子（考卷上印的字）。格子是 <span class="box" data-b="0">，Pad 之後再放進去 ---------- */
+  P.zyHTML = function (zy) { var t = (zy.match(/[ˊˇˋ]/) || [''])[0], l = zy.indexOf('˙') >= 0, b = zy.replace(/[ˊˇˋ˙]/g, ''); return '<span class="zy">' + '<span class="zb">' + (l ? '<i class="zl">˙</i>' : '') + b.split('').map(function (c) { return '<i>' + c + '</i>'; }).join('') + '</span>' + (t ? '<em>' + t + '</em>' : '') + '</span>'; };
+  P.html = function (it, no) {
+    var h = '', k = 0; function box(i) { var b = it.boxes[i]; return '<span class="box ' + b.k + '" data-b="' + i + '"></span>'; }
+    if (it.type === 'zi') { it.text.split('').forEach(function (c) { h += c === it.c ? '<span class="cell">' + box(k++) + P.zyHTML(it.zy) + '</span>' : '<span class="ch">' + c + '</span>'; }); return '<span class="no">' + no + '</span><span class="col">' + h + '</span>'; }
+    if (it.type === 'yin') { var done = false; it.text.split('').forEach(function (c) { if (c === it.c && !done) { done = true; h += '<span class="cell"><span class="ch hot">' + c + '</span>' + box(0) + '</span>'; } else h += '<span class="ch">' + c + '</span>'; }); return '<span class="no">' + no + '</span><span class="col">' + h + '</span>'; }
+    if (it.type === 'gai') return '<span class="no">' + no + '</span><span class="row">' + it.parts.map(function (c, i) { return '<button type="button" class="ch gc" data-g="' + i + '">' + c + '</button>'; }).join('') + '</span><span class="row fixRow"><span class="lab">正確的字</span>' + box(0) + '</span>';
+    if (it.type === 'tian') return '<span class="no">' + no + '</span><span class="txt">' + it.q.replace(/<span class="blank">＿+<\/span>|＿+/, box(0)) + '<span class="bank">（' + it.opts.join('・') + '）</span></span>';
+    if (it.type === 'fill') return '<span class="no">' + no + '</span><span class="txt">' + it.q + '</span><span class="row ansRow"><span class="lab">答：</span>' + it.boxes.map(function (b, i) { return box(i); }).join('') + '</span>';
+    if (it.type === 'sel') return '<span class="par">（' + box(0) + '）</span><span class="no">' + no + '</span><span class="txt">' + it.q + '<span class="opts">' + it.opts.map(function (o, i) { return '<span class="op"><b>' + '①②③④'[i] + '</b>' + o + '</span>'; }).join('') + '</span></span>';
+    return '<span class="no">' + no + '</span><span class="txt">' + it.q + '</span>' + (it.word || it.calc ? '<span class="work' + (it.word ? '' : ' grid') + '" data-work="1"><em>' + (it.word ? '算式' : '直式寫在這裡') + '</em></span>' : '') + '<span class="row ansRow"><span class="lab">答：</span>' + it.boxes.map(function (b, i) { return b.isUnit ? box(i) : (b.pre ? '<span class="lab">' + b.pre + '</span>' : '') + box(i) + (b.unit ? '<span class="lab">' + b.unit + '</span>' : ''); }).join('') + (it.unit ? '<span class="lab tiny">（單位）</span>' : '') + '</span>';
+  };
+  root.Paper = P;
+})(window);

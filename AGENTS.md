@@ -1,12 +1,13 @@
 # 改這個網站之前先看（給所有 AI 工具和協作者）
 
-這是給兩個小學生用的學習網站，同一台平板、同一個網址。四年級在 `g4/`、`review/` 和各科資料夾，一年級在 `g1/`。
+這是給兩個小學生用的學習網站，同一台平板、同一個網址。四年級在 `g4/`、`paper/`、`review/` 和各科資料夾，一年級在 `g1/`。
 網站是純靜態檔案，合併到 `main` 就會公開在 GitHub Pages 上，repo 裡的每個檔案任何人都看得到。
 
 細節在這幾份文件，改到相關的地方前先讀：
 
 - `docs/learning-design.md`：學習設計、每日複習的排程和題庫格式
 - `g1/README.md`、`g1/math/README.md`：一年級的寫法（注音、念出來、紀錄）
+- `paper/README.md`：字怪考卷（四年級手寫考卷）怎麼運作、改的時候要注意什麼
 - `tests/README.md`：自動檢查在看什麼、怎麼在自己電腦上跑
 
 ## 一定要守的規則
@@ -64,7 +65,7 @@ node tests/check-files.js
 node tests/check-bank.js
 ```
 
-這兩個不用安裝任何東西，幾秒就跑完（改到 `handwriting/` 再加跑 `node tests/check-handwriting.js`）。改了頁面的話再跑瀏覽器的檢查（要先 `npm install` 和 `npx playwright install chromium`）：
+這兩個不用安裝任何東西，幾秒就跑完（改到 `handwriting/` 再加跑 `node tests/check-handwriting.js`，改到 `paper/` 再加跑 `node tests/check-paper.js` 和 `node tests/check-paper-play.js`）。改了頁面的話再跑瀏覽器的檢查（要先 `npm install` 和 `npx playwright install chromium`）：
 
 ```bash
 node tests/check-pages.js
