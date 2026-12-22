@@ -452,7 +452,7 @@ function loadHW() {
 }
 G1.pad = function (host, opt) {
   host = $(host); opt = opt || {};
-  var ch = opt.char || "", want = opt.want || ch, ink = 0, S = [], finger = null, last = null, minInk = opt.minInk || 200, hw = null, fails = 0, warned = false, hidden = false, GHOST = "#d5e9e1";
+  var ch = opt.char || "", want = opt.want || ch, ink = 0, S = [], finger = null, last = null, penAt = 0, palmAt = 0, minInk = opt.minInk || 200, hw = null, fails = 0, warned = false, hidden = false, GHOST = "#d5e9e1";
   host.innerHTML = '<div class="g1-pad"><div class="g1-pad-box"><div class="g1-pad-ghost" data-nozy aria-hidden="true"></div>' +
     '<canvas width="600" height="600" role="img" aria-label="描寫板"></canvas></div>' +
     '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-gray g1-pad-clear">' + G1.zy(T.erase) + "</button>" +
@@ -474,9 +474,16 @@ G1.pad = function (host, opt) {
   function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
   function pen() { ctx.strokeStyle = ctx.fillStyle = "#2b2d42"; ctx.lineWidth = 26; ctx.lineCap = "round"; ctx.lineJoin = "round"; }
   function clear() { if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); ink = 0; S = []; warned = false; G1.fb(fb, ""); }
+  function redraw() {
+    ctx.clearRect(0, 0, cv.width, cv.height); pen();
+    S.forEach(function (s) { ctx.beginPath(); ctx.arc(s[0][0] * 6, s[0][1] * 6, 13, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); s.forEach(function (p, i) { ctx[i ? "lineTo" : "moveTo"](p[0] * 6, p[1] * 6); }); ctx.stroke(); });
+  }
   cv.addEventListener("pointerdown", function (e) {
-    if (!ctx || finger !== null) return;                       /* 已經有一根手指在寫，手掌或另一根手指碰到不算 */
-    finger = e.pointerId; last = pos(e); S.push([[last.x / 6, last.y / 6]]);
+    var now = Date.now(), touch = e.pointerType === "touch";
+    if (!ctx || (touch && (now - penAt < 8000 || Math.max(e.width || 0, e.height || 0) > 90))) return;   /* 正在用觸控筆，或是碰到的面積很大：那是手掌，不算 */
+    if (e.pointerType === "pen") { penAt = now; if (palmAt && now - palmAt < 1500) { S.pop(); finger = null; redraw(); } palmAt = 0; }   /* 手掌常常比筆尖先碰到：剛剛那一下拿掉 */
+    if (finger !== null) return;                               /* 已經有一根手指在寫，另一根手指碰到不算 */
+    palmAt = touch ? now : 0; finger = e.pointerId; last = pos(e); S.push([[last.x / 6, last.y / 6]]);
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     pen(); ctx.beginPath(); ctx.arc(last.x, last.y, 13, 0, Math.PI * 2); ctx.fill(); ink += 6;   /* 點一下也有一個點（寫「丶」用） */
     e.preventDefault();
