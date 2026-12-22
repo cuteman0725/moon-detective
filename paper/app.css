@@ -99,5 +99,5 @@ q { quotes: '「' '」'; white-space: nowrap; } .sheet .txt .box { margin: 5px 1
 }
 @media (prefers-reduced-motion: reduce) { *, *:before, *:after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 /* 寫完一大題、訂正補分 */
-.sec h2 { position: relative; } .fin { position: absolute; right: -4px; top: -5px; font: 700 20px/1 var(--kai); color: #1f7a5c; background: rgba(255,253,244,.86); border: 3px solid #1f7a5c; border-radius: 7px; padding: 6px 10px; transform: rotate(-6deg); z-index: 3; pointer-events: none; } /* 蓋在標題列右邊，不佔位子（寫字的時候格子不能移動） */
+.sec h2 { position: relative; } .fin { position: absolute; left: -12px; top: -25px; font: 700 15px/1 var(--kai); color: #1f7a5c; background: rgba(255,253,244,.86); border: 2.5px solid #1f7a5c; border-radius: 6px; padding: 4px 7px; transform: rotate(-6deg); z-index: 3; pointer-events: none; } /* 蓋在標題列右邊，不佔位子（寫字的時候格子不能移動） */
 .loot .up { font: 700 40px/1.1 var(--kai); margin: 2px 0 6px; text-align: center; } .loot .up s { color: #b9a9c9; font-size: 28px; } .loot .up i { font-style: normal; margin: 0 10px; color: var(--god); } .loot .up b { color: #2563c9; }

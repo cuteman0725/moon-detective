@@ -69,7 +69,7 @@
 .pnX { position: absolute; right: 10px; top: 10px; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #f1ead9; font-size: 20px; color: #5b5648; }
 .pn h3 { margin: 0 40px 8px; text-align: center; font-size: 24px; } .pn p { text-align: center; font-size: 19px; line-height: 1.6; margin: 6px 0; } .pn .why { font-size: 21px; } .pn .tip { color: #6b6557; } .pn .msg { min-height: 30px; font-weight: 700; color: #c2571a; }
 .cmp { display: flex; justify-content: center; gap: 22px; margin: 12px 0 4px; } .cmp figure { margin: 0; text-align: center; } .cmp figcaption { font-size: 17px; color: #6b6557; margin-top: 4px; } .cb { width: 172px; height: 172px; display: flex; align-items: center; justify-content: center; border: 2px solid #b9ae96; background: #fff linear-gradient(#f0d9d2,#f0d9d2) center/100% 1px no-repeat; border-radius: 6px; color: #3a3f4b; padding: 0; font: inherit; }
-.bigKai { font-family: 'PaperKai', 'BiauKai', serif; font-size: 116px; line-height: 1; } .zyBig .zy { transform: scale(1.7); }
+.bigKai { font-family: 'PaperKai', 'BiauKai', serif; font-size: 116px; line-height: 1; } .zyBig { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 23px; } .zyBig .zy { transform: scale(1.7); }
 .btns, .zBtn { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
 .zTop { display: flex; justify-content: center; align-items: center; gap: 24px; flex-wrap: wrap; font-family: 'PaperKai', 'BiauKai', serif; } .zTop .work { width: 100%; }
 .box.big { background-size: 100% 1px, 1px 100%; } .box.big.han { width: 280px; height: 280px; } .box.big.zy { width: 190px; height: 280px; } .box.big.num { width: 340px; height: 130px; } .box.big.dig { width: 200px; height: 200px; }
@@ -89,7 +89,7 @@
 /* 用手指寫的時候（沒看過觸控筆），格子放大 */
 .finger .sheet .box.han { width: 136px; height: 136px; } .finger .sheet .box.zy { width: 98px; height: 158px; } .finger .sheet .box.num { width: 260px; height: 104px; } .finger .sheet .box.dig { width: 88px; height: 88px; } .finger .sheet .par { line-height: 90px; } .finger .sec.v .q { min-width: 178px; } .finger .work { height: 210px; }
 /* 應用題：算式、答案、單位分開給分 */
-.work:not(.grid) { background: repeating-linear-gradient(#fff, #fff 55px, #e6dfcd 56px); height: 169px; } .work .gain { position: absolute; right: 58px; top: 14px; color: var(--red); font-size: 22px; } .work .gain:empty { display: none; }
+.work:not(.grid) { background: repeating-linear-gradient(#fff, #fff 55px, #e6dfcd 56px); height: 169px; } .work .gain { position: absolute; right: 16px; top: 56px; color: var(--red); font-size: 22px; } .work .gain:empty { display: none; }
 .zTop .work.expr { border: 2.5px solid #4a4f5c; height: 169px; } .zTop .work.expr em { font-size: 18px; color: #6b6557; } .pn .tip.big { font-size: 21px; color: var(--ink, #23262f); background: #fff6e2; border-radius: 12px; padding: 10px 16px; }
 /* 讓孩子自己比：兩個按鈕一樣，不要引導他按哪一個 */
 .btns.same button, .btns.same .yes, .btns.same .no { background: #fff; min-width: 150px; }
