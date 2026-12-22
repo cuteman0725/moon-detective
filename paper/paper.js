@@ -74,7 +74,7 @@
     }
     if (card.type === 'num') {
       Q = B.make(card); if (!Q || !Q.fields || Q.fields.some(function (f) { return f.fr; }) || Q.ans.some(function (a) { return typeof a !== 'number'; })) return null; // 分數的格子先不放
-      it.type = 'num'; it.q = Q.q; it.ex = Q.ex; it.dg = Q.dg; it.Q = Q; it.calc = /\d\s*[＋－×÷]\s*\d/.test(plain(Q.q)); it.word = Q.fields.length === 1 && !!Q.fields[0].unit && !/\d/.test(Q.fields[0].unit) && plain(Q.q).length > 18 && !!(it.expr = P.expr(Q)); if (!it.word) delete it.expr;
+      it.type = 'num'; it.q = Q.q; it.ex = Q.ex; it.dg = Q.dg && function (v) { var w = (it.boxes || []).filter(function (b) { return !b.isUnit; }), big = w.some(function (b, i) { return v[i] > 0 && String(Math.floor(v[i])).length > String(b.want).split('.')[0].length + 1; }); return big ? '這個答案太多位數了，先想一想大概是多少？' : Q.dg(v); }; it.Q = Q; it.calc = /\d\s*[＋－×÷]\s*\d/.test(plain(Q.q)); it.word = Q.fields.length === 1 && !!Q.fields[0].unit && !/\d/.test(Q.fields[0].unit) && plain(Q.q).length > 18 && !!(it.expr = P.expr(Q)); if (!it.word) delete it.expr;
       it.boxes = Q.fields.map(function (f, i) { return { k: 'num', want: String(Math.round(Q.ans[i] * 1000) / 1000), pre: f.pre || '', unit: f.unit || '' }; });
       // 應用題：單位也要自己寫（漏寫單位要扣分）
       if (it.word) { var u = it.boxes[0].unit; if (u.split('').every(function (c) { return HW.has(c); }) && u.length <= 2) { it.boxes[0].unit = ''; it.unit = u; u.split('').forEach(function (c) { it.boxes.push({ k: 'han', want: c, isUnit: true }); }); } }
@@ -154,6 +154,7 @@
     var v = main.every(function (r) { return r.v === 'blank'; }) ? 'blank' : has(main, 'other') || has(main, 'blank') ? 'wrong' : has(main, 'unsure') ? 'unsure' : has(main, 'almost') ? 'almost' : 'ok';
     var u = true, x = null; if (unit.length) u = !(unit.every(function (r) { return r.v === 'blank'; }) || has(unit, 'other') || has(unit, 'blank') || unit.some(function (r) { return r.poor; }));
     if (it.expr) { x = work ? HW.checkExpr(work.strokes ? work.strokes() : work, it.expr) : { v: 'blank' }; x.ok = x.v === 'ok' || x.v === 'unsure';
+      var b0 = main[0]; if (x.v !== 'ok' && x.v !== 'blank' && b0 && b0.v === 'other' && b0.as) { var y = HW.checkExpr(work.strokes ? work.strokes() : work, { wants: it.expr.wants.filter(function (w) { return w.indexOf('=') < 0; }).map(function (w) { return w + '=' + b0.as; }), ans: NaN }); if (y.v === 'ok') x = { v: 'ok', as: y.as.split('=')[0], ok: true }; } // 有括號的算式後面接著寫錯的答案：（43－34）×8＝82，算式還是對的
       if (x.v !== 'ok' && x.v !== 'blank' && it.expr.part && it.expr.part.length) { var half = HW.checkExpr(work.strokes ? work.strokes() : work, { wants: it.expr.part, ans: NaN }); if (half.v === 'ok') x = { v: 'step', as: half.as, ok: false }; } } // 只列了一步：不是列對了
     if (v === 'ok' && (!u || x && !x.ok)) v = 'part';
     return { v: v, boxes: rs, x: x, unitOk: u, noUnit: v === 'part' && !u && unit.every(function (r) { return r.v === 'blank'; }), noExpr: v === 'part' && !!x && !x.ok };

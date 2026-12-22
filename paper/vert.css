@@ -15,5 +15,9 @@
 .vtAsk .box.big { width: 132px; height: 132px; } .vtAsk .box.big.wide { width: 250px; height: 112px; } .vtAsk .btns { margin: 0; padding: 0; }
 .vtBox .msg { flex: 1 0 100%; text-align: center; min-height: 28px; margin: 0; }
 @media (max-width: 599px) { .vt { --z: 30px; font-size: 27px; padding: 6px 10px 8px 2px; } .vt .r { height: 40px; } .vt b { height: 38px; } .vt em { width: 30px; } .vt.div .top, .vt.div [data-l$=m] { margin-left: 34px; } .vt.div .top em { width: 34px; margin-left: -34px; font-size: 23px; height: 38px; line-height: 38px; } .vt .fixed svg { width: 27px; height: 32px; } .vtBox { gap: 4px 14px; } .vtAsk .box.big { width: 118px; height: 118px; } .vtAsk .box.big.wide { width: 230px; height: 98px; } }
+.vt u { font-size: 20px; right: -3px; top: -12px; z-index: 2; background: #fff; border-radius: 8px; padding: 0 3px; line-height: 20px; } .vt .cut:before { content: ''; position: absolute; left: 14%; right: 14%; top: 50%; border-top: 3px solid #e5383b; transform: rotate(-38deg); }
+.vtHop b { display: block; position: relative; font: 700 30px/34px PaperKai, serif; color: #fff; background: #e5383b; border: 3px solid #2a1b3d; border-radius: 12px; padding: 0 9px; } .vtHop b:after, .vtHop b:before { content: ''; position: absolute; bottom: -10px; width: 3px; height: 9px; background: #2a1b3d; border-radius: 2px; left: 32%; transform: rotate(24deg); } .vtHop b:after { left: 60%; transform: rotate(-24deg); }
+.vtMeat { font: 700 24px/40px PaperKai, serif; color: #7a1f2b; width: 50px; text-align: center; background: radial-gradient(circle at 34% 34%, #ffd3cc 0 18%, #ff9c92 19%); border: 3px solid #2a1b3d; border-radius: 46% 54% 60% 40% / 54% 44% 56% 46%; }
+.vt .r { margin-top: 3px; }
 /* 多寫的那一位（借走以後沒有了） */
 .vt .ex s { color: #e5484d; opacity: .75; }

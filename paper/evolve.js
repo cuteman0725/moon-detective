@@ -37,7 +37,7 @@
   E.theme = function (d) { return TH[((d % 4) + 4) % 4]; };
   E.icon = function (t, cls) { return svg('-24 -24 48 48', pa(t.ico, t.c, INK, 3.4) + (t.k === 1 ? '' : pa(t.ico, t.c2, 0, 0, ' transform="translate(0 2) scale(.5)"')), cls); };
   /* 集到的完全體徽章 */
-  function forms(now) { var tom = E.theme(G.today + 1).k; return '<div class="forms" aria-label="完全體徽章">' + TH.map(function (t) { var on = bag.full[t.k] !== undefined; return '<span class="' + (on ? 'on' : '') + (now && bag.full[t.k] === G.today ? ' new' : '') + (now && t.k === tom ? ' tom' : '') + '" style="--c:' + t.c + '"><i>' + E.icon(t) + '</i><small>' + (now && t.k === tom ? '明天' : on ? t.n : '？') + '</small></span>'; }).join('') + '</div>' + (now ? '<p class="formsT">合體密碼寫對，就變身成完全體。一天一種，集滿四種！</p>' : ''); }
+  function forms(now) { var tom = E.theme(G.today + 1).k; return '<div class="forms" aria-label="完全體徽章">' + TH.map(function (t) { var on = bag.full[t.k] !== undefined; return '<span class="' + (on ? 'on' : '') + (now && bag.full[t.k] === G.today ? ' new' : '') + (now && t.k === tom ? ' tom' : '') + '" style="--c:' + t.c + '"><i>' + E.icon(t) + '</i><small>' + (now && t.k === tom ? '明天' : on ? t.n : '？') + '</small></span>'; }).join('') + '</div>' + (now ? '<p class="formsT">' + ((G.cur && G.cur.turns || {}).fin === 'punch' ? '每一拳都一次打中' : '合體密碼寫對') + '，就變身成完全體。一天一種，集滿四種！</p>' : ''); }
 
   /* ---------- 巨人：頭、身體、腿、手、拳頭、腳（和 app.js 的合體同一個姿勢） ---------- */
   var POSE = [[0, -3.42, 1.4], [-0.56, -2.3, 1], [0.56, -2.3, 1], [-0.66, -0.42, 1], [0.66, -0.42, 1], [-1.6, -2.5, 1], [1.6, -2.62, 1], [2.6, -3.15, 1.4], [-2.55, -1.85, 1.4], [-0.52, -1.36, 1], [0.52, -1.36, 1], [-1, 0.45, 1.25], [1, 0.45, 1.25]];

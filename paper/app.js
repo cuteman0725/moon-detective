@@ -25,12 +25,23 @@
             教四次就畢業（20、45、70、100 分），以後決戰會跑出來幫忙打一下。不想教可以直接選科目考試
      （救完以後）合體密碼：最多 4 個字，不看答案再寫一次，寫對一個巨人就長出一隻手或腳；一次全對，收尾變成「完全體」。沒有字可以再寫的日子，隊長考你一個最久沒寫的字（code.js、recall.js）
      （頭目搞鬼）每天的考卷一打開都被當天的頭目動過手腳，用手指弄好才寫；寫完第二大題他再伸手一次；合體巨人用他的東西還他。全部在 prank.js
+     punch  擂台（punch.js）：合體以前頭目還站著，寫一個答案就出一拳。數學 10 拳口算（先考今天的弱點）、國語 6 拳（剛救好的字、前幾天學的字），停筆就自動批改；
+            五種場地一場換一個，最後一拳是大絕招。沒有倒數、不會輸、可以不打。收尾前的大場面一張考卷只出一種：數學一定是擂台，國語和合體密碼輪流（rota.js）
      end    全員到齊：排成合體巨人打飛字怪頭目（最後一擊用他今天搞鬼的東西；滿分是金色的，再多一個流星）→ 升到 Lv.3 的隊員請孩子親手寫綽號
             （出招時用那個筆跡喊）→ 自己按快門拍團體照、貼進相簿 → 頭目留下一封明天的信、明天誰會醒來升級
      晚上   （night.js）按「回桌上」→ 關燈，小偷抓走一個隊員、掉了線索，孩子圈一圈猜是誰 → 隔天拆信揭曉 → 在考卷上寫對，劃斷繩子救他回來 → 7 塊照片拼成大魔王，大決戰
    隔很久還記得（evolve.js）：首頁先看到今天誰快忘記、寫對會長出什麼；升到 Lv.3、5、6 有進化畫面；改錯字和選字的對手是戴假鬍子的冒牌字；名冊用月亮記「最久隔幾天還記得」。
      每天的考卷種類不一樣（聽寫、抓錯字、生字簿、小考、大考；直式、應用題、小考）：出題、樣子、寫的時候的玩法都在 kinds.js
-   數學：答案是一條數字龍（一個數字兩隻腳），算式是他的滑板、單位是他的帽子，三樣都有才完整。
+   數學：答案是一條數字龍（一個數字一節身體），算式是他的滑板、單位是他的帽子，三樣都有才完整。
+     算錯的時候（dragon.js）：紅筆只圈錯的那一位，龍只掉那一節，其他節還撐著；訂正用直式（vert.js）只重算那一位，
+     補好一位就接回一節，全部接好用尾巴打飛字怪（加、減、乘、除打法不同）。答案 3 位或對過 2 天長角，5 位或對過 3 天長翅膀
+   數學會算錯，常常是同一隻怪在搞鬼（trap.js，七隻：忘記借位、忘記進位、九九背錯、小數點、單位、少算一步、看錯題目）：批改時當場揪出來、說牠怎麼騙人，
+     抓到就換一張海報、蓋章，訂正好自動釘住。牠會站上擂台當跟班，牠那種題目寫對就扣一顆愛心，三顆扣完關進瓶子；又被騙，牠會越獄。下次考卷牠會躲的題目有腳印，全對就是「被你擋掉了」。
+     出題多一條規則：數學考卷至少兩題直式，通緝中的那隻至少有一題（Game.first）。
+         先射一箭（guess.js）：一張考卷有一題（大考兩題）旁邊有一條數線，先憑感覺把箭射到「大概在這裡」，再認真算。自己寫的和自己射的差很多，隊長會小聲問要不要再看一次；
+         批改時靶心落下來，射得準又算對，箭變成火箭把字怪射穿。算錯的計算題，訂正時排出直式，只重算錯的那一位（vert.js）
+   應用題（mark.js）：手指在題目上畫螢光筆，數字會跳出彈珠、畫到問句隊長會戴眼鏡念一次、關鍵詞收進寶盒；答對時畫過的字連成閃電打頭目，
+          答錯時用孩子自己畫的說明漏了什麼，再看線段圖一步一步想。計算題算錯，訂正排直式只重算錯的那一位（vert.js）。
 
    存了什麼（都在 Sheet.store 的 paperV1 裡，不動 st.cards）
      hist、ink、draft     和基本版一樣。draft 多一個 f＝出題時指定要先出的卡（還原同一張考卷要用）
@@ -48,9 +59,14 @@
      cls                  我的學生：{ pu 每個徒弟上過幾課、教過的字, words 你教的字（你的筆跡）, k0, day, next, n }（格式在 pupil.js 開頭）
      pens                 有哪些筆、現在用哪一枝、寫對過幾個新的字（看 pens.js）
      crewbook             綽號 nick、先發 first、相簿 album（欄位看 crewbook.js 最上面）
+     punch                連打：{ best 自己最快幾秒（ma、cn）, n 打過幾次, miss 最近錯過的九九 }（punch.js）
+     trap                 數學陷阱：want 通緝中的是哪一隻、m 每一隻害過幾次、剩幾顆愛心、關起來沒有（格式寫在 trap.js 開頭）
+     （dragon.js 沒有多存資料：對過幾天看 crew.team[key].t）
+     mark                 看題目的螢光筆：{ n 畫過幾題, draft 寫到一半畫了哪些字, box 關鍵詞寶盒 }（格式寫在 mark.js 開頭）
      evo.full             拿過的完全體：{ 0 火焰、1 海浪、2 雷電、3 星星: 哪天最近拿到 }。哪一天是哪一種照日期輪流，不抽獎
      prank                { s 這張考卷的 seed, o 開場弄好了, m 中途伸過手了 }（prank.js）
      star                 貼星星的紀錄（內容看 star.js 開頭）
+     guess                射箭：好箭累積幾枝（弓會升級）、每張考卷平均離靶心幾步、自己抓到幾次錯（欄位看 guess.js 最上面）
    字怪的長相在 mon.js（部首＝顏色和特徵、筆畫＝大小），動作在 mon.css。
    ===================================================================== */
 (function () {
@@ -97,6 +113,7 @@
        Game.first(科目, 清單) 出題以前加上一定要考的卡；Game.gone(隊員) 這個隊員不在桌上；Game.seat() 桌上多放一樣東西 { html, label, tap(元素), hi 隊長的招呼 }
      可以換掉的小零件（有放函式才會用）：
        Game.nick(key) → { i 筆跡, s 樣式 }  這個隊員的名牌（'cap'＝隊長）　Game.yell(隊員, 從哪, 到哪, 快慢) → true  出招時由你喊
+       Game.moan(題, 批改, 第幾格, 哪裡錯) → 文字  寫錯的字自己說的話　Game.cure(題) → { t, look, write, mv, end }  這一題怎麼補、用哪一招（格式看 CURE；沒有就照原本的）
        Game.starters() → [隊員]             先發：不在桌上走來走去，合體時不當身體（由 giant 自己放）
      兩個可以換掉的函式：Game.want(科目) → 今天一定要出的卡 [{ id, as }]；Game.evo(q, m) → true＝這次升級由你演，不跳小牌子
      Game.sh、Game.cur、Game.st、Game.today、Game.phase 是現在的狀態；其他常用的函式也掛在 Game 上（看最後面） */
@@ -429,7 +446,7 @@
     await anim(h, [{ transform: 'scale(1,.8)' }, { transform: 'translateY(-10px) scale(.95,1.1)' }, { transform: 'none' }], { duration: 240 });
     // 想出拳，可是沒站穩
     if (kd !== 'blank') { F.snd('swish'); var d = c.dir || 1; anim(h, [{ transform: 'none' }, { transform: 'translate(' + d * 16 + 'px,-6px) rotate(' + d * 14 + 'deg)', offset: 0.35 }, { transform: 'translate(' + d * 6 + 'px,8px) rotate(' + -d * 26 + 'deg)', offset: 0.65 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' }); await pace(300); F.snd('squeak'); }
-    c.set('guard'); var bb = bubble(h, Game.moan && Game.moan(q, r, at, kd) || moan(q, r, at, kd)); /* 分兩面改要快一點，可是話要讀得完：泡泡黏在考卷上多留一下，下一個字先開打 */ if (cur.flip) { bb.style.position = 'absolute'; bb.style.top = bb.offsetTop + scrollY + 'px'; setTimeout(function () { bb.remove(); }, cur.fast ? 700 : 2000); await pace(1200); return; } await pace(1300); $$('.bub').forEach(function (b) { b.remove(); });
+    c.set('guard'); var bb = bubble(h, Game.moan && Game.moan(q, r, at, kd) || moan(q, r, at, kd)); /* 分兩面改要快一點，可是話要讀得完：泡泡黏在考卷上多留一下，下一個字先開打 */ if (cur.flip) { bb.style.position = 'absolute'; bb.style.top = bb.offsetTop + scrollY + 'px'; setTimeout(function () { bb.remove(); }, cur.fast ? 700 : 2000); await pace(1200); return; } /* 數字龍要說是哪一位掉了 */ await pace(1300); $$('.bub').forEach(function (b) { b.remove(); });
   }
   function sync1(q) { q.pads.forEach(function (p, i) { if (q.cells[i]) q.cells[i].set(p.empty() ? 'sit' : 'hug'); }); }
   /* 整張寫得最漂亮的字：紅筆畫雙圈寫「佳」 */
@@ -453,7 +470,7 @@
     unit: { t: '找回帽子', look: '題目問的是「幾什麼」？', write: '單位就是我的帽子！', mv: 'disc', end: '帽子還能當飛盤！' }, pick: { t: '換對號碼', look: '題目再讀一次，想通了嗎？', write: '寫上去，我來蓋章！', mv: 'stomp', end: '蓋章，就是這個！' }, ring: { t: '圈對地方', look: '寫對了，只是圈錯地方。', write: '再寫一次，我就去套住牠！', mv: 'disc', end: '套住了！' }
   };
   async function rescue(q, no, all) {
-    var m = q.fm, C0 = CURE[q.kd], han = q.it.boxes[q.bad].k === 'han', stage, me, foe, talk, box = null, look = look1(q, q.bad), w0 = q.pads[q.kd === 'unit' || q.kd === 'noexpr' ? 0 : q.bad], ink0 = w0.save(), x0 = q.res.boxes[q.bad], stick = '';
+    var m = q.fm, C0 = Game.cure && Game.cure(q) || CURE[q.kd], /* 算錯的補法和打法由 dragon.js 決定 */ han = q.it.boxes[q.bad].k === 'han', stage, me, foe, talk, box = null, look = look1(q, q.bad), w0 = q.pads[q.kd === 'unit' || q.kd === 'noexpr' ? 0 : q.bad], ink0 = w0.save(), x0 = q.res.boxes[q.bad], stick = '';
     if (q.it.expr) { look.dig = true; look.col = Mon.color(q.m); }
     function say(t) { talk.innerHTML = t; anim(talk, [{ transform: 'scale(.7)' }, { transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 220 }); }
     function draw(ink, o) { me.innerHTML = ink && ink.length ? Crew.svg(ink, Object.assign({}, look, o)) : Crew.ghost(o); }

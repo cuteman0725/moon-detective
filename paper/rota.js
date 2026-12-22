@@ -8,4 +8,8 @@
   D.can.teach = function (tm) { var C = Teach.data; return tm ? Pupil.comer(C, G.store.hist, G.today + 1) >= 0 : !Pupil.today(C, G.today) && Pupil.comer(C, G.store.hist, G.today) >= 0; }; // 有頭目要來拜師
   // 考卷上的花樣：一張考卷輪一種。頭目自己抄的、自己念的那兩種，一開始就是他的戲，不用再搗蛋；大考有封面要翻，也不搗蛋；翻面只有題型多的考卷才翻得起來
   D.can.prank = function () { var k = G.cur && G.cur.kind; return k !== 'gai' && k !== 'listen' && k !== 'big'; }; D.can.star = function () { return true; }; D.can.flip = function () { var k = G.cur && G.cur.kind; return !k || k === 'quiz'; };
+  // 收尾前的大場面，一張考卷只出一種：數學一定是擂台；國語這一科一張合體密碼、一張擂台輪流；自然、社會是合體密碼。一開始寫就說定（中間重新整理也不會變）
+  D.can.code = function () { var c = G.cur, s = c && c.s; return !!c && s !== 'ma' && (s !== 'cn' || !(G.store.hist.filter(function (h) { return h.s === 'cn'; }).length % 2)); };
+  D.can.punch = function () { var c = G.cur, s = c && c.s; return s === 'ma' || s === 'cn' && !D.can.code(); };
+  G.on('write', function () { D.turn('fin'); });
 })();
