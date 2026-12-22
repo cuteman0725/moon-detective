@@ -1,0 +1,3 @@
+/* 輪流動（alive.js）：在休息的先不要動 */
+.mon.rest:not(.m-scared) .mb, .mon.rest .meye, .mon.rest .mpup, .mon.rest .mchew, .mon.rest .mflame, .mon.rest .mdrip, .mon.rest .mrain, .mon.rest .mzz, .mon.rest .mspeed { animation: none; }
+.cw.rest .cb0, .cw.rest .ce, .cw.rest .cape, .cw.rest .aura, .cw.rest .blk, .cw.rest .czz, .cw.rest .zap { animation: none; }
