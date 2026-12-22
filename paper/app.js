@@ -169,7 +169,7 @@
       + '<div class="slip"><i class="bt a"></i><i class="bt b"></i><i class="bt c"></i><div class="story">' + story + '</div>' + (half ? '<button type="button" class="btn big wide" data-go="half">接著寫' + P.SUBJ[half.s] + '考卷<small>寫到一半，字怪還抱著字不放</small></button>' : '')
       + '<div class="subs">' + subs.map(function (s) { var n = naps.filter(function (o) { return o.s === s; }).length, last = store.hist.filter(function (x) { return x.s === s; }).pop(); return '<button type="button" class="sub s-' + s + (s === 'cn' || s === 'ma' ? '' : ' small') + '" data-s="' + s + '" aria-label="' + P.SUBJ[s] + '"><b>' + P.SUBJ[s] + '</b><small>' + (n && !did.length ? '有隊員在睡覺' : last ? dayName(last.d) + ' ' + (last.now || last.score) + ' 分' : '被' + SUB[s]) + '</small></button>'; }).join('') + '</div></div>'
       + '<div class="desk"><div class="floor"></div><div class="plank"><button type="button" data-go="team"><b>隊員名冊</b><small>' + (all.length ? (all.length + 1) + ' 個隊員' : '只有隊長') + '</small></button><button type="button" data-go="jars"><b>字怪瓶</b><small>' + (books().length ? '抓到 ' + books().length + ' 隻' : '還是空的') + '</small></button></div></div></div>';
-    $$('[data-s]', app).forEach(function (b) { b.onclick = function () { F.snd('page'); var k = b.getAttribute('data-s'); start(k, half && half.s === k ? half : null); }; });
+    $$('.sub[data-s]', app).forEach(function (b) { b.onclick = function () { F.snd('page'); var k = b.getAttribute('data-s'); start(k, half && half.s === k ? half : null); }; });
     $$('.who', app).forEach(function (b) { b.onclick = function () { F.snd('boing'); anim(b.firstChild, [{ transform: 'none' }, { transform: 'scale(1.2,.7)', offset: 0.2 }, { transform: 'translateY(-34px) scale(.9,1.12)', offset: 0.55 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' }); if (b.classList.contains('lead')) sayAt(b, '我是' + lead.n + '！<br>字很好吃！', 1700); }; });
     if (half) $('[data-go=half]').onclick = function () { start(half.s, half); };
     $('[data-go=team]').onclick = function () { roster('team'); }; $('[data-go=jars]').onclick = function () { roster('jars'); };
@@ -209,7 +209,7 @@
 
   /* ---------- 寫考卷 ---------- */
   var PLAN = { cn: [{ type: 'zi', n: 5, pts: 8 }, { type: 'yin', n: 2, pts: 6 }, { type: 'gai', n: 3, pts: 8 }, { type: 'tian', n: 2, pts: 12 }], ma: [{ type: 'num', n: 3, pts: 14, word: false }, { type: 'num', n: 2, pts: 18, word: true }, { type: 'sel', n: 2, pts: 11 }] };
-  function start(s, half) {
+  function start(s, half) { shut();
     clean(); st = S.load(); go('write'); bar(P.SUBJ[s] + '考卷', true);
     var seed = half ? half.seed : Math.floor(Math.random() * 1e9) + 1, first = half ? half.f || [] : back(s).map(function (r) { return { id: r.id, as: r.as }; }), paper;
     P.first = first; paper = P.build(st, s, PLAN[s] || null, today, seed); P.first = null; P.loadStd(P.charsOf(paper));
