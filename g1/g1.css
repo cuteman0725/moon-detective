@@ -193,6 +193,10 @@ section.g1-page.active{display:block;animation:g1in .3s}
 .g1-pad-ghost{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-family:var(--g1-kai);
   font-size:min(240px,62vw);line-height:1;color:#d5e9e1;pointer-events:none;-webkit-user-select:none;user-select:none}
 .g1-pad-box canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.g1-pad-ghost svg.hw-order{width:100%;height:100%;display:block}
+/* 不看著寫：範字藏起來，框換顏色 */
+.g1-pad-box.g1-mem{border-color:var(--g1-pink)}.g1-pad-box.g1-mem .g1-pad-ghost{visibility:hidden}
+.g1-fb .g1-padmem{margin:6px 0 0 8px}
 .g1-chargrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:600px;margin:6px auto}
 .g1-chargrid button{-webkit-appearance:none;appearance:none;position:relative;min-height:64px;padding:2px 0;border-radius:16px;border:4px solid var(--g1-line);background:#fff;color:var(--g1-ink);
   font-family:var(--g1-kai);font-size:clamp(30px,8vw,44px);line-height:1.2;cursor:pointer;touch-action:manipulation}

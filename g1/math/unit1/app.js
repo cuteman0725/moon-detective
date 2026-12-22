@@ -446,7 +446,7 @@ var redrawWrite;
     }
     drawGrid(); marks();
   }
-  pad = G1.pad("padBox", { char: "1", onDone: wrote });
+  pad = G1.pad("padBox", { char: "1", page: page, onDone: wrote });
   grid.addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest(".u1-num") : null;
     if (b) show(+b.getAttribute("data-n"), true);

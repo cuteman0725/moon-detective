@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "check": "node tests/check-files.js && node tests/check-bank.js",
+    "check": "node tests/check-files.js && node tests/check-bank.js && node tests/check-handwriting.js",
     "check:pages": "node tests/check-pages.js"
   },
   "devDependencies": {
