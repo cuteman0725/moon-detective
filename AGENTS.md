@@ -64,13 +64,13 @@ node tests/check-files.js
 node tests/check-bank.js
 ```
 
-這兩個不用安裝任何東西，幾秒就跑完。改了頁面的話再跑瀏覽器的檢查（要先 `npm install` 和 `npx playwright install chromium`）：
+這兩個不用安裝任何東西，幾秒就跑完（改到 `handwriting/` 再加跑 `node tests/check-handwriting.js`）。改了頁面的話再跑瀏覽器的檢查（要先 `npm install` 和 `npx playwright install chromium`）：
 
 ```bash
 node tests/check-pages.js
 ```
 
-每個 PR 會自動跑這三個檢查（`.github/workflows/check.yml`）。**檢查是紅的就不要合併**，先看是哪一項沒過。
+每個 PR 會自動跑這些檢查（`.github/workflows/check.yml`）。**檢查是紅的就不要合併**，先看是哪一項沒過。
 檢查沒過時，修內容，不要為了變綠去改檢查程式或關掉檢查。
 
 ## 整理

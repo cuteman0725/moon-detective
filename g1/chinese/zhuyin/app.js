@@ -703,7 +703,7 @@ function showSym(s, tapped) {
     var r = $("padCard").getBoundingClientRect();
     root.scrollTo(0, Math.max(0, r.top + (root.pageYOffset || 0) - 8));
   });
-  if (single && pad && padSym !== s) { padSym = s; pad.setChar(ghostOf(s)); }
+  if (single && pad && padSym !== s) { padSym = s; pad.setChar(ghostOf(s), s); }
   drawTable();
   marks();
 }
@@ -718,7 +718,7 @@ function wroteSym(_, api) {
   drawTable();
   marks();
 }
-pad = G1.pad("symPad", { char: ghostOf(padSym), onDone: wroteSym });
+pad = G1.pad("symPad", { char: ghostOf(padSym), want: padSym, page: page, onDone: wroteSym });
 ["tblI", "tblF", "tblC"].forEach(function (id) {
   $(id).addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest(".zy-sym") : null;

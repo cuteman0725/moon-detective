@@ -1,12 +1,13 @@
 # 自動檢查
 
-每個 PR 和每次合併到 `main`，GitHub 會自動跑這裡的三個檢查（設定在 `.github/workflows/check.yml`）。
+每個 PR 和每次合併到 `main`，GitHub 會自動跑這裡的四個檢查（設定在 `.github/workflows/check.yml`）。
 PR 頁面下方會看到綠色勾勾或紅色叉叉；紅的就先不要合併，點進去看是哪一項。
 
 | 檔案 | 要不要安裝東西 | 檢查什麼 |
 |---|---|---|
 | `check-files.js` | 不用 | 每個 `.js` 和網頁裡的 `<script>` 語法正確；站內連結、圖片、程式檔都找得到 |
 | `check-bank.js` | 不用 | 複習題庫 `review/bank.js`：能執行、id 不重複、選項不重複、答案在選項裡、出題函式跑很多次都正常、`RENAMED` 和魔王塔指到的卡都存在、升級題的字卡拼得出答案 |
+| `check-handwriting.js` | 不用 | 手寫批改 `handwriting/`：生字的字形和筆順檔都在；寫對的字不會被判錯；寫成別的字、亂畫不能過；數字和注音也一樣 |
 | `check-pages.js` | 要 playwright | 用瀏覽器（寬 390）開每一頁：沒有程式錯誤、沒有超出畫面、沒有連到外面；一年級每個國字都有注音、只寫 `g1:` 的紀錄；每日複習照正確答案作答都要判成答對；「其實是用猜的」的紀錄、每一張升級題都拼得出來；首頁每一種開始的選法都只換順序；全家罐在選擇頁看得到、選擇頁只讀不寫；考考爸媽從出題走到成績 |
 
 ## 在自己電腦上跑
@@ -17,6 +18,12 @@ node tests/check-files.js
 
 ```bash
 node tests/check-bank.js
+```
+
+改到手寫批改（`handwriting/`）的時候：
+
+```bash
+node tests/check-handwriting.js
 ```
 
 和舊版題庫比（舊卡的 id 不能不見）：

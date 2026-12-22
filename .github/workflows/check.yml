@@ -27,6 +27,8 @@ jobs:
           node-version: 22
       - name: 程式語法和站內連結
         run: node tests/check-files.js
+      - name: 手寫批改
+        run: node tests/check-handwriting.js
       - name: 找出要比對的舊版題庫
         env:
           BASE_REF: ${{ github.base_ref }}

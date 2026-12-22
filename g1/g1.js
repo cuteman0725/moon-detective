@@ -377,6 +377,14 @@ var T = G1.T = {
   putHere: "💡 這(ㄓㄜˋ)一(ㄧˋ)格(ㄍㄜˊ)要(ㄧㄠˋ)放(ㄈㄤˋ)",
   erase: "🧽 擦(ㄘㄚ)掉(ㄉㄧㄠˋ)",
   wrote: "✅ 寫(ㄒㄧㄝˇ)好(ㄏㄠˇ)了(˙ㄌㄜ)",
+  seeOrder: "🎬 看(ㄎㄢˋ)筆(ㄅㄧˇ)順(ㄕㄨㄣˋ)",
+  notSame: "和(ㄏㄢˋ)淡(ㄉㄢˋ)淡(ㄉㄢˋ)的(˙ㄉㄜ)字(ㄗˋ)不(ㄅㄨˋ)一(ㄧˊ)樣(ㄧㄤˋ)喔(˙ㄛ)。擦(ㄘㄚ)掉(ㄉㄧㄠˋ)，再(ㄗㄞˋ)描(ㄇㄧㄠˊ)一(ㄧˊ)次(ㄘˋ)。",
+  missOne: "快(ㄎㄨㄞˋ)好(ㄏㄠˇ)了(˙ㄌㄜ)！紅(ㄏㄨㄥˊ)色(ㄙㄜˋ)的(˙ㄉㄜ)那(ㄋㄚˋ)一(ㄧˋ)筆(ㄅㄧˇ)，有(ㄧㄡˇ)沒(ㄇㄟˊ)有(ㄧㄡˇ)寫(ㄒㄧㄝˇ)到(ㄉㄠˋ)？",
+  askAdult: "沒(ㄇㄟˊ)關(ㄍㄨㄢ)係(ㄒㄧˋ)，請(ㄑㄧㄥˇ)大(ㄉㄚˋ)人(ㄖㄣˊ)陪(ㄆㄟˊ)你(ㄋㄧˇ)看(ㄎㄢˋ)一(ㄧˊ)看(ㄎㄢˋ)，再(ㄗㄞˋ)慢(ㄇㄢˋ)慢(ㄇㄢˋ)描(ㄇㄧㄠˊ)。",
+  tryMem: "🙈 不(ㄅㄨˊ)看(ㄎㄢˋ)，自(ㄗˋ)己(ㄐㄧˇ)寫(ㄒㄧㄝˇ)",
+  memDo: "字(ㄗˋ)藏(ㄘㄤˊ)起(ㄑㄧˇ)來(ㄌㄞˊ)了(˙ㄌㄜ)！自(ㄗˋ)己(ㄐㄧˇ)寫(ㄒㄧㄝˇ)寫(ㄒㄧㄝˇ)看(ㄎㄢˋ)。",
+  memOk: "🌟 不(ㄅㄨˊ)看(ㄎㄢˋ)也(ㄧㄝˇ)會(ㄏㄨㄟˋ)寫(ㄒㄧㄝˇ)，好(ㄏㄠˇ)厲(ㄌㄧˋ)害(ㄏㄞˋ)！",
+  memNo: "看(ㄎㄢˋ)清(ㄑㄧㄥ)楚(ㄔㄨˇ)這(ㄓㄜˋ)個(˙ㄍㄜ)字(ㄗˋ)，再(ㄗㄞˋ)寫(ㄒㄧㄝˇ)一(ㄧˊ)次(ㄘˋ)。",
   traceFirst: "先(ㄒㄧㄢ)用(ㄩㄥˋ)手(ㄕㄡˇ)指(ㄓˇ)描(ㄇㄧㄠˊ)一(ㄧˋ)描(ㄇㄧㄠˊ)！",
   wroteOk: "👍 寫(ㄒㄧㄝˇ)得(˙ㄉㄜ)很(ㄏㄣˇ)棒(ㄅㄤˋ)！",
   nextChar: "下(ㄒㄧㄚˋ)一(ㄧˊ)個(˙ㄍㄜ)字(ㄗˋ) ➜",
@@ -428,55 +436,102 @@ G1.tabs = function (opt) {
 };
 
 /* ---------- 6. 描寫板 ----------
-   用法： var pad = G1.pad("padBox", { char: "拍", onDone: function (字) { … } });
-          pad.setChar("手")  換一個字（會順便擦乾淨）；pad.clear()  擦掉；pad.say(文字)  在描寫板下面顯示一句回饋
-   畫面：田字格裡有淡淡的範字，孩子用手指（或滑鼠、觸控筆）照著描；下面有「擦掉」和「寫好了」。
-   按「寫好了」的時候如果幾乎沒寫，會先請他描一描，不會算完成。 */
+   用法： var pad = G1.pad("padBox", { char: "拍", page: page, onDone: function (字, api) { … } });
+          pad.setChar("手")  換一個字（會順便擦乾淨）；pad.setChar("一", "ㄧ")  範字和要寫的不一樣時，第二個是「要寫的」
+          pad.clear()  擦掉；pad.say(種類, 文字)  在描寫板下面顯示一句回饋
+   畫面：田字格裡有淡淡的範字，孩子用手指（或滑鼠、觸控筆）照著描；下面有「擦掉」「看筆順」（國字才有）和「寫好了」。
+   按「寫好了」：
+     ・幾乎沒寫 → 先請他描一描；亂畫、寫成別的字 → 請他再描一次，不算完成；少一筆 → 用紅色播那一筆，請他補上
+     ・看不太清楚的時候算他對（不冤枉孩子）；同一個字錯三次，就播筆順、請大人陪他看
+     ・描對以後可以按「不看，自己寫」：範字藏起來，寫對了記在 marks.mem，第一次多得 1 顆星（要給 page）
+   批改用 handwriting/（全部在這台裝置上算，不會傳出去）；那個資料夾載入失敗的時候不批改，照舊算完成。 */
+var HW_DIR = ((doc.currentScript && doc.currentScript.src) || "").replace(/[^\/]*$/, "") + "../handwriting/", hwLoad = null;
+function loadHW() {
+  function js(f) { return new Promise(function (ok, no) { var s = doc.createElement("script"); s.src = HW_DIR + f; s.onload = ok; s.onerror = no; doc.head.appendChild(s); }); }
+  return hwLoad || (hwLoad = js("hw.js").then(function () { return js("hw-g1.js"); }).then(function () { return root.HW; }, function () { return null; }));
+}
 G1.pad = function (host, opt) {
   host = $(host); opt = opt || {};
-  var ch = opt.char || "", ink = 0, drawing = false, last = null, minInk = opt.minInk || 200;
+  var ch = opt.char || "", want = opt.want || ch, ink = 0, S = [], finger = null, last = null, minInk = opt.minInk || 200, hw = null, fails = 0, warned = false, hidden = false, GHOST = "#d5e9e1";
   host.innerHTML = '<div class="g1-pad"><div class="g1-pad-box"><div class="g1-pad-ghost" data-nozy aria-hidden="true"></div>' +
     '<canvas width="600" height="600" role="img" aria-label="描寫板"></canvas></div>' +
     '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-gray g1-pad-clear">' + G1.zy(T.erase) + "</button>" +
+    '<button type="button" class="g1-btn g1-org g1-pad-order g1-hidden">' + G1.zy(T.seeOrder) + "</button>" +
     '<button type="button" class="g1-btn g1-pad-done">' + G1.zy(T.wrote) + "</button></div>" +
     '<div class="g1-fb" aria-live="polite"></div></div>';
-  var ghost = host.querySelector(".g1-pad-ghost"), cv = host.querySelector("canvas"), fb = host.querySelector(".g1-fb"), ctx = null;
+  var box = host.querySelector(".g1-pad-box"), ghost = host.querySelector(".g1-pad-ghost"), cv = host.querySelector("canvas"), fb = host.querySelector(".g1-fb"), ob = host.querySelector(".g1-pad-order"), ctx = null;
   try { ctx = cv.getContext("2d"); } catch (e) {}
-  ghost.textContent = ch;
+  /* 範字：有教育部的字形就用它（每一台平板都一樣），沒有就用字型 */
+  function std() { return hw && hw.strokeData[want]; }
+  function drawGhost() {
+    if (std()) hw.order(ghost, want, { back: GHOST, only: true }); else if (RE_HAN.test(ghost.textContent) || !ghost.firstElementChild) ghost.textContent = ch;
+    ob.classList.toggle("g1-hidden", !std());
+  }
+  function load() {
+    var c = want; loadHW().then(function (h) { hw = h; if (h && RE_HAN.test(c)) return h.loadStd(c); }).then(function () { if (c === want && std()) drawGhost(); });
+  }
+  function show(on) { hidden = !on; box.classList.toggle("g1-mem", hidden); }
   function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
   function pen() { ctx.strokeStyle = ctx.fillStyle = "#2b2d42"; ctx.lineWidth = 26; ctx.lineCap = "round"; ctx.lineJoin = "round"; }
-  function clear() { if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); ink = 0; G1.fb(fb, ""); }
+  function clear() { if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); ink = 0; S = []; warned = false; G1.fb(fb, ""); }
   cv.addEventListener("pointerdown", function (e) {
-    if (!ctx) return;
-    drawing = true; last = pos(e);
+    if (!ctx || finger !== null) return;                       /* 已經有一根手指在寫，手掌或另一根手指碰到不算 */
+    finger = e.pointerId; last = pos(e); S.push([[last.x / 6, last.y / 6]]);
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     pen(); ctx.beginPath(); ctx.arc(last.x, last.y, 13, 0, Math.PI * 2); ctx.fill(); ink += 6;   /* 點一下也有一個點（寫「丶」用） */
     e.preventDefault();
   });
   cv.addEventListener("pointermove", function (e) {
-    if (!drawing || !ctx) return;
+    if (e.pointerId !== finger || !ctx) return;
     var p = pos(e);
     pen(); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
     ink += Math.abs(p.x - last.x) + Math.abs(p.y - last.y);
-    last = p; e.preventDefault();
+    S[S.length - 1].push([p.x / 6, p.y / 6]); last = p; e.preventDefault();
   });
-  function up() { drawing = false; }
+  function up(e) { if (e.pointerId === finger) finger = null; }
   cv.addEventListener("pointerup", up);
   cv.addEventListener("pointercancel", up);
   host.querySelector(".g1-pad-clear").addEventListener("click", clear);
+  ob.addEventListener("click", function () { clear(); show(true); if (std()) hw.order(ghost, want, { back: GHOST, color: "#2a9d8f", speed: 0.8 }); });
   var api = {
     el: host,
-    setChar: function (c) { ch = c; ghost.textContent = c; clear(); },
+    setChar: function (c, w) { ch = c; want = w || c; fails = 0; ghost.textContent = c; ob.classList.add("g1-hidden"); show(true); clear(); drawGhost(); load(); },
     clear: clear,
     ink: function () { return ink; },
+    strokes: function () { return S; },
     say: function (kind, text) { G1.fb(fb, kind, text); },
     fbEl: fb
   };
+  /* 「不看，自己寫」 */
+  function memBtn() {
+    var b = doc.createElement("button"); b.type = "button"; b.className = "g1-btn g1-pink g1-padmem"; b.innerHTML = G1.zy(T.tryMem);
+    b.addEventListener("click", function () { keep = fb.querySelector(".g1-btn:not(.g1-padmem)") || keep; clear(); show(false); G1.fb(fb, "info", T.memDo); G1.say(T.memDo); });
+    fb.appendChild(b);
+  }
+  var keep = null;                                              /* 「下一個字」按鈕：不看著寫完以後再放回來 */
+  function pass() {
+    G1.beep(true); fails = 0;
+    if (hidden) {
+      show(true); drawGhost(); if (opt.page && opt.page.mark("mem", want)) opt.page.addStars(1, host.querySelector(".g1-pad-done"));
+      G1.fb(fb, "good", T.memOk); G1.say(T.memOk); if (keep) fb.appendChild(keep); return;
+    }
+    keep = null; if (opt.onDone) opt.onDone(ch, api); else G1.fb(fb, "good", T.wroteOk);
+    if (hw && fb.classList.contains("good")) memBtn();
+  }
   host.querySelector(".g1-pad-done").addEventListener("click", function () {
-    if (ink < minInk) { G1.beep(false); G1.fb(fb, "info", T.traceFirst); return; }
-    G1.beep(true);
-    if (opt.onDone) opt.onDone(ch, api); else G1.fb(fb, "good", T.wroteOk);
+    if (ink < minInk) { G1.beep(false); G1.fb(fb, "info", hidden ? T.memDo : T.traceFirst); return; }
+    loadHW().then(function (h) {
+      hw = h; var r = h ? h.check(S, want, { also: h.g1 }) : { v: "ok" };   /* also：同一冊的別的字也拿來比 */
+      if (r.v === "almost" && r.miss.length && !warned) {       /* 好像少一筆：把那一筆用紅色播出來，補上去就好；再按一次「寫好了」就算對 */
+        warned = true; G1.beep(false); show(true); hw.order(ghost, want, { back: GHOST, hi: r.miss, only: true, speed: 0.7 }); G1.fb(fb, "info", T.missOne); G1.say(T.missOne); return;
+      }
+      if (r.v !== "other" && !r.poor) return pass();
+      fails++; G1.beep(false); var msg = fails >= 3 ? T.askAdult : hidden ? T.memNo : T.notSame, mem = hidden;
+      show(true); if (fails >= 3 && std()) hw.order(ghost, want, { back: GHOST, color: "#2a9d8f", speed: 0.8 }); else drawGhost();
+      G1.fb(fb, "try", msg); G1.say(msg); if (mem) memBtn();
+    });
   });
+  ghost.textContent = ch; load();
   return api;
 };
 
@@ -832,7 +887,7 @@ G1.order = function (host, items, opt) {
        words: ["拍(ㄆㄞ)打(ㄉㄚˇ)", "節(ㄐㄧㄝˊ)拍(ㄆㄞ)"],   ← 語詞 2～3 個（有注音）
        tip: "小提醒（有注音），可以不寫",
        note: "給大人看的小字，可以不寫" }
-   設定裡加 strokeLink: false 可以把「看筆順」的連結（教育部筆順網站）拿掉。
+   設定裡加 strokeLink: false 可以把卡片下面「筆順資料：教育部」那一行拿掉（頁面上別的地方要有標示才可以拿掉）。
    畫面：上面一排生字按鈕 → 點一個字出現生字卡（字、注音、部首、筆畫、語詞，都可以按了念）→ 下面的描寫板換成這個字。
    紀錄：看過的字記在 marks.seen、寫過的字記在 marks.wrote；每個字第一次寫好得 1 顆星。 */
 var STROKE_URL = "https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?WORD=";   /* 和四年級頁面用的一樣；只是連結，不會自動載入 */
@@ -864,7 +919,7 @@ G1.charCards = function (cfg) {
       "</div></div>" +
       (ch.tip ? '<div class="g1-tip g1-sayrow"><div>💡 ' + G1.zy(ch.tip) + "</div>" + G1.sayBtn(ch.tip) + "</div>" : "") +
       (ch.note ? '<p class="g1-adult">' + ch.note + "</p>" : "") +
-      (cfg.strokeLink === false ? "" : '<p class="g1-adult"><a href="' + STROKE_URL + encodeURIComponent(ch.c) + '" target="_blank" rel="noopener">🎬 看「' + ch.c + "」的筆順（教育部網站，請大人陪同）</a></p>");
+      (cfg.strokeLink === false ? "" : '<p class="g1-adult">筆順資料：<a href="' + STROKE_URL + encodeURIComponent(ch.c) + '" target="_blank" rel="noopener">中華民國教育部《國字標準字體筆順學習網》</a>（按描寫板下面的「看筆順」就會播）</p>');
     if (pad) pad.setChar(ch.c);
     drawGrid();
     if (cfg.onChange) cfg.onChange(ch);
@@ -887,7 +942,7 @@ G1.charCards = function (cfg) {
     drawGrid();
     if (cfg.onChange) cfg.onChange(cur);
   }
-  if (cfg.pad) pad = G1.pad(cfg.pad, { char: cur.c, onDone: wrote });
+  if (cfg.pad) pad = G1.pad(cfg.pad, { char: cur.c, page: page, onDone: wrote });
   /* 一打開就顯示的第一個字：孩子按了卡片上的任何按鈕（念一念、語詞）也算看過 */
   card.addEventListener("click", function (e) {
     if (page && e.target.closest && e.target.closest("button") && page.mark("seen", cur.c)) { drawGrid(); if (cfg.onChange) cfg.onChange(cur); }

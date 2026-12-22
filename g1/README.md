@@ -137,7 +137,7 @@ G1.pageInfo("chinese-l1");          // 只讀某一頁的紀錄（目錄頁用�
 | `G1.say(文字)`、`G1.sayBtn(文字)`、`G1.plain(文字)`、`G1.stop()`、`G1.canSpeak()` | 念出來。 |
 | `G1.page(代號)`、`G1.stars()`、`G1.showStars()`、`G1.pageInfo(代號)`、`G1.store` | 紀錄和星星。 |
 | `G1.tabs({ onShow })` | 畫面下方的分頁列。回傳 `{ go(id), setDone(id, 有沒有做完) }`。 |
-| `G1.pad(元素, { char, onDone })` | 描寫板：田字格、淡淡的範字、擦掉、寫好了。回傳 `{ setChar, clear, ink, say }`。 |
+| `G1.pad(元素, { char, want, page, onDone })` | 描寫板：田字格、淡淡的範字、擦掉、看筆順（國字）、寫好了。會用 [`../handwriting/`](../handwriting/README.md) 批改：亂畫、寫成別的字不算完成，看不清楚算他對；描對以後可以「不看，自己寫」（記在 `marks.mem`，第一次多 1 顆星，要給 `page`）。範字和要寫的不一樣時用 `want`（例如 ㄧ 的範字是「一」）。回傳 `{ setChar, clear, ink, say }`。 |
 | `G1.quiz(元素, 題目, 設定)` | 選擇題（看圖選、聽音選字都用它）。 |
 | `G1.order(元素, 題目, 設定)` | 排句子（照順序點語詞）。 |
 | `G1.charCards({ grid, card, pad, chars, page })` | 國語生字卡＋描寫板。 |
