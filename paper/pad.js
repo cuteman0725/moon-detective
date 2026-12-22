@@ -76,7 +76,7 @@
   P.count = function () { return this.S.length; };
   P.strokes = function () { var k = 100 / Math.max(this.w, this.h); return this.S.map(function (s) { return s.map(function (p) { return [p[0] * k, p[1] * k]; }); }); };
   P.check = function (want, opt) { return root.HW.check(this.strokes(), want, opt); };
-  P.save = function () { return Pad.pack(this.strokes(), this.o.work); };
+  P.save = function (fine) { return Pad.pack(this.strokes(), fine || this.o.work); }; // fine＝細的存法（還要拿來批改的）
   P.load = function (str) { var k = Math.max(this.w, this.h) / 100; this.S = Pad.unpack(str).map(function (s) { return s.map(function (p) { return [p[0] * k, p[1] * k]; }); }); this.draw(); };
   P.off = function () { var i = live.indexOf(this); if (i >= 0) live.splice(i, 1); if (this.cv.parentNode) this.cv.parentNode.removeChild(this.cv); };
 

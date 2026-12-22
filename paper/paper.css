@@ -104,3 +104,5 @@
 /* 橡皮擦在格子右上角：答案列上面、格子中間要留位子，不要蓋到題目 */
 .q > .ansRow, .q .ansRow { margin-top: 24px; gap: 14px 26px; } .q .work + .ansRow { margin-top: 30px; } .work.has em { opacity: 0; }
 @media (max-width: 560px) { .q .ansRow { gap: 12px 14px; } }
+
+.sec.v .cell .minus { bottom: auto; top: calc(100% + 2px); line-height: 1.05; } .sec.v .cell .minus em { display: block; margin: 0; } /* 補回的分數寫在扣分下面，不要蓋到題目的字 */

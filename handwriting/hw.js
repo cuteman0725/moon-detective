@@ -151,9 +151,15 @@
       else if (i < U.length) extra.push(i); else if (j < T.length) miss.push(j);
     }
     T.forEach(function (t) { tl += 0.12 + 0.25 * t.L; });
-    return { cost: sum / Math.max(0.2, tl), miss: miss, extra: extra, worst: worst, nu: U.length };
+    return { cost: sum / Math.max(0.2, tl), raw: sum, miss: miss, extra: extra, worst: worst, nu: U.length };
   }
   HW.match = function (a, b) { return match(pts(a), pts(b)); };
+  /* 兩個很像的字二選一：孩子的每一筆，比較像 a 字的那一筆還是 b 字的那一筆，差多少全部加起來（兩個字一樣的筆畫會互相抵消，只剩不一樣的地方）。
+     回傳 >0 比較像 a，<0 比較像 b */
+  HW.versus = function (prep, a, b) {
+    function cost(ch) { var m = 1e9; tpl(ch).forEach(function (t) { m = Math.min(m, match(prep.p, t.p).raw); }); return m; }
+    return cost(b) - cost(a);
+  };
 
   /* ---------- 字形資料 ---------- */
   var AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', IDX = {};
@@ -461,6 +467,8 @@
   var HW = root.HW;
   /* 長得像的字：NB[字] = '像的字連在一起'（hw-data.js） */
   var NB = {}; HW.addNear = function (o) { Object.keys(o).forEach(function (k) { NB[k] = o[k]; }); }; HW.near = function (c) { return NB[c] || ''; };
+  /* 孩子真的會寫混的字（季／李、羞／差）：差一點點也要分出來 */
+  var TW = {}; HW.addTwin = function (o) { Object.keys(o).forEach(function (k) { TW[k] = o[k]; }); }; HW.twin = function (c) { return TW[c] || ''; };
   /* 同音字：SAME[字] = '念起來一樣的字'；COMMON：題庫裡出現過的字。猜孩子寫了哪個字的時候，這兩種優先 */
   var SAME = {}, COMMON = ''; HW.addSame = function (o, c) { SAME = o; COMMON = c || ''; }; HW.same = function (c) { return SAME[c] || ''; };
   /* 標準字形（教育部筆順，strokes/ 裡的檔）：載入以後，正確答案就多一種樣子可以比，也才能說少了哪一筆 */
@@ -505,7 +513,11 @@
     var pr = HW.prepare(strokes), e = HW.compare(pr, want), cand = (NB[want] || '').split('').concat(opt.also || []).filter(function (c, i, l) { return c !== want && HW.has(c) && l.indexOf(c) === i; }), o = null;
     if (!cand.length && !opt.fast) cand = HW.guess(pr, 8).filter(function (c) { return c !== want; }); // 沒有形近字表的字：從認得的字裡挑最像的來比
     if (cand.length > 18) cand = cand.map(function (c) { return [c, Math.max.apply(null, HW.tpl(c).map(function (t) { return HW.dot(pr.f, t.f); }))]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 14).map(function (x) { return x[0]; }); // 要比的字很多時，先用整體的樣子挑出最像的，再細比
-    cand.forEach(function (c) { var r = HW.compare(pr, c); if (!o || r.s > o.s) o = r; });
+    var twin = null, clear = true; cand.forEach(function (c) {
+      var r = HW.compare(pr, c); if (!o || r.s > o.s) o = r; if (opt.fast || r.sim < 0.87 || r.cost > 0.62 || e.s - r.s > 0.03) return;
+      var d = HW.versus(pr, want, c), tw = (TW[want] || '').indexOf(c) >= 0; if (d < 0.06) clear = false; // 很像的字：再一筆一筆二選一
+      if (e.s - r.s < 0.015 && d < (tw ? -0.05 : -0.12) && (!twin || d < twin.d)) twin = { ch: c, d: d };
+    });
     var gap = o ? e.s - o.s : 0.1, std = STD[want] && HW.tpl(want)[0].std, r = { as: want, gap: gap, sim: e.sim, cost: e.cost, miss: [], extra: [] };
     r = judge(); if (r.v !== 'ok' && r.v !== 'other' && !opt.fast) { // 不像正確答案：看看是不是寫成別的字（同音字、別的生字……）
       var g = null; HW.guess(pr, 14).forEach(function (c) { if (c === want || cand.indexOf(c) >= 0) return; var x = HW.compare(pr, c); x.s2 = x.s + (HW.same(want).indexOf(c) >= 0 ? 0.03 : 0) + (COMMON.indexOf(c) >= 0 ? 0.02 : 0); if (!g || x.s2 > g.s2) g = x; });
@@ -513,6 +525,7 @@
     }
     return r;
     function judge() {
+    if (twin) { r.v = 'other'; r.as = twin.ch; return r; }
     // 塗鴉、差太多：不像任何一個
     if (e.sim < 0.80 || e.cost > 1.05) { r.v = o && o.sim > 0.88 && o.cost < 0.55 ? 'other' : 'unsure'; r.as = r.v === 'other' ? o.ch : ''; r.poor = true; if (e.sim < 0.74 || e.cost > 1.4) r.far = true; return r; }
     if (o && gap < -0.03 && o.sim > 0.87 && o.cost < 0.62) { r.v = 'other'; r.as = o.ch; return r; }
@@ -522,7 +535,7 @@
       if (m.miss.length + m.extra.length > 0 && m.miss.length + m.extra.length <= Math.max(2, T * 0.25) && gap > -0.03 && e.sim > 0.84) { r.v = 'almost'; r.miss = m.miss; r.extra = m.extra; return r; }
       if (m.miss.length + m.extra.length > Math.max(2, T * 0.3)) { r.v = 'unsure'; return r; }
     }
-    if (gap >= 0.004 && e.sim > 0.86 && e.cost < 0.68) r.v = 'ok'; else r.v = 'unsure';
+    if ((gap >= 0.004 || gap > -0.03 && clear) && e.sim > 0.86 && e.cost < 0.68) r.v = 'ok'; else r.v = 'unsure';
     return r;
     }
   };
