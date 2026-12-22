@@ -297,14 +297,14 @@ async function checkReview(browser, base) {
     if (!/今天的複習/.test(title.text)) bad('review/', '標題不是「今天的複習」：' + title.text);
     if (title.truncated) bad('review/', '390 寬時標題被截斷（音效開關可能擠掉了「今天的複習」）');
     if (!title.sfx) bad('review/', '找不到音效開關');
-    // 同一語詞／句型要同組，打散後不要緊鄰（填料夠時）
+    // 同一語詞／句型要同組，打散後不要緊鄰（填料夠時）；含 opts 正解與語詞卡（三三兩兩）
     const phraseSep = await page.evaluate(() => {
       const mu = ['cn:目', 'cnq:mu-miss', 'cnq:mu-pick', 'cnf7:目不轉睛', 'cnw7:目不轉睛'].filter(id => REVIEW_BANK.cards.some(c => c.id === id));
       const chu = ['cnq:chu-miss', 'cnq:chu-pick'].filter(id => REVIEW_BANK.cards.some(c => c.id === id));
+      const san = ['cnq:not-fit', 'cnq:sansan'].filter(id => REVIEW_BANK.cards.some(c => c.id === id));
       const fillers = REVIEW_BANK.cards.filter(c => c.s === 'na' && c.type === 'pick').slice(0, 8).map(c => c.id);
       const keys = id => __reviewTest.spiceKey(id);
-      const muKeys = [...new Set(mu.map(keys))];
-      const chuKeys = [...new Set(chu.map(keys))];
+      const muKeys = [...new Set(mu.map(keys))], chuKeys = [...new Set(chu.map(keys))], sanKeys = [...new Set(san.map(keys))];
       const adj = (ids, group) => {
         const set = new Set(group);
         const out = __reviewTest.spice(ids, {});
@@ -313,17 +313,85 @@ async function checkReview(browser, base) {
       };
       const muMix = adj(mu.concat(fillers), mu);
       const chuMix = adj(chu.concat(fillers), chu);
+      const sanMix = adj(san.concat(fillers), san);
       return {
-        muKeys, chuKeys, muSame: muKeys.length === 1, chuSame: chuKeys.length === 1,
-        muSep: muMix.ok, chuSep: chuMix.ok,
-        muOut: muMix.out, chuOut: chuMix.out
+        muKeys, chuKeys, sanKeys,
+        muSame: muKeys.length === 1, chuSame: chuKeys.length === 1, sanSame: sanKeys.length === 1,
+        muSep: muMix.ok, chuSep: chuMix.ok, sanSep: sanMix.ok,
+        muOut: muMix.out, chuOut: chuMix.out, sanOut: sanMix.out
       };
     });
     if (!phraseSep.muSame) bad('review/', '「目不轉睛」相關卡沒有分到同一組：' + JSON.stringify(phraseSep.muKeys));
     if (!phraseSep.chuSame) bad('review/', '「除了……更……」相關卡沒有分到同一組：' + JSON.stringify(phraseSep.chuKeys));
+    if (!phraseSep.sanSame) bad('review/', '「三三兩兩」相關卡沒有分到同一組：' + JSON.stringify(phraseSep.sanKeys));
     if (!phraseSep.muSep) bad('review/', '打散後「目不轉睛」相關卡仍緊鄰：' + (phraseSep.muOut || []).join(','));
     if (!phraseSep.chuSep) bad('review/', '打散後「除了……更……」相關卡仍緊鄰：' + (phraseSep.chuOut || []).join(','));
-    console.log('  預告／先來順序、語詞句型打散與標題列 OK');
+    if (!phraseSep.sanSep) bad('review/', '打散後「三三兩兩」相關卡仍緊鄰：' + (phraseSep.sanOut || []).join(','));
+    // 配對題：中途放錯、最後全對 → 算答對（不當小怪物）
+    await page.evaluate(() => localStorage.removeItem('studyReviewV1'));
+    await page.reload(); await page.waitForTimeout(250);
+    let dragOk = { skip: true };
+    try {
+      const dragId = await page.evaluate(() => (REVIEW_BANK.cards.find(c => c.id === 'cnd:漫') || REVIEW_BANK.cards.find(c => c.type === 'drag' && String(c.id).indexOf('cnd:') === 0) || {}).id);
+      if (dragId) {
+        await page.evaluate(id => __reviewTest.start([id]), dragId);
+        await page.waitForTimeout(40);
+        const plan = await page.evaluate(() => {
+          const Q = __reviewTest.now().Q;
+          const need = Q.items.filter(x => x.slot != null && x.slot !== '');
+          const item = need[0];
+          const wrong = Q.slots.find(s => String(s.id) !== String(item.slot));
+          return { need, wrongId: wrong && wrong.id, firstId: item.id, firstSlot: item.slot };
+        });
+        // 中途放錯一次（chip 用 pointer 選取，不是 element.click）
+        await page.click('#dTray .dchip[data-i="' + plan.firstId + '"]');
+        await page.click('.dslot[data-s="' + plan.wrongId + '"]');
+        await page.waitForTimeout(40);
+        for (const x of plan.need) {
+          if (!(await page.$('#dTray .dchip[data-i="' + x.id + '"]'))) continue;
+          await page.click('#dTray .dchip[data-i="' + x.id + '"]');
+          await page.click('.dslot[data-s="' + x.slot + '"]');
+          await page.waitForTimeout(30);
+        }
+        await page.waitForTimeout(80);
+        dragOk = await page.evaluate(id => {
+          const fb = (document.querySelector('#dFb .fb') || {}).className || '';
+          const mon = (JSON.parse(localStorage.getItem('studyReviewV1') || '{}').cards || {})[id];
+          return { skip: false, fb, res: mon && mon.res, text: ((document.querySelector('#dFb .fb') || {}).textContent || '').slice(0, 80) };
+        }, dragId);
+      }
+    } catch (e) { dragOk = { skip: false, fb: '', res: null, text: e.message.split('\n')[0].slice(0, 80) }; }
+    if (!dragOk.skip && (!/ok/.test(dragOk.fb) || dragOk.res !== 'ok')) bad('review/', '配對題最後全對卻沒算答對：' + JSON.stringify(dragOk));
+    // 手寫：看答案後擦掉重寫，要能再按「看答案」
+    await page.evaluate(() => localStorage.removeItem('studyReviewV1'));
+    await page.reload(); await page.waitForTimeout(250);
+    const writeClr = await page.evaluate(async () => {
+      const id = REVIEW_BANK.cards.find(c => c.type === 'write').id;
+      __reviewTest.start([id]);
+      const cv = document.getElementById('cv');
+      const r = cv.getBoundingClientRect();
+      for (const [x, y] of [[0.3, 0.3], [0.6, 0.6]]) {
+        cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + r.width * x, clientY: r.top + r.height * y, bubbles: true, pointerId: 1 }));
+        cv.dispatchEvent(new PointerEvent('pointerup', { clientX: r.left + r.width * x, clientY: r.top + r.height * y, bubbles: true, pointerId: 1 }));
+      }
+      document.getElementById('seeBtn').click();
+      await new Promise(r => setTimeout(r, 40));
+      const afterSee = { seeHidden: document.getElementById('seeBtn').hidden, ghost: !document.getElementById('ghost').hidden, rate: !!document.querySelector('#rateBox .rate') };
+      document.getElementById('clrBtn').click();
+      await new Promise(r => setTimeout(r, 40));
+      return {
+        afterSee,
+        afterClr: { seeHidden: document.getElementById('seeBtn').hidden, ghost: !document.getElementById('ghost').hidden, rate: !!document.querySelector('#rateBox .rate') }
+      };
+    });
+    if (!writeClr.afterSee.seeHidden || !writeClr.afterSee.rate) bad('review/', '手寫卡看答案後狀態不對');
+    if (writeClr.afterClr.seeHidden || writeClr.afterClr.ghost || writeClr.afterClr.rate) bad('review/', '手寫卡擦掉重寫沒回到可寫狀態：' + JSON.stringify(writeClr.afterClr));
+    // 記憶樹不要用總題庫 1437 當主要分母
+    await page.evaluate(() => { localStorage.removeItem('studyReviewV1'); });
+    await page.reload(); await page.waitForTimeout(250);
+    const treeTxt2 = await page.evaluate(() => (document.getElementById('tree') || {}).textContent || '');
+    if (/共\s*1437|／共/.test(treeTxt2)) bad('review/', '記憶樹仍用總題庫當主要分母：' + treeTxt2.slice(0, 80));
+    console.log('  預告／先來順序、語詞句型打散、配對／手寫／記牢顯示與標題列 OK');
   } catch (e) { bad('review/', '首頁「今天想從哪裡開始」卡住：' + e.message.split('\n')[0].slice(0, 120)); }
   // 全家罐：爸媽設定以後，根目錄選擇頁要看得到，而且選擇頁只讀不寫
   try {

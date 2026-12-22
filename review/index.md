@@ -6,8 +6,9 @@
 
 1. **5 題一小波**：主進度固定為當輪原本張數；每 5 題存檔慶祝，再繼續下一波。答錯重考改到收尾「打怪反擊戰」，不拉長分母。
 2. **簡化點擊／連對／收服櫃／音效**：答對主按鈕「下一張」；「用猜的」縮成旁側小按鈕；連對 3／5／10 歡呼；收服櫃用新鍵 `studyReviewCatchV1`；站內 Web Audio 音效開關。
-3. **輪內打散**：`spiceKey`／`spiceTheme` 只用題庫既有文字認同一語詞／句型（見下圖）；同組輪流排開並盡量避免緊鄰。**昨天預告卡釘在第一張**；「先打怪／先動手／選一科」前段整段留在前面。不改 `plan`／`bank`／id／新增題目。步驟拼圖見 PR 可行性說明。
-4. **手寫自檢**：空白仍不能按「寫對了」；看答案後須勾通用易錯點自檢，且至少兩筆，才解鎖「寫對了」。
+3. **輪內打散**：`spiceTheme` 含 label／「」／手寫語詞／正確答案（含 `opts[ai]`）；同組與同科同類盡量隔開。**預告第一**；「先來」前段整段在前。反擊戰是重考。不改 `plan`／`bank`／id。
+4. **手寫自檢**：空白不能「寫對了」；看答案後可「擦掉重寫」回到可寫；勾自檢＋至少兩筆才解鎖「寫對了」。
+5. **試玩回修**：打倒／收服用語一致；記牢不顯示 1437 總數；答錯不等待；配對以最後全對為準；波次輕量化＋`studyReviewRunV1` 可續作；結算即 `ack` 配件不重複宣告。
 
 ```mermaid
 flowchart TD
@@ -18,14 +19,44 @@ flowchart TD
   Quote -->|否| Write{手寫 type=write 且 w≥3 字？}
   Write -->|是| LongW[取最長語詞]
   LongW --> Stem
-  Write -->|否| Ans{短答案≤8字且非長句？}
+  Write -->|否| Ans{短答案／opts.ai ≤8字？}
   Ans -->|是| Stem
   Ans -->|否| Fallback[科目+題型+label前8／手寫字]
-  Stem --> Key["t:目不轉／t:除了…更…"]
-  Key --> Greedy[diversifyByKey 貪婪隔開]
+  Stem --> Key["t:目不轉／t:三三兩／t:除了…更…"]
+  Key --> Greedy[diversifyByKey 語詞+科類]
   Greedy --> Spread[穿插升級題]
-  Spread --> Swap[avoidAdjacentTheme 再換開]
-  Swap --> Note[做不到：段太短或同組過多]
+  Spread --> Swap[avoidAdjacent 同組／同科連3]
+  Swap --> Note[做不到：段太短／同組過多／跨先來段]
+```
+
+```mermaid
+flowchart LR
+  Fail[主線答錯] --> BossQ[進 bossQ]
+  BossQ --> Rematch[打怪反擊戰]
+  Rematch -->|答對| Catch[收服櫃 +1]
+  Rematch -->|答對| NoBeat[不增加 st.beat]
+  Rematch -->|明天再對| Beat[真正打倒 st.beat]
+  Catch --> UI[首頁同時顯示真正打倒與收服次數]
+```
+
+```mermaid
+erDiagram
+  STUDY_REVIEW_V1 ||--o{ CARD_REC : cards
+  STUDY_REVIEW_CATCH_V1 {
+    int n
+    list list
+  }
+  STUDY_REVIEW_RUN_V1 {
+    int d
+    int i
+    string phase
+    list ids
+  }
+  CARD_REC {
+    int b
+    string res
+    int due
+  }
 ```
 
 ```mermaid
