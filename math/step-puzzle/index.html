@@ -77,8 +77,8 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
   <section id="home">
     <div class="card">
       <h2>🕵️ 遞等式被打亂了</h2>
-      <p class="lead">有人把「併式」的遞等式步驟弄亂。請把第一步、第二步（逐次減項）排回正確順序，才能破案！</p>
-      <div class="tip">📌 課本約定：有括號先算括號；只有加減或只有乘除，由左而右；加減乘除混合，先乘除後加減。每一行用「＝」開頭，一行只算一步。</div>
+      <p class="lead">有人把「併式」的遞等式步驟弄亂，還混進一張算錯的中間步驟。請把正確的第一步、第二步（逐次減項）排回順序，不要放進那張錯的，才能破案！</p>
+      <div class="tip">📌 課本約定：有括號先算括號；只有加減或只有乘除，由左而右；加減乘除混合，先乘除後加減。每一行用「＝」開頭，一行只算一步。<br>中途排錯再改對也算；一關 4 題都排對就拿到破案章。</div>
       <p class="small">這一關只練第 8 單元已教的併式與逐次減項，沒有計時，也不看速度加分。紀錄存在這台平板，不會動到「今天的複習」。</p>
     </div>
     <div class="card">
@@ -101,7 +101,7 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
         <span class="small" id="caseTitle"></span>
       </div>
       <div class="prog" id="prog"></div>
-      <p class="lead" id="ask">把下面的步驟排成正確的遞等式（點積木放上去，點上面可以拿回來）。</p>
+      <p class="lead" id="ask">把正確的步驟排成遞等式（點積木放上去，點上面可以拿回來）。多的一張是算錯的中間步驟，不要放進去。</p>
       <div class="rulebox"><span class="rule" id="ruleTag"></span></div>
       <div class="expr" id="exprHint" aria-live="polite"></div>
       <div class="slots" id="slots"></div>
@@ -130,7 +130,7 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
   var $ = function (id) { return document.getElementById(id); };
   var B = window.REVIEW_BANK;
   var KEY = 'mathStepPuzzleV1';
-  var N_PER_CASE = 4; // 每一關幾題；題數要不要改留給建錩決定
+  var N_PER_CASE = 4; // 建錩決定：一關維持 4 題
 
   function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -148,6 +148,7 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
   }
 
   /* ---------- 紀錄（新鍵，不碰 studyReviewV1） ---------- */
+  // ok＝最後排對的題數（中途改對也算）；n＝作答過的題數（每題只算一次）
   function fresh() { return { stars: 0, n: 0, ok: 0, clear: {}, best: {} }; }
   function load() {
     try {
@@ -219,28 +220,109 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
     return { lines: lines, rule: firstRule || 'lr', ans: ts[0] };
   }
 
-  /** 從題庫出一題併式，回傳可拼的步驟 */
+  /** 找可套用的運算符號位置（左右都是數字） */
+  function findOp(ts, fromLeft) {
+    if (fromLeft) {
+      for (var k = 1; k < ts.length - 1; k++) {
+        if (typeof ts[k] === 'string' && ts[k] !== '(' && ts[k] !== ')' && typeof ts[k - 1] === 'number' && typeof ts[k + 1] === 'number') return k;
+      }
+    } else {
+      for (var j = ts.length - 2; j >= 1; j--) {
+        if (typeof ts[j] === 'string' && ts[j] !== '(' && ts[j] !== ')' && typeof ts[j - 1] === 'number' && typeof ts[j + 1] === 'number') return j;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * 產生一張「錯誤的中間步驟」：這題併式裡真的會算錯的第一步結果
+   * （該先括號卻當沒括號、該先乘除卻先加減、該由左而右卻先算右邊、只算括號忘了外面）
+   * 文字不能和任何正確行相同。
+   */
+  function makeDistractor(expr, lines, rule) {
+    var correct = {};
+    lines.forEach(function (l) { correct[l] = 1; });
+    var cands = [];
+    function pushLine(line) {
+      if (line && !correct[line]) cands.push(line);
+    }
+    function addLine(tsBefore, k) {
+      if (k < 0) return;
+      var a = tsBefore[k - 1], o = tsBefore[k], b = tsBefore[k + 1];
+      if (typeof a !== 'number' || typeof b !== 'number') return;
+      if (o === '÷' && (b === 0 || a % b !== 0)) return;
+      var r = apply(tsBefore, k);
+      if (!Number.isFinite(r.v) || r.v !== Math.round(r.v) || r.v < 0) return;
+      pushLine('＝ ' + show(r.ts));
+    }
+    function eachOp(tsBefore, fn) {
+      for (var k = 1; k < tsBefore.length - 1; k++) {
+        if (typeof tsBefore[k] === 'string' && tsBefore[k] !== '(' && tsBefore[k] !== ')' && typeof tsBefore[k - 1] === 'number' && typeof tsBefore[k + 1] === 'number') fn(k);
+      }
+    }
+
+    var ts = tok(expr);
+    var rightK = nextOp(ts).k;
+    var flat = ts.filter(function (t) { return t !== '(' && t !== ')'; });
+
+    // A. 扁平化後每一步可先算的（該先括號卻當沒括號／先算錯的一段）
+    eachOp(flat, function (k) { addLine(flat, k); });
+
+    // B. 原式上每個不是正確先算的運算（含先加減、先右邊）
+    eachOp(ts, function (k) { if (k !== rightK) addLine(ts, k); });
+
+    // C. 有括號：只写出括號裡、忘了再算外面（常見漏步）
+    var inner = expr.match(/\((\d+ [＋－×÷] \d+)\)/);
+    if (inner) pushLine('＝ ' + inner[1]);
+
+    // D. (a ○ b) △ c → 錯做成 a △ c 或 b △ c
+    var pm = expr.match(/^\((\d+) ([＋－×÷]) (\d+)\) ([＋－×÷]) (\d+)$/);
+    if (pm) {
+      addLine([+pm[1], pm[4], +pm[5]], 1);
+      addLine([+pm[3], pm[4], +pm[5]], 1);
+      addLine([+pm[1], pm[2], +pm[5]], 1);
+    }
+    // E. a △ (b ○ c) → 錯做成 a △ b 或 a △ c
+    var pm2 = expr.match(/^(\d+) ([＋－×÷]) \((\d+) ([＋－×÷]) (\d+)\)$/);
+    if (pm2) {
+      addLine([+pm2[1], pm2[2], +pm2[3]], 1);
+      addLine([+pm2[1], pm2[2], +pm2[5]], 1);
+      addLine([+pm2[1], pm2[4], +pm2[5]], 1);
+    }
+
+    var seen = {}, uniq = [];
+    cands.forEach(function (c) {
+      if (!correct[c] && !seen[c]) { seen[c] = 1; uniq.push(c); }
+    });
+    return uniq.length ? pick(uniq) : null;
+  }
+
+  /** 從題庫出一題併式，回傳可拼的步驟（含一張錯誤中間步驟） */
   function makePuzzle(gens) {
-    var tries = 0, Q, expr, chain;
-    do {
+    var Q, expr, chain, distractor, lines, tiles, shuffled, n, attempt;
+    for (attempt = 0; attempt < 120; attempt++) {
       Q = pick(gens)();
       expr = Q.q.replace(/<[^>]+>/g, '').replace(/\s*＝\s*？\s*$/, '').trim();
       chain = buildChain(expr);
-      tries++;
-    } while ((chain.lines.length < 3 || !Number.isFinite(chain.ans) || chain.ans !== Math.round(chain.ans)) && tries < 40);
-    // 至少要有「原式 + 一步 + 答案」三行，才值得排順序
-    if (chain.lines.length < 3) return makePuzzle(gens);
-    var tiles = chain.lines.slice();
-    var shuffled;
-    var n = 0;
-    do { shuffled = shuffle(tiles); } while (shuffled.join('|') === tiles.join('|') && n++ < 12);
-    return {
-      expr: expr,
-      lines: tiles,
-      tiles: shuffled,
-      rule: chain.rule,
-      ex: Q.ex || RULE[chain.rule]
-    };
+      if (chain.lines.length < 3 || !Number.isFinite(chain.ans) || chain.ans !== Math.round(chain.ans)) continue;
+      distractor = makeDistractor(expr, chain.lines, chain.rule);
+      if (!distractor) continue;
+      lines = chain.lines.slice();
+      tiles = lines.concat([distractor]);
+      n = 0;
+      do { shuffled = shuffle(tiles); } while (shuffled.join('|') === tiles.join('|') && n++ < 12);
+      return {
+        expr: expr,
+        lines: lines,
+        distractor: distractor,
+        tiles: shuffled,
+        rule: chain.rule,
+        ex: Q.ex || RULE[chain.rule]
+      };
+    }
+    // 極少見：再試一次用四種併式混合（仍不新增題庫卡）
+    if (gens.length < 4) return makePuzzle([B.GEN.ordAS, B.GEN.ordMD, B.GEN.ordMix, B.GEN.ordMixP]);
+    throw new Error('步驟拼圖：找不到含干擾步驟的題');
   }
 
   /* ---------- 關卡定義（只用 bank 既有併式出題） ---------- */
@@ -269,14 +351,15 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
     $('stats').innerHTML = [
       ['⭐', store.stars, '星星'],
       ['📝', store.n, '作答題數'],
-      ['🎯', store.n ? Math.round(store.ok / store.n * 100) + '%' : '—', '第一次就排對'],
+      ['✅', store.ok, '排對題數'],
       ['🏅', Object.keys(store.clear).length + ' / ' + CASES.length, '已破案關卡']
     ].map(function (s) { return '<div class="stat"><b>' + s[0] + ' ' + s[1] + '</b><span>' + s[2] + '</span></div>'; }).join('');
     renderScore();
   }
 
   /* ---------- 一關流程 ---------- */
-  var S = null; // { caseId, items, i, right, firstTry, ans, done }
+  // 破案看「最後排對」：中途排錯再改對仍算這一題排對
+  var S = null; // { caseId, items, i, right, firstSubmit, countedRight, ans, done }
 
   function startCase(id) {
     var c = CASES.filter(function (x) { return x.id === id; })[0];
@@ -302,11 +385,12 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
     var P = S.items[S.i];
     S.ans = [];
     S.done = false;
-    S.firstTry = true;
+    S.firstSubmit = true;
+    S.countedRight = false;
     drawProg();
     $('ruleTag').textContent = RULE_TAG[P.rule] || '';
     $('exprHint').textContent = '線索：' + P.expr;
-    $('ask').textContent = '把下面的步驟排成正確的遞等式（點積木放上去，點上面可以拿回來）。';
+    $('ask').textContent = '把正確的步驟排成遞等式（點積木放上去，點上面可以拿回來）。多的一張是算錯的中間步驟，不要放進去。';
     $('fb').className = 'fb';
     $('fb').innerHTML = '';
     $('nextRow').innerHTML = '';
@@ -357,11 +441,16 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
   function check() {
     var P = S.items[S.i];
     var got = S.ans.map(function (j) { return P.tiles[j]; });
-    var ok = got.join('|') === P.lines.join('|');
+    // 正確各行順序對，且沒有把干擾步驟放進答案（槽位數量＝正確行數，內容必須全對）
+    var usedDistract = got.indexOf(P.distractor) >= 0;
+    var ok = !usedDistract && got.length === P.lines.length && got.join('|') === P.lines.join('|');
     S.done = true;
-    store.n++;
-    if (ok && S.firstTry) { store.ok++; S.right++; }
-    if (!ok) S.firstTry = false;
+    if (S.firstSubmit) { store.n++; S.firstSubmit = false; }
+    if (ok && !S.countedRight) {
+      store.ok++;
+      S.right++;
+      S.countedRight = true;
+    }
     save();
 
     Array.prototype.forEach.call($('slots').querySelectorAll('.slot'), function (b, i) {
@@ -374,7 +463,7 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
     var fb = $('fb');
     if (ok) {
       fb.className = 'fb show good';
-      fb.innerHTML = '✅ 排對了！' + RULE[P.rule] + chain;
+      fb.innerHTML = '✅ 排對了！' + RULE[P.rule] + '（算錯的那張沒有放進去。）' + chain;
       star(1, $('slots'));
       S.results[S.i] = true;
       $('nextRow').classList.remove('hidden');
@@ -382,12 +471,13 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
       $('nextBtn').addEventListener('click', nextQ);
     } else {
       fb.className = 'fb show bad';
-      fb.innerHTML = '再排一次：' + RULE[P.rule] + '正確順序是：' + chain;
+      fb.innerHTML = (usedDistract ? '那張「' + esc(P.distractor) + '」是算錯的中間步驟，不要放進去。<br>' : '')
+        + '再排一次：' + RULE[P.rule] + '正確順序是：' + chain;
       S.results[S.i] = false;
       $('nextRow').classList.remove('hidden');
       $('nextRow').innerHTML = '<button class="btn pink" type="button" id="retryBtn">🔄 再排一次</button>';
       $('retryBtn').addEventListener('click', function () {
-        // 同一題再試，不算新題；第一次已錯就不再進 ok 計數
+        // 同一題再試；最後排對仍算這一題排對（破案看最後結果）
         S.ans = [];
         S.done = false;
         $('fb').className = 'fb';
@@ -409,14 +499,15 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
   function finishCase() {
     var id = S.caseId, right = S.right, total = S.items.length;
     store.best[id] = Math.max(store.best[id] || 0, right);
+    // 建錩決定：最後排對即可（中途改對也算）
     var cleared = right === total;
     if (cleared) store.clear[id] = 1;
     save();
     var bonus = cleared ? 2 : 0;
     if (bonus) star(bonus, $('clearMsg'));
     $('clearMsg').innerHTML = (cleared ? '🏅 破案成功！' : '🎉 這一關結束！')
-      + '<br>排對 <b>' + right + '</b> / ' + total + ' 題（以第一次排對為準）。'
-      + (cleared ? '<br>四題都第一次就排對，拿到破案章！' + (bonus ? ' 再加 ' + bonus + ' 顆星。' : '') : '<br>還差一點，再挑戰一次就能破案。')
+      + '<br>排對 <b>' + right + '</b> / ' + total + ' 題（中途排錯再改對也算）。'
+      + (cleared ? '<br>四題都排對，拿到破案章！' + (bonus ? ' 再加 ' + bonus + ' 顆星。' : '') : '<br>還差一點，再挑戰一次就能破案。')
       + '<br><span class="small">沒有計時，也不依速度加分。</span>';
     showOnly('clear');
     renderHome();
@@ -442,6 +533,7 @@ main{max-width:720px;margin:0 auto;padding:10px 12px}
   window.__stepPuzzle = {
     makePuzzle: makePuzzle,
     buildChain: buildChain,
+    makeDistractor: makeDistractor,
     startCase: startCase,
     state: function () { return S; },
     store: function () { return store; },

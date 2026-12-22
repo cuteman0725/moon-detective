@@ -45,15 +45,18 @@ classDiagram
 flowchart TD
   Home[關卡一覽] -->|選關| Gen[用 bank GEN 出併式]
   Gen --> Chain[buildChain 拆成遞等式各行]
-  Chain --> Shuffle[打亂步驟積木]
-  Shuffle --> Play[點積木排順序]
-  Play -->|排完| Check{順序對嗎?}
+  Chain --> Dist[加一張錯誤中間步驟]
+  Dist --> Shuffle[打亂積木：正確行＋干擾]
+  Shuffle --> Play[點積木排順序／干擾不放]
+  Play -->|槽位填滿| Check{正確行順序對且無干擾?}
   Check -->|對| Next[下一題／看成績]
   Check -->|錯| Retry[再排一次同一題]
   Retry --> Play
-  Next -->|關卡結束| Clear[過關畫面]
+  Next -->|4 題都最後排對| Clear[破案章]
   Clear --> Home
 ```
+
+破案條件（建錩決定）：看**最後排對**，中途排錯再改對仍算；一關 4 題都最後排對才給破案章。
 
 ## Use Case
 
