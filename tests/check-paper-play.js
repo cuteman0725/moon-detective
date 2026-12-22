@@ -1,7 +1,7 @@
 /* 「寫考卷」（paper/）從頭寫到尾的檢查。要先安裝 playwright（看 tests/README.md）：
      node tests/check-paper-play.js
    開真的瀏覽器，把字「寫」進每一格：寫對大部分、故意寫錯一題、亂畫一題 → 重新整理（字要還在）→
-   交卷 → 批改 → 訂正 → 看成績 → 隔天再打開。
+   交卷 → 批改 → 訂正 → 看成績 → 隔天再打開，把首頁的角色都點一次。
      1. 走得到最後，沒有程式錯誤、沒有超出畫面、沒有連到外面
      2. 寫對的都有分數；寫錯的、亂畫的沒有過
      3. 紀錄有存到每日複習，也只寫自己該寫的鍵
@@ -97,6 +97,11 @@ async function run(browser, base, name, width, subj) {
   // 隔天
   await ctx.addInitScript(() => { const D = Date, day = 864e5; function N() { return arguments.length ? new (Function.prototype.bind.apply(D, [null].concat([].slice.call(arguments))))() : new D(D.now() + day); } N.prototype = D.prototype; N.now = () => D.now() + day; N.parse = D.parse; N.UTC = D.UTC; window.Date = N; });
   await page.reload(); await page.waitForTimeout(800); await wide('隔天'); if ((await page.evaluate(() => document.body.innerText.trim().length)) < 20) bad('隔天打開是空白的');
+  // 首頁：每一個角色都點點看，不能跑進奇怪的考卷、不能出錯
+  await page.evaluate(() => { const s = Sheet.store.load(); if (s.crew && !s.crew.cap) { s.crew.cap = { d: SRS.dayNum() - 1, ink: Pad.pack([[[50, 10], [50, 88]], [[30, 40], [20, 60]], [[70, 40], [80, 60]]]) }; Sheet.store.save(); } });
+  await page.reload(); await page.waitForTimeout(900);
+  const poke = await page.evaluate(() => { const l = [...document.querySelectorAll('#app svg, #app svg *')].filter(e => e.getClientRects().length && !e.closest('.sub,[data-go]')); for (const e of l) { e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); const t = document.querySelector('.bar .ttl').textContent; if (/undefined|null/.test(t) || __paperTest.state() !== 'home') return t; } return l.length > 20 ? '' : '首頁上只有 ' + l.length + ' 個可以點的圖'; });
+  if (poke) bad('隔天的首頁點角色以後不對：' + poke);
   console.log('  ' + name + '：' + n + ' 格，' + (first.h ? first.h.score + ' 分' : '沒有成績') + '，' + ((Date.now() - t0) / 1000).toFixed(0) + ' 秒');
   await ctx.close();
 }
