@@ -1,0 +1,9 @@
+/* 每天輪流的開場，什麼時候有東西可以玩（規則在 daily.js） */
+(function () {
+  'use strict';
+  var G = window.Game, D = window.Daily;
+  D.turns.after = ['pen', 'photo', 'nick']; D.can.pen = function () { return !!Pens.news()[0]; }; D.can.photo = function () { return !D.from.crewbook || D.papers() >= D.from.crewbook; }; D.can.nick = function () { var b = G.store.crewbook; return G.team().some(function (o) { return o.lv >= 3 && o.last === G.today && !b.nick[o.k] && !b.ask[o.k]; }); }; // 打完的獎勵：一張考卷只出一種
+  D.busy.night = function () { return !!G.night.v && G.today - G.night.v.d < 3; }; D.can.night = function (tm) { return tm || !!G.night.v; }; // 有人還被抓走，這兩天先去救他；一直沒寫到那一科就先換別的（他會等，輪到的時候再說）
+  D.can.yester = function (tm) { return Yester.has(tm); }; // 昨天的考卷要有紅圈
+  D.can.teach = function (tm) { var C = Teach.data; return tm ? Pupil.comer(C, G.store.hist, G.today + 1) >= 0 : !Pupil.today(C, G.today) && Pupil.comer(C, G.store.hist, G.today) >= 0; }; // 有頭目要來拜師
+})();

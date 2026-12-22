@@ -6,6 +6,8 @@
      num  算出答案（數字；應用題還要寫單位）
    一題：{ id, card, type, boxes:[{ k:'han'|'zy'|'num'|'dig', want, unit }], …題目要用的字 }
    P.first = [{ id 卡片, as 題型 }, …]   出題以前先放這個：這些卡一定排在最前面，而且出同一種題型（昨天寫錯、今天要再考的）。用完要設回 null
+   P.skip = function (卡片) → true   這張卡今天不出（剛剛暖身才寫過的）。沒有要跳過的就不用設
+   P.freeze(考卷) → 純資料（考卷夾用）、P.thaw(資料) → 變回一模一樣的考卷（不用重新出題，過很多天題目也不會變）
    出題只用 review/bank.js 的卡，進度寫回每日複習的紀錄（SRS），所以考卷和每日複習是同一份進度。
    ===================================================================== */
 (function (root) {
@@ -80,7 +82,7 @@
   /* 這一科現在該考哪些卡：昨天考卷寫錯的（P.first）→ 舊題和新題輪流 → 還沒到期的（多練一次） */
   P.cards = function (st, subj, ok, d) {
     d = d === undefined ? S.dayNum() : d;
-    var l = B.cards.filter(function (c) { return c.s === subj && S.unitOn(st, c.u, c.later) && ok(c); }), r = function (c) { return st.cards[c.id]; };
+    var l = B.cards.filter(function (c) { return c.s === subj && S.unitOn(st, c.u, c.later) && ok(c) && !(P.skip && P.skip(c)); }), r = function (c) { return st.cards[c.id]; };
     var mon = l.filter(function (c) { return S.isMonster(st, c) && r(c).due <= d; }), due = l.filter(function (c) { return r(c) && !S.isMonster(st, c) && r(c).due <= d; }).sort(function (a, b) { return r(a).due - r(b).due; });
     var must = l.filter(function (c) { return !r(c) && c.must; }), fresh = l.filter(function (c) { return !r(c) && !c.must; }), rest = shuffle(l.filter(function (c) { return r(c) && r(c).due > d; }));
     // 新卡：從最近教的單元先拿（離下次考試比較近），混一點前面的，不要每次都從第一課開始
@@ -101,7 +103,7 @@
     function words(it) { return it.type === 'zi' ? it.text.split(it.c).join('') : it.type === 'yin' ? it.text : it.type === 'gai' ? it.parts.filter(function (x, i) { return i !== it.bad; }).join('') : plain((it.q || '') + (it.type === 'tian' ? '' : (it.opts || []).join(''))); }
     function clash(it) { var w = words(it), h = it.boxes.filter(function (b) { return b.k === 'han' && !b.isUnit; }).map(function (b) { return b.want; }), i; if (it.type === 'yin') h = [it.c]; for (i = 0; i < h.length; i++) if (shown.indexOf(h[i]) >= 0 || asked.indexOf(h[i]) >= 0) return true; if (subj === 'cn') for (i = 0; i < asked.length; i++) if (w.indexOf(asked[i]) >= 0) return true; asked += h.join(''); shown += w; return false; }
     plan.forEach(function (p) {
-      var t = p.type, src = { zi: 'write', yin: 'write', gai: 'spot', tian: 'pick', sel: 'pick', fill: 'pick', num: 'num' }[t], list = P.cards(st, subj, function (c) { return c.type === src && !used[c.id]; }, d), items = [], seen = {};
+      var t = p.type, src = { zi: 'write', yin: 'write', gai: 'spot', tian: 'pick', sel: 'pick', fill: 'pick', num: 'num' }[t], list = P.cards(st, subj, function (c) { if (used[c.id]) return false; var w = root.Twins && c.type === 'write' && !as[c.id] ? root.Twins.turn(st, c, d) : ''; return w && w !== 'zi' ? t === w : c.type === src || as[c.id] === t && c.type === 'write'; }, d), items = [], seen = {}; // 寫對過幾次的字換一種問法（twins.js）
       for (var i = 0; i < list.length && items.length < p.n; i++) { if (as[list[i].id] && as[list[i].id] !== t) continue; var it = P.item(list[i], t); if (!it || it.type !== t) continue; if (p.word !== undefined && it.type === 'num' && !!it.word !== p.word) continue; if (seen[it.ans] && t !== 'sel') continue; if (clash(it)) continue; seen[it.ans] = 1; used[list[i].id] = 1; it.pts = p.pts; items.push(it); }
       if (items.length) secs.push({ type: t, items: items, pts: p.pts, word: p.word, bank: t === 'fill' ? bankOf(items) : null });
     });
@@ -116,6 +118,13 @@
     items.forEach(function (x) { (x.opts || []).forEach(function (w) { w = plain(w); if (w.length <= 6 && a.indexOf(w) < 0 && o.indexOf(w) < 0) o.push(w); }); });
     return shuffle(a.concat(shuffle(o).slice(0, 2)));
   }
+  /* 整張考卷存成純資料，P.thaw 再變回考卷 */
+  var KEEP = ['id', 'type', 'u', 'label', 'text', 'c', 'zy', 'parts', 'bad', 'wrong', 'q', 'opts', 'a', 'word', 'calc', 'unit', 'ans', 'boxes', 'pts'];
+  P.freeze = function (paper) { return { s: paper.s, secs: paper.secs.map(function (s) { return { type: s.type, word: s.word, pts: s.pts, bank: s.bank || undefined, items: s.items.map(function (it) { var o = {}; KEEP.forEach(function (k) { if (it[k] !== undefined) o[k] = it[k]; }); if (it.expr) o.expr = 1; return o; }) }; }) }; };
+  P.thaw = function (f) {
+    var all = [], secs = f.secs.map(function (s) { return { type: s.type, word: s.word, pts: s.pts, bank: s.bank || null, items: s.items.map(function (x) { var it = Object.assign({}, x); it.card = B.cards.filter(function (c) { return c.id === it.id; })[0] || null; all.push(it); return it; }) }; });
+    return { s: f.s, secs: secs, items: all, total: 100 };
+  };
   P.PLAN = {
     cn: [{ type: 'zi', n: 6, pts: 7 }, { type: 'yin', n: 2, pts: 5 }, { type: 'gai', n: 3, pts: 8 }, { type: 'tian', n: 2, pts: 12 }],
     ma: [{ type: 'num', n: 4, pts: 12, word: false }, { type: 'num', n: 2, pts: 16, word: true }, { type: 'sel', n: 2, pts: 10 }],

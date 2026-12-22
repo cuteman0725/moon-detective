@@ -8,10 +8,12 @@
          hat    戴著帽子（應用題的單位）　board 站在滑板上（應用題的算式）　cap 隊長（胸口有星星）　patch 貼著 OK 繃
          hurt   哪裡怪怪的：few 少一筆（少一隻手）many 多一筆（那一筆紅紅的在晃）other 寫成別的字（被戴上假鬍子，as＝寫成誰）
                 tone 聲調（圍巾＋走音）knot 看不清楚（打結）calc 算錯（拄拐杖）noexpr 沒算式（沒有腳）unit 沒單位（少一頂帽子）pick 號碼（拄拐杖）
+         nick   掛在胸前的名牌 { i 筆跡, s 第幾種牌子 }　hold 手上拿哪一枝筆（不給就看筆跡是用哪枝筆寫的，鉛筆不拿）
          extra  [第幾筆]：多出來的那幾筆
      Crew.ghost(o)              還沒被寫出來的字（虛線的影子）
      Crew.nap(名牌, { col, patch })   睡著的隊員：整個蓋在棉被裡，只看得到眼睛和名牌（名牌放注音，不會洩題）
      Crew.eyes(筆跡, box, 動作)   寫考卷時，寫好的字偷偷睜開眼睛
+     Crew.plate({ i, s })       名牌的 SVG 字串（大張的，cls 可以加）
      Crew.GEAR[1～6]            每一級的裝備 { n 名字, svg 小圖 }
      Crew.join([pad…])          好幾格的筆跡接成一條（語詞、數字和單位）
    表情：idle happy fierce worry dizzy sleep wow　動作：svg 加 class walk、wave、cheer（crew.css）
@@ -62,6 +64,21 @@
   function hat() { return p('M-26 3Q0 11 26 3Q18 -3 16 -4C14 -22 -14 -22 -16 -4Q-18 -3 -26 3Z', '#ffd23e', INK, 3.2) + p('M-16 -4Q0 3 16 -4', 0, '#e8372c', 3.6); }
   C.board = function () { return '<g class="bdr">' + p('M-46 14Q-40 20 -32 20L32 20Q40 20 46 14', 0, INK, 9) + p('M-46 14Q-40 20 -32 20L32 20Q40 20 46 14', 0, '#ff7f6a', 4.4) + c(-24, 28, 5.5, '#ffd23e', INK, 3) + c(24, 28, 5.5, '#ffd23e', INK, 3) + '</g>'; };
 
+  /* ---------- 名牌、手上的筆 ---------- */
+  var PLATE = [ // 四種牌子：木牌、布條、星星牌、雲朵牌。中間都是 -30～30 × -13～13 可以寫字
+    { h: p('M-32 -14L32 -14Q36 -14 36 -10L36 10Q36 14 32 14L-32 14Q-36 14 -36 10L-36 -10Q-36 -14 -32 -14Z', '#f6d9a4', INK, 3) + p('M-33 8Q-10 5 8 9T33 7', 0, '#d9a862', 2) },
+    { h: p('M-44 -9L-30 -9L-30 13L-44 13L-38 2Z', '#c2314c', INK, 2.6) + p('M44 -9L30 -9L30 13L44 13L38 2Z', '#c2314c', INK, 2.6) + p('M-34 -14L34 -14L34 11L-34 11Z', '#ffe1dc', INK, 3) },
+    { h: p('M0 -15L34 -15L44 0L34 15L-34 15L-44 0L-34 -15Z', '#ffe58a', INK, 3) + c(-37, 0, 2.6, '#e59a12') + c(37, 0, 2.6, '#e59a12') },
+    { h: p('M-30 13C-44 13 -45 -5 -33 -6C-34 -18 -17 -20 -12 -13C-7 -21 9 -21 13 -13C19 -20 34 -17 32 -6C45 -5 44 13 30 13Z', '#dff2ff', INK, 3) }];
+  function inkIn(t, W, H, w) { // 把筆跡縮放到 W×H 裡面（中心在 0,0）
+    var st = root.Pad.unpack(t); if (!st.length) return ''; var b = root.HW.bbox(st), s = Math.min(W / Math.max(8, b[2] - b[0]), H / Math.max(8, b[3] - b[1])), pen = root.Pens ? root.Pens.split(t).pen : 'p';
+    return '<g fill="none" stroke="#23262f" stroke-width="' + n(w / s) + '" stroke-linecap="round" stroke-linejoin="round" transform="scale(' + s.toFixed(3) + ') translate(' + n(-(b[0] + b[2]) / 2) + ' ' + n(-(b[1] + b[3]) / 2) + ')">' + (pen !== 'p' ? root.Pens.paths(pen, st, w / s) : st.map(function (q) { return '<path d="' + root.Pad.path(q) + '"/>'; }).join('')) + '</g>';
+  }
+  function plate(t) { return PLATE[(t.s || 0) % 4].h + inkIn(t.i, 58, 21, 2.9); }
+  C.plate = function (t, cls) { return '<svg class="nplate ' + (cls || '') + '" viewBox="-47 -21 94 40" aria-hidden="true">' + plate(t) + '</svg>'; };
+  C.inkIn = inkIn;
+  function held(id, x, y) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ') rotate(200)"><g class="pn1">' + root.Pens.icon(id).replace('<svg ', '<svg x="-14" y="-24" width="28" height="58" ') + '</g></g>'; }
+
   /* ---------- 整個人 ---------- */
   function build(st, o) {
     var g = measure(st, o), lv = o.lv || 0, hw = g.hw, hh = g.hh, col = o.col || '#6d5bd0', hu = o.hurt || '', m = o.mood || 'idle', h = '', sy = -hh * 0.44, top = g.top, ex = o.extra || [], noLeg = hu === 'noexpr';
@@ -72,17 +89,18 @@
     // 手
     [-1, 1].forEach(function (k) {
       var X = k * (hw - 2), hx = k * (hw + 12), hy = sy + (k > 0 ? -11 : 7); if (hu === 'few' && k > 0) { h += c(hx + 2, hy, 8, 'none', '#e5383b', 2.6, ' stroke-dasharray="4 5"'); return; }
-      h += '<g class="ar ' + (k < 0 ? 'l' : 'r') + '"' + at(X, sy) + '>' + p('M' + n(X) + ' ' + n(sy) + 'Q' + n(k * (hw + 8)) + ' ' + n(sy + 4) + ' ' + n(hx) + ' ' + n(hy), 0, INK, 5.5) + (lv >= 3 ? c(hx + k * 2, hy, 9, '#e8372c', INK, 3) + p('M' + n(hx - k * 1) + ' ' + n(hy - 4) + 'q' + k * 4 + ' -3 ' + k * 6 + ' 1', 0, '#ff9b80', 2.4) : c(hx, hy, 5.6, SKIN, INK, 2.8)) + '</g>';
+      var wp = k > 0 && !hu && root.Pens ? o.hold || o.pen : ''; h += '<g class="ar ' + (k < 0 ? 'l' : 'r') + '"' + at(X, sy) + '>' + (wp ? held(wp, hx, hy) : '') + p('M' + n(X) + ' ' + n(sy) + 'Q' + n(k * (hw + 8)) + ' ' + n(sy + 4) + ' ' + n(hx) + ' ' + n(hy), 0, INK, 5.5) + (lv >= 3 ? c(hx + k * 2, hy, 9, '#e8372c', INK, 3) + p('M' + n(hx - k * 1) + ' ' + n(hy - 4) + 'q' + k * 4 + ' -3 ' + k * 6 + ' 1', 0, '#ff9b80', 2.4) : c(hx, hy, 5.6, SKIN, INK, 2.8)) + '</g>';
     });
     // 身體：貼紙一樣的白邊，裡面是孩子的字
     var body = g.P.map(function (q) { return root.Pad.path(q); }), all = body.filter(function (x, i) { return ex.indexOf(i) < 0; }).join('');
-    h += '<g class="bd">' + p(all, 0, INK, 17) + p(all, 0, SKIN, 11.5); g.P.forEach(function (q, i) { if (ex.indexOf(i) < 0) h += p(body[i], 0, o.ink || '#23262f', 5.4, ' data-i="' + i + '"'); });
+    h += '<g class="bd">' + p(all, 0, INK, 17) + p(all, 0, SKIN, 11.5); g.P.forEach(function (q, i) { if (ex.indexOf(i) < 0) h += o.pen ? '<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.4">' + root.Pens.one(o.pen, q, i, 5.4) + '</g>' : p(body[i], 0, o.ink || '#23262f', 5.4, ' data-i="' + i + '"'); });
     ex.forEach(function (i) { if (!body[i]) return; var a = g.P[i][0]; h += '<g class="xt"' + at(a[0], a[1]) + '>' + p(body[i], 0, INK, 14) + p(body[i], 0, '#ffd9d4', 9.5) + p(body[i], 0, '#e5383b', 5.4, ' data-i="' + i + '"') + '</g>'; });
     h += '</g>';
     if (lv >= 4) [-1, 1].forEach(function (k) { var X = k * (hw + 1); h += p('M' + n(X - 9) + ' ' + n(sy + 4) + 'C' + n(X - 9) + ' ' + n(sy - 12) + ' ' + n(X + 9) + ' ' + n(sy - 12) + ' ' + n(X + 9) + ' ' + n(sy + 4) + 'Z', '#dfe8f1', INK, 2.8); });
     if (o.cap) h += '<g transform="translate(' + n(hw * 0.62) + ' ' + n(-hh * 0.26) + ') scale(1.15)">' + p(STAR, '#ffd23e', INK, 2.4) + '</g>';
     if (o.patch) h += '<g transform="translate(' + n(-hw * 0.55) + ' ' + n(-hh * 0.22) + ') rotate(-24)"><rect x="-11" y="-5" width="22" height="10" rx="5" fill="#ffdcb0" stroke="' + INK + '" stroke-width="2.4"/><rect x="-4" y="-5" width="8" height="10" fill="#f3b77e"/></g>';
     h += '<g class="fc">' + face(g.ex, g.ey, g.R, m) + '</g>';
+    if (o.nick && !hu) h += '<g class="ntag"' + at(0, -14) + '>' + p('M-20 -11L-12 -24M20 -11L12 -24', 0, INK, 2.6) + '<g transform="translate(0 1) scale(.8)">' + plate(o.nick) + '</g></g>';
     // 頭上
     if (lv && lv < 4 && !(o.hat && lv < 4)) { var by = Math.min(top + 3, g.ey - g.R - 6), bw = Math.min(hw, 21) + 2; h += '<g class="band">' + p('M' + n(g.ex + bw - 2) + ' ' + n(by) + 'q12 -7 17 1M' + n(g.ex + bw - 2) + ' ' + n(by + 1) + 'q10 2 12 10', 0, INK, 7) + p('M' + n(g.ex + bw - 2) + ' ' + n(by) + 'q12 -7 17 1M' + n(g.ex + bw - 2) + ' ' + n(by + 1) + 'q10 2 12 10', 0, '#e8372c', 3) + p('M' + n(g.ex - bw) + ' ' + n(by) + 'Q' + n(g.ex) + ' ' + n(by - 5) + ' ' + n(g.ex + bw) + ' ' + n(by), 0, INK, 9.4) + p('M' + n(g.ex - bw) + ' ' + n(by) + 'Q' + n(g.ex) + ' ' + n(by - 5) + ' ' + n(g.ex + bw) + ' ' + n(by), 0, '#e8372c', 4.8) + '</g>'; }
     var T = '<g transform="translate(' + n(g.ex) + ' ' + n(top - 3) + ')' + (o.dig ? ' scale(.8)' : '') + '">'; if (lv >= 6) h += T + C.CROWN + '</g>'; else if (o.hat) h += T + '<g class="hat">' + hat() + '</g></g>'; else if (lv >= 4) h += T + helmet() + '</g>';
@@ -101,7 +119,7 @@
   }
   function wrap(h, vb, o, ar) { return '<svg class="cw m-' + (o.mood || 'idle') + (o.cls ? ' ' + o.cls : '') + (o.still ? ' still' : '') + '" viewBox="' + vb.map(n).join(' ') + '" style="' + (o.box ? 'position:absolute;inset:0;width:100%;height:100%' : 'aspect-ratio:' + n(vb[2]) + '/' + n(vb[3])) + ';--cd:-' + ((o.seed || 0) % 30) / 10 + 's" aria-hidden="true"><g class="cb0">' + h + '</g></svg>'; }
   C.svg = function (ink, o) {
-    o = o || {}; var st = typeof ink === 'string' ? root.Pad.unpack(ink) : ink; if (!st || !st.length) return C.ghost(o); var x = build(st, o), g = x.g, W, H;
+    o = o || {}; if (typeof ink === 'string' && ink[0] === '!' && root.Pens && !o.ink) { o = Object.assign({}, o); o.pen = root.Pens.split(ink).pen; if (o.pen === 'p') o.pen = ''; } var st = typeof ink === 'string' ? root.Pad.unpack(ink) : ink; if (!st || !st.length) return C.ghost(o); var x = build(st, o), g = x.g, W, H;
     if (o.box) return wrap('<g transform="translate(' + n(g.cx) + ' ' + n(g.by) + ') scale(' + (1 / g.s).toFixed(3) + ')">' + x.h + '</g>', [0, 0, o.box[0], o.box[1]], o);
     W = Math.max(g.hw, 30) + 25; H = Math.max(g.hh, 56) + (o.lv >= 4 || o.hat ? 34 : 20); if (o.lv >= 6) { W += 6; H += 6; } return wrap(x.h, [-W, -H, W * 2, H + (o.board ? 36 : 20)], o);
   };
@@ -125,7 +143,7 @@
   C.join = function (pads) {
     var l = pads.filter(function (q) { return q && !q.empty(); }), x = 0, out = []; if (l.length === 1) return l[0].save();
     l.forEach(function (q) { var s = q.strokes(), b = root.HW.bbox(s), k = 40 / Math.max(b[3] - b[1], b[2] - b[0], 10); s.forEach(function (t) { out.push(t.map(function (a) { return [x + (a[0] - b[0]) * k, 5 + (a[1] - b[1]) * k]; })); }); x += (b[2] - b[0]) * k + 8; });
-    var z = Math.min(1, 100 / Math.max(1, x)); return root.Pad.pack(out.map(function (t) { return t.map(function (a) { return [a[0] * z, a[1] * z]; }); }), true);
+    var z = Math.min(1, 100 / Math.max(1, x)); return (l[0].pen ? '!' + l[0].pen : '') + root.Pad.pack(out.map(function (t) { return t.map(function (a) { return [a[0] * z, a[1] * z]; }); }), true);
   };
   C.FAKE = '<svg viewBox="-32 -16 64 50" style="display:block;width:100%">' + c(-11, 0, 11, '#bfe6ff', INK, 3.4) + c(11, 0, 11, '#bfe6ff', INK, 3.4) + '<ellipse cx="0" cy="10" rx="5" ry="6" fill="#ffb39a" stroke="' + INK + '" stroke-width="2.6"/>' + p('M0 16C-6 11 -18 13 -19 23C-12 20 -6 25 0 20C6 25 12 20 19 23C18 13 6 11 0 16Z', '#7a4b2a', INK, 2.6) + '</svg>'; // 假鬍子（被拿掉的時候飛出去）
   function ico(h) { return '<svg viewBox="-24 -24 48 48" aria-hidden="true">' + h + '</svg>'; }

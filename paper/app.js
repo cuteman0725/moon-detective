@@ -8,22 +8,41 @@
    一張考卷怎麼玩（phase）
      home   第一次打開先寫一個「小」（hello）：寫對了，自己的筆跡長出手腳，變成隊長（亂畫不會活）。
             之後隊員在桌上走來走去；點一下會念語詞、打開他的名片（第一次和現在的筆跡、出招給你看）
+            隔天第一眼是昨天那張真的考卷：寫錯的隊員睡在自己的紅圈裡。換一種問法再寫一次，紅圈一筆變成紅勾、分數往上跳，
+            全部叫醒就蓋章、收進考卷夾，再來才是信和今天的考卷（yester.js）。考卷夾留最近 12 張，100 分的釘在牆上（folder.js）
+            桌子前面有兩樣東西：先發的三個位子（把喜歡的隊員拖進去，或點位子挑）、我的筆盒（點一枝就換筆，看得到下一枝還差幾個字）
      write  每個格子蹲一隻字怪，每寫一筆擠牠一下。寫好一格：字會偷偷睜開眼睛做個小動作（peek，每次不一樣，不管對錯都會），隊長在下面陪跑；
             寫完一大題，字怪頭目從上面探頭（nosy）。全程不透露對錯
-     grade  交卷決戰：寫對的字站起來，用自己等級的招式把字怪打進瓶子，跑到畫面下面排隊（squad）。
+            先發坐在下面陪寫（快忘記的、這張考得到的會蓋著棉被，不洩漏答案），手上的筆跟著手指走，下面的顏色也跟著筆換
+     grade  交卷決戰：先發先登場。寫對的字站起來，用自己等級的招式把字怪打進瓶子，跑到畫面下面排隊（squad）。
+            今天叫醒的隊員第一個衝出去；旁邊的分數條一題一題往上爬，超過「上次的你」那一刻才有反應（yester.js）。
             寫錯的字也會站起來，可是少一隻手、被戴上假鬍子……（kindOf 決定哪裡怪怪的），請孩子幫忙
      fix    去救他們：看清楚哪裡不對 → 蓋起來自己寫（寫一筆，板子上的他就長一筆）→ 補好以後由他親手打扁字怪。
             每一種錯，補的方法和打法都不一樣（CURE）
-     end    全員到齊：排成合體巨人打飛字怪頭目（滿分是金色的，招式不同）→ 團體照 → 頭目留下一封明天的信、明天誰會醒來升級
+     teach  隔天一來，打輸的頭目拿著自己寫的爛考卷來求教（teach.js、pupil.js）：孩子拿紅筆圈錯、打勾、寫正確的給他看，他照著孩子的筆跡抄。
+            教四次就畢業（20、45、70、100 分），以後決戰會跑出來幫忙打一下。不想教可以直接選科目考試
+     （救完以後）合體密碼：最多 4 個字，不看答案再寫一次，寫對一個巨人就長出一隻手或腳；一次全對，收尾變成「完全體」。沒有字可以再寫的日子，隊長考你一個最久沒寫的字（code.js、recall.js）
+     end    全員到齊：排成合體巨人打飛字怪頭目（滿分是金色的，招式不同）→ 升到 Lv.3 的隊員請孩子親手寫綽號
+            （出招時用那個筆跡喊）→ 自己按快門拍團體照、貼進相簿 → 頭目留下一封明天的信、明天誰會醒來升級
+     晚上   （night.js）按「回桌上」→ 關燈，小偷抓走一個隊員、掉了線索，孩子圈一圈猜是誰 → 隔天拆信揭曉 → 在考卷上寫對，劃斷繩子救他回來 → 7 塊照片拼成大魔王，大決戰
+   隔很久還記得（evolve.js）：首頁先看到今天誰快忘記、寫對會長出什麼；升到 Lv.3、5、6 有進化畫面；改錯字和選字的對手是戴假鬍子的冒牌字；名冊用月亮記「最久隔幾天還記得」。
    數學：答案是一條數字龍（一個數字兩隻腳），算式是他的滑板、單位是他的帽子，三樣都有才完整。
 
    存了什麼（都在 Sheet.store 的 paperV1 裡，不動 st.cards）
      hist、ink、draft     和基本版一樣。draft 多一個 f＝出題時指定要先出的卡（還原同一張考卷要用）
      crew.cap             隊長：{ d 哪天, ink 寫的「小」 }。等級看寫過幾張考卷（capLv）
      crew.team[key]       隊員：{ k, id 卡片, s 科目, ch 字, n 名字, f・col 顏色, kd 'han'|'zy'|'num'|'dig', words 語詞幾個字, w 是應用題（有滑板和帽子）,
-                          ink 現在的筆跡, ink0 第一次的筆跡, lv 最高等級, d 入隊, last 最近寫對, t 第一次就寫對幾天, hurt 哪天是救回來的 }
+                          ink 現在的筆跡, ink0 第一次的筆跡, lv 最高等級, d 入隊, last 最近寫對, t 第一次就寫對幾天, hurt 哪天是救回來的, far 最久隔幾天還寫對 }
      mon.book[key]        字怪瓶：{ 字怪的長相欄位（看 Mon.of）, id 卡片, d 第一次抓到, last 最近打贏, t 第一次就寫對幾天, crown 打贏兩天以上, hurt 是訂正才抓到的 }
      mon.rev[]            還要再打一次的字怪：{ id, s 科目, as 題型, m 長相, d 哪天寫錯, n 錯幾次, ink 寫錯的筆跡, bi 第幾格 }。隔天出題一定先出；寫對就拿掉
+     night                今晚誰來偷字：被抓走的隊員、猜了誰、救回幾個、抓到的大魔王（欄位寫在 night.js 最上面）
+     hist[].k、no、pin、wd  這張考卷的內容放在哪個鍵、第幾張、哪天釘上牆、哪天叫醒過
+     papers               { k: 一張考卷的題目、筆跡、批改、訂正、叫醒 }（格式寫在 folder.js 開頭），最多 12 張，一張約 4～5 KB
+     yester               今天叫醒了誰（寫在 yester.js 開頭）。crew.team[key].wk＝哪天被叫醒
+     cls                  我的學生：{ pu 每個徒弟上過幾課、教過的字, words 你教的字（你的筆跡）, k0, day, next, n }（格式在 pupil.js 開頭）
+     pens                 有哪些筆、現在用哪一枝、寫對過幾個新的字（看 pens.js）
+     crewbook             綽號 nick、先發 first、相簿 album（欄位看 crewbook.js 最上面）
+     evo.full             拿過的完全體：{ 0 火焰、1 海浪、2 雷電、3 星星: 哪天最近拿到 }。哪一天是哪一種照日期輪流，不抽獎
    字怪的長相在 mon.js（部首＝顏色和特徵、筆畫＝大小），動作在 mon.css。
    ===================================================================== */
 (function () {
@@ -33,21 +52,36 @@
   function $(s, r) { return (r || document).querySelector(s); }
   /* ---------- 外掛：一個玩法一個檔案，掛在這些時機（Game.on('時機', 函式)，函式可以回傳 Promise，演完才往下走） ----------
        before  首頁畫好以前          回傳 true＝這次首頁由你演，演完自己呼叫 Game.home()
-       home    首頁畫好了            { app, did 今天寫過的, naps 在睡的隊員, up 醒著的, lead 今天的頭目, prev 上一張考卷, first 剛有隊長 }
+       plan    首頁要畫以前          { did, half, prev, lead, naps, up, story, hi, small, first } 直接改裡面的東西（誰睡在桌上、紙上寫什麼、隊長說什麼）。同步，不能等
+       home    首頁畫好了            { app, did 今天寫過的, naps 在睡的隊員, up 醒著的, lead 今天的頭目, prev 上一張考卷, first 剛有隊長 }（就是 plan 給過的那一個，外掛放進去的東西還在）
        write   考卷畫好了            { sh, cur, half 接著寫的 }
        wrote   停筆（寫好一格）      { q, i, p }（不能說對錯）
+       grade   交卷了、還沒改第一題  { foot 下面那條 }
+       open    交卷了、第一題開打以前 {}（先發隊員登場）
+       face    交卷了，字怪要露臉    { q, ok }（可以把 q.cells[i].m 換成別的長相；evolve.js 用來讓冒牌字從句子裡跳出來）
        won     一題寫對、演完了      { q, m 隊員, run 連對幾題 }
        lost    一題寫錯、演完了      { q, kd 哪裡錯 }
+       fight   這一題要揭曉了（還沒演） { q, r 批改結果 }
        score   要寫分數了            { got }；回傳 true＝分數由你演（自己呼叫 await F.wait(sh.setScore(got))）
        saved   一題訂正好了          { q, u }
        ready   全部訂正好、合體以前  { perfect, bad 訂正過的題目 }
+       finale  要合體了              { perfect }；回傳 true＝大場面由你演，不合體了
+       king    合體了、還沒出拳      { king 頭目, giant 巨人, fx 整個畫面, boss }
+       giant   隊員往上疊、合體以前  { fx 整個畫面, giant, hull 底色, u 單位長度, at 幾毫秒以後喊「合體！」, gold }（不等你演完）
        after   合體以後、收尾以前    { perfect }
        end     收尾畫面畫好了        { loot 那一塊, foot 下面那條 }
        leave   按「回桌上」          演完才回首頁
        roster  名冊畫好了            { page, book }
        card    名片打開了            { o 隊員, p 板子 }
+     另外可以自己放上去的（沒放就照原本的）：Game.tomorrow() 收尾「明天」那一塊的 HTML；Game.chief(第幾天) 那天的頭目（BOSS 第幾隻，或自己的頭目物件）；
+       Game.first(科目, 清單) 出題以前加上一定要考的卡；Game.gone(隊員) 這個隊員不在桌上；Game.seat() 桌上多放一樣東西 { html, label, tap(元素), hi 隊長的招呼 }
+     可以換掉的小零件（有放函式才會用）：
+       Game.nick(key) → { i 筆跡, s 樣式 }  這個隊員的名牌（'cap'＝隊長）　Game.yell(隊員, 從哪, 到哪, 快慢) → true  出招時由你喊
+       Game.starters() → [隊員]             先發：不在桌上走來走去，合體時不當身體（由 giant 自己放）
+     兩個可以換掉的函式：Game.want(科目) → 今天一定要出的卡 [{ id, as }]；Game.evo(q, m) → true＝這次升級由你演，不跳小牌子
      Game.sh、Game.cur、Game.st、Game.today、Game.phase 是現在的狀態；其他常用的函式也掛在 Game 上（看最後面） */
-  var Game = window.Game = { hooks: {}, on: function (k, f) { (Game.hooks[k] = Game.hooks[k] || []).push(f); }, run: async function (k, x) { var l = Game.hooks[k] || [], i, me = cur; for (i = 0; i < l.length; i++) { if (await l[i](x || {}) === true) return true; if (me !== cur) return false; } return false; } };
+  var Game = window.Game = { hooks: {}, on: function (k, f) { (Game.hooks[k] = Game.hooks[k] || []).push(f); }, run: async function (k, x) { var l = Game.hooks[k] || [], i, me = cur; for (i = 0; i < l.length; i++) { if (await l[i](x || {}) === true) return true; if (me !== cur) return false; } return false; },
+    tell: function (k, x) { (Game.hooks[k] || []).forEach(function (f) { f(x); }); return x; } };
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function el(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
   function save() { Sheet.store.save(); }
@@ -57,7 +91,7 @@
   function shut() { $$('.pnBg').forEach(function (x) { x.parentNode.removeChild(x); }); document.documentElement.classList.remove('noScroll'); document.body.classList.remove('noScroll'); }
   window.addEventListener('popstate', function () { if (skip) { skip = false; return; } if (phase === 'grade') { deep(); return; } shut(); home(); });
   $('#snd').onclick = function () { this.textContent = F.mute(!F.mute()) ? '🔇' : '🔊'; }; $('#snd').textContent = F.mute() ? '🔇' : '🔊';
-  $('.bar .home').onclick = function (e) { if (phase === 'home' && !$('.book')) return; e.preventDefault(); if (phase !== 'grade') home(); };
+  $('.bar .home').onclick = function (e) { if (phase === 'home' && !$('.book,.away')) return; e.preventDefault(); if (phase !== 'grade') home(); };
   function bar(t, back) { $('.bar .ttl').textContent = t; $('.bar .home').textContent = back ? '← 首頁' : '← 四年級'; }
   function foot(h) { var f = $('.foot'); if (f) f.remove(); if (h) { f = el('<div class="foot">' + h + '</div>'); document.body.appendChild(f); } return f; }
   function clean() { foot(); $$('.combo,.bub,.nosy,.finale').forEach(function (x) { x.remove(); }); if (helloPad) { helloPad.off(); helloPad = null; } if (sh) { sh.off(); sh = null; } cells = []; app.innerHTML = ''; scrollTo(0, 0); }
@@ -69,11 +103,14 @@
 
   /* ---------- 隊員 ---------- */
   function team() { return Object.keys(crew.team).map(function (k) { return crew.team[k]; }); }
+  function here() { return team().filter(function (o) { return !(Game.gone && Game.gone(o)); }); } // 在家的隊員
   function box6(id) { var r = st.cards[id]; return r ? Math.max(1, Math.min(6, r.b)) : 1; }
   function capLv() { var n = store.hist.length; return 1 + [1, 3, 6, 10, 15].filter(function (x) { return x <= n; }).length; }
-  function capSvg(o) { return Crew.svg(crew.cap ? crew.cap.ink : '', Object.assign({ lv: capLv(), cap: true, col: '#f0532d', seed: 7 }, o)); }
-  function spr(o, x) { return Crew.svg(o.ink, Object.assign({ lv: o.lv, col: Mon.color(o), dig: o.kd === 'num' || o.kd === 'dig', words: o.words, hat: o.w && o.lv < 6, board: o.w, patch: o.hurt === today, seed: o.d + o.k.length * 7 + (o.ch || '').charCodeAt(0) % 30 }, x)); }
-  function napping(o) { var r = st.cards[o.id]; return !!(r && r.due <= today && o.last !== today) || bag.rev.some(function (x) { return x.id === o.id && x.d < today; }); }
+  function capSvg(o) { return Crew.svg(crew.cap ? crew.cap.ink : '', Object.assign({ lv: capLv(), cap: true, col: '#f0532d', seed: 7, nick: tagOf('cap'), hold: window.Pens ? Pens.cur() : '' }, o)); }
+  function tagOf(k) { return Game.nick ? Game.nick(k) : null; } // 手寫的名牌（crewbook.js）
+  function starters() { return Game.starters ? Game.starters() : []; }
+  function spr(o, x) { return Crew.svg(o.ink, Object.assign({ lv: o.lv, col: Mon.color(o), dig: o.kd === 'num' || o.kd === 'dig', words: o.words, hat: o.w && o.lv < 6, board: o.w, patch: o.hurt === today, nick: tagOf(o.k), seed: o.d + o.k.length * 7 + (o.ch || '').charCodeAt(0) % 30 }, x)); }
+  function napping(o) { if (o.wk === today) return false; var r = st.cards[o.id]; return !!(r && r.due <= today && o.last !== today) || bag.rev.some(function (x) { return x.id === o.id && x.d < today; }); }
   /* 棉被上的名牌：只寫注音或「？」，今天要考的字不能先給看 */
   function tag(o) { var c = SRS_CARD(o.id); return o.f === 'num' ? o.ch || '？' : c && c.type === 'write' ? c.zy : '？'; }
   function nap(o, x) { var c = SRS_CARD(o.id); return Crew.nap(tag(o), Object.assign({ col: o.f === 'num' || c && c.type === 'write' ? Mon.color(o) : '#7a69e0', patch: bag.rev.some(function (r) { return r.id === o.id; }), seed: o.k.length * 3 + o.d }, x)); }
@@ -82,7 +119,7 @@
   /* 寫對了：入隊或升級。first＝交卷時就寫對（不是訂正的） */
   function recruit(q, ink, first) {
     var k = q.m.key, o = crew.team[k], from = o ? o.lv : 0, kd = q.it.boxes[0].k, n = q.it.boxes.filter(function (b) { return b.k === 'han' && !b.isUnit; }).length;
-    if (!o) o = crew.team[k] = { k: k, s: cur.s, ch: q.m.ch, n: q.m.n.replace(/怪$/, ''), f: q.m.f, col: q.m.col, d: today, t: 0, ink0: ink, ink: ink, kd: kd, lv: 1 };
+    if (!o) o = crew.team[k] = { k: k, s: q.s || cur.s, ch: q.m.ch, n: q.m.n.replace(/怪$/, ''), f: q.m.f, col: q.m.col, d: today, t: 0, ink0: ink, ink: ink, kd: kd, lv: 1 };
     if (!(kd === 'zy' && o.kd === 'han')) { if (kd !== o.kd) o.ink0 = ink; o.ink = ink; o.kd = kd; o.words = q.it.type === 'fill' && n > 1 ? n : 0; o.w = !!q.it.expr; }
     o.id = q.it.id; if (first) { if (o.last !== today) o.t++; } else o.hurt = today; o.last = today; o.lv = Math.max(o.lv, box6(o.id)); save(); return { o: o, from: from, to: o.lv, fresh: !from };
   }
@@ -91,8 +128,10 @@
     { n: '臭襪大王', f: 'beast', ch: '臭', cry: '我的襪子掉了！', hint: '信封飄出一陣怪味，像沒洗的襪子……', mk: 'M30 18q-7 -7 0 -13t0 -12M60 16q-7 -7 0 -13t0 -12M90 18q-7 -7 0 -13t0 -12' }, { n: '賴床大王', f: 'earth', ch: '睏', cry: '我還沒睡飽……', hint: '信寄到一半，自己睡著了……', mk: 'M84 10h12l-12 13h12M102 -8h9l-9 10h9' },
     { n: '尖叫大王', f: 'rain', ch: '叫', cry: '啊啊啊啊——', hint: '信封裡面有人在尖叫……', mk: 'M10 30l-10 -5M10 48l-12 0M10 66l-10 5M110 30l10 -5M110 48l12 0M110 66l10 5' }, { n: '貪吃大王', f: 'grain', ch: '', cry: '再給我一個字嘛！', hint: '信封被咬了一個大洞……', mk: '' }, { n: '迷路大王', f: 'walk', ch: '迷', cry: '出口在哪裡？', hint: '信封上的地址改了五次……', mk: 'M24 62l22 0M24 62l22 7M24 70l22 -7M24 74l26 0' }];
   function turn(d) { var n = 0, l = 0; store.hist.forEach(function (h) { if (h.d < d && h.d !== l) { n++; l = h.d; } }); return n % BOSS.length; } // d 那天是第幾個來寫考卷的日子（照這個輪流，隔幾天才來，線索也對得上）
-  function boss(d) { var i = turn(d), b = BOSS[i]; return Object.assign(Mon.extra('大', b.f, 16), { n: b.n, belly: b.ch, sz: 1, h: i * 11 + 4, i: b }); }
-  function letter(d, cls) { var b = BOSS[turn(d)]; return '<svg class="letter ' + (cls || '') + '" viewBox="-6 -22 132 124" aria-hidden="true"><path d="M8 22H' + (b.mk ? '112V84H8Z' : '78q4 14 16 12q2 14 18 14V84H8Z') + '" fill="#fff6dc" stroke="#2a1b3d" stroke-width="4.5" stroke-linejoin="round"/><path d="M8 24L60 58L' + (b.mk ? '112 24' : '84 42') + '" fill="none" stroke="#2a1b3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="58" r="11" fill="#e8372c" stroke="#2a1b3d" stroke-width="3.5"/><path d="M56 54l8 8M64 54l-8 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' + (b.mk ? '<path d="' + b.mk + '" fill="none" stroke="' + (b.f === 'water' ? '#39a9dc' : '#c9b8ff') + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' : '') + '</svg>'; }
+  function chief(d) { var x = Game.chief && Game.chief(d); return x == null ? BOSS[turn(d)] : typeof x === 'number' ? BOSS[x] : x; } // 那天的頭目（外掛可以換）
+  function bossAt(b) { var i = BOSS.indexOf(b), o = b.draw ? Object.assign({}, b, { i: b }) : Object.assign(Mon.extra('大', b.f, 16), { n: b.n, belly: b.ch, sz: 1, h: i * 11 + 4, i: b }); return Game.look && i >= 0 ? Game.look(o, i) : o; } // Game.look(長相, 第幾隻)：外掛可以幫頭目換打扮
+  function boss(d) { return bossAt(chief(d)); }
+  function letter(d, cls) { var b = chief(d); return '<svg class="letter ' + (cls || '') + '" viewBox="-6 -22 132 124" aria-hidden="true"><path d="M8 22H' + (b.mk ? '112V84H8Z' : '78q4 14 16 12q2 14 18 14V84H8Z') + '" fill="#fff6dc" stroke="#2a1b3d" stroke-width="4.5" stroke-linejoin="round"/><path d="M8 24L60 58L' + (b.mk ? '112 24' : '84 42') + '" fill="none" stroke="#2a1b3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="58" r="11" fill="#e8372c" stroke="#2a1b3d" stroke-width="3.5"/><path d="M56 54l8 8M64 54l-8 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' + (b.mk ? '<path d="' + b.mk + '" fill="none" stroke="' + (b.f === 'water' ? '#39a9dc' : '#c9b8ff') + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' : '') + '</svg>'; }
 
   /* ---------- 一格一隻字怪 ---------- */
   var cells = []; // 畫面上活著的字怪（眼睛會跟著筆尖）
@@ -123,7 +162,7 @@
   /* 字怪說話：泡泡夾在畫面裡面，不會被切掉 */
   function bubble(at, txt, cls) {
     $$('.bub').forEach(function (x) { x.remove(); }); var r = at.getBoundingClientRect(), b = el('<div class="bub ' + (cls || '') + '">' + txt + '</div>'); document.body.appendChild(b);
-    var w = b.offsetWidth, h = b.offsetHeight, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), up = r.top - h - 16 > 64, sb = phase === 'home' && innerWidth < 600 && at.classList.contains('wk') && $('.subs'); if (sb && sb.getBoundingClientRect().bottom > r.top - h - 10) up = false; b.style.left = x + 'px'; b.style.top = (up ? r.top - h - 14 : r.bottom + 16) + 'px'; b.classList.toggle('dn', !up); b.style.setProperty('--tx', Math.max(16, Math.min(w - 26, r.left + r.width / 2 - x - 8)) + 'px'); return b;
+    var w = b.offsetWidth, h = b.offsetHeight, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), up = r.top - h - 16 > 64, sb = phase === 'home' && innerWidth < 600 && at.classList.contains('wk') && $('.subs'); if (sb && sb.getBoundingClientRect().bottom > r.top - h - 10) up = false; if (phase === 'home' && at.classList.contains('lead')) up = true; b.style.left = x + 'px'; b.style.top = (up ? Math.max(62, r.top - h - 14) : r.bottom + 16) + 'px'; b.classList.toggle('dn', !up); b.style.setProperty('--tx', Math.max(16, Math.min(w - 26, r.left + r.width / 2 - x - 8)) + 'px'); return b;
   }
   function sayAt(e, t, ms) { var b = bubble(e, t); clearTimeout(sayAt.t); sayAt.t = setTimeout(function () { b.remove(); }, ms || 1900); return b; }
 
@@ -157,39 +196,40 @@
   async function home(first) {
     if (!crew.cap) return hello(); var turn = ++homing; if (Game.hooks.before) { today = S.dayNum(); if (await Game.run('before', { prev: store.hist[store.hist.length - 1], first: first === true }) || turn !== homing) return; }
     clean(); go('home'); if (history.state && history.state.inn) { skip = true; history.back(); } bar('字怪考卷'); st = S.load(); today = S.dayNum(); first = first === true;
-    var small = innerWidth < 600, half = store.draft && store.draft.d === today ? store.draft : null, did = store.hist.filter(function (h) { return h.d === today; }), rv = back(), all = team().sort(function (a, b) { return b.last - a.last || b.lv - a.lv; }), naps = all.filter(napping), up = all.filter(function (o) { return naps.indexOf(o) < 0; }), prev = store.hist[store.hist.length - 1];
+    var small = innerWidth < 600, half = store.draft && store.draft.d === today ? store.draft : null, did = store.hist.filter(function (h) { return h.d === today; }), rv = back(), all = here().sort(function (a, b) { return b.last - a.last || b.lv - a.lv; }), naps = all.filter(napping), up = all.filter(function (o) { return naps.indexOf(o) < 0; }), sit = starters(), prev = store.hist[store.hist.length - 1];
     var lead = boss(today), cast = rv.slice(0, 3).map(function (r, i) { return { m: hush(r, i), mood: 'angry', band: Math.min(2, r.n) }; });
     if (!did.length) cast.splice(Math.min(2, cast.length), 0, { m: lead, mood: 'smirk', big: true, crown: true }); CROWD.forEach(function (c, i) { if (cast.length < (small || rv.length > 1 ? 4 : 5)) cast[!did.length && i % 2 ? 'push' : 'unshift']({ m: Mon.extra(c[0], c[1], c[2]), mood: did.length ? 'sleep' : ['smirk', 'chew', 'idle', 'chew', 'sleep'][i] }); });
-    var subs = ['cn', 'ma', 'na', 'so'].sort(function (a, b) { return !!back(b).length - !!back(a).length; }), wait = naps.length, story;
+    var subs = ['cn', 'ma', 'na', 'so'].sort(function (a, b) { return !!back(b).length - !!back(a).length; }), wait = naps.length, story, x0;
     if (did.length) story = '<h2>今天打贏了 ' + did.length + ' 場</h2><p>「' + lead.n + '」逃走了。<br>隊員們在桌上休息，明天見！</p>';
     else if (wait) story = '<h2>' + (wait > 1 ? '有幾個隊員還在睡' : '有一個隊員還在睡') + '</h2><p>' + (rv.length ? '「' + lead.n + '」帶著字怪又來了。' : '「' + lead.n + '」趁機溜進考卷。') + '<br>' + (wait > 3 || prev && today - prev.d > 2 ? '不急，今天先叫醒幾個就好。' : '在考卷上寫對，他們就會醒來升級！') + '</p>';
     else story = '<h2>' + (store.hist.length ? '今天來的是' : '帶頭的是') + '「' + lead.n + '」</h2><p>牠們把字吃掉，蹲在空格裡打飽嗝。<br>把字寫回去，那個字就會變成你的隊員！</p>';
+    x0 = Game.tell('plan', { did: did, half: half, prev: prev, lead: lead, naps: naps, up: up, story: story, small: small, first: first, hi: first ? '先選一科，把字搶回來！' : did.length ? (naps.length ? '還有人在睡，想再寫一張嗎？' : '今天打得好過癮！') : wait ? '噓……他們還在睡。' : prev && today - prev.d > 2 ? '你來了！大家都在等你。' : prev ? '準備出發！' : '準備好了，走！' }); naps = x0.naps; up = x0.up; story = x0.story;
     app.innerHTML = '<div class="scene"><div class="moon"></div><h1 class="logo" aria-label="字怪考卷">' + '字怪考卷'.split('').map(function (c, i) { return '<span class="t' + i + '">' + (i === 1 ? '<i>' + Mon.svg(Mon.extra('怪', 'eye'), 'chew') + '</i>' : c) + '</span>'; }).join('') + '</h1>'
       + '<div class="cast">' + cast.map(function (x, i) { return '<button type="button" class="who w' + i + (x.big ? ' lead' : '') + '" aria-label="' + x.m.n + '">' + Mon.svg(x.m, x.mood, { band: x.band, crown: x.crown }) + '</button>'; }).join('') + '</div>'
       + '<div class="slip"><i class="bt a"></i><i class="bt b"></i><i class="bt c"></i><div class="story">' + story + '</div>' + (half ? '<button type="button" class="btn big wide" data-go="half">接著寫' + P.SUBJ[half.s] + '考卷<small>寫到一半，字怪還抱著字不放</small></button>' : '')
       + '<div class="subs">' + subs.map(function (s) { var n = naps.filter(function (o) { return o.s === s; }).length, last = store.hist.filter(function (x) { return x.s === s; }).pop(); return '<button type="button" class="sub s-' + s + (s === 'cn' || s === 'ma' ? '' : ' small') + '" data-s="' + s + '" aria-label="' + P.SUBJ[s] + '"><b>' + P.SUBJ[s] + '</b><small>' + (n && !did.length ? '有隊員在睡覺' : last ? dayName(last.d) + ' ' + (last.now || last.score) + ' 分' : '被' + SUB[s]) + '</small></button>'; }).join('') + '</div></div>'
-      + '<div class="desk"><div class="floor"></div><div class="plank"><button type="button" data-go="team"><b>隊員名冊</b><small>' + (all.length ? (all.length + 1) + ' 個隊員' : '只有隊長') + '</small></button><button type="button" data-go="jars"><b>字怪瓶</b><small>' + (books().length ? '抓到 ' + books().length + ' 隻' : '還是空的') + '</small></button></div></div></div>';
+      + '<div class="desk"><div class="floor"></div><div class="plank"><button type="button" data-go="team"><b>隊員名冊</b><small>' + (team().length ? (team().length + 1) + ' 個隊員' : '只有隊長') + '</small></button><button type="button" data-go="jars"><b>字怪瓶</b><small>' + (books().length ? '抓到 ' + books().length + ' 隻' : '還是空的') + '</small></button></div></div></div>';
     $$('.sub[data-s]', app).forEach(function (b) { b.onclick = function () { F.snd('page'); var k = b.getAttribute('data-s'); start(k, half && half.s === k ? half : null); }; });
     $$('.who', app).forEach(function (b) { b.onclick = function () { F.snd('boing'); anim(b.firstChild, [{ transform: 'none' }, { transform: 'scale(1.2,.7)', offset: 0.2 }, { transform: 'translateY(-34px) scale(.9,1.12)', offset: 0.55 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' }); if (b.classList.contains('lead')) sayAt(b, '我是' + lead.n + '！<br>字很好吃！', 1700); }; });
     if (half) $('[data-go=half]').onclick = function () { start(half.s, half); };
     $('[data-go=team]').onclick = function () { roster('team'); }; $('[data-go=jars]').onclick = function () { roster('jars'); };
-    desk(naps.slice(0, small ? 2 : 3), up, small, first ? '先選一科，把字搶回來！' : did.length ? (naps.length ? '還有人在睡，想再寫一張嗎？' : '今天打得好過癮！') : wait ? '噓……他們還在睡。' : prev && today - prev.d > 2 ? '你來了！大家都在等你。' : prev ? '準備出發！' : '準備好了，走！');
-    Game.run('home', { app: app, did: did, naps: naps, up: up, lead: lead, prev: prev, first: first, half: half, small: small });
+    desk(naps.filter(function (o) { return sit.indexOf(o) < 0; }).slice(0, small ? 2 : 3), up.filter(function (o) { return sit.indexOf(o) < 0; }), small, x0.hi);
+    x0.app = app; Game.run('home', x0);
   }
   /* 桌上的隊員：每個人站一個位子，會換位子、跳、揮手、兩個人擊掌 */
   function desk(naps, up, small, hi) {
-    var fl = $('.floor', app), room = small ? 5 : 7, W = fl.offsetWidth, slots, l = [{ cap: true }].concat(naps.map(function (o) { return { o: o, nap: true }; }), up.slice(0, Math.max(2, room - 1 - naps.length)).map(function (o) { return { o: o }; })), n = Math.max(l.length, small ? 4 : 6);
-    l.forEach(function (x, i) { var wide = x.o && !x.nap && (x.o.kd === 'num' || x.o.words); x.e = el('<button type="button" class="wk' + (x.cap ? ' capt' : x.nap ? ' nap' : wide ? ' wide' : '') + '" aria-label="' + (x.cap ? '隊長小' : x.nap ? '睡著的隊員' : (x.o.ch && x.o.f !== 'num' ? x.o.ch : x.o.n) + '隊員') + '"></button>'); fl.appendChild(x.e); draw(x); x.s = x.cap ? Math.floor(n / 2) : -1; });
+    var fl = $('.floor', app), W = fl.offsetWidth, room = small ? 5 : W < 620 ? 6 : 7, slots, seat = Game.seat && Game.seat(), l = [{ cap: true }].concat(seat ? [{ nap: true, seat: seat }] : [], naps.map(function (o) { return { o: o, nap: true }; }), up.slice(0, Math.max(2, room - 1 - naps.length - (seat ? 1 : 0))).map(function (o) { return { o: o }; })), n = Math.max(l.length, small ? 4 : 6);
+    l.forEach(function (x, i) { var wide = x.o && !x.nap && (x.o.kd === 'num' || x.o.words); x.e = el('<button type="button" class="wk' + (x.cap ? ' capt' : x.nap ? ' nap' : wide ? ' wide' : '') + '" aria-label="' + (x.cap ? '隊長小' : x.seat ? x.seat.label : x.nap ? '睡著的隊員' : (x.o.ch && x.o.f !== 'num' ? x.o.ch : x.o.n) + '隊員') + '"></button>'); if (x.o) x.e.setAttribute('data-k', x.o.k); fl.appendChild(x.e); draw(x); x.s = x.cap ? Math.floor(n / 2) : -1; });
     slots = Array.apply(null, Array(n)).map(function (z, i) { return i; }); l.forEach(function (x) { if (x.s < 0) x.s = slots.filter(function (i) { return !l.some(function (y) { return y.s === i; }); })[0]; });
     function pos(s) { return (W * (s + 0.5) / n).toFixed(0); }
-    function draw(x, mood, cls) { var m = mood || 'idle'; x.e.innerHTML = x.cap ? capSvg({ mood: m, cls: cls }) : x.nap ? nap(x.o) : spr(x.o, { mood: m, cls: cls }); }
+    function draw(x, mood, cls) { var m = mood || 'idle'; x.e.innerHTML = x.cap ? capSvg({ mood: m, cls: cls }) : x.seat ? x.seat.html : x.nap ? nap(x.o) : spr(x.o, { mood: m, cls: cls }); }
     function walk(x, to) { var ms = 260 + Math.abs(to - x.s) * 480, from = pos(x.s); x.s = to; x.busy = Date.now() + ms + 200; draw(x, 'idle', 'walk'); x.e.style.left = pos(to) + 'px'; anim(x.e, [{ left: from + 'px' }, { left: pos(to) + 'px' }], { duration: ms, easing: 'linear' }).then(function () { if (x.e.isConnected) draw(x); }); }
     function hop(x) { anim(x.e.firstChild, [{ transform: 'none' }, { transform: 'scale(1.14,.8)', offset: 0.2 }, { transform: 'translateY(-34px) scale(.94,1.08)', offset: 0.55 }, { transform: 'none' }], { duration: 460, easing: 'ease-out' }); }
     l.forEach(function (x, i) {
       x.e.style.left = pos(x.s) + 'px'; anim(x.e, [{ transform: 'translate(-50%,-90px)', opacity: 0 }, { transform: 'translate(-50%,0)', opacity: 1 }], { duration: 340, delay: 60 * i, fill: 'backwards', easing: 'cubic-bezier(.3,1.4,.5,1)' });
-      x.e.onclick = function () { F.snd('boing'); hop(x); x.busy = Date.now() + 2600; if (x.nap) { sayAt(x.e, '呼……今天的考卷寫對，<br>我就醒來！', 2200); return; } if (x.cap) { draw(x, 'happy', 'wave'); sayAt(x.e, '我是隊長「小」！<br>' + capNext(), 2300); speak('小，隊長小'); return; } draw(x, 'happy', 'cheer'); var w = word(x.o); sayAt(x.e, x.o.f === 'num' ? x.o.n + '小隊！' : '「' + w + '」的「' + x.o.ch + '」！', 1500); speak(x.o.f === 'num' ? x.o.n : w); setTimeout(function () { if (x.e.isConnected && !$('.pnBg')) { draw(x); card(x.o); } }, F.calm ? 200 : 900); };
+      x.e.onclick = function () { F.snd('boing'); hop(x); x.busy = Date.now() + 2600; if (x.seat) { x.seat.tap(x.e); return; } if (x.nap) { sayAt(x.e, '呼……今天的考卷寫對，<br>我就醒來！', 2200); return; } if (x.cap) { draw(x, 'happy', 'wave'); sayAt(x.e, '我是隊長「小」！<br>' + capNext(), 2300); speak('小，隊長小'); return; } draw(x, 'happy', 'cheer'); var w = word(x.o); sayAt(x.e, x.o.f === 'num' ? x.o.n + '小隊！' : '「' + w + '」的「' + x.o.ch + '」！', 1500); speak(x.o.f === 'num' ? x.o.n : w); setTimeout(function () { if (x.e.isConnected && !$('.pnBg')) { draw(x); card(x.o); } }, F.calm ? 200 : 900); };
     });
-    setTimeout(function () { if (l[0].e.isConnected && !$('.pnBg')) { draw(l[0], 'happy', 'wave'); l[0].busy = Date.now() + 2200; sayAt(l[0].e, hi, 2400); setTimeout(function () { if (l[0].e.isConnected) draw(l[0]); }, 2200); } }, F.calm ? 50 : 520 + l.length * 40);
+    setTimeout(function () { if (l[0].e.isConnected && !$('.pnBg')) { draw(l[0], 'happy', 'wave'); l[0].busy = Date.now() + 2200; if (hi) sayAt(l[0].e, seat && seat.hi || hi, 2400); setTimeout(function () { if (l[0].e.isConnected) draw(l[0]); }, 2200); } }, F.calm ? 400 : 520 + l.length * 40);
     if (F.calm) return; var turn = 0;
     (function live() {
       if (!fl.isConnected) return; setTimeout(live, 620 + Math.random() * 500); if (document.hidden || $('.pnBg')) return; var a = l.filter(function (x) { return !x.nap && !(x.busy > Date.now()); }); if (!a.length) return; var x = a[Math.floor(Math.random() * a.length)], k = turn++ % 5, near;
@@ -209,10 +249,13 @@
 
   /* ---------- 寫考卷 ---------- */
   var PLAN = { cn: [{ type: 'zi', n: 5, pts: 8 }, { type: 'yin', n: 2, pts: 6 }, { type: 'gai', n: 3, pts: 8 }, { type: 'tian', n: 2, pts: 12 }], ma: [{ type: 'num', n: 3, pts: 14, word: false }, { type: 'num', n: 2, pts: 18, word: true }, { type: 'sel', n: 2, pts: 11 }] };
+  function make(s, first, seed) { P.first = first; try { return P.build(st, s, PLAN[s] || null, today, seed); } finally { P.first = null; } }
+  function lack(paper, first) { return first.filter(function (f) { return !paper.items.some(function (x) { return x.id === f.id; }); }).length; } // 說好要出的卡，少了幾張（換個種子再出一次）
   function start(s, half) { shut();
-    clean(); st = S.load(); go('write'); bar(P.SUBJ[s] + '考卷', true);
-    var seed = half ? half.seed : Math.floor(Math.random() * 1e9) + 1, first = half ? half.f || [] : back(s).map(function (r) { return { id: r.id, as: r.as }; }), paper;
-    P.first = first; paper = P.build(st, s, PLAN[s] || null, today, seed); P.first = null; P.loadStd(P.charsOf(paper));
+    clean(); cur = null; st = S.load(); go('write'); bar(P.SUBJ[s] + '考卷', true);
+    var seed = half ? half.seed : Math.floor(Math.random() * 1e9) + 1, first = half ? half.f || [] : back(s).map(function (r) { return { id: r.id, as: r.as }; }), paper; if (!half && Game.first) first = Game.first(s, first);
+    if (!half && Game.want) first = Game.want(s).filter(function (x) { return !first.some(function (y) { return y.id === x.id; }); }).concat(first);
+    paper = make(s, first, seed); for (var n = 0; !half && n < 8 && lack(paper, first); n++) { var sd = seed + 7919 * (n + 1), p2 = make(s, first, sd); if (lack(p2, first) < lack(paper, first)) { paper = p2; seed = sd; } } P.loadStd(P.charsOf(paper));
     cur = { s: s, seed: seed, f: first, got: [], healed: [], joined: [], moves: [], acts: 0, nosy: 0 };
     sh = Sheet.make(app, paper, { sub: s === 'cn' ? '字怪把字吃掉了，把字寫回去！' : '字怪把答案吞掉了，把答案寫回去！', idle: 1000, onTouch: touch, onWrite: wrote, onIdle: hold, onWipe: wipe, onZoom: zoomed, onWork: worked, onChange: function () { left(); keep(); } });
     if (half) sh.restore(half.w);
@@ -269,7 +312,7 @@
   async function grade() {
     go('grade'); bar(innerWidth < 500 ? '決戰！點一下加快' : '決戰！（點一下加快）'); sh.lock(); $$('.zoomer').forEach(function (z) { z.remove(); }); $$('.nosy,.peek').forEach(function (x) { x.remove(); }); document.documentElement.classList.remove('noScroll');
     var f = foot('<span class="potWrap"><span class="jar pot"><i class="cork"></i><i class="glass none"></i></span><b id="caught">0</b></span><div class="squad" style="--col:' + Math.ceil(sh.q.length / 2) + '">' + sh.q.map(function () { return '<i class="sl"></i>'; }).join('') + '</div><span class="rt"></span>'), got = 0, i, q, r, run = 0, later = []; f.classList.add('fight'); cur.fast = false; cur.n = 0; cur.pot = $('.pot', f);
-    function hurry(e) { if (!e.target.closest || !e.target.closest('.pnBg,.bar')) cur.fast = true; } document.addEventListener('pointerdown', hurry); F.snd('page'); await F.wait(200);
+    function hurry(e) { if (!e.target.closest || !e.target.closest('.pnBg,.bar')) cur.fast = true; } document.addEventListener('pointerdown', hurry); F.snd('page'); await F.wait(200); await Game.run('grade', { foot: f }); await Game.run('open', {});
     for (i = 0; i < sh.q.length; i++) {
       q = sh.q[i]; r = sh.judge(q); r.boxes.forEach(function (x, n) { if (x.v === 'other' && q.it.boxes[n].k === 'han') P.diff(q.pads[n], q.it.boxes[n].want, x); }); await see(q.el);
       if (r.v === 'unsure' || r.v === 'almost') { if (r.boxes.some(function (b) { return b.poor; })) r = sh.sure(q, false); else { sh.mark(q, r); later.push(q); await pace(420); continue; } } // 看不清楚的先放著，不要打斷決戰
@@ -278,7 +321,7 @@
     for (i = 0; i < later.length; i++) { // 全部打完，才請孩子把看不清楚的再寫一次
       q = later[i]; await see(q.el); cur.fast = false; r = await Sheet.redo(sh, q, { title: '<div class="face tall">' + Crew.svg(q.pads[0].save(), { mood: 'worry', dig: q.it.boxes[0].k === 'num' }) + '</div>' }); sync1(q); await F.wait(120); await fight(q, r);
     }
-    async function fight(q, r) { log(q, r); if (r.v === 'ok') { run++; await win(q, r, run); await Game.run('won', { q: q, m: q.mem, run: run }); } else { run = 0; await lose(q, r); await Game.run('lost', { q: q, kd: q.kd }); } got += r.pts; }
+    async function fight(q, r) { log(q, r); await Game.run('fight', { q: q, r: r }); if (r.v === 'ok') { run++; await win(q, r, run); await Game.run('won', { q: q, m: q.mem, run: run }); } else { run = 0; await lose(q, r); await Game.run('lost', { q: q, kd: q.kd }); } got += r.pts; }
     document.removeEventListener('pointerdown', hurry); $$('.combo,.bub').forEach(function (x) { x.remove(); });
     S.save(st); cur.score = got; store.draft = null; store.hist.push({ d: today, s: cur.s, score: got, n: sh.q.length, bad: sh.q.filter(function (q) { return q.res.v !== 'ok'; }).map(function (q) { return q.it.id; }) }); save();
     scrollTo({ top: 0, behavior: F.calm ? 'auto' : 'smooth' }); await F.wait(320); if (!await Game.run('score', { got: got })) { await F.wait(sh.setScore(got)); F.snd('stamp'); } await star(); cur.perfect = !todo().length; result();
@@ -287,7 +330,7 @@
   /* 捲到這一題（已經看得到就不捲，節奏才快） */
   async function see(e) { var r = e.getBoundingClientRect(), f = $('.foot'), h = (f ? f.offsetHeight : 90) + 24; if (r.top > 130 && r.bottom < innerHeight - h) return; scrollTo({ top: scrollY + r.top - Math.max(140, (innerHeight - h - r.height) * 0.36), behavior: F.calm ? 'auto' : 'smooth' }); await F.wait(F.calm ? 40 : 300); }
   function log(q, r) {
-    var bi = r.v === 'ok' ? 0 : q.bad || 0, ink = q.pads[bi] ? q.pads[bi].save() : '', ok = r.v === 'ok', k = q.it.boxes[0].k, c0 = st.cards[q.it.id]; q.gap = c0 && c0.last ? today - c0.last : 0; P.record(st, q.it, ok ? 'ok' : r.v === 'part' ? 'hard' : 'fail', r.self, today); if (k === 'han') Sheet.store.addInk(q.it.id, today, ink);
+    var bi = r.v === 'ok' ? 0 : q.bad || 0, ink = q.pads[bi] ? q.pads[bi].save() : '', ok = r.v === 'ok', k = q.it.boxes[0].k, c0 = st.cards[q.it.id]; q.gap = c0 && c0.last ? today - c0.last : 0; q.b0 = c0 ? c0.b : 0; q.was = (store.ink[q.it.id] || []).filter(function (x) { return x[0] < today; }).pop() || null; P.record(st, q.it, ok ? 'ok' : r.v === 'part' ? 'hard' : 'fail', r.self, today); if (k === 'han') Sheet.store.addInk(q.it.id, today, ink);
     if (ok) return; var o = bag.rev.filter(function (x) { return x.id === q.it.id; })[0]; if (!o) bag.rev.push(o = { id: q.it.id, s: cur.s, n: 0 }); o.m = q.m; o.as = q.it.type; if (o.d !== today) o.n++; o.d = today; o.ink = ink; o.bi = bi;
   }
   /* 記進圖鑑。first＝交卷時第一次就寫對。回傳 'new' 新抓到、'crown' 馴服、'again' 又抓到 */
@@ -298,22 +341,22 @@
   }
   function combo(n) { var c = $('.combo'); if (n < 2) { if (c) c.remove(); return; } if (!c) document.body.appendChild(c = el('<div class="combo"><b></b><span>連擊</span></div>')); $('b', c).textContent = n; c.style.setProperty('--s', Math.min(1.5, 0.9 + n * 0.055)); anim(c, [{ transform: 'rotate(-8deg) scale(1.7)' }, { transform: 'rotate(-8deg) scale(.92)' }, { transform: 'rotate(-8deg) scale(1)' }], { duration: 240 }); }
   /* 在格子裡站起來的字 */
-  function stand(p, o) { var K = 100 / Math.max(p.w, p.h), h = el('<span class="hero">' + (p.empty() ? Crew.ghost(Object.assign({ box: [p.w * K, p.h * K] }, o)) : Crew.svg(p.strokes(), Object.assign({ box: [p.w * K, p.h * K] }, o))) + '</span>'); p.el.appendChild(h); p.cv.style.visibility = 'hidden'; return h; }
+  function stand(p, o) { var K = 100 / Math.max(p.w, p.h), h = el('<span class="hero">' + (p.empty() ? Crew.ghost(Object.assign({ box: [p.w * K, p.h * K] }, o)) : Crew.svg(p.strokes(), Object.assign({ box: [p.w * K, p.h * K], pen: p.pen }, o))) + '</span>'); p.el.appendChild(h); p.cv.style.visibility = 'hidden'; return h; }
   function look1(q, i) { var k = q.it.boxes[i].k; return { col: Mon.color(q.m), dig: k === 'num' || k === 'dig', seed: q.i * 5 }; }
   var BITS = { water: '💧', rain: '💧', fire: '🔥', wood: '🍂', grass: '🍀', grain: '🌾', heart: '💗', beast: '🐾', eye: '✨', metal: '✨', star: '⭐', girl: '🌸' }; // 部首不一樣，打中噴出來的東西不一樣
   async function win(q, r, run) {
-    var i0 = q.it.boxes.map(function (b, i) { return b.isUnit ? null : q.pads[i]; }), ink = Crew.join(i0), num = q.it.boxes[0].k === 'num' || q.it.boxes[0].k === 'dig', how = capture(q, q.pads[0].save(), true), m = recruit(q, ink, true), k = cur.fast ? 0.42 : Math.max(0.66, 0.92 - run * 0.04), cl = q.cells.slice(); cur.joined.push(m); if (F.calm) k = 0.5;
+    var i0 = q.it.boxes.map(function (b, i) { return b.isUnit ? null : q.pads[i]; }), ink = Crew.join(i0), num = q.it.boxes[0].k === 'num' || q.it.boxes[0].k === 'dig', how = capture(q, q.pads[0].save(), true), m = recruit(q, ink, true), k = cur.fast ? 0.42 : Math.max(0.56, 0.88 - run * 0.05), cl = q.cells.slice(); cur.joined.push(m); if (F.calm) k = 0.5; await Game.run('face', { q: q, ok: true });
     cl.forEach(function (c) { c.show(q.rev ? 1 : 0); c.foe(); });
     var hs = cl.map(function (c, i) { return stand(q.pads[i], Object.assign(look1(q, i), { lv: m.to, mood: 'fierce', hat: !i && !!q.it.unit, board: !i && !!q.it.expr })); }); F.snd('wake');
     hs.forEach(function (h) { anim(h, [{ transform: 'scale(1,.8)' }, { transform: 'translateY(-12px) scale(.94,1.12)' }, { transform: 'scale(1.06,.94)' }, { transform: 'none' }], { duration: 230 * k, easing: 'ease-out' }); }); await F.wait(200 * k);
-    var mv = Moves.pick(m.to, { num: num, board: !!q.it.expr, last: cur.moves, seed: q.m.h, pen: q.pads[0].pen }), res = (await Promise.all(hs.map(function (h, i) { return Moves.run(mv, h, cl[i].el, { k: k, txt: q.it.boxes[i].want }); })))[0], a = F.at(cl[0].el); cur.moves.push(mv);
+    var mv = Moves.pick(m.to, { num: num, board: !!q.it.expr, last: cur.moves, seed: q.m.h, pen: q.pads[0].pen, fake: !!cl[0].m.fake }), yell = !!Game.yell && Game.yell(m.o, hs[0], cl[0].el, k), res = (await Promise.all(hs.map(function (h, i) { return Moves.run(mv, h, cl[i].el, { k: k, txt: q.it.boxes[i].want }); })))[0], a = F.at(cl[0].el); cur.moves.push(mv);
     // 打中
-    F.snd('hit'); F.combo(run - 1); sh.mark(q, r); combo(run); if (run > 3) F.shake(sh.el, Math.min(9, 2 + run * 0.6)); F.burst(a[0], a[1], { n: Math.min(16, 7 + run), colors: [Mon.color(q.m), '#ffd23e', '#fff'], spread: 70 + run * 5 }); if (BITS[q.m.f]) F.burst(a[0], a[1], { n: 5, emoji: BITS[q.m.f], spread: 80, size: 10 }); shoutName(Moves.LIST[mv].n, F.at(q.pads[0].el), q.pads[0].h);
+    F.snd('hit'); F.combo(run - 1); sh.mark(q, r); combo(run); if (run > 3) F.shake(sh.el, Math.min(9, 2 + run * 0.6)); F.burst(a[0], a[1], { n: Math.min(16, 7 + run), colors: [Mon.color(q.m), '#ffd23e', '#fff'], spread: 70 + run * 5 }); if (BITS[q.m.f]) F.burst(a[0], a[1], { n: 5, emoji: BITS[q.m.f], spread: 80, size: 10 }); if (!yell) shoutName(Moves.LIST[mv].n, F.at(q.pads[0].el), q.pads[0].h);
     cl.forEach(function (c) { Mon.mood(c.el, 'hit'); var s = c.el.firstChild; if (res.out === 'zap') { s.style.filter = 'grayscale(1) brightness(.45)'; F.shake(c.el, 7); } anim(s, res.out === 'flat' ? [{ transform: 'none' }, { transform: 'scale(1.4,.28)' }, { transform: 'scale(1.3,.36)' }] : res.out === 'up' ? [{ transform: 'none' }, { transform: 'translateY(-46px) scale(.9,1.2) rotate(24deg)' }] : [{ transform: 'none' }, { transform: 'scale(.86,1.12) rotate(18deg)' }], { duration: 150 * k, fill: 'forwards' }); });
-    hs.forEach(function (h, i) { Moves.rest(h, 260 * k).then(function () { if (!h.isConnected) return; if (!i) join(q, m.o, h, k).then(function () { if ((m.to > m.from || q.rev) && phase === 'grade') lvUp(q, m, q.rev ? '醒過來了！' : m.fresh ? '入隊！' : '升級！', k, why1(q, m)); }); h.remove(); q.pads[i].cv.style.visibility = ''; }); });
+    hs.forEach(function (h, i) { Moves.rest(h, 260 * k).then(function () { if (!h.isConnected) return; if (!i) join(q, m.o, h, k).then(function () { if ((m.to > m.from || q.rev) && phase === 'grade' && !(Game.evo && Game.evo(q, m))) lvUp(q, m, q.rev ? (m.o.wk === today ? '記住了！' : '醒過來了！') : m.fresh ? '入隊！' : '升級！', k, why1(q, m)); }); h.remove(); q.pads[i].cv.style.visibility = ''; }); });
     if (q.rev) { cur.healed.push({ m: q.m, old: q.rev.ink, now: q.pads[q.rev.bi || 0].save(), d: q.rev.d, k: q.it.boxes[0].k }); bag.rev = bag.rev.filter(function (x) { return x.id !== q.it.id; }); }
     await F.wait((res.out === 'flat' ? 130 : 60) * k);
-    cl.forEach(function (c, i) { var n = el('<div style="width:' + (c.box.offsetHeight * 0.8) + 'px;' + (res.out === 'zap' ? 'filter:grayscale(1) brightness(.5)' : '') + '">' + Mon.svg(c.m, res.out === 'flat' ? 'flat' : 'hit', { still: true, band: q.rev ? 1 : 0 }) + '</div>'), from = F.at(c.el); c.off(); F.fly(n, from, cur.pot, { ms: res.out === 'up' ? 680 : 540, arc: { up: 420, flat: 50, spin: 200, zap: 110 }[res.out] || 190, scale: 0.42, spin: res.out === 'flat' ? 0 : (i % 2 ? -1 : 1) * 680, ease: 'linear' }).then(function () { if (i || phase !== 'grade') return; cur.n++; $('#caught').textContent = cur.n; $('.glass', cur.pot).innerHTML = Mon.svg(q.m, 'hit', { still: true, belly: '' }); F.bump(cur.pot, 1.25); }); });
+    cl.forEach(function (c, i) { var n = el('<div style="width:' + (c.box.offsetHeight * 0.8) + 'px;' + (res.out === 'zap' ? 'filter:grayscale(1) brightness(.5)' : '') + '">' + Mon.svg(c.m, res.out === 'flat' ? 'flat' : 'hit', { still: true, band: q.rev ? 1 : 0 }) + '</div>'), from = F.at(c.el); c.off(); F.fly(n, from, cur.pot, { ms: res.out === 'up' ? 680 : 540, arc: { up: 420, flat: 50, spin: 200, zap: 110 }[res.out] || 190, scale: 0.42, spin: res.out === 'flat' ? 0 : (i % 2 ? -1 : 1) * 680, ease: 'linear' }).then(function () { if (i || phase !== 'grade') return; cur.n++; $('#caught').textContent = cur.n; $('.glass', cur.pot).innerHTML = Mon.svg(c.m, 'hit', { still: true, belly: '' }); F.bump(cur.pot, 1.25); }); });
     await F.wait((q.rev ? 420 : m.to > m.from && !m.fresh ? 300 : 170) * k);
   }
   /* 招式名：喊在格子上面 */
@@ -343,7 +386,7 @@
       tone: '我的聲音怪怪的……<br>幫我看看聲調。', other: b.k === 'zy' ? '我念起來變成<q>' + x.as + '</q>了，<br>幫我變回來！' : '有人幫我亂化妝！我變成<br><q>' + x.as + '</q>了，不是<q>' + b.want + '</q>。' }[k];
   }
   async function lose(q, r) {
-    combo(0); var at = Math.max(0, r.boxes.findIndex(function (b) { return b.v !== 'ok'; })); if (r.ring) at = 0; q.bad = at; var kd = q.kd = kindOf(q, r, at), pi = kd === 'unit' || kd === 'noexpr' ? 0 : at, x = r.boxes[at], c = q.cells[at], p = q.pads[pi];
+    combo(0); var at = Math.max(0, r.boxes.findIndex(function (b) { return b.v !== 'ok'; })); if (r.ring) at = 0; q.bad = at; var kd = q.kd = kindOf(q, r, at), pi = kd === 'unit' || kd === 'noexpr' ? 0 : at, x = r.boxes[at], c = q.cells[at], p = q.pads[pi]; await Game.run('face', { q: q, ok: false });
     q.cells.forEach(function (c, i) { c.show(q.rev ? 1 : 0); if (i !== at && r.boxes[i].v === 'ok' || i !== at && i === pi) { c.foe(); Mon.mood(c.el, 'hit'); anim(c.el, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).then(function () { c.off(); }); } }); q.fat = c; q.fm = c.m; c.foe(); sh.mark(q, r);
     var h = stand(p, Object.assign(look1(q, pi), { lv: 0, hurt: kd, mood: kd === 'knot' || kd === 'other' ? 'dizzy' : 'worry', extra: kd === 'many' ? x.extra : [], board: !!(r.x && r.x.ok) })); q.pt = h; h.classList.add('pt'); q.ptPad = p; F.snd('wake');
     await anim(h, [{ transform: 'scale(1,.8)' }, { transform: 'translateY(-10px) scale(.95,1.1)' }, { transform: 'none' }], { duration: 240 });
@@ -354,13 +397,13 @@
   function sync1(q) { q.pads.forEach(function (p, i) { if (q.cells[i]) q.cells[i].set(p.empty() ? 'sit' : 'hug'); }); }
   /* 整張寫得最漂亮的字：紅筆畫雙圈寫「佳」 */
   async function star() {
-    var q = sh.best(); if (!q) return; cur.best = { ch: q.it.boxes[0].want, ink: q.pads[0].save() }; await see(q.el); sh.praise(q); await F.wait(F.calm ? 200 : 1000); var a = F.at(q.pads[0].el); F.snd('magic'); F.burst(a[0], a[1], { n: 14, colors: ['#ffd23e', '#fff', '#e8372c'], spread: 90 }); F.text(a[0], a[1] - 60, '最漂亮的字！', { size: 28, color: '#d92b2b', ms: 1300 }); await F.wait(F.calm ? 200 : 420);
+    var q = sh.best(); if (!q) return; cur.best = { ch: q.it.boxes[0].want, ink: q.pads[0].save() }; await see(q.el); sh.praise(q); await F.wait(F.calm ? 200 : 800); var a = F.at(q.pads[0].el); F.snd('magic'); F.burst(a[0], a[1], { n: 14, colors: ['#ffd23e', '#fff', '#e8372c'], spread: 90 }); F.text(a[0], a[1] - 60, '最漂亮的字！', { size: 28, color: '#d92b2b', ms: 1300 }); await F.wait(F.calm ? 200 : 420);
   }
 
   /* ---------- 去救他們（訂正） ---------- */
   function todo() { return sh.q.filter(function (q) { return q.res.v !== 'ok' && !q.fixed; }); }
   async function result() {
-    var bad = todo(), me = cur; if (!bad.length) { var gone = function () { return cur !== me || !sh || phase === 'home'; }; await Game.run('ready', { perfect: cur.perfect, bad: sh.q.filter(function (q) { return q.fixed; }) }); if (gone()) return; await finale(cur.perfect); if (gone()) return; await Game.run('after', { perfect: cur.perfect }); if (!gone()) end(); return; } go('fix'); bar(cur.score + ' 分', true);
+    var bad = todo(), me = cur; if (!bad.length) { var gone = function () { return cur !== me || !sh || phase === 'home'; }; await Game.run('ready', { perfect: cur.perfect, bad: sh.q.filter(function (q) { return q.fixed; }) }); if (gone()) return; if (!await Game.run('finale', { perfect: cur.perfect })) { if (gone()) return; await finale(cur.perfect); } if (gone()) return; await Game.run('after', { perfect: cur.perfect }); if (!gone()) end(); return; } go('fix'); bar(cur.score + ' 分', true);
     var rt = $('.foot .rt'); $('.foot').classList.add('call'); rt.innerHTML = '<button type="button" class="btn big ready" id="fix">去救 ' + bad.length + ' 個' + (cur.s === 'cn' ? '字' : '答案') + '</button>';
     $('#fix').onclick = async function () { rt.innerHTML = ''; for (var i = 0; i < bad.length; i++) { await see(bad[i].el); if (cur !== me || phase !== 'fix') return; await rescue(bad[i], i + 1, bad.length); if (cur !== me || phase !== 'fix') return; } result(); };
   }
@@ -398,20 +441,21 @@
       }
     });
     if (!sh) return; capture(q, q.badBox < 0 ? q.pads[0].save() : r.ink, false); if (q.fat) { q.fat.off(); q.fat = null; } q.cells.forEach(function (c) { c.off(); }); if (q.pt) { q.pt.remove(); q.pt = null; q.ptPad.cv.style.visibility = ''; } sh.fixed(q, r.ink);
-    var u = recruit(q, Crew.join(q.it.boxes.map(function (b, i) { return b.isUnit ? null : q.pads[i]; })), false), g = sh.regain(q), h = store.hist[store.hist.length - 1]; cur.joined.push(u); join(q, u.o, F.at(q.pads[0].el), 1.1).then(function () { if (phase === 'fix' && !$('.pnBg:not(.bye)')) lvUp(q, u, '歸隊！', 1, '明天再寫對一次，就升級'); });
+    var u = recruit(q, Crew.join(q.it.boxes.map(function (b, i) { return b.isUnit ? null : q.pads[i]; })), false), g = sh.regain(q), h = store.hist[store.hist.length - 1]; cur.joined.push(u); join(q, u.o, F.at(q.pads[0].el), 1.1).then(function () { if (phase === 'fix' && !q.quiet && !$('.pnBg:not(.bye)')) lvUp(q, u, '歸隊！', 1, '明天再寫對一次，就升級'); });
     if (g) { h.now = sh.now; var a = F.at(q.el), sc = $('.score', sh.el), rc = sc.getBoundingClientRect(); F.snd('up'); if (rc.bottom > 60 && rc.top < innerHeight) F.bump(sc, 1.3); F.text(a[0], a[1] - 10, '補回 ' + g + ' 分', { size: 30, color: '#2563c9', ms: 1100 }); bar(sh.first + ' → ' + sh.now + ' 分', true); } await F.wait(F.calm ? 150 : 340); save(); await Game.run('saved', { q: q, u: u });
   }
 
   /* ---------- 全員到齊：合體巨人 ---------- */
   var POSE = [[0, -3.42, 1.4], [-0.56, -2.3, 1], [0.56, -2.3, 1], [-0.66, -0.42, 1], [0.66, -0.42, 1], [-1.6, -2.5, 1], [1.6, -2.62, 1], [2.55, -3.15, 1.15], [-2.5, -1.85, 1.05], [-0.52, -1.36, 1], [0.52, -1.36, 1], [-1, 0.5, 1.02], [1, 0.5, 1.02]]; // 頭、身體、腿、手
   async function finale(gold) {
-    var o = [], me = cur, big = gold ? 3 : store.hist.length % 3, b = boss(today), u = Math.min(innerWidth * 0.098, innerHeight * 0.078), fast = false; sh.q.forEach(function (q) { if (q.mem && o.indexOf(q.mem) < 0) o.push(q.mem); }); if (o.length < 3) return; o = [null].concat(o); function one(m, x) { x.board = false; return m ? spr(m, x) : capSvg(x); } // 隊長當頭
+    var o = [], me = cur, big = gold ? 3 : store.hist.length % 3, b = boss(today), u = Math.min(innerWidth * 0.098, innerHeight * 0.078), fast = false; sh.q.forEach(function (q) { if (q.mem && o.indexOf(q.mem) < 0) o.push(q.mem); }); if (o.length < 3) return; var top = starters(), body = o.filter(function (m) { return top.indexOf(m) < 0; }); if (body.length > 2) o = body; o = [null].concat(o); function one(m, x) { x.board = false; return m ? spr(m, x) : capSvg(x); } // 隊長當頭
     var fx = el('<div class="finale' + (gold ? ' gold' : '') + '"><div class="rays"></div><div class="ground"></div><div class="giant" style="--u:' + u.toFixed(1) + 'px"><svg class="hull" viewBox="-4 -5 8 7"><g fill="none" stroke-linecap="round" stroke-linejoin="round">' + [['#2a1b3d', 0.2], [gold ? '#ffd23e' : '#6f8cff', 0]].map(function (z) { return '<path stroke="' + z[0] + '" stroke-width="' + (1.2 + z[1]) + '" d="M-.55 -1.3L-1 .5M.55 -1.3L1 .5M0 -2.3L-1.7 -2.45L-2.5 -1.85M0 -2.3L1.7 -2.55L2.55 -3.15"/><path stroke="' + z[0] + '" stroke-width="' + (2 + z[1]) + '" d="M0 -2.2L0 -1.4"/><path stroke="' + z[0] + '" stroke-width="' + (1.7 + z[1]) + '" d="M0 -3.45l0 .01"/>'; }).join('') + '</g></svg></div><div class="king">' + Mon.svg(b, 'smirk', { crown: true }) + '</div><h2></h2></div>');
     document.body.appendChild(fx); var G = $('.giant', fx), K = $('.king', fx), T = $('h2', fx), H = $('.hull', fx); fx.onpointerdown = function () { fast = true; }; function w(ms) { return F.wait(ms * (F.calm ? 0.3 : fast ? 0.35 : 1)); } function gone() { return cur !== me || !fx.isConnected; }
     function title(t) { T.innerHTML = t; anim(T, [{ transform: 'translateX(-50%) rotate(-4deg) scale(2.4)', opacity: 0 }, { transform: 'translateX(-50%) rotate(-4deg) scale(.94)', opacity: 1 }, { transform: 'translateX(-50%) rotate(-4deg)' }], { duration: 260, easing: 'ease-out' }); }
     H.style.opacity = 0; title(gold ? '滿分！' : '全員到齊！'); sayAt(K, b.n + '：剩我一個？', 1300);
     var l = POSE.slice(0, Math.max(5, Math.min(13, o.length))); l.forEach(function (z, i) { var m = o[i % o.length], s = el('<span style="left:' + z[0] * u + 'px;top:' + z[1] * u + 'px;height:' + z[2] * u * 1.32 + 'px;z-index:' + (i ? 2 : 3) + '">' + one(m, { mood: 'happy', still: i > 0 }) + '</span>'); G.appendChild(s); setTimeout(function () { if (!gone()) F.combo(i); }, (F.calm ? 0 : 340 + i * 46)); anim(s, [{ transform: 'translate(-50%,-50%) translate(' + (i % 2 ? -1 : 1) * innerWidth * 0.4 + 'px,' + innerHeight * 0.5 + 'px) rotate(' + (i % 2 ? -300 : 300) + 'deg)' }, { transform: 'translate(-50%,-50%) scale(1.25)', offset: 0.85 }, { transform: 'translate(-50%,-50%)' }], { duration: 430, delay: 60 + i * 46, fill: 'backwards', easing: 'ease-out' }); });
-    await w(480 + l.length * 46); if (gone()) return; title('合體！'); H.style.opacity = 1; F.snd('big'); fx.classList.add('lit'); Mon.mood(K, 'scared'); anim(G, [{ transform: 'scale(1)' }, { transform: 'scale(1.14,1.18)' }, { transform: 'scale(.97)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); await w(460); if (gone()) return;
+    Game.run('giant', { fx: fx, giant: G, hull: H, u: u, at: 480 + l.length * 46, gold: gold }); await w(480 + l.length * 46); if (gone()) return; title('合體！'); H.style.opacity = 1; F.snd('big'); fx.classList.add('lit'); Mon.mood(K, 'scared'); anim(G, [{ transform: 'scale(1)' }, { transform: 'scale(1.14,1.18)' }, { transform: 'scale(.97)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); await w(460); if (gone()) return;
+    await Game.run('king', { king: K, giant: G, fx: fx, boss: b }); if (gone()) return;
     var g = F.at(G), x = F.at(K)[0] - g[0], rise = -innerHeight * 0.3; title(['火箭重拳！', '巨人飛踢！', '大車輪！', '滿分流星！'][big]); F.snd('swish');
     function hit(n) { var a = F.at(K); F.snd('hit'); F.snd(n ? 'big' : 'splat'); F.burst(a[0], a[1], { n: 24, spread: 230, colors: ['#ffd23e', '#fff', '#ff7f6a', '#8fdcfa'] }); F.shake(fx, 14); Mon.mood(K, 'hit'); }
     if (big === 3) { // 滿分才有：先打上天，再變成流星撞下來
@@ -427,7 +471,7 @@
   /* ---------- 收尾：團體照、明天的信 ---------- */
   function end() {
     go('end'); bar(sh.now ? sh.first + ' → ' + sh.now + ' 分' : cur.score + ' 分', true); foot(); var bad = sh.q.filter(function (q) { return q.res.v !== 'ok'; }), seen = [], J = cur.joined.filter(function (m) { if (seen.indexOf(m.o) >= 0) return false; seen.push(m.o); return true; }), fresh = J.filter(function (m) { return m.fresh; }).length, up = J.filter(function (m) { return !m.fresh && m.to > m.from; }), h, cl = capLv(), was = 1 + [1, 3, 6, 10, 15].filter(function (x) { return x <= store.hist.length - 1; }).length;
-    var tom = team().filter(function (o) { var r = st.cards[o.id]; return r && r.due === today + 1; }).sort(function (a, b) { return (b.last === today) - (a.last === today) || b.lv - a.lv; }).slice(0, 3), sum = [fresh ? '新隊員 <b>' + fresh + '</b> 個' : '', up.length ? '升級 <b>' + up.length + '</b> 個' : '', bad.length ? '救回 <b>' + bad.length + '</b> 個' : '', cur.got.length ? '字怪 <b>' + cur.got.length + '</b> 隻進瓶子' : ''].filter(Boolean);
+    var tom = here().filter(function (o) { var r = st.cards[o.id]; return r && r.due === today + 1; }).sort(function (a, b) { return (b.last === today) - (a.last === today) || b.lv - a.lv; }).slice(0, 3), sum = [fresh ? '新隊員 <b>' + fresh + '</b> 個' : '', up.length ? '升級 <b>' + up.length + '</b> 個' : '', bad.length ? '救回 <b>' + bad.length + '</b> 個' : '', cur.got.length ? '字怪 <b>' + cur.got.length + '</b> 隻進瓶子' : ''].filter(Boolean);
     h = '<section class="loot"><h2>' + (bad.length ? '全員到齊！' : '滿分！一個都沒少！') + '</h2>' + (sh.now ? '<p class="up"><s>' + sh.first + '</s><i>→</i><b>' + sh.now + '</b> 分</p>' : '') + '<p class="sum">' + sum.join('，') + '</p>'
       + '<figure class="photo' + (bad.length ? '' : ' gold') + '"><div class="crowd">' + J.map(function (m, i) { return '<button type="button" class="pm' + (m.o.kd === 'num' || m.o.words ? ' wide' : '') + '" data-k="' + m.o.k + '" style="--i:' + i + '" aria-label="' + (m.o.f === 'num' ? m.o.n : m.o.ch) + '">' + (m.fresh ? '<em>新</em>' : m.to > m.from ? '<em class="u">升級</em>' : '') + spr(m.o, { mood: i % 3 ? 'happy' : 'idle', cls: i % 4 === 1 ? 'cheer' : i % 4 === 3 ? 'wave' : '' }) + '</button>'; }).join('') + '<span class="pm capt" style="--i:' + J.length + '">' + (cl > was ? '<em class="u">升級</em>' : '') + capSvg({ mood: 'happy', cls: 'cheer' }) + '</span></div><figcaption>' + (P.SUBJ[cur.s]) + '小隊　第 ' + store.hist.length + ' 次出動</figcaption></figure>';
     if (cl > was) h += '<p class="capup"><span>' + Crew.GEAR[cl].svg + '</span>隊長拿到' + Crew.GEAR[cl].n + '了！</p>';
@@ -443,7 +487,7 @@
   function roster(page) {
     clean(); go('home'); deep(); st = S.load(); bar(page === 'team' ? '隊員名冊' : '字怪瓶', true); F.snd('page'); var h = '<div class="book"><div class="tabs"><button type="button" data-t="team"' + (page === 'team' ? ' class="on"' : '') + '>隊員</button><button type="button" data-t="jars"' + (page === 'jars' ? ' class="on"' : '') + '>字怪瓶</button></div>';
     if (page === 'team') {
-      var l = team().sort(function (a, b) { return b.lv - a.lv || b.last - a.last; }), z = l.filter(napping), up = l.filter(function (o) { return z.indexOf(o) < 0; });
+      var l = here().sort(function (a, b) { return b.lv - a.lv || b.last - a.last; }), z = l.filter(napping), up = l.filter(function (o) { return z.indexOf(o) < 0; });
       h += '<div class="capcard"><i>' + capSvg({ mood: 'happy', cls: 'wave' }) + '</i><p><b>隊長 小</b>' + capNext() + '</p></div>'; if (!l.length) h += '<div class="slip empty"><h2>隊員還沒來</h2><p>去寫一張考卷。寫對的字會活起來，跑來這裡住。</p></div>';
       if (z.length) h += '<h2>在睡覺<small>考卷上寫對，就會醒來升級</small></h2><div class="crews">' + z.slice(0, 12).map(function (o) { return '<button type="button" class="tm nap" data-n="1">' + nap(o) + '<b>' + pips(o.lv) + '</b></button>'; }).join('') + '</div>' + (z.length > 12 ? '<p class="more">還有幾個睡得正香，不急。</p>' : '');
       if (up.length) h += '<h2>醒著<small>點一下，看他出招</small></h2><div class="crews">' + up.map(function (o) { return '<button type="button" class="tm' + (o.kd === 'num' || o.words ? ' wide' : '') + '" data-k="' + o.k + '" aria-label="' + (o.f === 'num' ? o.n : o.ch) + '">' + spr(o, { still: up.length > 24 }) + '<b>' + pips(o.lv) + '</b></button>'; }).join('') + '</div>';
@@ -459,7 +503,7 @@
     var m = bag.book[o.k] || Object.assign({}, Mon.extra(o.ch, o.f, 10), { n: o.n + '怪', col: o.col }), inks = (store.ink[o.id] || []).slice(), num = o.kd === 'num' || o.kd === 'dig', first = inks.length ? inks[0] : [o.d, o.ink0], w = word(o), last = [], busy = false, nx = o.lv < 6; F.snd('boing');
     var p = Sheet.panel({ cls: 'card1', close: true, html: '<div class="stage" style="--mc:' + Mon.color(o) + '"><span class="me"></span><span class="foe"></span></div><h3>' + (num ? o.n + '小隊' : '「' + o.ch + '」') + '<small>Lv.' + o.lv + '</small></h3>' + (num ? '' : '<p class="wd"><button type="button" class="say2" aria-label="念給我聽">🔊</button>' + w + '</p>') + '<ul class="gears">' + [1, 2, 3, 4, 5, 6].map(function (i) { return '<li class="' + (i <= o.lv ? 'on' : i === o.lv + 1 ? 'nx' : '') + '">' + Crew.GEAR[i].svg + '<small>' + Crew.GEAR[i].n + '</small></li>'; }).join('') + '</ul><div class="heal"><div><span class="ba"><i>' + (first[1] ? Pad.svg(first[1], { width: 5 }) : '') + '<small>第一次</small></i></span><em>→</em><span class="ba"><i class="now">' + Pad.svg(o.ink, { width: 5 }) + '<small>現在</small></i></span></div></div><p class="tip">' + dayName(o.d) + '入隊' + (o.t > 1 ? '，一次寫對 ' + o.t + ' 天' : '') + (nx ? '。睡醒那天再寫對，就有' + Crew.GEAR[o.lv + 1].n + '。' : '。最高級！') + '</p><div class="btns"><button type="button" class="act">出招！</button></div>' });
     var me = $('.me', p.body), foe = $('.foe', p.body); function rest() { me.innerHTML = spr(o, { mood: 'happy', cls: 'wave' }); foe.innerHTML = Mon.svg(m, 'idle', { belly: m.ch || '' }); foe.style.cssText = ''; } rest();
-    async function act() { if (busy) return; busy = true; me.innerHTML = spr(o, { mood: 'fierce' }); var mv = Moves.pick(o.lv, { num: num, board: o.w, last: last, seed: last.length, ink: o.ink }), r = await Moves.run(mv, me, foe, { txt: num ? '123' : '' }); last.push(mv); var a = F.at(foe); F.snd('hit'); F.burst(a[0], a[1], { n: 12, colors: [Mon.color(o), '#ffd23e', '#fff'], spread: 90 }); shoutName(Moves.LIST[mv].n, [innerWidth / 2, F.at(me)[1]], 130); Mon.mood(foe, r.out === 'flat' ? 'flat' : 'hit'); foe.style.transform = r.out === 'flat' ? 'scale(1.3,.25)' : 'translateX(20px) rotate(24deg)'; Moves.rest(me, 280); await F.wait(720); if (me.isConnected) rest(); busy = false; }
+    async function act() { if (busy) return; busy = true; me.innerHTML = spr(o, { mood: 'fierce' }); var mv = Moves.pick(o.lv, { num: num, board: o.w, last: last, seed: last.length, ink: o.ink }), yell = !!Game.yell && Game.yell(o, me, foe, 1), r = await Moves.run(mv, me, foe, { txt: num ? '123' : '' }); last.push(mv); var a = F.at(foe); F.snd('hit'); F.burst(a[0], a[1], { n: 12, colors: [Mon.color(o), '#ffd23e', '#fff'], spread: 90 }); if (!yell) shoutName(Moves.LIST[mv].n, [innerWidth / 2, F.at(me)[1]], 130); Mon.mood(foe, r.out === 'flat' ? 'flat' : 'hit'); foe.style.transform = r.out === 'flat' ? 'scale(1.3,.25)' : 'translateX(20px) rotate(24deg)'; Moves.rest(me, 280); await F.wait(720); if (me.isConnected) rest(); busy = false; }
     $('.act', p.body).onclick = act; if ($('.say2', p.body)) $('.say2', p.body).onclick = function () { speak(w); }; me.onclick = act; setTimeout(act, 350); if (!num) speak(w); p.el.addEventListener('click', function (e) { if (e.target === p.el) p.close(); }); Game.run('card', { o: o, p: p });
   }
   function jar1(o) {
@@ -470,7 +514,7 @@
 
   // 給自動檢查用的：每一版都要留著
   window.__paperTest = { start: start, hand: hand, home: home, state: function () { return phase; } };
-  Object.assign(Game, { store: store, crew: crew, bag: bag, save: save, home: home, start: start, clean: clean, go: go, deep: deep, bar: bar, foot: foot, anim: anim, el: el, $: $, $$: $$, team: team, napping: napping, spr: spr, nap: nap, capSvg: capSvg, capLv: capLv, capNext: capNext, tag: tag, word: word, speak: speak, boss: boss, letter: letter, bubble: bubble, sayAt: sayAt, shoutName: shoutName, card: card, roster: roster, recruit: recruit, capture: capture, back: back, dayName: dayName, see: see, pace: pace, peek: peek, cheer: cheer, bankCard: SRS_CARD, pips: pips, names: names, books: books, look1: look1, stand: stand });
+  Object.assign(Game, { store: store, crew: crew, bag: bag, save: save, home: home, start: start, clean: clean, go: go, deep: deep, bar: bar, foot: foot, anim: anim, el: el, $: $, $$: $$, team: team, napping: napping, spr: spr, nap: nap, capSvg: capSvg, capLv: capLv, capNext: capNext, tag: tag, word: word, speak: speak, boss: boss, turn: turn, bossAt: function (i) { return bossAt(BOSS[i]); }, letter: letter, bubble: bubble, sayAt: sayAt, shoutName: shoutName, card: card, roster: roster, recruit: recruit, capture: capture, back: back, dayName: dayName, see: see, pace: pace, peek: peek, cheer: cheer, bankCard: SRS_CARD, pips: pips, names: names, books: books, look1: look1, stand: stand, BOSS: BOSS, SUBJ: P.SUBJ, make: make, lvUp: lvUp });
   [['sh', function () { return sh; }], ['cur', function () { return cur; }], ['st', function () { return st; }], ['today', function () { return today; }], ['phase', function () { return phase; }]].forEach(function (x) { Object.defineProperty(Game, x[0], { get: x[1] }); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { home(); }); else home(); // 外掛的檔案排在後面，等它們都載入
 })();
