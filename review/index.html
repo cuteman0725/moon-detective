@@ -48,7 +48,8 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .plan b{display:block;font-size:28px;line-height:1.2}
 .plan span{font-size:14px;color:#555}
 .doneBox{background:linear-gradient(135deg,#e3f8ec,#fff7d6);border-radius:18px;padding:14px;text-align:center;font-size:19px;line-height:1.6}
-.doneBox b.big{font-size:30px;display:block}
+.doneBox b.big{font-size:clamp(22px,7vw,30px);display:block;line-height:1.3;text-wrap:balance}
+.doneBox b.big .noOrphan{white-space:nowrap}
 /* 夥伴 */
 .palrow{display:flex;align-items:center;gap:12px;margin:0 0 10px}
 .palbtn{appearance:none;border:none;background:#f4f1ff;border-radius:20px;padding:4px 6px 0;cursor:pointer;flex:0 0 auto;line-height:0;box-shadow:0 3px 0 #d9d0f5;font-family:inherit}
@@ -1138,14 +1139,16 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       o.start(t0); o.stop(t0 + 0.22);
     } catch (e) {}
   }
-  /* 同一輪打散重複語詞／句型，並避免同一科同一類連太長（不改 plan 選了哪些卡，只改呈現順序）
-     分組依據（只用題庫既有文字，不改 bank／id）：
-     1) label 冒號後面的語詞／句型（如「語詞：目不轉睛」→ 目不轉睛）
-     2) 題目裡「」包起來的詞
-     3) 手寫卡的語詞 c.w（長度≥3）
-     4) 選擇題正確答案：c.a，或 opts[ai] 短詞（如「不適合」題正解「三三兩兩」）
-     再收成 stem：句型取骨架；一般語詞取前 3 字。
-     做不到：段內幾乎都是同一組／同一科、或「先來」前段與後段分開打散時跨段無法對調；反擊戰是重考，同一張錯題本來就會再出現。 */
+  /* 同一輪打散重複語詞／句型，並盡量同科穿插（不改 plan 選卡集合／srs／bank／id，只改順序）
+     分組依據（只用題庫既有文字）：
+     1) 英語：拼字 w、聽音 listen、排句子裡的關鍵字（sunny 等）
+     2) label 冒號後面的語詞／句型（如「語詞：目不轉睛」）
+     3) 題目裡「」包起來的詞
+     4) 手寫卡的語詞 c.w（長度≥3）
+     5) 選擇題正確答案：c.a，或 opts[ai] 短詞（如「三三兩兩」）
+     做不到：當天 plan 本來就有兩張以上同語詞相關卡（含考卷 must 的選擇＋找漏字、或 sunny 拼字＋句子），
+     不能刪卡、不能改 id、不能改 srs，只能盡量隔開，同一輪仍可能出現兩次；
+     「先來」前段整段鎖定時，前段若本來全是同一科，不能把其他科插進前段；反擊戰是重考。 */
   function spicePlain(s) {
     return String(s || '').replace(/<[^>]+>/g, '').replace(/[「」『』【】《》]/g, '').replace(/[0-9０-９]+/g, '').replace(/\s+/g, '');
   }
@@ -1158,17 +1161,34 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     if (!s) return '';
     if (/…/.test(s) || /^(除了|不但沒有|不但|既然|無論|不得不|隨著|等到)/.test(s)) return s.replace(/…+/g, '…').slice(0, 6);
     if (/^[\u4e00-\u9fff]{3,}/.test(s)) return s.slice(0, 3);
-    return s.slice(0, 8);
+    return s.slice(0, 8).toLowerCase();
   }
   function spiceShortPhrase(s) {
     var ans = spicePlain(s);
     if (ans.length >= 2 && ans.length <= 8 && !/[，,。！？；;]/.test(String(s || ''))) return spiceStem(ans);
     return '';
   }
+  function spiceEnWord(s) {
+    var m = String(s || '').toLowerCase().match(/[a-z][a-z'\-]{2,}/g);
+    if (!m || !m.length) return '';
+    var skip = { the: 1, and: 1, for: 1, how: 1, what: 1, where: 1, this: 1, that: 1, your: 1, its: 1, it: 1, is: 1, in: 1, on: 1, to: 1, a: 1, an: 1, of: 1, my: 1, not: 1, yes: 1, no: 1, or: 1 };
+    var i, w;
+    for (i = m.length - 1; i >= 0; i--) { w = m[i].replace(/^'+|'+$/g, ''); if (w.length >= 3 && !skip[w]) return w.slice(0, 8); }
+    return m[m.length - 1].slice(0, 8);
+  }
   function spiceTheme(c) {
-    /* 優先序：label 冒號後 → 題目「」詞 → 手寫語詞 → 正確答案短詞（含 opts[ai]） */
-    var lab = spiceAfterColon(c.label), th, words, qm;
-    if (lab) return spiceStem(lab);
+    /* 優先序：英語關鍵字 → label 冒號後 → 題目「」詞 → 手寫語詞 → 正確答案短詞（含 opts[ai]） */
+    var lab = spiceAfterColon(c.label), th, words, qm, en;
+    if (c.s === 'en') {
+      if (c.type === 'spell' && c.w) { en = spiceEnWord(c.w); if (en) return en; }
+      if (c.listen) { en = spiceEnWord(c.listen); if (en) return en; }
+      if (c.sent) { en = spiceEnWord(c.sent); if (en) return en; }
+      if (lab) { en = spiceEnWord(lab); if (en) return en; }
+    }
+    if (lab) {
+      th = spiceStem(lab);
+      if (th) return th;
+    }
     qm = String(c.q || '').match(/[「『]([^」』]+)[」』]/);
     if (qm) return spiceStem(spicePlain(qm[1]));
     if (c.type === 'write' && c.w && c.w.length) {
@@ -1180,34 +1200,48 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     if (c.opts && typeof c.ai === 'number' && c.opts[c.ai] != null) { th = spiceShortPhrase(c.opts[c.ai]); if (th) return th; }
     return '';
   }
+  var spiceKeyMemo = null;
   function spiceKey(c) {
-    var th = spiceTheme(c);
-    if (th) return 't:' + th;
-    if (c.s === 'cn' && c.type === 'write') return 'cw:' + c.c;
-    if (c.gen) return c.s + ':g:' + c.gen;
-    var lab = spicePlain(c.label || c.q || '');
-    return c.s + ':' + c.type + ':' + (lab.slice(0, 8) || c.id);
+    if (!c) return '';
+    if (spiceKeyMemo && spiceKeyMemo[c.id]) return spiceKeyMemo[c.id];
+    var th = spiceTheme(c), k;
+    if (th) k = 't:' + th;
+    else if (c.s === 'cn' && c.type === 'write') k = 'cw:' + c.c;
+    else if (c.gen) k = c.s + ':g:' + c.gen;
+    else {
+      var lab = spicePlain(c.label || c.q || '');
+      k = c.s + ':' + c.type + ':' + (lab.slice(0, 8) || c.id);
+    }
+    if (spiceKeyMemo) spiceKeyMemo[c.id] = k;
+    return k;
   }
-  function spiceKind(c) { return c.s + ':' + (c.must ? 'must' : c.type); }
+  /* 用科目＋題型（含 must 的 pick／spot），讓「先打怪」前段能交錯選擇題與找錯題 */
+  function spiceKind(c) { return c.s + ':' + c.type; }
   function willBuild(c) { var r = st.cards[c.id]; return !!c.bd && !!r && r.b >= 2; }
-  /* 貪婪：下一張盡量不同語詞組、也盡量不同科／題類；只有沒得選時才緊鄰 */
+  /* 貪婪：下一張優先換科目，再換語詞組／題型；只有沒得選時才緊鄰 */
   function diversifyByKey(list) {
-    var g = {}, ks = [], out = [], lastK = null, lastKind = null, i, k, n, c, score, best, bestScore, alt;
-    list.forEach(function (card) { k = spiceKey(card); if (!g[k]) { g[k] = []; ks.push(k); } g[k].push(card); });
-    ks = S.shuffle(ks);
+    var byS = {}, subs = [], out = [], lastS = null, lastK = null, lastKind = null, i, j, s, arr, c, score, bestS, bestJ, bestScore, sc, bj, bs;
+    list.forEach(function (card) {
+      if (!byS[card.s]) { byS[card.s] = []; subs.push(card.s); }
+      byS[card.s].push(card);
+    });
+    subs = S.shuffle(subs);
     while (out.length < list.length) {
-      best = -1; bestScore = -1; alt = -1;
-      for (i = 0; i < ks.length; i++) {
-        k = ks[i]; n = g[k].length; if (!n) continue;
-        c = g[k][0];
-        score = (k !== lastK ? 4 : 0) + (spiceKind(c) !== lastKind ? 2 : 0) + (c.s !== (out.length ? out[out.length - 1].s : '') ? 1 : 0) + Math.min(3, n);
-        if (score > bestScore) { best = i; bestScore = score; }
-        if (n > (alt < 0 ? -1 : g[ks[alt]].length)) alt = i;
+      bestS = -1; bestJ = 0; bestScore = -1;
+      for (i = 0; i < subs.length; i++) {
+        s = subs[i]; arr = byS[s]; if (!arr.length) continue;
+        bj = 0; bs = -1;
+        for (j = 0; j < arr.length; j++) {
+          c = arr[j];
+          sc = (spiceKey(c) !== lastK ? 5 : 0) + (spiceKind(c) !== lastKind ? 3 : 0) + Math.min(2, arr.length - j);
+          if (sc > bs) { bs = sc; bj = j; }
+        }
+        score = (s !== lastS ? 10 : 0) + bs;
+        if (score > bestScore) { bestS = i; bestJ = bj; bestScore = score; }
       }
-      if (best < 0) best = alt;
-      if (best < 0) break;
-      k = ks[best]; c = g[k].shift();
-      out.push(c); lastK = k; lastKind = spiceKind(c);
+      if (bestS < 0) break;
+      s = subs[bestS]; c = byS[s].splice(bestJ, 1)[0];
+      out.push(c); lastS = c.s; lastK = spiceKey(c); lastKind = spiceKind(c);
     }
     return out;
   }
@@ -1220,46 +1254,103 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     }
     return out;
   }
-  /* 同語詞緊鄰、或同一科同一類連 3 張，盡量和後面可換的對調 */
+  /* 同語詞緊鄰、同一題型連 3、或同一科連 3，盡量和可換位置對調（兩輪即可，避免大題組卡死） */
   function avoidAdjacentTheme(list) {
-    var out = list.slice(), i, j, t, run;
-    function swapOk(a, b) {
-      for (j = a + 2; j < out.length; j++) {
+    var out = list.slice(), i, jj, t, run, pass;
+    function swapAt(a, wantDiffKind, wantDiffSub) {
+      var j;
+      for (j = 0; j < out.length; j++) {
+        if (j === a || j === a + 1) continue;
         if (spiceKey(out[j]) === spiceKey(out[a])) continue;
-        if (b && spiceKind(out[j]) === spiceKind(out[a])) continue;
+        if (wantDiffKind && spiceKind(out[j]) === spiceKind(out[a])) continue;
+        if (wantDiffSub && out[j].s === out[a].s) continue;
         if (a > 0 && spiceKey(out[j]) === spiceKey(out[a - 1])) continue;
+        if (a > 0 && wantDiffSub && out[j].s === out[a - 1].s) continue;
+        if (j > 0 && j - 1 !== a + 1 && spiceKey(out[j - 1]) === spiceKey(out[a + 1])) continue;
+        if (j < out.length - 1 && j + 1 !== a + 1 && spiceKey(out[j + 1]) === spiceKey(out[a + 1])) continue;
         t = out[a + 1]; out[a + 1] = out[j]; out[j] = t;
         return true;
       }
       return false;
     }
-    for (i = 0; i < out.length - 1; i++) {
-      if (spiceKey(out[i]) === spiceKey(out[i + 1])) swapOk(i, false);
+    for (pass = 0; pass < 2; pass++) {
+      for (i = 0; i < out.length - 1; i++) {
+        if (spiceKey(out[i]) === spiceKey(out[i + 1])) swapAt(i, false, false);
+      }
     }
     for (i = 0; i < out.length; ) {
       run = 1;
       while (i + run < out.length && spiceKind(out[i + run]) === spiceKind(out[i])) run++;
-      if (run >= 3) { for (j = i; j < i + run - 1; j++) swapOk(j, true); }
+      if (run >= 3) {
+        for (jj = i; jj < i + run - 1; jj++) swapAt(jj, true, false);
+      }
+      i += run;
+    }
+    for (i = 0; i < out.length; ) {
+      run = 1;
+      while (i + run < out.length && out[i + run].s === out[i].s) run++;
+      if (run >= 3) {
+        for (jj = i; jj < i + run - 1; jj++) swapAt(jj, false, true);
+      }
       i += run;
     }
     return out;
   }
-  /* 一段內打散重複語詞／穿插升級題（不改卡片集合） */
+  /* 同語詞若仍有多張：抽出後用 spreadInto 均匀插回骨架（不刪卡） */
+  function maximizeThemeGaps(list) {
+    var out = list.slice(), counts = {}, copies, keys, ki, k, guard = 0;
+    out.forEach(function (c) { counts[spiceKey(c)] = (counts[spiceKey(c)] || 0) + 1; });
+    keys = Object.keys(counts).filter(function (key) { return counts[key] >= 2; });
+    for (ki = 0; ki < keys.length && guard < 40; ki++) {
+      k = keys[ki];
+      copies = [];
+      out = out.filter(function (c) {
+        if (spiceKey(c) === k) { copies.push(c); return false; }
+        return true;
+      });
+      if (!copies.length) continue;
+      if (!out.length) { out = copies; continue; }
+      out = spreadInto(out, copies);
+      guard++;
+    }
+    return out;
+  }
+  /* 一段內打散重複語詞／穿插升級題／穿插科目（不改卡片集合） */
   function spiceSegment(list) {
     if (!list || !list.length) return [];
     if (list.length < 2) return list.slice();
-    var builds = [], rest = [];
-    list.forEach(function (c) { (willBuild(c) ? builds : rest).push(c); });
-    return avoidAdjacentTheme(spreadInto(diversifyByKey(rest), diversifyByKey(builds)));
+    var builds = [], rest = [], mixed, prevMemo = spiceKeyMemo;
+    spiceKeyMemo = {};
+    list.forEach(function (card) { (willBuild(card) ? builds : rest).push(card); });
+    mixed = maximizeThemeGaps(spreadInto(diversifyByKey(rest), diversifyByKey(builds)));
+    /* 同科／同題型對調：只用區域 j，且題組不太大時才做 */
+    if (list.length <= 40) mixed = avoidAdjacentTheme(mixed);
+    spiceKeyMemo = prevMemo;
+    return mixed;
+  }
+  /* 跨前段／後段：若後段開頭與前段尾同語詞，和後段後方對調（不把其他科插進前段、不刪卡） */
+  function easeThemeSeam(front, rest) {
+    if (!front.length || !rest.length) return rest;
+    var out = rest.slice(), k = spiceKey(front[front.length - 1]), j, t;
+    if (spiceKey(out[0]) !== k) return out;
+    for (j = 1; j < out.length; j++) {
+      if (spiceKey(out[j]) === k) continue;
+      if (j < out.length - 1 && spiceKey(out[j + 1]) === k) continue;
+      t = out[0]; out[0] = out[j]; out[j] = t;
+      break;
+    }
+    return out;
   }
   /* opts.tease：第一張若是昨天預告就釘住；opts.frontN：「先來」前段張數（預告之後），整段留在前面、只在段內打散 */
   function spiceQueue(queue, opts) {
     opts = opts || {};
     if (!queue || !queue.length) return [];
-    var out = [], i = 0;
-    if (opts.tease && st.tz && queue[0] && queue[0].id === st.tz.id) { out.push(queue[0]); i = 1; }
+    var pinned = [], i = 0, front, rest;
+    if (opts.tease && st.tz && queue[0] && queue[0].id === st.tz.id) { pinned.push(queue[0]); i = 1; }
     var frontN = Math.max(0, Math.min(+opts.frontN || 0, queue.length - i));
-    return out.concat(spiceSegment(queue.slice(i, i + frontN)), spiceSegment(queue.slice(i + frontN)));
+    front = spiceSegment(queue.slice(i, i + frontN));
+    rest = easeThemeSeam(front.length ? front : pinned, spiceSegment(queue.slice(i + frontN)));
+    return pinned.concat(front, rest);
   }
   function start(queue, isExtra, forceBuild, spiceOpts) {
     if (!queue.length) return;
@@ -2498,7 +2589,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     if (nw.length) { PL.ack(st); S.save(st); }
     var lit0 = run.lit0 || [], litNew = mapData().lit.filter(function (k) { return lit0.indexOf(k) < 0; });
     var newLit = litNew.length ? '<div class="gift" style="text-align:center">🗺️ 地圖上點亮了新的一格：<b>' + litNew.map(function (k) { return esc(UNIT[k].name); }).join('、') + '</b>！</div>' : '';
-    $('doneCard').innerHTML = '<div class="doneBox"><b class="big">🎉 今天的複習完成了！</b>'
+    $('doneCard').innerHTML = '<div class="doneBox"><b class="big">🎉 <span class="noOrphan">今天的複習完成了！</span></b>'
       + '<svg class="tree" viewBox="0 0 320 280" role="img" aria-label="記憶樹">' + treeInner(true, 'happy') + '</svg>'
       + '<div class="grow">' + (!wasFin && !run.isExtra ? '<span>🌸 樹上開了第 <b>' + days + '</b> 朵花</span>' : '') + (run.fresh ? '<span>🌱 新長 <b>' + run.fresh + '</b> 片小芽</span>' : '') + (run.grow ? '<span>🌿 <b>' + run.grow + '</b> 片長大了</span>' : '') + (run.beat ? '<span>💥 真正打倒 <b>' + run.beat + '</b> 隻</span>' : '') + (run.catchN ? '<span>🏆 收服 <b>' + run.catchN + '</b> 次</span>' : '') + '</div>'
       + (nw.length ? '<div class="gift">🎁 拿到新配件：<b>' + nw.map(function (x) { return esc(x.name); }).join('、') + '</b>！回去點夥伴就可以戴上。</div>' : nx ? '<div class="sub">' + esc(nx.more) + '，夥伴就可以戴<b>' + esc(nx.name) + '</b>。</div>' : '')

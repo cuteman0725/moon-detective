@@ -327,6 +327,35 @@ async function checkReview(browser, base) {
     if (!phraseSep.muSep) bad('review/', '打散後「目不轉睛」相關卡仍緊鄰：' + (phraseSep.muOut || []).join(','));
     if (!phraseSep.chuSep) bad('review/', '打散後「除了……更……」相關卡仍緊鄰：' + (phraseSep.chuOut || []).join(','));
     if (!phraseSep.sanSep) bad('review/', '打散後「三三兩兩」相關卡仍緊鄰：' + (phraseSep.sanOut || []).join(','));
+    // 英語 sunny 同組且不緊鄰；must 同語詞兩張都保留並隔開；先打怪前段 pick／spot 盡量交錯
+    const spiceMore = await page.evaluate(() => {
+      const sunny = ['ens:sunny', 'enl:sunny', 'eno:pl4cx3'].filter(id => REVIEW_BANK.cards.some(c => c.id === id));
+      const keys = [...new Set(sunny.map(id => __reviewTest.spiceKey(id)))];
+      const fillers = REVIEW_BANK.cards.filter(c => c.s === 'na' && c.type === 'pick').slice(0, 6).map(c => c.id);
+      const sunnyOut = __reviewTest.spice(sunny.concat(fillers), {});
+      let sunnyAdj = false;
+      for (let i = 0; i < sunnyOut.length - 1; i++) if (sunny.indexOf(sunnyOut[i]) >= 0 && sunny.indexOf(sunnyOut[i + 1]) >= 0) sunnyAdj = true;
+      const mustPair = ['cnq:mu-miss', 'cnq:mu-pick'].filter(id => REVIEW_BANK.cards.some(c => c.id === id));
+      const mustOut = __reviewTest.spice(mustPair.concat(REVIEW_BANK.cards.filter(c => c.s === 'ma').slice(0, 6).map(c => c.id)), {});
+      const mustIn = mustOut.filter(id => mustPair.indexOf(id) >= 0);
+      let mustAdj = false;
+      for (let i = 0; i < mustOut.length - 1; i++) if (mustPair.indexOf(mustOut[i]) >= 0 && mustPair.indexOf(mustOut[i + 1]) >= 0) mustAdj = true;
+      const front = ['cnq:mu-pick', 'cnq:chu-pick', 'cnq:sansan', 'cnq:mu-miss', 'cnq:chu-miss', 'cnq:not-fit'].filter(id => REVIEW_BANK.cards.some(c => c.id === id));
+      const frontSp = __reviewTest.spice(front, { frontN: front.length });
+      let pickSpotRun = 0, run = 1;
+      for (let i = 1; i < frontSp.length; i++) {
+        const a = REVIEW_BANK.cards.find(c => c.id === frontSp[i - 1]);
+        const b = REVIEW_BANK.cards.find(c => c.id === frontSp[i]);
+        if (a && b && a.type === b.type) run++; else { pickSpotRun = Math.max(pickSpotRun, run); run = 1; }
+      }
+      pickSpotRun = Math.max(pickSpotRun, run);
+      return { keys, sunnyAdj, sunnyOut, mustIn, mustAdj, pickSpotRun, frontSp };
+    });
+    if (spiceMore.keys.length !== 1) bad('review/', '英語 sunny 相關卡沒有分到同一組：' + JSON.stringify(spiceMore.keys));
+    if (spiceMore.sunnyAdj) bad('review/', '英語 sunny 相關卡打散後仍緊鄰：' + spiceMore.sunnyOut.join(','));
+    if (spiceMore.mustIn.length !== 2) bad('review/', 'must 同語詞兩張應都保留：' + spiceMore.mustIn.join(','));
+    if (spiceMore.mustAdj) bad('review/', 'must 同語詞兩張打散後仍緊鄰');
+    if (spiceMore.pickSpotRun >= 4) bad('review/', '先打怪前段 pick／spot 連太長：' + spiceMore.frontSp.join(','));
     // 配對題：中途放錯、最後全對 → 算答對（不當小怪物）
     await page.evaluate(() => localStorage.removeItem('studyReviewV1'));
     await page.reload(); await page.waitForTimeout(250);

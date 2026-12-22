@@ -6,14 +6,17 @@
 
 1. **5 題一小波**：主進度固定為當輪原本張數；每 5 題存檔慶祝，再繼續下一波。答錯重考改到收尾「打怪反擊戰」，不拉長分母。
 2. **簡化點擊／連對／收服櫃／音效**：答對主按鈕「下一張」；「用猜的」縮成旁側小按鈕；連對 3／5／10 歡呼；收服櫃用新鍵 `studyReviewCatchV1`；站內 Web Audio 音效開關。
-3. **輪內打散**：`spiceTheme` 含 label／「」／手寫語詞／正確答案（含 `opts[ai]`）；同組與同科同類盡量隔開。**預告第一**；「先來」前段整段在前。反擊戰是重考。不改 `plan`／`bank`／id。
+3. **輪內打散**：`spiceTheme` 含英語關鍵字／label／「」／手寫語詞／正確答案；同組隔開；**科目輪流**；同科／同題型連 3 盡量拆；跨前／後段再拉開同語詞。plan 若本來有兩張同語詞相關卡（含 must 對），仍會出現兩次，只能隔開。**預告第一**；「先來」前段整段在前（段內 pick／spot 交錯）。反擊戰是重考。不改 `plan`／`bank`／id／`srs.js`。
 4. **手寫自檢**：空白不能「寫對了」；看答案後可「擦掉重寫」回到可寫；勾自檢＋至少兩筆才解鎖「寫對了」。
-5. **試玩回修**：打倒／收服用語一致；記牢不顯示 1437 總數；答錯不等待；配對以最後全對為準；波次輕量化＋`studyReviewRunV1` 可續作；結算即 `ack` 配件不重複宣告。
+5. **試玩回修**：打倒／收服用語一致；記牢不顯示 1437 總數；答錯不等待；配對以最後全對為準；波次輕量化＋`studyReviewRunV1` 可續作；結算即 `ack` 配件不重複宣告；390 結算標題不孤字斷行。
 
 ```mermaid
 flowchart TD
-  Card[卡片] --> Lab{label 有冒號後文字？}
-  Lab -->|是| Stem[spiceStem]
+  Card[卡片] --> En{英語卡？}
+  En -->|是| EnW[w／listen／句子關鍵字]
+  En -->|否| Lab{label 有冒號後文字？}
+  EnW --> Stem[spiceStem]
+  Lab -->|是| Stem
   Lab -->|否| Quote{題目有「」詞？}
   Quote -->|是| Stem
   Quote -->|否| Write{手寫 type=write 且 w≥3 字？}
@@ -22,11 +25,13 @@ flowchart TD
   Write -->|否| Ans{短答案／opts.ai ≤8字？}
   Ans -->|是| Stem
   Ans -->|否| Fallback[科目+題型+label前8／手寫字]
-  Stem --> Key["t:目不轉／t:三三兩／t:除了…更…"]
-  Key --> Greedy[diversifyByKey 語詞+科類]
+  Stem --> Key["t:目不轉／t:sunny／t:除了…更…"]
+  Key --> Greedy[diversifyByKey 先換科再換語詞／題型]
   Greedy --> Spread[穿插升級題]
-  Spread --> Swap[avoidAdjacent 同組／同科連3]
-  Swap --> Note[做不到：段太短／同組過多／跨先來段]
+  Spread --> Swap[avoidAdjacent 同組／同題型連3／同科連3]
+  Swap --> Gaps[maximizeThemeGaps 同組均匀插入]
+  Gaps --> Seam[easeThemeSeam 跨段接縫]
+  Seam --> Note[做不到：plan 同語詞多張／先來前段全同科]
 ```
 
 ```mermaid
@@ -65,10 +70,11 @@ flowchart TD
   Pin -->|是| KeepTease[第一張釘住預告卡]
   Pin -->|否| Seg
   KeepTease --> Seg{有先來前段？}
-  Seg -->|先打怪／動手／一科| KeepFront[前段整段保留<br/>段內 spiceSegment]
-  Seg -->|照排好的順序| Body[後段 spiceSegment]
-  KeepFront --> Body
-  Body --> Main[主線作答]
+  Seg -->|先打怪／動手／一科| KeepFront[前段整段保留<br/>段內 spiceSegment<br/>pick／spot 交錯]
+  Seg -->|照排好的順序| Body[spiceSegment]
+  KeepFront --> Seam[跨段接縫拉開同語詞]
+  Body --> Seam
+  Seam --> Main[主線作答]
   Main --> Ans{答對？}
   Ans -->|否| BossQ[放入 bossQ<br/>SRS 已 grade]
   Ans -->|是| Combo[連對／音效／歡呼]
