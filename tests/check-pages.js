@@ -250,6 +250,54 @@ async function checkReview(browser, base) {
     }
     console.log('  今天想從哪裡開始：' + modes.filter(m => m !== 'sub').length + ' 種選法');
     if (width > WIDTH + 1) bad('review/', '首頁的選法按鈕比手機寬（' + width + '）');
+    // 預告卡釘第一張；「先打怪／先動手」前段集合留在前面（段內可打散）——用頁面的 __reviewTest.spice
+    const orderCheck = await page.evaluate(() => {
+      const B = REVIEW_BANK, S = SRS, st = S.load(), d = S.dayNum();
+      const tease = B.cards.find(c => c.bd && !c.must && !st.cards[c.id]);
+      const mons = B.cards.filter(c => c.type === 'pick' && !c.gen && (!tease || c.id !== tease.id)).slice(0, 3);
+      const hands = B.cards.filter(c => S.HANDS[c.type] && (!tease || c.id !== tease.id)).slice(0, 3);
+      const others = B.cards.filter(c => c.type === 'pick' && !c.gen && (!tease || c.id !== tease.id) && mons.indexOf(c) < 0).slice(0, 4);
+      mons.forEach(c => { st.cards[c.id] = { b: 1, due: d, n: 1, ok: 0, ng: 1, res: 'fail', last: d - 1 }; });
+      if (tease) st.tz = { id: tease.id, d: d - 1 };
+      S.save(st);
+      return { teaseId: tease && tease.id, monIds: mons.map(c => c.id), handIds: hands.map(c => c.id), ids: [tease, ...mons, ...hands, ...others].filter(Boolean).map(c => c.id) };
+    });
+    await page.reload(); await page.waitForTimeout(250);
+    for (const mode of ['', 'mon', 'hands']) {
+      const r = await page.evaluate(({ ids, mode, teaseId }) => {
+        const B = REVIEW_BANK, S = SRS, st = S.load(), CARD = {};
+        B.cards.forEach(c => CARD[c.id] = c);
+        const hardNow = c => { const r = st.cards[c.id]; return S.isMonster(st, c) || (!!c.must && (!r || r.b <= 2)); };
+        const queue = ids.map(id => CARD[id]), tz = teaseId && CARD[teaseId];
+        const rest = tz ? queue.filter(c => c.id !== tz.id) : queue.slice();
+        let front = null;
+        if (mode === 'mon') front = rest.filter(hardNow);
+        else if (mode === 'hands') front = rest.filter(c => S.HANDS[c.type]);
+        const ordered = front ? front.concat(rest.filter(c => front.indexOf(c) < 0)) : rest.slice();
+        const frontN = front ? front.length : 0;
+        const full = (tz ? [tz.id] : []).concat(ordered.map(c => c.id));
+        const spiced = __reviewTest.spice(full, { tease: !!tz, frontN });
+        const frontSet = new Set((front || []).map(c => c.id));
+        const after = tz ? spiced.slice(1) : spiced.slice();
+        const actualFront = after.slice(0, frontN);
+        return {
+          first: spiced[0],
+          teaseOk: !tz || spiced[0] === tz.id,
+          frontOk: !front || (actualFront.length === frontN && actualFront.every(id => frontSet.has(id)) && after.slice(frontN).every(id => !frontSet.has(id)))
+        };
+      }, { ids: orderCheck.ids, mode, teaseId: orderCheck.teaseId });
+      if (!r.teaseOk) bad('review/', '打散後昨天預告不是第一張（模式 ' + (mode || '照順序') + '）');
+      if (!r.frontOk) bad('review/', '打散後「先來」前段被拆掉了（模式 ' + mode + '）');
+    }
+    // 390 寬標題列：「今天的複習」不要被音效開關擠成省略
+    const title = await page.evaluate(() => {
+      const h1 = document.querySelector('header h1');
+      return { text: (h1 && h1.textContent || '').trim(), truncated: !!(h1 && h1.scrollWidth > h1.clientWidth + 1), sfx: !!(document.getElementById('sfxBtn')) };
+    });
+    if (!/今天的複習/.test(title.text)) bad('review/', '標題不是「今天的複習」：' + title.text);
+    if (title.truncated) bad('review/', '390 寬時標題被截斷（音效開關可能擠掉了「今天的複習」）');
+    if (!title.sfx) bad('review/', '找不到音效開關');
+    console.log('  預告／先來順序與標題列 OK');
   } catch (e) { bad('review/', '首頁「今天想從哪裡開始」卡住：' + e.message.split('\n')[0].slice(0, 120)); }
   // 全家罐：爸媽設定以後，根目錄選擇頁要看得到，而且選擇頁只讀不寫
   try {

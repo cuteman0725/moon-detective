@@ -6,13 +6,19 @@
 
 1. **5 題一小波**：主進度固定為當輪原本張數；每 5 題存檔慶祝，再繼續下一波。答錯重考改到收尾「打怪反擊戰」，不拉長分母。
 2. **簡化點擊／連對／收服櫃／音效**：答對主按鈕「下一張」；「用猜的」縮成旁側小按鈕；連對 3／5／10 歡呼；收服櫃用新鍵 `studyReviewCatchV1`；站內 Web Audio 音效開關。
-3. **輪內打散**：開始前 `spiceQueue` 打散重複語詞／句型，並穿插既有升級題（不改 `plan` 選卡）。步驟拼圖／找錯破案關卡見 PR 可行性說明，本版未擴題。
+3. **輪內打散**：`spiceQueue` 在各段內打散重複語詞／句型並穿插升級題。**昨天預告卡釘在第一張**；「先打怪／先動手／選一科」的前段整段留在前面（只在段內打散），其餘在後段打散。不改 `plan` 選卡。步驟拼圖見 PR 可行性說明。
 4. **手寫自檢**：空白仍不能按「寫對了」；看答案後須勾通用易錯點自檢，且至少兩筆，才解鎖「寫對了」。
 
 ```mermaid
 flowchart TD
-  Start[start 今日佇列] --> Spice[spiceQueue 打散／穿插升級題]
-  Spice --> Main[主線作答]
+  Start[start 今日佇列] --> Pin{有昨天預告？}
+  Pin -->|是| KeepTease[第一張釘住預告卡]
+  Pin -->|否| Seg
+  KeepTease --> Seg{有先來前段？}
+  Seg -->|先打怪／動手／一科| KeepFront[前段整段保留<br/>段內 spiceSegment]
+  Seg -->|照排好的順序| Body[後段 spiceSegment]
+  KeepFront --> Body
+  Body --> Main[主線作答]
   Main --> Ans{答對？}
   Ans -->|否| BossQ[放入 bossQ<br/>SRS 已 grade]
   Ans -->|是| Combo[連對／音效／歡呼]
