@@ -1,0 +1,17 @@
+/* 直式救援（vert.js） */
+.vtBox { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 30px; margin: 4px 0 2px; }
+.vt { --z: 38px; display: inline-block; padding: 8px 16px 10px 6px; border-radius: 12px; background: #fff; border: 2px solid #e6dfcd; font-size: 33px; line-height: 1; }
+.vt .r { display: flex; height: 50px; align-items: center; } .vt .r[hidden] { display: none; }
+.vt em { font-style: normal; width: 40px; text-align: center; color: #33384a; flex: none; }
+.vt b { position: relative; width: var(--z); height: 46px; display: flex; align-items: center; justify-content: center; font-weight: 500; color: #33384a; border-radius: 8px; flex: none; }
+.vt .ln { display: block; height: 3px; background: #33384a; margin: 3px 0 3px 8px; border-radius: 2px; }
+.vt .z { color: #c9c2b0; } .vt .ok { color: #6b6557; } .vt .no { box-shadow: inset 0 0 0 2px #e0d8c4; } .vt .no s { color: #e5383b; text-decoration-thickness: 3px; opacity: .75; }
+.vt .dot:after { content: ''; position: absolute; right: -4px; bottom: 7px; width: 6px; height: 6px; border-radius: 50%; background: #33384a; z-index: 1; }
+.vt .hot { background: #ffe58a; box-shadow: inset 0 0 0 2.5px #f0b429; } .vt .fixed { color: #2563c9; } .vt .fixed svg { width: 34px; height: 40px; display: block; }
+.vt u { position: absolute; right: 0; top: -9px; font-size: 16px; text-decoration: none; color: #e5383b; font-weight: 700; }
+.vt.div .top { border-top: 3px solid #33384a; margin-left: 40px; } .vt.div .top em { margin-left: -40px; margin-right: 0; border-right: 3px solid #33384a; height: 46px; line-height: 46px; border-radius: 0 0 12px 0; }
+.vt.div .top em { width: 40px; font-size: 29px; } .vt .m { color: #6b6557; } .vt.div [data-l$=m] { border-bottom: 2px solid #33384a; margin-left: 40px; } .vt.div [data-l$=m] em { display: none; }
+.vtAsk { display: flex; flex-direction: column; align-items: center; gap: 6px; } .vtAsk p { margin: 0; font-size: 24px; display: flex; gap: 12px; align-items: baseline; } .vtAsk p span { font-size: 27px; font-weight: 700; }
+.vtAsk .box.big { width: 132px; height: 132px; } .vtAsk .box.big.wide { width: 250px; height: 112px; } .vtAsk .btns { margin: 0; padding: 0; }
+.vtBox .msg { flex: 1 0 100%; text-align: center; min-height: 28px; margin: 0; }
+@media (max-width: 599px) { .vt { --z: 30px; font-size: 27px; padding: 6px 10px 8px 2px; } .vt .r { height: 40px; } .vt b { height: 38px; } .vt em { width: 30px; } .vt.div .top, .vt.div [data-l$=m] { margin-left: 34px; } .vt.div .top em { width: 34px; margin-left: -34px; font-size: 23px; height: 38px; line-height: 38px; } .vt .fixed svg { width: 27px; height: 32px; } .vtBox { gap: 4px 14px; } .vtAsk .box.big { width: 118px; height: 118px; } .vtAsk .box.big.wide { width: 230px; height: 98px; } }
