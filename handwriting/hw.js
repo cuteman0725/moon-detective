@@ -209,15 +209,15 @@
   /* ---------- 符號的樣子（自己畫的折線，0~100） ---------- */
   var S = {
     '0': ['50,6 24,18 13,50 24,82 50,94 76,82 87,50 76,18 52,6', '50,8 76,20 86,50 74,84 48,94 22,80 14,48 26,18 50,8'],
-    '1': ['50,6 50,94', '30,28 52,6 52,94'],
+    '1': ['50,6 50,94', '30,28 52,6 52,94', '62,6 40,94', '40,6 60,94', '30,26 52,6 52,92|28,92 76,92', '36,20 52,6 52,93|36,93 68,93'],
     '2': ['18,28 32,9 56,6 78,18 78,38 58,60 34,76 14,93|14,93 88,92', '18,28 32,9 56,6 78,20 76,42 48,68 14,93 88,92', '20,24 50,6 78,24 60,56 26,84 16,90 26,80 46,86 88,92'],
     '3': ['18,18 42,6 70,12 78,30 62,45 40,48 66,52 84,70 74,88 46,95 16,84', '18,8 78,8 44,42 74,52 84,72 68,90 40,95 16,84'],
     '4': ['54,6 14,64 88,64|66,38 66,95', '22,10 18,58 88,56|66,8 66,95', '66,95 66,6 14,64 90,64'],
     '5': ['30,9 24,46 52,40 78,54 82,74 64,92 38,95 16,84|30,9 82,9', '80,9 30,9 24,46 52,40 78,54 82,74 64,92 38,95 16,84'],
     '6': ['72,6 42,26 21,56 22,80 45,95 72,88 80,68 62,52 38,56 22,72', '60,5 30,34 18,66 34,92 62,93 78,74 62,56 34,60 20,72'],
-    '7': ['16,10 84,10 58,48 42,95', '18,12 18,30|18,10 82,10 82,28 60,56 52,95', '16,10 84,10 58,48 42,95|34,50 76,50'],
+    '7': ['16,10 84,10 58,48 42,95', '18,12 18,30|18,10 82,10 82,28 60,56 52,95', '16,10 84,10 58,48 42,95|34,50 76,50', '18,34 18,10 80,10 50,95', '20,34 20,10 78,10 78,95', '18,34 30,12 60,8 82,26 74,54 52,95', '28,32 28,10 70,10 70,95', '26,30 28,8 74,12 64,95', '24,34 22,12 70,8 78,94', '20,10 76,10 74,95'],
     '8': ['72,20 50,7 28,20 32,40 62,54 80,74 62,93 36,93 20,76 36,56 66,40 73,20', '50,48 28,30 32,12 52,6 72,14 72,32 50,48 24,68 26,88 50,95 76,88 76,66 50,48', '50,6 28,24 50,46 72,24 50,6|50,46 22,70 50,95 80,70 50,46'],
-    '9': ['78,30 60,8 34,11 22,32 36,50 62,48 78,30 76,60 60,95', '76,26 54,7 28,18 26,40 48,52 74,38 78,20 78,95'],
+    '9': ['78,30 60,8 34,11 22,32 36,50 62,48 78,30 76,60 60,95', '76,26 54,7 28,18 26,40 48,52 74,38 78,20 78,95', '76,30 58,8 32,10 20,30 34,50 60,48 76,30|78,8 78,95'],
     '+': ['10,50 90,50|50,10 50,90'], '-': ['8,50 92,50'], '×': ['18,16 82,84|82,16 18,84'], '÷': ['8,50 92,50|50,20 52,24|50,76 52,80'], '=': ['8,34 92,34|8,66 92,66'], '(': ['64,4 40,26 33,50 40,74 64,96'], ')': ['36,4 60,26 67,50 60,74 36,96'],
     'ㄅ': ['28,4 12,32 88,24 72,94 46,78', '28,4 12,32|12,32 88,24 72,94 46,78'],
     'ㄆ': ['32,4 14,36|24,28 72,22 50,60 8,94|24,48 88,94', '32,4 14,36|24,28 72,22 50,60 8,94|30,50 66,76', '32,4 14,36 72,24 50,60 8,94|24,48 88,94'],
@@ -289,7 +289,7 @@
       var idx = ord.slice(i, i + k).sort(function (a, b) { return a - b; }), st = idx.map(function (x) { return strokes[x]; }), b = HW.bbox(st), sc = symScores(st, alpha, 7);
       if (alpha.indexOf('÷') >= 0) signs(idx, sc);
       // 和其他筆畫重疊太多（或別的細筆畫落在這一組中間），表示切錯了
-      var pen = 0, cut = idx.some(function (x) { for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0 && X(x, j)) return true; return false; }) ? 0.45 : 0, wd = b[ax + 2] - b[ax]; for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0) {
+      var pen = 0, cut = idx.some(function (x) { for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0 && (X(x, j) || nine(x, j) || nine(j, x))) return true; return false; }) ? 0.45 : 0, wd = b[ax + 2] - b[ax]; for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0) {
         var wj = B[j][ax + 2] - B[j][ax], ov = Math.min(b[ax + 2], B[j][ax + 2]) - Math.max(b[ax], B[j][ax]), sm = Math.min(wd, wj);
         if (sm > cross * 0.12) { if (ov > 0) pen = Math.max(pen, ov / sm); }
         else { var thin = wd < wj ? b : B[j], fat = wd < wj ? B[j] : b, c0 = (thin[ax] + thin[ax + 2]) / 2, fw = fat[ax + 2] - fat[ax]; if (fw > cross * 0.12 && c0 > fat[ax] + fw * 0.15 && c0 < fat[ax + 2] - fw * 0.10) pen = 1; }
@@ -300,6 +300,12 @@
     function X(i, j) {
       if (dir !== 'h' || alpha.indexOf('÷') < 0) return false; var a = B[i], b = B[j], z = Math.max(a[2] - a[0], a[3] - a[1], b[2] - b[0], b[3] - b[1]); if (Math.min(Math.max(a[2] - a[0], a[3] - a[1]), Math.max(b[2] - b[0], b[3] - b[1])) < z * 0.4) return false;
       return Math.abs(a[0] + a[2] - b[0] - b[2]) / 2 < z * 0.26 && Math.abs(a[1] + a[3] - b[1] - b[3]) / 2 < z * 0.26 && !!(i > j ? near[i][j] : near[j][i]);
+    }
+    // 圈圈在上半部、右邊緊貼著一條長長的直線：是分兩筆寫的 9，不是 0 和 1
+    function nine(i, j) {
+      if (dir !== 'h') return false; var a = B[i], b = B[j], aw = a[2] - a[0], ah = a[3] - a[1], bw = b[2] - b[0], bh = b[3] - b[1], s = strokes[i], e = s[s.length - 1], z = Math.max(aw, ah, 1);
+      if (bh < cross * 0.6 || bw > bh * 0.45 || ah > bh * 0.72 || ah < bh * 0.25 || aw < ah * 0.5 || a[3] > b[3] - bh * 0.25 || a[1] > b[1] + bh * 0.3) return false;
+      return Math.sqrt((s[0][0] - e[0]) * (s[0][0] - e[0]) + (s[0][1] - e[1]) * (s[0][1] - e[1])) < z * 0.5 && HW.len(s) > z * 2 && Math.abs((b[0] + b[2]) / 2 - a[2]) < aw * 0.35;
     }
     function signs(idx, sc) {
       if (idx.length === 2 && X(idx[0], idx[1])) { // 兩筆在中間交叉：一橫一直是 ＋，兩條斜線是 ×
@@ -314,10 +320,11 @@
     // 筆畫碰在一起的，通常是同一個符號
     var near = []; strokes.forEach(function (a, i) { near.push([]); strokes.forEach(function (c, j) { if (j >= i) { near[i].push(0); return; } var ra = HW.resampleN(a, 14), rc = HW.resampleN(c, 14), m = 1e9; ra.forEach(function (p) { rc.forEach(function (q) { var x = p[0] - q[0], y = p[1] - q[1], d = x * x + y * y; if (d < m) m = d; }); }); near[i].push(Math.sqrt(m) < (dir === 'v' ? cross : size / Math.max(1, n / 1.5)) * 0.07 ? 1 : 0); }); });
     function touch(i, j) { return i > j ? near[i][j] : near[j][i]; }
-    function shape(c, b) { // 大小對不對得上（橫線、點、直線這種要看大小）
+    function shape(c, b, st) { // 大小對不對得上（橫線、點、直線這種要看大小）
       var w = (b[2] - b[0]) / cross, h = (b[3] - b[1]) / cross;
       if (dir === 'h') {
-        if (c === '1') return h < 0.4 ? -0.5 : w > h * 0.7 ? -0.35 : 0.02;
+        if (c === '1') return h < 0.4 ? -0.5 : w > h * 0.7 ? -0.35 : w > h * 0.42 && st && st.length === 1 && HW.len(st[0]) > Math.sqrt(w * w + h * h) * cross * 1.14 ? -0.14 : 0.02; // 一筆寫的 1 不會又寬又有轉彎（那是 7）
+        if (c === '7' && w < h * 0.34) return (h < 0.35 ? -0.3 : 0) - 0.14; // 上面那一橫太短，是有帽子的 1
         if (c === '-') return h > w * 0.45 ? -0.5 : 0.02;
         if (/[0-9]/.test(c)) return h < 0.35 ? -0.3 : 0;
       } else {
@@ -336,8 +343,8 @@
     for (i = 1; i <= n; i++) for (k = 1; k <= Math.min(maxPer, i); k++) for (st = 0; st < NS; st++) {
       var pv = best[i - k][st]; if (!pv) continue; var G = grp(i - k, k), pc = pv.g.length ? pv.g[pv.g.length - 1].c : '';
       Object.keys(G.sc).forEach(function (c) {
-        if (!follow(st, pc, c)) return; var ns = cls(c), v = pv.s + (G.sc[c] + shape(c, G.b) - G.pen - BASE) * Math.pow(k, 0.7);
-        if (!best[i][ns] || v > best[i][ns].s) best[i][ns] = { s: v, t: pv.t + c, g: pv.g.concat([{ c: c, s: G.sc[c] + shape(c, G.b), b: G.b, k: k }]) };
+        if (!follow(st, pc, c)) return; var ns = cls(c), v = pv.s + (G.sc[c] + shape(c, G.b, G.st) - G.pen - BASE) * Math.pow(k, 0.7);
+        if (!best[i][ns] || v > best[i][ns].s) best[i][ns] = { s: v, t: pv.t + c, g: pv.g.concat([{ c: c, s: G.sc[c] + shape(c, G.b, G.st), b: G.b, k: k }]) };
       });
     }
     var r = null; for (st = 0; st < NS; st++) if (best[n][st] && (!r || best[n][st].s > r.s)) r = best[n][st];
@@ -348,8 +355,8 @@
       for (i = 1; i <= n; i++) for (q = 1; q <= m; q++) for (k = 1; k <= Math.min(maxPer, i); k++) {
         var p2 = tb[i - k][q - 1]; if (!p2) continue; var G2 = grp(i - k, k), c2 = W[q - 1], s0 = G2.sc[c2];
         if (s0 === undefined) { if (alpha.indexOf(c2) < 0) continue; s0 = HW.compare(HW.prepare(G2.st), c2).s; G2.sc[c2] = s0; }
-        var v2 = p2.s + (s0 + shape(c2, G2.b) - G2.pen - BASE) * Math.pow(k, 0.7);
-        if (!tb[i][q] || v2 > tb[i][q].s) tb[i][q] = { s: v2, g: p2.g.concat([{ c: c2, s: s0 + shape(c2, G2.b), b: G2.b, k: k }]) };
+        var v2 = p2.s + (s0 + shape(c2, G2.b, G2.st) - G2.pen - BASE) * Math.pow(k, 0.7);
+        if (!tb[i][q] || v2 > tb[i][q].s) tb[i][q] = { s: v2, g: p2.g.concat([{ c: c2, s: s0 + shape(c2, G2.b, G2.st), b: G2.b, k: k }]) };
       }
       return tb[n][m];
     }
@@ -388,7 +395,9 @@
     var H = Math.max(hs[Math.floor(hs.length * 0.3)], hs[0] * 0.35, 1), rows = []; L = L.filter(function (o) { return !(o.w > H * 2.6 && o.h < H * 0.5); }); // 直式的橫線不算
     L.filter(function (o) { return o.h > H * 0.5; }).sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { var r = rows[rows.length - 1]; if (r && o.y - r.y < H * 0.62) { r.l.push(o); r.y = r.l.reduce(function (a, x) { return a + x.y; }, 0) / r.l.length; } else rows.push({ y: o.y, l: [o] }); });
     if (!rows.length) return [L.map(function (o) { return o.s; })];
-    L.filter(function (o) { return o.h <= H * 0.5; }).forEach(function (o) { rows.sort(function (a, b) { return Math.abs(a.y - o.y) - Math.abs(b.y - o.y); })[0].l.push(o); });
+    L.filter(function (o) { return o.h <= H * 0.5; }).forEach(function (o) {
+      var e = [o.s[0], o.s[o.s.length - 1]], home = rows.filter(function (r) { return r.l.some(function (q) { return [q.s[0], q.s[q.s.length - 1]].some(function (a) { return e.some(function (c) { return Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) < H * 0.16; }); }); }); })[0]; if (home) { home.l.push(o); return; } // 頭尾碰在一起的（2 的底線、5 的帽子）跟著那一行
+      rows.sort(function (a, b) { return Math.abs(a.y - o.y) - Math.abs(b.y - o.y); })[0].l.push(o); });
     var out = []; rows.sort(function (a, b) { return a.y - b.y; }).forEach(function (r) {
       var g = [], c = [], end = -1e9, i, j; r.l.sort(function (a, b) { return a.b[0] - b.b[0]; }).forEach(function (o) { if (c.length && o.b[0] - end > H * 0.8) { g.push(c); c = []; } c.push(o); end = Math.max(end, o.b[2]); }); g.push(c);
       out.push(r.l); if (g.length > 1 && g.length < 9) for (i = 0; i < g.length; i++) for (j = i; j < g.length; j++) if ((i || j < g.length - 1) && out.length < 24) { c = [].concat.apply([], g.slice(i, j + 1)); if (c.length > 3) out.push(c); } // 旁邊有直式：連續的幾段都試試看

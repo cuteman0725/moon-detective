@@ -5,6 +5,7 @@
    2. 寫對的字不能被判錯
    3. 寫成別的生字、亂畫，不能過
    4. 數字、注音也一樣
+   5. 孩子常寫的數字寫法（7 左邊有勾、9 分兩筆…）、好幾位的數字都認得
    有問題會列出來，並且用非 0 結束。 */
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var DIR = path.join(__dirname, '..', 'handwriting'), problems = [];
@@ -60,6 +61,21 @@ function sym(c) { return HW.SYM[c][0].split('|').map(function (t) { return t.tri
   rate(t[0] + '寫對卻不過', right, function (x) { return !passed(HW.check(kid(sym(x[0]), 0.5), x[1])); }, 0);
   rate(t[0] + '寫錯卻過了', other, function (x) { return passed(HW.check(kid(sym(x[0]), 0.5), x[1])); }, Math.ceil(other.length * 0.01));
 });
+
+// 5. 孩子常寫的數字寫法（台灣的 7 左邊有一小勾、9 分兩筆寫…），都要認得出來；圈的部分先用 24 邊形畫好
+function round(cx, cy, rx, ry) { var o = []; for (var a = 0; a <= 24; a++) o.push(Math.round(cx + rx * Math.cos(-a * Math.PI / 12)) + ',' + Math.round(cy + ry * Math.sin(-a * Math.PI / 12))); return o.join(' '); }
+var WAYS = [
+  ['1', '斜斜的', '60,10 42,90'], ['1', '有帽子', '36,26 52,10 52,90'], ['2', '底線平平的', '24,26 34,12 56,8 74,22 70,44 40,72 26,88 80,88'], ['3', '上面平平的', '24,12 72,12 46,42 70,52 74,72 56,92 22,84'],
+  ['4', '開口，兩筆', '38,10 22,58 82,58|62,30 62,92'], ['4', '一筆寫完', '64,92 64,8 20,64 86,64'], ['5', '帽子最後寫', '34,12 30,46 56,42 74,60 66,86 40,92 24,82|34,12 76,12'], ['6', '背直直的', '34,8 30,40 28,66 36,86 56,90 72,76 66,56 46,52 30,64'],
+  ['7', '左邊有勾，腳斜斜的', '24,34 24,12 76,12 48,90'], ['7', '左邊有勾，腳直直的', '24,32 24,12 74,12 72,90'], ['7', '中間有一橫', '22,14 78,14 46,90|34,52 72,52'],
+  ['9', '圈圈加一直線（兩筆）', round(46, 30, 22, 20) + '|68,12 68,92'], ['9', '一筆寫完', round(47, 32, 22, 21) + ' 69,36 62,90'], ['0', '圓圓的', round(50, 50, 28, 40)]
+];
+function draw(way) { return way[2].split('|').map(function (s) { return s.split(' ').map(function (q) { return q.split(',').map(Number); }); }); }
+WAYS.forEach(function (way) { var l = []; for (i = 0; i < 40; i++) l.push([way[0], 0.4 + (i % 3) * 0.2]); rate('數字 ' + way[0] + '（' + way[1] + '）寫對卻不過', l, function (x) { return HW.check(kid(draw(way), x[1]), x[0]).v !== 'ok'; }, 4); });
+var many = []; for (i = 0; i < 300; i++) { var num = ''; while (num.length < 2 + i % 3) num += WAYS[Math.floor(rnd() * WAYS.length)][0]; many.push([num]); }
+function row(num) { var x = 0, out = []; num.split('').forEach(function (d) { var l = WAYS.filter(function (y) { return y[0] === d; }), st = kid(draw(l[Math.floor(rnd() * l.length)]), 0.5), b = HW.bbox(st); st.forEach(function (s) { out.push(s.map(function (p) { return [x + p[0] - b[0], p[1]]; })); }); x += b[2] - b[0] + 8 + rnd() * 18; }); return out; }
+rate('好幾位的數字寫對卻不過', many, function (x) { return HW.check(row(x[0]), x[0]).v !== 'ok'; }, 15);
+rate('好幾位的數字錯一位卻過了', many, function (x) { var j = Math.floor(rnd() * x[0].length), e = x[0].slice(0, j) + (+x[0][j] + 1 + Math.floor(rnd() * 8)) % 10 + x[0].slice(j + 1); return HW.check(row(x[0]), e).v === 'ok'; }, 6);
 
 if (problems.length) { console.log('\n有 ' + problems.length + ' 個問題：'); problems.forEach(function (p) { console.log('  ✗ ' + p); }); process.exit(1); }
 console.log('✓ 手寫批改檢查通過（' + chars.length + ' 個生字）');
