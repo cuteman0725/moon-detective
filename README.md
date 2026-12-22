@@ -48,6 +48,8 @@
                           kilometers/ 說明與用語修正圖：math/kilometers/index.md
   decimals/               小數積木工廠（第 7 單元 小數）
   mixed-ops/              算式小館（第 8 單元 整數四則計算）
+  step-puzzle/            步驟拼圖破案（第 8 單元：併式遞等式排順序／逐次減項；獨立紀錄 mathStepPuzzleV1）
+                          流程圖：math/step-puzzle/index.md；每日複習另有 stepPuzzle-* 卡（review/bank.md）
   fractions/              分數烘焙坊（第 9 單元 分數）
   charts/                 統計圖小記者（第 10 單元 統計圖）
 /phases/                  舊網址，自動轉到 /nature/moon-phases/
@@ -55,7 +57,8 @@
                           pal.js 是孩子自己選的夥伴（樣子、顏色、用努力換的配件），複習頁和 g4/ 首頁都會用到
                           jar.js 是「全家罐」（兩個孩子各自做完一天就加一格），複習頁和根目錄選擇頁都會用到；只讀紀錄
                           裡面還有「考卷魔王塔」：照單元卷、隨堂卷的題型自己出題的闖關（考卷本身不放上網站）
-                          拖曳／手寫判定流程圖：review/index.md
+                          拖曳／手寫／步驟拼圖判定流程圖：review/index.md；題庫圖：review/bank.md；排程圖：review/srs.md
+                          步驟拼圖複習卡 id：stepPuzzle-as／md／mix／paren／boss（第 8 單元，動手題）
                           最新更新 (2026-11-10)：新增氣/棄形近字、英語 half past、數學角度題型（量角器、分類、拖曳籃子）
 /review-1031/ /mistakes/  考卷錯題複習
 /vault/                   錯題封印寶箱（唯讀顯示 studyReviewV1 與 mistakesV1 的精熟與小怪物狀態，視覺化成長紀錄）

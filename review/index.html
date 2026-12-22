@@ -236,6 +236,20 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .tile.on{border-color:var(--violet);background:#efeaff}
 .tile:disabled{opacity:.3;cursor:default}
 .orAns .tile:disabled{opacity:1}
+/* 步驟拼圖（遞等式排順序） */
+.spExpr{font-size:clamp(22px,6vw,32px);font-weight:900;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.5px;margin:8px 0;line-height:1.4;word-break:break-word}
+.spRule{display:inline-block;font-size:14px;font-weight:800;color:#1d4f9c;background:#e8f1ff;border-radius:999px;padding:5px 12px;margin:0 auto 6px}
+.spSlots{display:grid;gap:8px;margin:8px 0}
+.spSlot{border:3px dashed #9db8ff;border-radius:14px;min-height:52px;padding:8px 10px;background:#f1f5ff;display:flex;align-items:center;gap:8px;font-size:clamp(16px,4.4vw,22px);font-weight:900;font-variant-numeric:tabular-nums;text-align:left;width:100%;font-family:inherit;color:var(--ink);cursor:pointer}
+.spSlot .n{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--blue,#4d96ff);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+.spSlot .t{flex:1;min-width:0;word-break:break-word}
+.spSlot.filled{border-style:solid;background:#fff;border-color:#4d96ff}
+.spSlot.ok{border-color:var(--green,#2ec4b6);background:#d8f3dc}
+.spSlot.bad{border-color:var(--red,#ff6b9a);background:#ffd6dc;animation:shake .4s}
+.spSlot:disabled{cursor:default;opacity:1}
+.tile.spLine{font-family:inherit;font-size:clamp(15px,4vw,20px);font-variant-numeric:tabular-nums;max-width:100%;letter-spacing:0}
+.tile.spLine.used{visibility:hidden;pointer-events:none;opacity:0}
+.spChain{background:#f7f5ff;border:3px solid #e3dcff;border-radius:14px;padding:10px 12px;font-size:clamp(16px,4.4vw,22px);font-weight:900;line-height:1.7;text-align:center;font-variant-numeric:tabular-nums;margin-top:6px}
 /* 拖曳 */
 .dchar{display:grid;width:min(220px,62vw);aspect-ratio:1;margin:10px auto;border:4px solid #c9bff2;border-radius:16px;background:#fffdf6;overflow:hidden}
 .dchar.lr{grid-template-columns:1fr 1fr}.dchar.tb{grid-template-rows:1fr 1fr}
@@ -1069,7 +1083,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     it.build = !!Q.bd && (!!it.build || !!run.forceBuild || (!it.again && !!rec0 && rec0.b >= 2));
     if (it.build) renderBuild(it); else
     if (Q.kind === 'write') renderWrite(it); else if (Q.kind === 'selfcheck') renderSelfcheck(it); else if (Q.kind === 'num') renderNum(it); else if (Q.kind === 'spot') renderSpot(it);
-    else if (Q.kind === 'spell') renderSpell(it); else if (Q.kind === 'order') renderOrder(it); else if (Q.kind === 'drag') renderDrag(it); else renderPick(it);
+    else if (Q.kind === 'spell') renderSpell(it); else if (Q.kind === 'order') renderOrder(it); else if (Q.kind === 'stepPuzzle') renderStepPuzzle(it); else if (Q.kind === 'drag') renderDrag(it); else renderPick(it);
     if (run.note) { $('qCard').insertAdjacentHTML('afterbegin', '<p class="note">' + run.note + '</p>'); run.note = ''; }
   }
   function result(it, res, btnEl) {
@@ -1532,6 +1546,116 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       bindNext();
     }
     paint();
+  }
+
+  /* 步驟拼圖：把遞等式各行排回順序；多的一張是算錯的中間步驟，不要放進去。
+     第一次排錯就算這張答錯（接到既有 grade）；之後仍可再排看正確步驟，再排對不改成答對。 */
+  function renderStepPuzzle(it) {
+    var c = it.c, Q = it.Q, ans = [], done = false, graded = false;
+    var RULE_TAG = { p: '🔘 括號先算', lr: '➡️ 由左而右', md: '🏃 先乘除後加減' };
+    var RULE = { p: '有括號，先算括號裡的。', lr: '只有加減或只有乘除，由左而右一步一步算。', md: '加減乘除混合，先乘除後加減。' };
+    var need = Q.lines.length;
+    $('qCard').innerHTML = head(c, it.again)
+      + '<p class="kicker">🧩 步驟拼圖</p>'
+      + '<div class="q">把正確的步驟排成遞等式（點積木放上去，點上面可以拿回來）。多的一張是算錯的中間步驟，不要放進去。</div>'
+      + '<div style="text-align:center"><span class="spRule">' + esc(RULE_TAG[Q.rule] || '') + '</span></div>'
+      + '<div class="spExpr">線索：' + esc(Q.expr) + '</div>'
+      + '<div class="spSlots" id="spSlots"></div>'
+      + '<div class="tiles" id="spTiles"></div>'
+      + '<div id="spFb"></div>';
+    function chainHTML() {
+      return '<div class="spChain">' + Q.lines.map(esc).join('<br>') + '</div>';
+    }
+    function paintSlots() {
+      var h = '';
+      for (var i = 0; i < need; i++) {
+        var filled = ans[i] != null;
+        var txt = filled ? Q.tiles[ans[i]] : '（放第 ' + (i + 1) + ' 行）';
+        h += '<button type="button" class="spSlot' + (filled ? ' filled' : '') + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>'
+          + '<span class="n">' + (i + 1) + '</span><span class="t">' + esc(txt) + '</span></button>';
+      }
+      $('spSlots').innerHTML = h;
+      Array.prototype.forEach.call($('spSlots').querySelectorAll('.spSlot'), function (b) {
+        b.addEventListener('click', function () {
+          if (done) return;
+          var i = +b.dataset.i;
+          if (ans[i] == null) return;
+          ans.splice(i, 1);
+          paintSlots();
+          paintTiles();
+        });
+      });
+    }
+    function paintTiles() {
+      $('spTiles').innerHTML = Q.tiles.map(function (t, j) {
+        var used = ans.indexOf(j) >= 0;
+        return '<button type="button" class="tile spLine' + (used ? ' used' : '') + '" data-j="' + j + '"' + (done || used ? ' disabled' : '') + '>' + esc(t) + '</button>';
+      }).join('');
+      Array.prototype.forEach.call($('spTiles').querySelectorAll('.tile'), function (b) {
+        b.addEventListener('click', function () {
+          if (done || b.disabled) return;
+          ans.push(+b.dataset.j);
+          paintSlots();
+          paintTiles();
+          if (ans.length === need) check();
+        });
+      });
+    }
+    function markSlots(got) {
+      Array.prototype.forEach.call($('spSlots').querySelectorAll('.spSlot'), function (b, i) {
+        b.classList.add(got[i] === Q.lines[i] ? 'ok' : 'bad');
+        b.disabled = true;
+      });
+      Array.prototype.forEach.call($('spTiles').querySelectorAll('.tile'), function (b) { b.disabled = true; });
+    }
+    function showRetry() {
+      var row = document.createElement('div');
+      row.className = 'btns col';
+      row.innerHTML = '<button class="btn white" type="button" id="spRetry">🔄 再排一次（看正確步驟）</button>';
+      $('spFb').appendChild(row);
+      $('spRetry').addEventListener('click', function () {
+        ans = [];
+        done = false;
+        $('spFb').innerHTML = '';
+        paintSlots();
+        paintTiles();
+      });
+    }
+    function check() {
+      done = true;
+      var got = ans.map(function (j) { return Q.tiles[j]; });
+      var usedDistract = got.indexOf(Q.distractor) >= 0;
+      var ok = !usedDistract && got.length === need && got.join('|') === Q.lines.join('|');
+      markSlots(got);
+      if (!graded) {
+        graded = true;
+        result(it, ok ? 'ok' : 'fail', $('spSlots'));
+        if (ok) {
+          $('spFb').innerHTML = (it.msg || '') + '<div class="fb ok">✅ 排對了！' + comboTxt() + '<br>' + RULE[Q.rule] + '（算錯的那張沒有放進去。）' + chainHTML() + '<br>' + Q.ex + '</div>' + nextBtn();
+          bindNext();
+        } else {
+          $('spFb').innerHTML = (it.msg || '') + '<div class="fb no">'
+            + (usedDistract ? '那張「' + esc(Q.distractor) + '」是算錯的中間步驟，不要放進去。<br>' : '')
+            + '❌ 這一張算答錯，明天會再來。正確順序是：' + chainHTML()
+            + '<br>' + RULE[Q.rule] + (it.again ? '' : '<br>等一下會再考一次。')
+            + '</div>' + nextBtn('', 3);
+          bindNext();
+          showRetry();
+        }
+      } else if (ok) {
+        // 第一次已判定答錯：再排對只讓她看正確步驟，不改排程
+        $('spFb').innerHTML = '<div class="fb ok">✅ 這次排對了！（這一張還是算答錯，明天會再來。）' + chainHTML() + '<br>' + RULE[Q.rule] + '</div>' + nextBtn();
+        bindNext();
+      } else {
+        $('spFb').innerHTML = '<div class="fb no">'
+          + (usedDistract ? '那張「' + esc(Q.distractor) + '」不要放進去。<br>' : '')
+          + '再排一次：正確順序是：' + chainHTML() + '</div>' + nextBtn('', 0);
+        bindNext();
+        showRetry();
+      }
+    }
+    paintSlots();
+    paintTiles();
   }
 
   /* ---------------- 拖曳「放到對的位置」：可以拖，也可以先點再點 ---------------- */

@@ -156,6 +156,7 @@ async function checkReview(browser, base) {
       else if (Q.kind === 'drag') { for (const x of Q.items) { if (!x.slot) continue; await page.click(`#dTray .dchip[data-i="${x.id}"]`); await page.click(`.dslot[data-s="${x.slot}"]`); await page.waitForTimeout(40); } }
       else if (Q.kind === 'spell') { const used = {}; for (const ch of Q.w) { const j = Q.tiles.findIndex((t, k) => t === ch && !used[k]); used[j] = 1; await page.click(`#spTiles .tile[data-j="${j}"]`); } }
       else if (Q.kind === 'order') { const used = {}; for (const w of Q.words) { const j = Q.tiles.findIndex((t, k) => t === w && !used[k]); used[j] = 1; await page.click(`#orTiles .tile[data-j="${j}"]`); } }
+      else if (Q.kind === 'stepPuzzle') { const used = {}; for (const line of Q.lines) { const j = Q.tiles.findIndex((t, k) => t === line && !used[k]); used[j] = 1; await page.click(`#spTiles .tile[data-j="${j}"]`); } }
       else await page.click(`#pickBox .opt[data-j="${Q.a}"]`);
       await page.waitForTimeout(70); n++;
       const fb = await page.evaluate(() => (document.querySelector('#qCard .fb') || {}).className || '');

@@ -2,7 +2,7 @@
    今天的複習：題庫
    - 每張卡有固定的 id（不要改 id，改了孩子的進度就對不上）。
    - s：科目；u：單元（爸媽可以在設定裡關掉還沒教的單元）。
-   - type：write（看注音寫國字，自己對答案）、num（填數字，自動改）、pick（先想再選，自動改）。
+   - type：write（看注音寫國字，自己對答案）、num（填數字，自動改）、pick（先想再選，自動改）、stepPuzzle（排遞等式步驟，自動改）。
    - 數學卡每次出不同的數字，練的是「這一型題目」。
    - 內容都對照孩子的課本；課外補充不要放進來。說明文件：docs/learning-design.md
    ===================================================================== */
@@ -2061,6 +2061,19 @@
         ex: '讀法裡沒有說到的位數要補 <b>0</b>。從右邊數過來是個、十、百、千，再來是萬、十萬、百萬、千萬。' };
     },
 
+    /* 步驟拼圖（每日複習）：把併式的遞等式各行排回順序，多一張是算錯的中間步驟不要放進去。
+       玩法對齊 math/step-puzzle/；出題仍用既有 ordAS／ordMD／ordMix／ordMixP。卡片 id 是 stepPuzzle-*。 */
+    stepPuzzle: function (card) {
+      var map = {
+        as: [GEN.ordAS],
+        md: [GEN.ordMD],
+        mix: [GEN.ordMix],
+        paren: [GEN.ordMixP],
+        boss: [GEN.ordAS, GEN.ordMD, GEN.ordMix, GEN.ordMixP]
+      };
+      return makeStepPuzzle(map[card.mode] || map.boss);
+    }
+
   };
   /* ---------------- 第 10 單元 統計圖：照課本的畫法（標題在圖下方、縱軸名稱在上端、橫軸名稱在右端、只有大格標數字） ---------------- */
   var CATS10 = { fruit: ['蘋果', '葡萄', '西瓜', '香蕉', '芒果', '鳳梨'], sport: ['躲避球', '跳繩', '籃球', '游泳', '桌球', '羽球'], breakfast: ['蛋餅', '飯糰', '三明治', '蘿蔔糕', '饅頭'], pet: ['金魚', '烏龜', '兔子', '倉鼠', '小狗', '小貓'], go: ['走路', '騎腳踏車', '家人接送', '大眾運輸'], flavor: ['巧克力', '香草', '草莓', '芒果', '抹茶'] };
@@ -2155,6 +2168,106 @@
   }
   /* ---------------- 第 8 單元：兩步驟應用題的題目（都換過數字，答案都是正整數、除法都整除） ---------------- */
   function M8shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* 步驟拼圖：把併式拆成遞等式各行，再加一張錯誤中間步驟（對齊 math/step-puzzle，邏輯獨立一份，不改關卡頁判定） */
+  function spTok(e) { return (e.match(/\(|\)|\d+|[＋－×÷]/g) || []).map(function (t) { return /\d/.test(t) ? +t : t; }); }
+  function spCalc(a, o, b) { return o === '＋' ? a + b : o === '－' ? a - b : o === '×' ? a * b : a / b; }
+  function spShow(ts) { return ts.map(function (t) { return t; }).join(' ').replace(/\( /g, '(').replace(/ \)/g, ')'); }
+  function spNextOp(ts) {
+    var lo = 0, hi = ts.length - 1, rule = 'lr', i = ts.indexOf('(');
+    if (i >= 0) { lo = i + 1; hi = ts.indexOf(')', i) - 1; rule = 'p'; }
+    var seg = []; for (var k = lo; k <= hi; k++) if (typeof ts[k] === 'string') seg.push(k);
+    var md = seg.filter(function (k) { return ts[k] === '×' || ts[k] === '÷'; });
+    var as = seg.filter(function (k) { return ts[k] === '＋' || ts[k] === '－'; });
+    if (md.length && as.length) return { k: md[0], rule: rule === 'p' ? 'p' : 'md' };
+    return { k: seg[0], rule: rule };
+  }
+  function spApply(ts, k) {
+    var v = spCalc(ts[k - 1], ts[k], ts[k + 1]), out = ts.slice(0, k - 1).concat([v], ts.slice(k + 2));
+    var j = out.indexOf('('); if (j >= 0 && out[j + 2] === ')') out = out.slice(0, j).concat([out[j + 1]], out.slice(j + 3));
+    return { ts: out, v: v };
+  }
+  function spBuildChain(expr) {
+    var ts = spTok(expr), lines = [spShow(ts)], firstRule = null, guard = 0;
+    while (ts.length > 1 && guard++ < 8) {
+      var r = spNextOp(ts);
+      if (!firstRule) firstRule = r.rule;
+      ts = spApply(ts, r.k).ts;
+      lines.push('＝ ' + spShow(ts));
+    }
+    return { lines: lines, rule: firstRule || 'lr', ans: ts[0] };
+  }
+  function spDistractor(expr, lines) {
+    var correct = {};
+    lines.forEach(function (l) { correct[l] = 1; });
+    var cands = [];
+    function pushLine(line) { if (line && !correct[line]) cands.push(line); }
+    function addLine(tsBefore, k) {
+      if (k < 0) return;
+      var a = tsBefore[k - 1], o = tsBefore[k], b = tsBefore[k + 1];
+      if (typeof a !== 'number' || typeof b !== 'number') return;
+      if (o === '÷' && (b === 0 || a % b !== 0)) return;
+      var r = spApply(tsBefore, k);
+      if (!Number.isFinite(r.v) || r.v !== Math.round(r.v) || r.v < 0) return;
+      pushLine('＝ ' + spShow(r.ts));
+    }
+    function eachOp(tsBefore, fn) {
+      for (var k = 1; k < tsBefore.length - 1; k++) {
+        if (typeof tsBefore[k] === 'string' && tsBefore[k] !== '(' && tsBefore[k] !== ')' && typeof tsBefore[k - 1] === 'number' && typeof tsBefore[k + 1] === 'number') fn(k);
+      }
+    }
+    var ts = spTok(expr), rightK = spNextOp(ts).k, flat = ts.filter(function (t) { return t !== '(' && t !== ')'; });
+    eachOp(flat, function (k) { addLine(flat, k); });
+    eachOp(ts, function (k) { if (k !== rightK) addLine(ts, k); });
+    var inner = expr.match(/\((\d+ [＋－×÷] \d+)\)/);
+    if (inner) pushLine('＝ ' + inner[1]);
+    var pm = expr.match(/^\((\d+) ([＋－×÷]) (\d+)\) ([＋－×÷]) (\d+)$/);
+    if (pm) {
+      addLine([+pm[1], pm[4], +pm[5]], 1);
+      addLine([+pm[3], pm[4], +pm[5]], 1);
+      addLine([+pm[1], pm[2], +pm[5]], 1);
+    }
+    var pm2 = expr.match(/^(\d+) ([＋－×÷]) \((\d+) ([＋－×÷]) (\d+)\)$/);
+    if (pm2) {
+      addLine([+pm2[1], pm2[2], +pm2[3]], 1);
+      addLine([+pm2[1], pm2[2], +pm2[5]], 1);
+      addLine([+pm2[1], pm2[4], +pm2[5]], 1);
+    }
+    var seen = {}, uniq = [];
+    cands.forEach(function (c) { if (!correct[c] && !seen[c]) { seen[c] = 1; uniq.push(c); } });
+    return uniq.length ? pick(uniq) : null;
+  }
+  var SP_RULE = {
+    p: '有括號，先算括號裡的。',
+    lr: '只有加減或只有乘除，由左而右一步一步算。',
+    md: '加減乘除混合，先乘除後加減。'
+  };
+  function makeStepPuzzle(gens) {
+    var Q, expr, chain, distractor, lines, tiles, shuffled, n, attempt;
+    for (attempt = 0; attempt < 120; attempt++) {
+      Q = pick(gens)();
+      expr = Q.q.replace(/<[^>]+>/g, '').replace(/\s*＝\s*？\s*$/, '').trim();
+      chain = spBuildChain(expr);
+      if (chain.lines.length < 3 || !Number.isFinite(chain.ans) || chain.ans !== Math.round(chain.ans)) continue;
+      distractor = spDistractor(expr, chain.lines);
+      if (!distractor) continue;
+      lines = chain.lines.slice();
+      tiles = lines.concat([distractor]);
+      n = 0;
+      do { shuffled = M8shuffle(tiles); } while (shuffled.join('|') === tiles.join('|') && n++ < 12);
+      return {
+        kind: 'stepPuzzle',
+        expr: expr,
+        lines: lines,
+        distractor: distractor,
+        tiles: shuffled,
+        rule: chain.rule,
+        ex: Q.ex || SP_RULE[chain.rule]
+      };
+    }
+    if (gens.length < 4) return makeStepPuzzle([GEN.ordAS, GEN.ordMD, GEN.ordMix, GEN.ordMixP]);
+    throw new Error('步驟拼圖：找不到含干擾步驟的題');
+  }
   function story8() {
     var t = ri(0, 9), P, x, y, n, k, N, r, o, d, m, T;
     if (t === 0) { P = pick([100, 200, 500]); x = ri(12, 60); y = ri(12, 60); if (x + y >= P) y = P - x - ri(5, 9); return { q: '有 <b>' + P + ' 元</b>，買了一個 <b>' + x + ' 元</b>和一個 <b>' + y + ' 元</b>的東西，還剩多少元？', right: P + ' － (' + x + ' ＋ ' + y + ')', alt: P + ' － ' + x + ' － ' + y, wrong: [P + ' － ' + x + ' ＋ ' + y, P + ' ＋ ' + x + ' － ' + y], ans: P - x - y, mid: x + y, unit: '元', wv: [P - x + y], wtip: '買了兩樣都要扣掉：先算兩樣共花多少，用括號包起來。', note: '' }; }
@@ -3630,6 +3743,11 @@
   cards.push({ id: 'mad:decOrder', s: 'ma', u: 'ma7', type: 'drag', gen: 'decOrder', label: '小數排大小' });
   cards.push({ id: 'mad:placeBoard', s: 'ma', u: 'ma1', type: 'drag', gen: 'placeBoard', label: '數字卡放上定位板' });
 
+  // 步驟拼圖（第 8 單元併式／逐次減項）：新 id 用 stepPuzzle- 開頭；既有卡 id 不動。獨立關卡 math/step-puzzle/ 仍保留。
+  [['as', '加減兩步驟：排遞等式'], ['md', '乘除兩步驟：排遞等式'], ['mix', '先乘除後加減：排遞等式'], ['paren', '括號先算：排遞等式'], ['boss', '綜合：排遞等式']].forEach(function (x) {
+    cards.push({ id: 'stepPuzzle-' + x[0], s: 'ma', u: 'ma8', type: 'stepPuzzle', gen: 'stepPuzzle', mode: x[0], label: x[1] });
+  });
+
   /* ===== 國語：考卷常考的另外幾種題型（第 7 課起） =====
      隨堂卷除了寫國字、改錯字，還有選詞填寫、多音字／形近字、語詞意思和課文內容。這裡照這些題型自己出題：
      語詞是課本的語詞，句子、解釋、題目都是自己寫的（和各課頁面用同一套說法），不照抄考卷。
@@ -4018,6 +4136,7 @@
     }
     if (card.type === 'order') { var ws = card.sent.split(' '), al = card.alts || []; var t; do { t = ws.slice().sort(function () { return Math.random() - .5; }); } while (ws.length > 1 && (t.join(' ') === card.sent || al.indexOf(t.join(' ')) >= 0)); return { kind: 'order', sent: card.sent, words: ws, tiles: t, zh: !!card.zh, pat: card.pat || '', alts: al }; }
     if (card.type === 'drag') return GEN[card.gen](card);
+    if (card.type === 'stepPuzzle') return GEN.stepPuzzle(card);
     return { kind: card.type };
   }
 

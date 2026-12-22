@@ -26,7 +26,7 @@ try { B = load(path.join(ROOT, 'review/bank.js')); }
 catch (e) { console.log('✗ review/bank.js 不能執行：' + e.message); process.exit(1); }
 if (!B || !B.cards || !B.cards.length) { console.log('✗ review/bank.js 沒有交出題庫（REVIEW_BANK.cards）'); process.exit(1); }
 
-var TYPES = { write: 1, pick: 1, num: 1, spot: 1, drag: 1, spell: 1, order: 1, selfcheck: 1 };
+var TYPES = { write: 1, pick: 1, num: 1, spot: 1, drag: 1, spell: 1, order: 1, selfcheck: 1, stepPuzzle: 1 };
 var unit = {}, byId = {};
 B.units.forEach(function (u) {
   if (unit[u.k]) bad('單元 ' + u.k, '單元代號重複');
@@ -98,6 +98,19 @@ function checkQ(c, Q) {
         if (x.split(' ').sort().join('|') !== key) bad(at, '「其他也算對的排法」用的積木和原句不一樣：' + x);
       });
       if (Q.zh && !Q.pat) bad(at, '句型積木沒有寫是哪一個句型');
+    }
+  } else if (Q.kind === 'stepPuzzle') {
+    if (!Q.expr || !Q.lines || Q.lines.length < 3) bad(at, '步驟拼圖的遞等式行數太少', short(Q));
+    else if (!Q.distractor) bad(at, '步驟拼圖沒有錯誤中間步驟', short(Q));
+    else if (Q.lines.indexOf(Q.distractor) >= 0) bad(at, '錯誤中間步驟和正確行重複了', short(Q));
+    else if (!Q.tiles || Q.tiles.length !== Q.lines.length + 1) bad(at, '步驟拼圖的積木數不對（正確行＋1 張干擾）', short(Q));
+    else {
+      var have = {};
+      Q.tiles.forEach(function (t) { have[t] = (have[t] || 0) + 1; });
+      Q.lines.concat([Q.distractor]).forEach(function (t) {
+        if (!have[t]) bad(at, '積木裡缺少正確行或干擾步驟：' + t);
+        else have[t]--;
+      });
     }
   }
 }
