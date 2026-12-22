@@ -16,9 +16,17 @@ html,body{margin:0;padding:0}
 body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden;
  background:linear-gradient(180deg,#d9cfff 0,#efeaff 300px,#f7f5ff 100%);padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:rgba(123,97,255,.97);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12)}
-header h1{font-size:clamp(18px,4.8vw,26px);margin:0;letter-spacing:1px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1{font-size:clamp(17px,4.5vw,26px);margin:0;letter-spacing:0.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .back{color:#fff;text-decoration:none;font-weight:800;background:rgba(255,255,255,.22);border-radius:999px;padding:10px 12px;font-size:15px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;border:none;font-family:inherit;cursor:pointer}
 .flame{background:var(--sun);color:#5a3b00;font-weight:800;border-radius:999px;padding:6px 12px;font-size:17px;white-space:nowrap;box-shadow:0 3px 0 #c98a00}
+/* 390 寬：音效開關會多占一格，縮小旁側讓「今天的複習」完整顯示 */
+@media (max-width:420px){
+  header{gap:4px;padding-left:8px;padding-right:8px}
+  header h1{font-size:16px;letter-spacing:0}
+  .back{padding:8px 10px;font-size:14px;min-height:40px}
+  .flame{padding:4px 8px;font-size:14px}
+  .sfxBtn{padding:6px 8px;min-height:40px;font-size:14px}
+}
 main{max-width:760px;margin:0 auto;padding:12px 16px}
 .card{background:#fff;border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:0 6px 0 rgba(0,0,0,.1)}
 .card h2{margin:0 0 8px;font-size:clamp(20px,5vw,24px)}
@@ -40,7 +48,8 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .plan b{display:block;font-size:28px;line-height:1.2}
 .plan span{font-size:14px;color:#555}
 .doneBox{background:linear-gradient(135deg,#e3f8ec,#fff7d6);border-radius:18px;padding:14px;text-align:center;font-size:19px;line-height:1.6}
-.doneBox b.big{font-size:30px;display:block}
+.doneBox b.big{font-size:clamp(22px,7vw,30px);display:block;line-height:1.3;text-wrap:balance}
+.doneBox b.big .noOrphan{white-space:nowrap}
 /* 夥伴 */
 .palrow{display:flex;align-items:center;gap:12px;margin:0 0 10px}
 .palbtn{appearance:none;border:none;background:#f4f1ff;border-radius:20px;padding:4px 6px 0;cursor:pointer;flex:0 0 auto;line-height:0;box-shadow:0 3px 0 #d9d0f5;font-family:inherit}
@@ -318,6 +327,27 @@ main{max-width:760px;margin:0 auto;padding:12px 16px}
 .dsent{font-size:1.05em}.dsent b{color:#c2362a}
 .dDone{text-align:center;font-size:20px;margin:6px 0}.dDone .nb{display:inline-block;white-space:nowrap}.dbig{font-size:54px;font-family:"BiauKai","DFKai-SB","Kaiti TC",serif;vertical-align:middle}
 .small.warn{color:#c2362a;font-weight:800}
+/* 5 題一波／打怪反擊戰／用猜的小按鈕／連對／收服櫃／音效／手寫自檢 */
+.waveBox{text-align:center;padding:12px 4px 4px}
+.waveBox .big{display:block;font-size:28px;margin:8px 0 4px}
+.waveBox .waveDots{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.waveBox .waveDots i{width:12px;height:12px;border-radius:50%;background:#ddd6f3}
+.waveBox .waveDots i.on{background:var(--violet)}
+.waveBox .waveDots i.done{background:var(--green)}
+.sureRow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0 4px}
+.sureRow .btn#nextBtn{flex:1 1 140px;min-width:0}
+.sureRow .guessSide{flex:0 1 auto;min-height:44px;padding:8px 12px;font-size:14px;font-weight:700;background:#fff;color:#555;border:2px solid #e2dcf5;box-shadow:0 2px 0 #cfc8e8;border-radius:14px;align-self:center}
+.sureRow .guessSide:active{transform:translateY(2px);box-shadow:0 0 0 #cfc8e8}
+.comboBig{margin:8px 0 0;padding:8px 12px;border-radius:14px;background:linear-gradient(135deg,#fff7d6,#ffe3f0);font-size:18px;font-weight:800;text-align:center;animation:pop .5s}
+body.comboFlash::after{content:"";pointer-events:none;position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(255,215,100,.35),transparent 55%);animation:flash .7s both;z-index:40}
+@keyframes flash{from{opacity:0}30%{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion: reduce){.comboBig,body.comboFlash::after{animation:none}}
+.catchBox{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.catchBox .mon{width:72px}
+.sfxBtn{appearance:none;border:none;border-radius:999px;padding:8px 10px;min-height:44px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.22);color:#fff;white-space:nowrap}
+.checkTip{display:flex;align-items:flex-start;gap:10px;margin:10px 0;padding:10px 12px;border-radius:14px;background:#fff3e0;font-size:16px;font-weight:700;line-height:1.45;cursor:pointer}
+.checkTip input{width:22px;height:22px;flex:none;margin-top:2px}
+.bossbar.rematch .bossname b{font-size:16px}
 /* 給爸媽 */
 details.parent{background:#fff;border-radius:var(--radius);padding:12px 16px;margin:12px 0;box-shadow:0 6px 0 rgba(0,0,0,.1)}
 details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
@@ -385,6 +415,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
 <header>
   <a class="back" href="../g4/">← 首頁</a>
   <h1>🧠 今天的複習</h1>
+  <button class="sfxBtn" type="button" id="sfxBtn" title="答對音效開關" aria-pressed="true">🔊</button>
   <span class="flame" id="starChip" title="星星">⭐ 0</span>
   <span class="flame" id="flame" title="連續天數">🔥 0 天</span>
 </header>
@@ -418,6 +449,11 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     <div id="monBox"></div>
   </div>
 
+  <div class="card" id="catchCard">
+    <h2>🏆 小怪物收服櫃</h2>
+    <div id="catchBox"></div>
+  </div>
+
   <div class="card" id="rwCard">
     <h2>🎁 星星和獎勵</h2>
     <div id="rwBox"></div>
@@ -437,9 +473,11 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       <li><b>明天預告</b>：做完的時候會先看到明天的第一題（只有題目）。先想想看，明天揭曉答案。</li>
       <li><b>先想再看</b>：每一張都要先在腦袋裡想出答案，再看答案或選項。想得出來，才記得牢。</li>
       <li><b>答對了</b>：這張卡會隔久一點才出現（2 天、4 天、一週、兩週……）。</li>
-      <li><b>用猜的也沒關係</b>：選擇題答對以後，老實按「本來就知道」或「其實是用猜的」。兩個都算答對；用猜的那一張，明天會再確認一次。</li>
+      <li><b>五題一小波</b>：今天的複習每 5 張是一波，做完一波會停一下再繼續。進度條是今天原本的張數，答錯的重考不會把分母拉長。</li>
+      <li><b>打怪反擊戰</b>：答錯的卡會先記下來，全部做完後變成收尾的「打倒逃跑小怪物」；排程和明天再考都一樣，只是改成最後一起打。</li>
+      <li><b>用猜的也沒關係</b>：選擇題答對以後，主按鈕是「下一張」；旁邊有小按鈕「剛才用猜的」。兩個都算答對；用猜的那一張，明天會再確認一次。</li>
       <li><b>升級題</b>：社會和自然有些卡，你答對過以後就不給選項了，要用字卡把答案拼出來。沒有選項也想得出來，才是真的記住了。</li>
-      <li><b>答錯了</b>：沒關係！這張卡會變成<b>小怪物</b>。等一下會再出現一次，明天複習時答對，就能打倒牠。</li>
+      <li><b>答錯了</b>：沒關係！這張卡會變成<b>小怪物</b>。今天最後會進「打怪反擊戰」再練一次；明天複習時答對，就能打倒牠。</li>
       <li><b>放到對的位置</b>：有些卡要把部件、名稱或圖形拖到對的地方（也可以先點一下，再點位置）。</li>
       <li><b>英語</b>：會念給你聽，有拼字、聽音選意思和排句子。</li>
       <li><b>找錯小偵探</b>：有些卡要找出小明算錯的那一步，或是句子裡的錯字。找錯，比再寫一題更能練到腦袋。</li>
@@ -481,7 +519,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       <h3>小怪物（答錯、還沒打倒的卡）</h3>
       <div class="wrong" id="wrongList"></div>
       <h3>說明</h3>
-      <p class="small">卡片分在 1～6 號盒子：答對往後一盒，下次隔 1、2、4、7、14、30 天出現（新卡第一次就答對，直接從 4 天後開始）；答錯回到 1 號盒、隔天再來，當天也會再練一次。選擇題和找錯題答對以後，孩子可以按「其實是用猜的」：照樣算答對，但那張卡退一盒、隔天再考。社會和自然答案是短詞語的選擇題，排到 2 號盒以後會變成「升級題」，不給選項，用字卡拼出答案。每天先排到期的舊卡，再補新卡，各科交錯出題。國語是看注音寫國字，寫完由孩子自己對答案（可以陪她一起看），另外有改錯字；數學每次出不同的數字，自動改，答錯會說明可能錯在哪；自然是先想再選。「找錯小偵探」是看別人的算法或句子，點出第一個錯的地方。社會是各課小測驗裡的課本題；英語有拼字、聽音選意思、排句子（會用平板念出來）。「放到對的位置」是拖曳卡：國語部件拼字、魚的構造、池塘植物、三角形分類，放錯 1 次算「有一點錯」，2 次以上算答錯。自動改的題目答錯時，要等 3 秒才能按下一張，避免亂猜。答錯的卡會變成小怪物，下次複習答對就打倒。題目都對照孩子的課本。</p>
+      <p class="small">卡片分在 1～6 號盒子：答對往後一盒，下次隔 1、2、4、7、14、30 天出現（新卡第一次就答對，直接從 4 天後開始）；答錯回到 1 號盒、隔天再來，當天最後用「打怪反擊戰」再練一次（主進度分母不拉長）。選擇題和找錯題答對以後，主按鈕是「下一張」，旁邊有「剛才用猜的」：照樣算答對，但那張卡退一盒、隔天再考。社會和自然答案是短詞語的選擇題，排到 2 號盒以後會變成「升級題」，不給選項，用字卡拼出答案。每天先排到期的舊卡，再補新卡，各科交錯出題；同一輪會打散重複語詞並穿插升級題。國語是看注音寫國字，寫完對照淡紅字並勾易錯點自檢後，由孩子自己對答案（可以陪她一起看），另外有改錯字；數學每次出不同的數字，自動改，答錯會說明可能錯在哪；自然是先想再選。「找錯小偵探」是看別人的算法或句子，點出第一個錯的地方。社會是各課小測驗裡的課本題；英語有拼字、聽音選意思、排句子（會用平板念出來）。「放到對的位置」是拖曳卡：國語部件拼字、魚的構造、池塘植物、三角形分類；以最後是否全部放對為準（中途試錯只當提示）。自動改的題目答錯時會顯示解說，可立刻按下一張。答錯的卡會變成小怪物，下次複習答對就打倒。題目都對照孩子的課本。</p>
       <p class="small">紀錄只存在這台裝置的瀏覽器裡，換一台裝置要重新開始。</p>
       <div class="btns"><button class="btn white" type="button" id="resetBtn">🗑️ 清除複習紀錄，重新開始</button></div>
       <p class="small" id="resetMsg" aria-live="polite"></p>
@@ -586,20 +624,34 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
         + goHTML(tz ? tz.q.slice(1) : p.queue, p.queue.length)
         + (Object.keys(st.cards).length ? '' : '<p class="small">第一次玩：先學幾張新卡，明天開始就會有「要複習」的卡了。</p>');
     }
+    var ck = typeof loadRunCk === 'function' ? loadRunCk() : null;
+    if (ck && !p.done) {
+      body = '<div class="doneBox" style="margin-bottom:10px"><b>⏯️ 剛才做到一半</b><br>進度約 ' + Math.min(ck.mainDone || ck.i || 0, ck.mainTotal || ck.ids.length) + ' / ' + (ck.mainTotal || ck.ids.length) + ' 張'
+        + '<div class="btns col" style="margin-top:8px"><button class="btn big" type="button" id="resumeBtn">繼續剛才的複習 ➜</button>'
+        + '<button class="btn white" type="button" id="resumeDrop">不要了，從頭開始</button></div></div>' + body;
+    }
     $('todayTitle').textContent = title; $('todayBody').innerHTML = body;
     renderPal(p);
+    if ($('resumeBtn')) $('resumeBtn').addEventListener('click', function () { resumeFromCk(loadRunCk()); });
+    if ($('resumeDrop')) $('resumeDrop').addEventListener('click', function () { clearRunCk(); renderHome(); });
     // 今天想從哪裡開始：一樣是今天這幾張，只是順序不同；昨天預告的那一張一定排第一張
     Array.prototype.forEach.call($('todayBody').querySelectorAll('[data-go]'), function (b) {
       b.addEventListener('click', function () {
         var m = b.dataset.go, rest = tz ? tz.q.slice(1) : p.queue;
         if (m === 'sub') { $('goSubs').hidden = !$('goSubs').hidden; b.setAttribute('aria-expanded', String(!$('goSubs').hidden)); return; }
         if (m === 'any') { var ss = goSubs(rest); m = ss[Math.floor(Math.random() * ss.length)]; }
-        start((tz ? [tz.c] : []).concat(goOrder(rest, m)), false);
+        var ordered = goOrder(rest, m), frontN = 0;
+        if (m === 'mon') frontN = rest.filter(hardNow).length;
+        else if (m === 'hands') frontN = rest.filter(function (c) { return S.HANDS[c.type]; }).length;
+        else if (SUB[m]) frontN = Math.min(4, rest.filter(function (c) { return c.s === m; }).length);
+        clearRunCk();
+        // 打散時：預告卡釘在第一張；「先打怪／先動手／選一科」的前段整段保留在前面（段內可打散），其餘在後面打散
+        start((tz ? [tz.c] : []).concat(ordered), false, false, { tease: !!tz, frontN: frontN });
       });
     });
-    if ($('moreBtn')) $('moreBtn').addEventListener('click', function () { start(S.extra(B, st, 5), true); });
+    if ($('moreBtn')) $('moreBtn').addEventListener('click', function () { clearRunCk(); start(S.extra(B, st, 5), true); });
     bindQuiz($('todayBody')); bindWeek($('todayBody'));
-    renderTower(); renderMonsters(); renderRewards(); renderTree(); renderSubs(); renderSettings(); renderRwSet(); renderBackup(); renderJar(); renderJarSet();
+    renderTower(); renderMonsters(); renderCatch(); renderRewards(); renderTree(); renderSubs(); renderSettings(); renderRwSet(); renderBackup(); renderJar(); renderJarSet();
   }
   /* ---- 今天想從哪裡開始：讓她自己決定一件事。一樣是今天排好的那幾張，只是順序不同 ---- */
   function hardNow(c) { var r = st.cards[c.id]; return S.isMonster(st, c) || (!!c.must && (!r || r.b <= 2)); }
@@ -817,13 +869,45 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       + eyes + '<path d="M-8 8 Q0 14 8 8" stroke="#2b2d42" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-3 9.5 L-1 13 L1 9.8Z" fill="#fff"/></svg>';
   }
   function renderMonsters() {
-    var d = S.dayNum(), list = S.monsters(B, st), beat = st.beat || 0;
-    if (!list.length) { $('monBox').innerHTML = '<p class="lead">目前沒有小怪物 🎉</p>' + (beat ? '<p class="beat">🏆 已經打倒 ' + beat + ' 隻小怪物</p>' : '<p class="small">答錯的卡會變成小怪物，下次複習時答對，就能打倒牠。</p>'); return; }
+    var d = S.dayNum(), list = S.monsters(B, st), beat = st.beat || 0, catchN = loadCatch().n;
+    var tally = '<p class="beat">🏆 真正打倒 <b>' + beat + '</b> 隻'
+      + (catchN ? '・收服櫃 <b>' + catchN + '</b> 次' : '') + '</p>'
+      + (catchN > beat ? '<p class="small">打怪反擊戰答對會記進收服櫃；真正打倒要明天複習再答對才算（不改星星規則）。</p>' : '');
+    if (!list.length) { $('monBox').innerHTML = '<p class="lead">目前沒有小怪物 🎉</p>' + (beat || catchN ? tally : '<p class="small">答錯的卡會變成小怪物，下次複習時答對，就能打倒牠。</p>'); return; }
     var show = list.slice(0, 12);
     $('monBox').innerHTML = '<p class="small" style="margin:0">答錯的卡變成了小怪物。複習時再遇到牠，答對就能打倒！</p><div class="mons">' + show.map(function (c) {
       var r = st.cards[c.id], when = r.due <= d ? '今天出現' : (r.due - d) + ' 天後出現';
       return '<div class="mon">' + monsterSVG(c, 56) + '<b>' + esc(shortName(c)) + '</b><i>' + when + '</i></div>';
-    }).join('') + '</div>' + (list.length > show.length ? '<p class="small">還有 ' + (list.length - show.length) + ' 隻……</p>' : '') + '<p class="beat">🏆 已經打倒 ' + beat + ' 隻</p>';
+    }).join('') + '</div>' + (list.length > show.length ? '<p class="small">還有 ' + (list.length - show.length) + ' 隻……</p>' : '') + tally;
+  }
+  /* 小怪物收服櫃：另外記在 studyReviewCatchV1，不碰 studyReviewV1／星星規則 */
+  var CATCH_KEY = 'studyReviewCatchV1';
+  function loadCatch() {
+    try { var x = JSON.parse(localStorage.getItem(CATCH_KEY) || '{}'); return { list: Array.isArray(x.list) ? x.list : [], n: +x.n || 0 }; }
+    catch (e) { return { list: [], n: 0 }; }
+  }
+  function saveCatch(data) { try { localStorage.setItem(CATCH_KEY, JSON.stringify(data)); } catch (e) {} }
+  function catchMonster(c) {
+    if (!c) return;
+    var data = loadCatch();
+    data.list = data.list.filter(function (x) { return x.id !== c.id; });
+    data.list.unshift({ id: c.id, d: S.dayNum(), n: shortName(c), s: c.s });
+    if (data.list.length > 24) data.list.length = 24;
+    data.n = (data.n || 0) + 1;
+    saveCatch(data);
+    if (run) run.catchN = (run.catchN || 0) + 1;
+  }
+  function renderCatch() {
+    var data = loadCatch(), box = $('catchBox');
+    if (!box) return;
+    if (!data.list.length) {
+      box.innerHTML = '<p class="lead">還沒收服過小怪物</p><p class="small">複習時打倒小怪物，或在「打怪反擊戰」答對，就會收進這裡。這是額外的收集紀錄，不會改星星規則。</p>';
+      return;
+    }
+    box.innerHTML = '<p class="small" style="margin:0">總共收服過 <b>' + data.n + '</b> 次（下面是最近 ' + data.list.length + ' 隻）</p><div class="mons catchBox">' + data.list.map(function (x) {
+      var c = CARD[x.id] || { id: x.id, s: x.s || 'cn', label: x.n };
+      return '<div class="mon">' + monsterSVG(c, 52) + '<b>' + esc(x.n || shortName(c)) + '</b><i>' + (x.d ? fmtDay(x.d) : '') + '</i></div>';
+    }).join('') + '</div>';
   }
   function shortName(c) { return c.s === 'cn' && c.type === 'write' ? c.c : (c.label || cardName(c)).replace(/^找錯：|^改錯字：/, '').slice(0, 8); }
   // 記憶樹：每張卡一個位置；學過＝小綠芽，記牢了＝彩色葉子
@@ -865,7 +949,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       + '<path d="M150 262 Q154 210 146 170 L174 170 Q166 210 172 262Z" fill="#8a5a34"/><path d="M158 176 Q132 150 112 140 M162 176 Q190 150 210 136 M160 170 Q160 140 160 120" stroke="#8a5a34" stroke-width="7" fill="none" stroke-linecap="round"/>'
       + leaves + fl + '</g>'
       + '<g transform="translate(54 233) scale(.48)">' + PL.inner(palNow(), mood || 'idle') + '</g>'
-      + '<text x="160" y="276" text-anchor="middle" font-size="13" fill="#4a6b3a" font-weight="700">🌸 開了 ' + days + ' 朵花・記牢了 ' + master + ' 張／共 ' + B.cards.length + ' 張</text>';
+      + '<text x="160" y="276" text-anchor="middle" font-size="13" fill="#4a6b3a" font-weight="700">🌸 開了 ' + days + ' 朵花・記牢了 ' + master + ' 張・學過 ' + seen + ' 張</text>';
   }
   function renderTree() {
     $('tree').innerHTML = treeInner(false);
@@ -1033,23 +1117,263 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   });
 
   /* ---------------- 作答 ---------------- */
-  var run = null;
-  function start(queue, isExtra, forceBuild) {
+  var run = null, WAVE_SIZE = 5, FAIL_WAIT = 0, SFX_KEY = 'studyReviewSfxV1', RUN_CK = 'studyReviewRunV1', audioCtx = null;
+  function sfxOn() { try { return localStorage.getItem(SFX_KEY) !== '0'; } catch (e) { return true; } }
+  function paintSfx() { var b = $('sfxBtn'); if (!b) return; var on = sfxOn(); b.textContent = on ? '🔊' : '🔇'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = on ? '音效開著（點一下關掉）' : '音效關著（點一下打開）'; }
+  paintSfx();
+  $('sfxBtn').addEventListener('click', function () { try { localStorage.setItem(SFX_KEY, sfxOn() ? '0' : '1'); } catch (e) {} paintSfx(); if (sfxOn()) playOkSound(); });
+  function playOkSound() {
+    if (!sfxOn()) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var t0 = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(784, t0);
+      o.frequency.exponentialRampToValueAtTime(1175, t0 + 0.09);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.1, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0); o.stop(t0 + 0.22);
+    } catch (e) {}
+  }
+  /* 同一輪打散重複語詞／句型，並盡量同科穿插（不改 plan 選卡集合／srs／bank／id，只改順序）
+     分組依據（只用題庫既有文字）：
+     1) 英語：拼字 w、聽音 listen、排句子裡的關鍵字（sunny 等）
+     2) label 冒號後面的語詞／句型（如「語詞：目不轉睛」）
+     3) 題目裡「」包起來的詞
+     4) 手寫卡的語詞 c.w（長度≥3）
+     5) 選擇題正確答案：c.a，或 opts[ai] 短詞（如「三三兩兩」）
+     做不到：當天 plan 本來就有兩張以上同語詞相關卡（含考卷 must 的選擇＋找漏字、或 sunny 拼字＋句子），
+     不能刪卡、不能改 id、不能改 srs，只能盡量隔開，同一輪仍可能出現兩次；
+     「先來」前段整段鎖定時，前段若本來全是同一科，不能把其他科插進前段；反擊戰是重考。 */
+  function spicePlain(s) {
+    return String(s || '').replace(/<[^>]+>/g, '').replace(/[「」『』【】《》]/g, '').replace(/[0-9０-９]+/g, '').replace(/\s+/g, '');
+  }
+  function spiceAfterColon(s) {
+    var m = String(s || '').match(/[：:](.+)$/);
+    return m ? spicePlain(m[1]) : '';
+  }
+  function spiceStem(s) {
+    s = spicePlain(s).replace(/…+/g, '…').replace(/\.{2,}/g, '…');
+    if (!s) return '';
+    if (/…/.test(s) || /^(除了|不但沒有|不但|既然|無論|不得不|隨著|等到)/.test(s)) return s.replace(/…+/g, '…').slice(0, 6);
+    if (/^[\u4e00-\u9fff]{3,}/.test(s)) return s.slice(0, 3);
+    return s.slice(0, 8).toLowerCase();
+  }
+  function spiceShortPhrase(s) {
+    var ans = spicePlain(s);
+    if (ans.length >= 2 && ans.length <= 8 && !/[，,。！？；;]/.test(String(s || ''))) return spiceStem(ans);
+    return '';
+  }
+  function spiceEnWord(s) {
+    var m = String(s || '').toLowerCase().match(/[a-z][a-z'\-]{2,}/g);
+    if (!m || !m.length) return '';
+    var skip = { the: 1, and: 1, for: 1, how: 1, what: 1, where: 1, this: 1, that: 1, your: 1, its: 1, it: 1, is: 1, in: 1, on: 1, to: 1, a: 1, an: 1, of: 1, my: 1, not: 1, yes: 1, no: 1, or: 1 };
+    var i, w;
+    for (i = m.length - 1; i >= 0; i--) { w = m[i].replace(/^'+|'+$/g, ''); if (w.length >= 3 && !skip[w]) return w.slice(0, 8); }
+    return m[m.length - 1].slice(0, 8);
+  }
+  function spiceTheme(c) {
+    /* 優先序：英語關鍵字 → label 冒號後 → 題目「」詞 → 手寫語詞 → 正確答案短詞（含 opts[ai]） */
+    var lab = spiceAfterColon(c.label), th, words, qm, en;
+    if (c.s === 'en') {
+      if (c.type === 'spell' && c.w) { en = spiceEnWord(c.w); if (en) return en; }
+      if (c.listen) { en = spiceEnWord(c.listen); if (en) return en; }
+      if (c.sent) { en = spiceEnWord(c.sent); if (en) return en; }
+      if (lab) { en = spiceEnWord(lab); if (en) return en; }
+    }
+    if (lab) {
+      th = spiceStem(lab);
+      if (th) return th;
+    }
+    qm = String(c.q || '').match(/[「『]([^」』]+)[」』]/);
+    if (qm) return spiceStem(spicePlain(qm[1]));
+    if (c.type === 'write' && c.w && c.w.length) {
+      words = c.w.map(function (w) { return spicePlain(w); }).filter(function (w) { return w.length >= 3; })
+        .sort(function (a, b) { return b.length - a.length; });
+      if (words.length) return spiceStem(words[0]);
+    }
+    if (typeof c.a === 'string') { th = spiceShortPhrase(c.a); if (th) return th; }
+    if (c.opts && typeof c.ai === 'number' && c.opts[c.ai] != null) { th = spiceShortPhrase(c.opts[c.ai]); if (th) return th; }
+    return '';
+  }
+  var spiceKeyMemo = null;
+  function spiceKey(c) {
+    if (!c) return '';
+    if (spiceKeyMemo && spiceKeyMemo[c.id]) return spiceKeyMemo[c.id];
+    var th = spiceTheme(c), k;
+    if (th) k = 't:' + th;
+    else if (c.s === 'cn' && c.type === 'write') k = 'cw:' + c.c;
+    else if (c.gen) k = c.s + ':g:' + c.gen;
+    else {
+      var lab = spicePlain(c.label || c.q || '');
+      k = c.s + ':' + c.type + ':' + (lab.slice(0, 8) || c.id);
+    }
+    if (spiceKeyMemo) spiceKeyMemo[c.id] = k;
+    return k;
+  }
+  /* 用科目＋題型（含 must 的 pick／spot），讓「先打怪」前段能交錯選擇題與找錯題 */
+  function spiceKind(c) { return c.s + ':' + c.type; }
+  function willBuild(c) { var r = st.cards[c.id]; return !!c.bd && !!r && r.b >= 2; }
+  /* 貪婪：下一張優先換科目，再換語詞組／題型；只有沒得選時才緊鄰 */
+  function diversifyByKey(list) {
+    var byS = {}, subs = [], out = [], lastS = null, lastK = null, lastKind = null, i, j, s, arr, c, score, bestS, bestJ, bestScore, sc, bj, bs;
+    list.forEach(function (card) {
+      if (!byS[card.s]) { byS[card.s] = []; subs.push(card.s); }
+      byS[card.s].push(card);
+    });
+    subs = S.shuffle(subs);
+    while (out.length < list.length) {
+      bestS = -1; bestJ = 0; bestScore = -1;
+      for (i = 0; i < subs.length; i++) {
+        s = subs[i]; arr = byS[s]; if (!arr.length) continue;
+        bj = 0; bs = -1;
+        for (j = 0; j < arr.length; j++) {
+          c = arr[j];
+          sc = (spiceKey(c) !== lastK ? 5 : 0) + (spiceKind(c) !== lastKind ? 3 : 0) + Math.min(2, arr.length - j);
+          if (sc > bs) { bs = sc; bj = j; }
+        }
+        score = (s !== lastS ? 10 : 0) + bs;
+        if (score > bestScore) { bestS = i; bestJ = bj; bestScore = score; }
+      }
+      if (bestS < 0) break;
+      s = subs[bestS]; c = byS[s].splice(bestJ, 1)[0];
+      out.push(c); lastS = c.s; lastK = spiceKey(c); lastKind = spiceKind(c);
+    }
+    return out;
+  }
+  function spreadInto(a, b) {
+    if (!b.length) return a.slice();
+    if (!a.length) return b.slice();
+    var out = [], i = 0, j = 0, n = a.length + b.length;
+    while (out.length < n) {
+      if (j >= b.length || (i < a.length && (i + 1) * b.length <= (j + 1) * a.length)) out.push(a[i++]); else out.push(b[j++]);
+    }
+    return out;
+  }
+  /* 同語詞緊鄰、同一題型連 3、或同一科連 3，盡量和可換位置對調（兩輪即可，避免大題組卡死） */
+  function avoidAdjacentTheme(list) {
+    var out = list.slice(), i, jj, t, run, pass;
+    function swapAt(a, wantDiffKind, wantDiffSub) {
+      var j;
+      for (j = 0; j < out.length; j++) {
+        if (j === a || j === a + 1) continue;
+        if (spiceKey(out[j]) === spiceKey(out[a])) continue;
+        if (wantDiffKind && spiceKind(out[j]) === spiceKind(out[a])) continue;
+        if (wantDiffSub && out[j].s === out[a].s) continue;
+        if (a > 0 && spiceKey(out[j]) === spiceKey(out[a - 1])) continue;
+        if (a > 0 && wantDiffSub && out[j].s === out[a - 1].s) continue;
+        if (j > 0 && j - 1 !== a + 1 && spiceKey(out[j - 1]) === spiceKey(out[a + 1])) continue;
+        if (j < out.length - 1 && j + 1 !== a + 1 && spiceKey(out[j + 1]) === spiceKey(out[a + 1])) continue;
+        t = out[a + 1]; out[a + 1] = out[j]; out[j] = t;
+        return true;
+      }
+      return false;
+    }
+    for (pass = 0; pass < 2; pass++) {
+      for (i = 0; i < out.length - 1; i++) {
+        if (spiceKey(out[i]) === spiceKey(out[i + 1])) swapAt(i, false, false);
+      }
+    }
+    for (i = 0; i < out.length; ) {
+      run = 1;
+      while (i + run < out.length && spiceKind(out[i + run]) === spiceKind(out[i])) run++;
+      if (run >= 3) {
+        for (jj = i; jj < i + run - 1; jj++) swapAt(jj, true, false);
+      }
+      i += run;
+    }
+    for (i = 0; i < out.length; ) {
+      run = 1;
+      while (i + run < out.length && out[i + run].s === out[i].s) run++;
+      if (run >= 3) {
+        for (jj = i; jj < i + run - 1; jj++) swapAt(jj, false, true);
+      }
+      i += run;
+    }
+    return out;
+  }
+  /* 同語詞若仍有多張：抽出後用 spreadInto 均匀插回骨架（不刪卡） */
+  function maximizeThemeGaps(list) {
+    var out = list.slice(), counts = {}, copies, keys, ki, k, guard = 0;
+    out.forEach(function (c) { counts[spiceKey(c)] = (counts[spiceKey(c)] || 0) + 1; });
+    keys = Object.keys(counts).filter(function (key) { return counts[key] >= 2; });
+    for (ki = 0; ki < keys.length && guard < 40; ki++) {
+      k = keys[ki];
+      copies = [];
+      out = out.filter(function (c) {
+        if (spiceKey(c) === k) { copies.push(c); return false; }
+        return true;
+      });
+      if (!copies.length) continue;
+      if (!out.length) { out = copies; continue; }
+      out = spreadInto(out, copies);
+      guard++;
+    }
+    return out;
+  }
+  /* 一段內打散重複語詞／穿插升級題／穿插科目（不改卡片集合） */
+  function spiceSegment(list) {
+    if (!list || !list.length) return [];
+    if (list.length < 2) return list.slice();
+    var builds = [], rest = [], mixed, prevMemo = spiceKeyMemo;
+    spiceKeyMemo = {};
+    list.forEach(function (card) { (willBuild(card) ? builds : rest).push(card); });
+    mixed = maximizeThemeGaps(spreadInto(diversifyByKey(rest), diversifyByKey(builds)));
+    /* 同科／同題型對調：只用區域 j，且題組不太大時才做 */
+    if (list.length <= 40) mixed = avoidAdjacentTheme(mixed);
+    spiceKeyMemo = prevMemo;
+    return mixed;
+  }
+  /* 跨前段／後段：若後段開頭與前段尾同語詞，和後段後方對調（不把其他科插進前段、不刪卡） */
+  function easeThemeSeam(front, rest) {
+    if (!front.length || !rest.length) return rest;
+    var out = rest.slice(), k = spiceKey(front[front.length - 1]), j, t;
+    if (spiceKey(out[0]) !== k) return out;
+    for (j = 1; j < out.length; j++) {
+      if (spiceKey(out[j]) === k) continue;
+      if (j < out.length - 1 && spiceKey(out[j + 1]) === k) continue;
+      t = out[0]; out[0] = out[j]; out[j] = t;
+      break;
+    }
+    return out;
+  }
+  /* opts.tease：第一張若是昨天預告就釘住；opts.frontN：「先來」前段張數（預告之後），整段留在前面、只在段內打散 */
+  function spiceQueue(queue, opts) {
+    opts = opts || {};
+    if (!queue || !queue.length) return [];
+    var pinned = [], i = 0, front, rest;
+    if (opts.tease && st.tz && queue[0] && queue[0].id === st.tz.id) { pinned.push(queue[0]); i = 1; }
+    var frontN = Math.max(0, Math.min(+opts.frontN || 0, queue.length - i));
+    front = spiceSegment(queue.slice(i, i + frontN));
+    rest = easeThemeSeam(front.length ? front : pinned, spiceSegment(queue.slice(i + frontN)));
+    return pinned.concat(front, rest);
+  }
+  function start(queue, isExtra, forceBuild, spiceOpts) {
     if (!queue.length) return;
-    run = { q: queue.map(function (c) { return { c: c, again: false }; }), i: 0, total: queue.length, ok: 0, first: 0, fresh: 0, combo: 0, isExtra: isExtra, wrongIds: [], beat: 0, mon: 0, key: null, forceBuild: !!forceBuild, lit0: mapData().lit };
+    queue = spiceQueue(queue, spiceOpts || {});
+    run = { q: queue.map(function (c) { return { c: c, again: false }; }), i: 0, total: queue.length, mainTotal: queue.length, mainDone: 0, waveSize: WAVE_SIZE, phase: 'main', bossQ: [], boss: null, ok: 0, first: 0, fresh: 0, combo: 0, isExtra: isExtra, wrongIds: [], beat: 0, mon: 0, key: null, forceBuild: !!forceBuild, lit0: mapData().lit, catchN: 0, waitingWave: false };
     queue.forEach(function (c) { if (!st.cards[c.id]) run.fresh++; });
     $('pauseBtn').textContent = '⏸️ 先休息，等一下再做';
+    $('bossBar').classList.remove('rematch');
     show('vRun'); next();
   }
   function progress() {
-    $('bossBar').hidden = !run.tw; $('runHead').hidden = !!run.tw;
+    var rematch = run.phase === 'boss';
+    $('bossBar').hidden = !(run.tw || rematch); $('runHead').hidden = !!(run.tw || rematch);
     if (run.tw) { twBar(); return; }
-    $('progBar').style.width = Math.round(run.i / run.q.length * 100) + '%';
-    $('progTxt').textContent = Math.min(run.i + 1, run.q.length) + ' / ' + run.q.length;
+    if (rematch) { bossRematchBar(); return; }
+    var tot = run.mainTotal || run.total, done = run.mainDone;
+    $('progBar').style.width = Math.round(done / Math.max(1, tot) * 100) + '%';
+    $('progTxt').textContent = Math.min(done + 1, tot) + ' / ' + tot;
   }
   function head(c, again) {
     var sb = SUB[c.s];
     if (run && run.tw) return '<span class="chip" style="background:' + sb.bg + ';color:#333">' + sb.icon + ' ' + sb.name + '</span><span class="unit">' + esc(UNIT[c.u].name) + '</span>' + (again ? ' <span class="chip" style="background:#fff3e0;color:#8a4b00">🔁 再試一次</span>' : '');
+    if (run && run.phase === 'boss') return '<span class="chip" style="background:' + sb.bg + ';color:#333">' + sb.icon + ' ' + sb.name + '</span><span class="unit">' + esc(UNIT[c.u].name) + '</span> <span class="chip" style="background:#ffe3e3;color:#a11d1d">⚔️ 打怪反擊戰</span><div class="monHead">' + monsterSVG(c, 40) + '<span>打倒剛才逃跑的小怪物！</span></div>';
     return '<span class="chip" style="background:' + sb.bg + ';color:#333">' + sb.icon + ' ' + sb.name + '</span><span class="unit">' + esc(UNIT[c.u].name) + '</span>'
       + (c.must ? ' <span class="chip" style="background:#ffe3e3;color:#a11d1d">📝 考卷錯題</span>' : '')
       + (again ? ' <span class="chip" style="background:#fff3e0;color:#8a4b00">🔁 再試一次</span>' : !st.cards[c.id] ? ' <span class="chip" style="background:#e3f8ec;color:#1b6b40">✨ 新卡</span>' : '')
@@ -1057,24 +1381,36 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       + (!again && S.isMonster(st, c) ? '<div class="monHead">' + monsterSVG(c, 40) + '<span>小怪物來了！答對就能打倒牠！</span></div>' : '');
   }
   function next() {
-    if (run.tw && run.tw.hearts <= 0) { twEnd(false); return; }
-    if (run.i >= run.q.length) { if (run.tw) twEnd(true); else finish(); return; }
-    progress();
-    var it = run.q[run.i], c = it.c, Q = B.make(c);
-    it.Q = Q;
-    if (!run.tw) runPal('idle');
-    if (run.key) { document.removeEventListener('keydown', run.key); run.key = null; }
-    // 升級題：社會、自然答案是短詞語的選擇題，答對過（排到 2 號盒以後）就不給選項，改成用字卡拼出答案；剛剛拼錯的，最後「再試一次」也用拼的
-    var rec0 = st.cards[c.id];
-    it.build = !!Q.bd && (!!it.build || !!run.forceBuild || (!it.again && !!rec0 && rec0.b >= 2));
-    if (it.build) renderBuild(it); else
-    if (Q.kind === 'write') renderWrite(it); else if (Q.kind === 'selfcheck') renderSelfcheck(it); else if (Q.kind === 'num') renderNum(it); else if (Q.kind === 'spot') renderSpot(it);
-    else if (Q.kind === 'spell') renderSpell(it); else if (Q.kind === 'order') renderOrder(it); else if (Q.kind === 'drag') renderDrag(it); else renderPick(it);
-    if (run.note) { $('qCard').insertAdjacentHTML('afterbegin', '<p class="note">' + run.note + '</p>'); run.note = ''; }
+    try {
+      if (run.tw && run.tw.hearts <= 0) { twEnd(false); return; }
+      if (run.i >= run.q.length) {
+        if (run.tw) { twEnd(true); return; }
+        if (run.phase === 'main' && run.bossQ.length) { startBossRematch(); return; }
+        finish(); return;
+      }
+      progress();
+      var it = run.q[run.i], c = it.c, Q = B.make(c);
+      it.Q = Q;
+      if (!run.tw) runPal('idle');
+      if (run.key) { document.removeEventListener('keydown', run.key); run.key = null; }
+      // 升級題：社會、自然答案是短詞語的選擇題，答對過（排到 2 號盒以後）就不給選項，改成用字卡拼出答案；剛剛拼錯的，最後「再試一次」也用拼的
+      var rec0 = st.cards[c.id];
+      it.build = !!Q.bd && (!!it.build || !!run.forceBuild || (!it.again && !!rec0 && rec0.b >= 2));
+      if (it.build) renderBuild(it); else
+      if (Q.kind === 'write') renderWrite(it); else if (Q.kind === 'selfcheck') renderSelfcheck(it); else if (Q.kind === 'num') renderNum(it); else if (Q.kind === 'spot') renderSpot(it);
+      else if (Q.kind === 'spell') renderSpell(it); else if (Q.kind === 'order') renderOrder(it); else if (Q.kind === 'drag') renderDrag(it); else renderPick(it);
+      if (run.note) { $('qCard').insertAdjacentHTML('afterbegin', '<p class="note">' + run.note + '</p>'); run.note = ''; }
+      saveRunCk();
+    } catch (err) {
+      saveRunCk();
+      $('qCard').innerHTML = '<div class="fb no"><b>這一題出了點狀況</b><br>進度已存下來。請按「先休息」回首頁，再按「繼續剛才的複習」。</div>'
+        + '<div class="btns col"><button class="btn" type="button" id="nextErrHome">⏸️ 先休息，等一下再做</button></div>';
+      if ($('nextErrHome')) $('nextErrHome').addEventListener('click', function () { if (run && run.key) document.removeEventListener('keydown', run.key); run = null; renderHome(); show('vHome'); });
+    }
   }
   function result(it, res, btnEl) {
     if (run.tw) { twResult(it, res, btnEl); return; }
-    // 第一次作答才改排程；「再試一次」只是練習
+    // 第一次作答才改排程；「打怪反擊戰／再試一次」只是練習（SRS 已在第一次記過）
     var wasMon = !it.again && S.isMonster(st, it.c);
     it.msg = '';
     if (!it.again) {
@@ -1083,35 +1419,156 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       S.grade(st, it.c, res);
       run.first++;
       if (res === 'ok') run.ok++;
-      if (res === 'ok' && wasMon) { run.beat++; it.msg = '<div class="monHead">💥 打倒小怪物了！</div>'; }
-      if (res === 'fail' && !wasMon) { run.mon++; it.msg = '<div class="monHead">' + monsterSVG(it.c, 34) + '<span>這張變成小怪物了，明天會再來找你！</span></div>'; }
+      if (res === 'ok' && wasMon) { run.beat++; catchMonster(it.c); it.msg = '<div class="monHead">💥 打倒小怪物了！收進收服櫃！</div>'; }
+      if (res === 'fail' && !wasMon) { run.mon++; it.msg = '<div class="monHead">' + monsterSVG(it.c, 34) + '<span>這張變成小怪物了，等一下打怪反擊戰再來！</span></div>'; }
       if (res === 'fail' && wasMon) it.msg = '<div class="monHead">' + monsterSVG(it.c, 34) + '<span>小怪物還在！明天再挑戰一次。</span></div>';
-    } else if (res === 'ok') it.msg = '<div class="monHead">✨ 小怪物變弱了！明天再答對就能打倒牠。</div>';
+    } else if (res === 'ok') {
+      catchMonster(it.c);
+      it.msg = run.phase === 'boss'
+        ? '<div class="monHead">💥 打倒逃跑的小怪物了！收進收服櫃（明天再答對才算真正打倒）。</div>'
+        : '<div class="monHead">✨ 小怪物變弱了！明天再答對就能打倒牠。</div>';
+    } else if (run.phase === 'boss') {
+      it.msg = '<div class="monHead">' + monsterSVG(it.c, 34) + '<span>這隻還在跑！先看清楚下面的解說，下一隻再打！</span></div>';
+    }
+    if (run.phase === 'boss' && run.boss) {
+      if (res === 'ok') { run.boss.hp = Math.max(0, run.boss.hp - 1); bossRematchBar('hurt', 'hit'); }
+      else bossRematchBar('oops');
+    }
     runPal(res === 'ok' ? 'happy' : 'oops');
-    if (res === 'ok') { run.combo++; if (btnEl) burst(btnEl); }
-    else {
+    if (res === 'ok') {
+      run.combo++; if (btnEl) burst(btnEl); playOkSound();
+      var cheer = comboCheer(); if (cheer) it.msg = (it.msg || '') + cheer;
+    } else {
       run.combo = 0;
-      // 想不起來／答錯：今天最後再練一次（換數字），明天也會再出現
-      if (res === 'fail' && !it.again && run.wrongIds.indexOf(it.c.id) < 0) { run.wrongIds.push(it.c.id); run.q.push({ c: it.c, again: true, build: it.build }); }
+      // 答錯：SRS 已記；重考改到收尾「打怪反擊戰」，不拉長主進度分母
+      if (res === 'fail' && !it.again && run.wrongIds.indexOf(it.c.id) < 0) {
+        run.wrongIds.push(it.c.id);
+        run.bossQ.push({ c: it.c, again: true, build: it.build });
+      }
     }
   }
   function comboTxt() { return run.combo >= 3 ? '<span class="combo">連對 ' + run.combo + (run.tw ? ' 題！' : ' 張！') + '</span>' : ''; }
-  // wait：答錯時要等幾秒才能按下一張（看清楚解說，也避免亂猜）
-  function nextBtn(label, wait) { return '<div class="btns col"><button class="btn" type="button" id="nextBtn"' + (wait ? ' disabled data-wait="' + wait + '"' : '') + '>' + (label || (run && run.tw ? (run.tw.hp <= 0 || run.tw.hearts <= 0 ? '看結果 ➜' : '下一題 ➜') : '下一張 ➜')) + '</button></div>' + (wait ? '<p class="wait" id="waitTxt">先看一下解說，' + wait + ' 秒後可以繼續</p>' : ''); }
-  // 選擇題、找錯題答對以後：本來就知道，還是用猜的？兩個按鈕都是「下一張」，不多按一下。
-  // 用猜的照樣算答對（星星、小怪物都不變），只是那張卡退一盒、明天再確認（srs.js 的 guess）。魔王塔和「再試一次」不問。
+  function comboCheer() {
+    if (!run || [3, 5, 10].indexOf(run.combo) < 0) return '';
+    if (!REDUCE) { document.body.classList.remove('comboFlash'); void document.body.offsetWidth; document.body.classList.add('comboFlash'); setTimeout(function () { document.body.classList.remove('comboFlash'); }, 800); }
+    runPal('happy');
+    return '<div class="comboBig">連對 ' + run.combo + ' 張！夥伴為你歡呼！</div>';
+  }
+  // wait：答錯時可選要等幾秒（FAIL_WAIT=0：不解鎖延遲，解說仍顯示在回饋裡）
+  function nextBtn(label, wait) { return '<div class="btns col"><button class="btn" type="button" id="nextBtn"' + (wait ? ' disabled data-wait="' + wait + '"' : '') + '>' + (label || (run && run.tw ? (run.tw.hp <= 0 || run.tw.hearts <= 0 ? '看結果 ➜' : '下一題 ➜') : run && run.phase === 'boss' ? (run.boss && run.boss.hp <= 1 ? '看結果 ➜' : '下一隻 ➜') : '下一張 ➜')) + '</button></div>' + (wait ? '<p class="wait" id="waitTxt">先看一下解說，' + wait + ' 秒後可以繼續</p>' : ''); }
+  // 選擇題、找錯題答對以後：主按鈕「下一張」；旁側小按鈕保留「用猜的」效果（srs.js 的 guess）。魔王塔、打怪反擊戰不問。
   function sureBtns(it) {
-    if (run.tw || it.again) return nextBtn();
-    return '<p class="think sure">這一題你是……</p><div class="btns col"><button class="btn" type="button" id="nextBtn">😎 本來就知道 ➜</button><button class="btn white" type="button" id="guessBtn">🎲 其實是用猜的 ➜</button></div>'
-      + '<p class="small sureTip">老實選就好，兩個都算答對。用猜的那一張，明天會再確認一次。</p>';
+    if (run.tw || it.again || (run && run.phase === 'boss')) return nextBtn();
+    return '<div class="sureRow"><button class="btn" type="button" id="nextBtn">下一張 ➜</button><button class="guessSide" type="button" id="guessBtn">🎲 剛才用猜的（明天再考我）</button></div>';
+  }
+  function advanceAfterCard() {
+    if (run.waitingWave) return;
+    var it = run.q[run.i];
+    if (run.phase === 'main' && it && !it.again) {
+      run.mainDone++;
+      if (run.mainDone % run.waveSize === 0 && run.mainDone < run.mainTotal) {
+        run.i++; // 先走到下一張，波次畫面結束後直接 next()
+        saveRunCk();
+        showWaveBreak();
+        return;
+      }
+    }
+    run.i++;
+    saveRunCk();
+    next();
+  }
+  function showWaveBreak() {
+    run.waitingWave = true;
+    saveRunCk();
+    var wave = Math.ceil(run.mainDone / run.waveSize), totalWaves = Math.ceil(run.mainTotal / run.waveSize), nextWave = wave + 1;
+    runPal('happy');
+    try { playOkSound(); } catch (e) {}
+    var dots = '';
+    for (var w = 1; w <= totalWaves; w++) dots += '<i class="' + (w < nextWave ? 'done' : w === nextWave ? 'on' : '') + '"></i>';
+    /* 波次畫面盡量輕量，避免平板連做多題後因過重 DOM／音效而整頁被瀏覽器丟棄重載 */
+    $('qCard').innerHTML = '<div class="waveBox"><b class="big">第 ' + wave + ' 波完成！</b>'
+      + '<p class="lead" style="margin:4px 0">存檔點已記下・進度 <b>' + run.mainDone + '</b> / ' + run.mainTotal + '</p>'
+      + '<div class="waveDots" aria-hidden="true">' + dots + '</div>'
+      + '<div class="btns col"><button class="btn big" type="button" id="waveGo" disabled>繼續第 ' + nextWave + ' 波 ➜</button></div>'
+      + '<p class="small">一共 ' + totalWaves + ' 波・答錯的怪會在最後一起打</p></div>';
+    var b = $('waveGo'), me = run, wait = (/[?&]selftest\b/.test(location.search) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) ? 0 : 1200;
+    setTimeout(function () {
+      if (run !== me || !b || !b.isConnected) return;
+      b.disabled = false; b.focus();
+    }, wait);
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      run.waitingWave = false;
+      next();
+    });
+  }
+  /* 作答中途存一份輕量進度：平板若在第 N 波被系統重載，回首頁可按「繼續剛才的複習」 */
+  function saveRunCk() {
+    if (!run || run.isExtra || run.tw) return;
+    try {
+      localStorage.setItem(RUN_CK, JSON.stringify({
+        d: S.dayNum(), i: run.i, phase: run.phase, mainDone: run.mainDone, mainTotal: run.mainTotal,
+        ids: run.q.map(function (x) { return { id: x.c.id, again: !!x.again, build: !!x.build }; }),
+        wrongIds: run.wrongIds || [], bossIds: (run.bossQ || []).map(function (x) { return { id: x.c.id, again: true, build: !!x.build }; }),
+        ok: run.ok, first: run.first, fresh: run.fresh, grow: run.grow || 0, beat: run.beat, mon: run.mon, catchN: run.catchN || 0, combo: run.combo || 0, guess: run.guess || 0, lit0: run.lit0 || []
+      }));
+    } catch (e) {}
+  }
+  function clearRunCk() { try { localStorage.removeItem(RUN_CK); } catch (e) {} }
+  function loadRunCk() {
+    try {
+      var x = JSON.parse(localStorage.getItem(RUN_CK) || 'null');
+      if (!x || x.d !== S.dayNum() || !Array.isArray(x.ids) || !x.ids.length) return null;
+      if (x.i >= x.ids.length && !(x.bossIds && x.bossIds.length) && x.phase !== 'boss') return null;
+      return x;
+    } catch (e) { return null; }
+  }
+  function resumeFromCk(ck) {
+    if (!ck) return false;
+    var q = ck.ids.map(function (x) { return { c: CARD[x.id], again: !!x.again, build: !!x.build }; }).filter(function (x) { return x.c; });
+    if (!q.length) { clearRunCk(); return false; }
+    run = { q: q, i: Math.min(ck.i || 0, q.length), total: q.length, mainTotal: ck.mainTotal || q.length, mainDone: ck.mainDone || 0, waveSize: WAVE_SIZE, phase: ck.phase === 'boss' ? 'boss' : 'main',
+      bossQ: (ck.bossIds || []).map(function (x) { return { c: CARD[x.id], again: true, build: !!x.build }; }).filter(function (x) { return x.c; }),
+      boss: null, ok: ck.ok || 0, first: ck.first || 0, fresh: ck.fresh || 0, grow: ck.grow || 0, combo: ck.combo || 0, isExtra: false, wrongIds: ck.wrongIds || [], beat: ck.beat || 0, mon: ck.mon || 0, key: null, forceBuild: false, lit0: ck.lit0 || [], catchN: ck.catchN || 0, guess: ck.guess || 0, waitingWave: false };
+    if (run.phase === 'boss') {
+      run.boss = { hp: Math.max(0, run.q.length - run.i), hp0: run.q.length };
+      $('bossBar').classList.add('rematch');
+    } else $('bossBar').classList.remove('rematch');
+    $('pauseBtn').textContent = '⏸️ 先休息，等一下再做';
+    show('vRun'); next();
+    return true;
+  }
+  function startBossRematch() {
+    run.phase = 'boss';
+    run.q = run.bossQ;
+    run.bossQ = [];
+    run.i = 0;
+    run.boss = { hp: run.q.length, hp0: run.q.length };
+    run.note = '⚔️ 打怪反擊戰：打倒剛才逃跑的小怪物！（這是今天的重考，排程已經記過了）';
+    $('bossBar').classList.add('rematch');
+    $('pauseBtn').textContent = '⏸️ 先休息，等一下再做';
+    bossRematchBar();
+    next();
+  }
+  function bossRematchBar(mood, fx) {
+    var b = run.boss, it = run.q[run.i];
+    if (!b) return;
+    $('bossFig').innerHTML = it ? monsterSVG(it.c, 62) : '';
+    $('bossName').textContent = '逃跑的小怪物';
+    $('bossHearts').textContent = '⚔️';
+    $('bossHearts').setAttribute('aria-label', '打怪反擊戰');
+    $('hpBar').style.width = Math.round(b.hp / Math.max(1, b.hp0) * 100) + '%';
+    $('hpTxt').textContent = '還剩 ' + b.hp + ' / ' + b.hp0 + ' 隻';
+    $('bossPart').textContent = it ? '👾 ' + shortName(it.c) : '';
+    if (fx && !REDUCE) { var el = $('bossFig'); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
   }
   function bindNext() {
     var b = $('nextBtn'), w = +b.dataset.wait || 0, me = run, g = $('guessBtn');
-    b.addEventListener('click', function () { if (b.disabled) return; run.i++; next(); });
+    b.addEventListener('click', function () { if (b.disabled) return; advanceAfterCard(); });
     if (g) g.addEventListener('click', function () {
       var it = run.q[run.i];
       if (S.guess(st, it.c, it.prevB)) { run.guess = (run.guess || 0) + 1; run.note = '🎲 謝謝你老實說！剛剛那一張明天再確認一次。'; }
-      run.i++; next();
+      advanceAfterCard();
     });
     if (!w) { b.focus(); return; }
     var left = w, tick = setInterval(function () {
@@ -1127,7 +1584,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     var light = zy.indexOf('˙') >= 0, tone = (zy.match(/[ˊˇˋ]/) || [''])[0], syms = zy.replace(/[ˊˇˋ˙]/g, '').split('');
     return '<span class="zyv" aria-hidden="true">' + (light ? '<span class="lt">˙</span>' : '') + syms.map(function (x, i) { return '<span class="zs">' + esc(x) + (i === syms.length - 1 && tone ? '<span class="tn">' + tone + '</span>' : '') + '</span>'; }).join('') + '</span>';
   }
-  // 國語：看注音寫國字
+  // 國語：看注音寫國字（看答案後要勾「易錯點自檢」才解鎖「寫對了」；空白畫布仍不能按）
   function renderWrite(it) {
     var c = it.c, tx = c.tx || c.w[0];
     // 同一個字在句子裡出現不只一次（例如「響聲陣陣」），每一個都挖空，答案才不會露在旁邊
@@ -1136,51 +1593,74 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     $('qCard').innerHTML = head(c, it.again) + '<p class="kicker">看注音，寫出國字</p><p class="sent">' + sent + '</p>'
       + '<div class="padrow"><div class="pad" id="pad"><div class="ghost" id="ghost" hidden>' + esc(c.c) + '</div><canvas id="cv"></canvas></div><div id="ansSide"></div></div>'
       + '<div class="btns" id="wBtns"><button class="btn white" type="button" id="clrBtn">🧽 擦掉重寫</button><button class="btn" type="button" id="seeBtn">👀 寫好了，看答案</button></div><div id="rateBox"></div>';
-    var pad = setupPad($('cv'));
+    var pad = setupPad($('cv')), seenAns = false, rated = false;
+    function canMarkOk() { return pad.hasInk() && pad.strokes() >= 2 && !!($('inkChk') && $('inkChk').checked); }
     function syncOkBtn() {
       var ok = $('rateBox') && $('rateBox').querySelector('button[data-r="ok"]');
       var warn = $('rateBox') && $('rateBox').querySelector('.ink-warn');
+      var tip = $('rateBox') && $('rateBox').querySelector('.chk-warn');
       if (!ok) return;
-      var can = pad.hasInk();
+      var ink = pad.hasInk(), strokesOk = pad.strokes() >= 2, checked = !!($('inkChk') && $('inkChk').checked), can = ink && strokesOk && checked;
       ok.disabled = !can;
       ok.setAttribute('aria-disabled', can ? 'false' : 'true');
-      ok.title = can ? '' : '請先在畫布上寫字';
-      if (warn) warn.hidden = can;
+      ok.title = !ink ? '請先在畫布上寫字' : !strokesOk ? '請再多寫一點再對答案' : !checked ? '請先勾選易錯點自檢' : '';
+      if (warn) warn.hidden = ink;
+      if (tip) tip.hidden = !ink || checked;
     }
-    pad.onInk(syncOkBtn);
-    $('clrBtn').addEventListener('click', function () { pad.clear(); syncOkBtn(); });
-    $('seeBtn').addEventListener('click', function () {
+    function showAnswerPanel() {
+      seenAns = true;
       $('ghost').hidden = false; $('seeBtn').hidden = true;
       $('ansSide').innerHTML = '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div class="model">' + esc(c.c) + '</div><div class="info"><b>' + esc(c.c) + '</b>　' + esc(c.zy) + '<br>部首：' + esc(c.bs) + '・共 ' + c.tot + ' 畫<br>語詞：' + c.w.map(esc).join('、') + '</div></div>';
-      var canOk = pad.hasInk();
-      $('rateBox').innerHTML = '<p class="think">跟你寫的比一比：淡紅色的字疊在你寫的字上面。你寫對了嗎？</p>'
-        + '<p class="small warn ink-warn"' + (canOk ? ' hidden' : '') + '>畫布是空白的，不能按「寫對了」。請先寫字，或按「有一點錯」「想不起來」。</p>'
-        + '<div class="rate"><button class="btn green" type="button" data-r="ok"' + (canOk ? '' : ' disabled aria-disabled="true" title="請先在畫布上寫字"') + '>✅<br>寫對了</button><button class="btn sun" type="button" data-r="hard">🤏<br>有一點錯</button><button class="btn red" type="button" data-r="fail">😵<br>想不起來</button></div>';
+      var canInk = pad.hasInk();
+      $('rateBox').innerHTML = '<p class="think">跟你寫的比一比：淡紅色的字疊在你寫的字上面。</p>'
+        + '<label class="checkTip"><input type="checkbox" id="inkChk"> 對照淡紅字，看看部首和筆畫有沒有一樣（約 1 秒）</label>'
+        + '<p class="small warn ink-warn"' + (canInk ? ' hidden' : '') + '>畫布是空白的，不能按「寫對了」。請先寫字，或按「有一點錯」「想不起來」。</p>'
+        + '<p class="small warn chk-warn" hidden>請勾選上面的自檢，才可以按「寫對了」。</p>'
+        + '<div class="rate"><button class="btn green" type="button" data-r="ok" disabled aria-disabled="true" title="請先勾選易錯點自檢">✅<br>寫對了</button><button class="btn sun" type="button" data-r="hard">🤏<br>有一點錯</button><button class="btn red" type="button" data-r="fail">😵<br>想不起來</button></div>';
+      if ($('inkChk')) $('inkChk').addEventListener('change', syncOkBtn);
+      syncOkBtn();
       Array.prototype.forEach.call($('rateBox').querySelectorAll('button'), function (b) {
         b.addEventListener('click', function () {
-          if (b.disabled || (b.dataset.r === 'ok' && !pad.hasInk())) return;
+          if (rated || b.disabled || (b.dataset.r === 'ok' && !canMarkOk())) return;
+          rated = true;
           result(it, b.dataset.r, b);
-          var msg = b.dataset.r === 'ok' ? '太棒了！這個字會隔久一點再考你。' + comboTxt() : b.dataset.r === 'hard' ? '差一點！明天再寫一次就會更熟。' : '沒關係，' + (it.again ? '明天會再來。' : '等一下會再出現一次。') + '多看一下「' + c.c + '」怎麼寫。';
+          var msg = b.dataset.r === 'ok' ? '太棒了！這個字會隔久一點再考你。' + comboTxt() : b.dataset.r === 'hard' ? '差一點！明天再寫一次就會更熟。' : '沒關係，' + (it.again ? '明天會再來。' : '最後打怪反擊戰會再出現一次。') + '多看一下「' + c.c + '」怎麼寫。';
           $('rateBox').innerHTML = (it.msg || '') + '<div class="fb ' + (b.dataset.r === 'ok' ? 'ok' : 'no') + '">' + msg + '</div>' + nextBtn();
           bindNext();
         });
       });
-      var focusBtn = $('rateBox').querySelector('button:not([disabled])') || $('rateBox').querySelector('button');
+      var focusBtn = $('inkChk') || $('rateBox').querySelector('button:not([disabled])') || $('rateBox').querySelector('button');
       if (focusBtn) focusBtn.focus();
+    }
+    pad.onInk(syncOkBtn);
+    $('clrBtn').addEventListener('click', function () {
+      if (rated) return;
+      pad.clear();
+      /* 看過答案後按擦掉：回到可寫狀態（藏淡紅字、重開「看答案」、清自檢區） */
+      if (seenAns) {
+        seenAns = false;
+        $('ghost').hidden = true;
+        $('seeBtn').hidden = false;
+        $('ansSide').innerHTML = '';
+        $('rateBox').innerHTML = '';
+      }
+      syncOkBtn();
     });
+    $('seeBtn').addEventListener('click', showAnswerPanel);
   }
   function setupPad(cv, lw) {
-    var ctx = cv.getContext('2d'), drawing = false, last = null, ink = false, dpr = Math.max(1, window.devicePixelRatio || 1), onInk = null;
+    var ctx = cv.getContext('2d'), drawing = false, last = null, ink = false, strokes = 0, dpr = Math.max(1, window.devicePixelRatio || 1), onInk = null;
     function size() { var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1b1b2b'; ctx.lineWidth = lw || Math.max(6, r.width / 32); }
     function markInk() { if (ink) return; ink = true; if (onInk) onInk(true); }
     size();
     function pt(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); drawing = true; last = pt(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} ctx.beginPath(); ctx.arc(last[0], last[1], ctx.lineWidth / 2, 0, 7); ctx.fillStyle = '#1b1b2b'; ctx.fill(); markInk(); });
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); drawing = true; strokes++; last = pt(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} ctx.beginPath(); ctx.arc(last[0], last[1], ctx.lineWidth / 2, 0, 7); ctx.fillStyle = '#1b1b2b'; ctx.fill(); markInk(); if (onInk) onInk(true); });
     cv.addEventListener('pointermove', function (e) { if (!drawing) return; e.preventDefault(); var p = pt(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; markInk(); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { cv.addEventListener(t, function () { drawing = false; }); });
     return {
-      clear: function () { ctx.clearRect(0, 0, cv.width, cv.height); ink = false; if (onInk) onInk(false); },
+      clear: function () { ctx.clearRect(0, 0, cv.width, cv.height); ink = false; strokes = 0; if (onInk) onInk(false); },
       hasInk: function () { return ink; },
+      strokes: function () { return strokes; },
       onInk: function (fn) { onInk = fn; }
     };
   }
@@ -1238,8 +1718,8 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       result(it, ok ? 'ok' : 'fail', $('keys'));
       var why = !ok && Q.dg ? Q.dg(nums) : '';
       $('numFb').innerHTML = (Q.viz ? vizHTML(Q, nums) : '') + (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 答對了！' + comboTxt() + '<br>'
-        : '❌ 正確答案是 <b>' + (Q.ansText || Q.ans.map(function (a, j) { return (Q.fields[j].pre ? Q.fields[j].pre + ' ' : '') + a + (Q.fields[j].unit ? ' ' + Q.fields[j].unit : ''); }).join('，')) + '</b>。' + (it.again ? '' : '等一下會換數字再考一次。') + '<br>'
-          + (why ? '🔎 <b>可能錯在這裡：</b>' + why + '<br>' : '')) + Q.ex + '</div>' + nextBtn('', ok ? 0 : 3);
+        : '❌ 正確答案是 <b>' + (Q.ansText || Q.ans.map(function (a, j) { return (Q.fields[j].pre ? Q.fields[j].pre + ' ' : '') + a + (Q.fields[j].unit ? ' ' + Q.fields[j].unit : ''); }).join('，')) + '</b>。' + (it.again ? '' : '最後打怪反擊戰會換數字再考一次。') + '<br>'
+          + (why ? '🔎 <b>可能錯在這裡：</b>' + why + '<br>' : '')) + Q.ex + '</div>' + nextBtn('', ok ? 0 : FAIL_WAIT);
       if (Q.viz) playViz(Q, nums, ok);
       bindNext();
     }
@@ -1501,7 +1981,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       $('spBack').disabled = true;
       result(it, ok ? 'ok' : 'fail', $('spAns'));
       speak(Q.w);
-      $('spFb').innerHTML = (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 拼對了！' + comboTxt() : '❌ 正確是 <b class="enw">' + esc(Q.w) + '</b>（你拼的是 ' + esc(got) + '）。' + (it.again ? '' : '等一下會再考一次。')) + (Q.ex ? '<br>例句：' + esc(Q.ex) : '') + '</div>' + nextBtn('', ok ? 0 : 3);
+      $('spFb').innerHTML = (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 拼對了！' + comboTxt() : '❌ 正確是 <b class="enw">' + esc(Q.w) + '</b>（你拼的是 ' + esc(got) + '）。' + (it.again ? '' : '最後打怪反擊戰會再考一次。')) + (Q.ex ? '<br>例句：' + esc(Q.ex) : '') + '</div>' + nextBtn('', ok ? 0 : FAIL_WAIT);
       bindNext();
     }
     paint();
@@ -1528,7 +2008,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       var show = zh ? '<b>' + esc(ok ? got.replace(/ /g, '') : full) + '</b>' : '<b class="enw">' + esc(Q.sent) + '</b>';
       result(it, ok ? 'ok' : 'fail', $('orAns'));
       if (!zh) speak(Q.sent);
-      $('orFb').innerHTML = (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 排對了！' + comboTxt() + '<br>' + show + (zh ? '<br>自己小聲念一遍，聽聽看順不順。' : '') : '❌ ' + (zh ? '這樣排不太對。可以排成：' : '正確是 ') + show + (it.again ? '' : '<br>等一下會再考一次。')) + '</div>' + nextBtn('', ok ? 0 : 3);
+      $('orFb').innerHTML = (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 排對了！' + comboTxt() + '<br>' + show + (zh ? '<br>自己小聲念一遍，聽聽看順不順。' : '') : '❌ ' + (zh ? '這樣排不太對。可以排成：' : '正確是 ') + show + (it.again ? '' : '<br>最後打怪反擊戰會再考一次。')) + '</div>' + nextBtn('', ok ? 0 : FAIL_WAIT);
       bindNext();
     }
     paint();
@@ -1607,9 +2087,12 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       done = true;
       Array.prototype.forEach.call($('dTray').querySelectorAll('.dchip'), function (b) { b.disabled = true; });
       Array.prototype.forEach.call($('qCard').querySelectorAll('.dslot[data-f]:not(.full)'), function (sl) { sl.classList.add('filled'); sl.innerHTML = '<span class="got">' + esc(sl.dataset.f) + '</span>'; });
-      var res = miss === 0 ? 'ok' : miss === 1 ? 'hard' : 'fail';
+      /* 以最後全部放對為準（和學校看最後答案一致）；中途試錯只當提示，不算小怪物 */
+      var res = 'ok';
       result(it, res, $('dTray'));
-      $('dFb').innerHTML = (it.msg || '') + (Q.done ? '<p class="dDone">' + Q.done + '</p>' : '') + '<div class="fb ' + (res === 'ok' ? 'ok' : 'no') + '">' + (res === 'ok' ? '✅ 全部放對了！' + comboTxt() : res === 'hard' ? '🤏 放錯了 1 次，明天再練一次就更熟了。' : '❌ 放錯了 ' + miss + ' 次，' + (it.again ? '明天會再來。' : '等一下會再考一次。')) + '<br>' + Q.ex + '</div>' + nextBtn('', res === 'fail' ? 3 : 0);
+      $('dFb').innerHTML = (it.msg || '') + (Q.done ? '<p class="dDone">' + Q.done + '</p>' : '') + '<div class="fb ok">✅ 全部放對了！' + comboTxt()
+        + (miss ? '<br><span class="small">中途試錯 ' + miss + ' 次，最後都放對了就算答對。</span>' : '')
+        + '<br>' + Q.ex + '</div>' + nextBtn();
       bindNext();
     }
     // 拖曳：按住拖到格子放開；沒有移動（或只微滑）就當作「點一下」選取，避免誤放到旁邊格子
@@ -1703,7 +2186,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       Array.prototype.forEach.call($('rateBox').querySelectorAll('button'), function (b) {
         b.addEventListener('click', function () {
           result(it, b.dataset.r, b);
-          var msg = b.dataset.r === 'ok' ? '太棒了！這一題會隔久一點再考你。' + comboTxt() : b.dataset.r === 'hard' ? '差一點！把參考答案念一遍，明天再寫一次。' : '沒關係，把參考答案念兩遍，' + (it.again ? '明天會再來。' : '等一下會再出現一次。');
+          var msg = b.dataset.r === 'ok' ? '太棒了！這一題會隔久一點再考你。' + comboTxt() : b.dataset.r === 'hard' ? '差一點！把參考答案念一遍，明天再寫一次。' : '沒關係，把參考答案念兩遍，' + (it.again ? '明天會再來。' : '最後打怪反擊戰會再出現一次。');
           $('rateBox').innerHTML = (it.msg || '') + '<div class="fb ' + (b.dataset.r === 'ok' ? 'ok' : 'no') + '">' + msg + '</div>' + nextBtn();
           bindNext();
         });
@@ -1724,7 +2207,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
         Array.prototype.forEach.call(btns, function (x) { x.disabled = true; if (+x.dataset.j === Q.bad) x.classList.add(ok ? 'okfound' : 'found'); });
         if (!ok) b.classList.add('no');
         result(it, ok ? 'ok' : 'fail', b);
-        $('spotFb').innerHTML = (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 找到了！' + comboTxt() + '<br>' : '❌ 第一個錯的地方是圈起來的那一格。' + (it.again ? '' : '等一下會再考一次。') + '<br>') + Q.fix + (Q.ex ? '<br>' + Q.ex : '') + '</div>' + (ok ? sureBtns(it) : nextBtn('', 3));
+        $('spotFb').innerHTML = (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 找到了！' + comboTxt() + '<br>' : '❌ 第一個錯的地方是圈起來的那一格。' + (it.again ? '' : '最後打怪反擊戰會再考一次。') + '<br>') + Q.fix + (Q.ex ? '<br>' + Q.ex : '') + '</div>' + (ok ? sureBtns(it) : nextBtn('', FAIL_WAIT));
         bindNext();
       });
     });
@@ -1747,7 +2230,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
           Array.prototype.forEach.call(btns, function (x) { x.disabled = true; if (+x.dataset.j === Q.a) x.classList.add('ok'); });
           if (!ok) b.classList.add('no');
           result(it, ok ? 'ok' : 'fail', b);
-          $('pickFb').innerHTML = (!ok && Q.wi ? whatIf(Q, Q.opts[+b.dataset.j]) : '') + (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 答對了！' + comboTxt() : '❌ 答案是' + (Q.ansText || '「' + Q.opts[Q.a] + '」') + '。' + (it.again ? '' : '等一下會再考一次。')) + (Q.ex ? '<br>' + Q.ex : '') + '</div>' + (ok ? sureBtns(it) : nextBtn('', 3));
+          $('pickFb').innerHTML = (!ok && Q.wi ? whatIf(Q, Q.opts[+b.dataset.j]) : '') + (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ 答對了！' + comboTxt() : '❌ 答案是' + (Q.ansText || '「' + Q.opts[Q.a] + '」') + '。' + (it.again ? '' : '最後打怪反擊戰會再考一次。')) + (Q.ex ? '<br>' + Q.ex : '') + '</div>' + (ok ? sureBtns(it) : nextBtn('', FAIL_WAIT));
           bindNext();
         });
       });
@@ -1779,8 +2262,8 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       result(it, ok ? 'ok' : 'fail', $('bdAns'));
       var picked = Q.opts.indexOf(got);
       $('bdFb').innerHTML = (!ok && !gave && Q.wi && picked >= 0 ? whatIf(Q, got) : '') + (it.msg || '') + '<div class="fb ' + (ok ? 'ok' : 'no') + '">'
-        + (ok ? '✅ 拼對了！沒有選項也想得出來，這才是真的記住了。' + comboTxt() : '❌ 答案是「' + esc(W) + '」' + (gave ? '' : '（你拼的是「' + esc(got) + '」）') + '。' + (it.again ? '' : '等一下會再考一次。'))
-        + (Q.ex ? '<br>' + Q.ex : '') + '</div>' + nextBtn('', ok ? 0 : 3);
+        + (ok ? '✅ 拼對了！沒有選項也想得出來，這才是真的記住了。' + comboTxt() : '❌ 答案是「' + esc(W) + '」' + (gave ? '' : '（你拼的是「' + esc(got) + '」）') + '。' + (it.again ? '' : '最後打怪反擊戰會再考一次。'))
+        + (Q.ex ? '<br>' + Q.ex : '') + '</div>' + nextBtn('', ok ? 0 : FAIL_WAIT);
       bindNext();
     }
     paint();
@@ -1795,7 +2278,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       document.body.appendChild(s); setTimeout(function () { s.remove(); }, 1100);
     });
   }
-  $('pauseBtn').addEventListener('click', function () { if (run && run.key) document.removeEventListener('keydown', run.key); run = null; renderHome(); show('vHome'); });
+  $('pauseBtn').addEventListener('click', function () { if (run && run.key) document.removeEventListener('keydown', run.key); saveRunCk(); run = null; renderHome(); show('vHome'); });
 
   /* ---------------- 考卷闖關「魔王塔」 ----------------
      一張考卷一層（樓層和每一大題出什麼，在 bank.js 的 TOWER）。答對打魔王一下；答錯少一顆心，那一題等一下換數字再來；
@@ -1891,8 +2374,9 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     st = S.load();
     var q = twQueue(f); if (!q.length) return;
     var rec = twRec(f.k); rec.n = (rec.n || 0) + 1; rec.d = S.dayNum(); S.save(st);
-    run = { q: q.map(function (x) { return { c: x.c, again: false, part: x.part }; }), i: 0, total: q.length, ok: 0, first: 0, fresh: 0, combo: 0, isExtra: true, wrongIds: [], beat: 0, mon: 0, key: null,
+    run = { q: q.map(function (x) { return { c: x.c, again: false, part: x.part }; }), i: 0, total: q.length, mainTotal: q.length, mainDone: 0, waveSize: WAVE_SIZE, phase: 'main', bossQ: [], boss: null, ok: 0, first: 0, fresh: 0, combo: 0, isExtra: true, wrongIds: [], beat: 0, mon: 0, key: null, waitingWave: false,
       tw: { f: f, hp: q.length, hp0: q.length, hearts: HEARTS, lost: 0, streak: 0 } };
+    $('bossBar').classList.remove('rematch');
     $('pauseBtn').textContent = '🏳️ 先撤退，下次再挑戰';
     show('vRun'); next();
   }
@@ -2093,20 +2577,23 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
 
   function finish() {
     if (run.key) { document.removeEventListener('keydown', run.key); run.key = null; }
+    clearRunCk();
     var wasFin = !!(st.days[S.dayNum()] && st.days[S.dayNum()].fin), gain = (run.isExtra || wasFin ? 0 : S.STAR_DAY) + run.beat * S.STAR_BEAT;
     if (!run.isExtra) S.finish(st);
     flame();
-    var p = S.plan(B, st), tm = S.plan(B, st, p.day + 1), ss = S.stats(B, st), master = 0;
+    var p = S.plan(B, st), tm = S.plan(B, st, p.day + 1), ss = S.stats(B, st), master = 0, seen = Object.keys(st.cards).length;
     Object.keys(ss).forEach(function (k) { master += ss[k].master; });
     var pct = run.first ? Math.round(run.ok / run.first * 100) : 0;
     var days = daysDone(), nw = PL.fresh(st), nx = PL.next(st);
+    /* 結算時就標記「看過新配件」，避免第二輪又跳出同一個禮物 */
+    if (nw.length) { PL.ack(st); S.save(st); }
     var lit0 = run.lit0 || [], litNew = mapData().lit.filter(function (k) { return lit0.indexOf(k) < 0; });
     var newLit = litNew.length ? '<div class="gift" style="text-align:center">🗺️ 地圖上點亮了新的一格：<b>' + litNew.map(function (k) { return esc(UNIT[k].name); }).join('、') + '</b>！</div>' : '';
-    $('doneCard').innerHTML = '<div class="doneBox"><b class="big">🎉 今天的複習完成了！</b>'
+    $('doneCard').innerHTML = '<div class="doneBox"><b class="big">🎉 <span class="noOrphan">今天的複習完成了！</span></b>'
       + '<svg class="tree" viewBox="0 0 320 280" role="img" aria-label="記憶樹">' + treeInner(true, 'happy') + '</svg>'
-      + '<div class="grow">' + (!wasFin && !run.isExtra ? '<span>🌸 樹上開了第 <b>' + days + '</b> 朵花</span>' : '') + (run.fresh ? '<span>🌱 新長 <b>' + run.fresh + '</b> 片小芽</span>' : '') + (run.grow ? '<span>🌿 <b>' + run.grow + '</b> 片長大了</span>' : '') + (run.beat ? '<span>💥 打倒 <b>' + run.beat + '</b> 隻小怪物</span>' : '') + '</div>'
+      + '<div class="grow">' + (!wasFin && !run.isExtra ? '<span>🌸 樹上開了第 <b>' + days + '</b> 朵花</span>' : '') + (run.fresh ? '<span>🌱 新長 <b>' + run.fresh + '</b> 片小芽</span>' : '') + (run.grow ? '<span>🌿 <b>' + run.grow + '</b> 片長大了</span>' : '') + (run.beat ? '<span>💥 真正打倒 <b>' + run.beat + '</b> 隻</span>' : '') + (run.catchN ? '<span>🏆 收服 <b>' + run.catchN + '</b> 次</span>' : '') + '</div>'
       + (nw.length ? '<div class="gift">🎁 拿到新配件：<b>' + nw.map(function (x) { return esc(x.name); }).join('、') + '</b>！回去點夥伴就可以戴上。</div>' : nx ? '<div class="sub">' + esc(nx.more) + '，夥伴就可以戴<b>' + esc(nx.name) + '</b>。</div>' : '')
-      + '<div class="sub">第一次就答對 <b>' + run.ok + '</b> / ' + run.first + ' 張（' + pct + '%）・記牢了 <b>' + master + '</b> 張・🔥 連續 <b>' + S.streak(st) + '</b> 天' + (gain ? '<br>⭐ 得到 <b>' + gain + '</b> 顆星星（現在有 ' + S.stars(st).left + ' 顆）' : '') + (run.mon ? '<br>👾 新出現 <b>' + run.mon + '</b> 隻小怪物，明天再來打倒牠們' : '') + (run.guess ? '<br>🎲 有 <b>' + run.guess + '</b> 張你老實說是用猜的，明天再確認一次' : '') + '</div></div>'
+      + '<div class="sub">第一次就答對 <b>' + run.ok + '</b> / ' + run.first + ' 張（' + pct + '%）・記牢了 <b>' + master + '</b> 張・學過 <b>' + seen + '</b> 張・🔥 連續 <b>' + S.streak(st) + '</b> 天' + (gain ? '<br>⭐ 得到 <b>' + gain + '</b> 顆星星（現在有 ' + S.stars(st).left + ' 顆）' : '') + (run.mon ? '<br>👾 新出現 <b>' + run.mon + '</b> 隻小怪物，明天再來打倒牠們' : '') + (run.catchN && run.catchN > run.beat ? '<br>收服櫃含打怪反擊戰；真正打倒要明天再答對才算。' : '') + (run.guess ? '<br>🎲 有 <b>' + run.guess + '</b> 張你老實說是用猜的，明天再確認一次' : '') + '</div></div>'
       + newLit
       + teaseTomorrow(true)
       + '<p class="lead" style="text-align:center">明天大約有 <b>' + (tm.dueTake.length + tm.newTake.length) + '</b> 張。' + (pct >= 90 ? '你今天超專心！' : pct >= 60 ? '答錯的卡明天會再來，多練幾次就記住了。' : '今天的卡比較難，明天再練一次就會更熟。') + '</p>'
@@ -2119,7 +2606,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   }
 
   // 給 tests/check-pages.js 用的（網址加 ?selftest 才有，平常不會用到）：指定幾張卡直接開始、看現在出的是哪一題。
-  if (/[?&]selftest\b/.test(location.search)) window.__reviewTest = { queue: function () { return run ? run.q.map(function (x) { return x.c.id; }) : null; }, start: function (ids, o) { start(ids.map(function (i) { return CARD[i]; }), true, o && o.build); }, now: function () { var x = run && run.q[run.i]; return x && x.Q ? { id: x.c.id, Q: x.Q, build: !!x.build, again: !!x.again } : null; }, quiz: function (ids) { startQuiz(ids.map(function (i) { return CARD[i]; })); }, quizNow: function () { return quiz && quiz.now ? quiz.now : null; } };
+  if (/[?&]selftest\b/.test(location.search)) window.__reviewTest = { queue: function () { return run ? run.q.map(function (x) { return x.c.id; }) : null; }, start: function (ids, o) { start(ids.map(function (i) { return CARD[i]; }), true, o && o.build, o && o.spice); }, spice: function (ids, opts) { return spiceQueue(ids.map(function (i) { return CARD[i]; }), opts || {}).map(function (c) { return c.id; }); }, spiceKey: function (id) { return CARD[id] ? spiceKey(CARD[id]) : null; }, now: function () { if (run && run.waitingWave) return { wave: true, mainDone: run.mainDone, mainTotal: run.mainTotal }; var x = run && run.q[run.i]; return x && x.Q ? { id: x.c.id, Q: x.Q, build: !!x.build, again: !!x.again, phase: run.phase, mainDone: run.mainDone, mainTotal: run.mainTotal } : null; }, quiz: function (ids) { startQuiz(ids.map(function (i) { return CARD[i]; })); }, quizNow: function () { return quiz && quiz.now ? quiz.now : null; } };
   renderHome();
   if (location.hash === '#parent') { renderParent(); show('vParent'); }
   // 從首頁的「考卷魔王塔」進來：直接捲到塔那一格
