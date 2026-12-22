@@ -36,8 +36,13 @@
       A.forEach(function (a) { B.forEach(function (b) { var x = md && low(a) ? '(' + a + ')' : a, y = md && low(b) || n.o === '-' && low(b) || md && /[×÷]/.test(b) ? '(' + b + ')' : b; out.push(x + n.o + y); if (n.o === '+' || n.o === '×') out.push((md || !low(b) ? y : b) + n.o + (n.o === '+' && low(a) ? a : x)); }); });
       if (!top) out.push(String(HW.calc(out[0]))); return out.slice(0, 14);
     }
-    var w = forms(add(), true).filter(function (x, k, l) { return l.indexOf(x) === k; }).slice(0, 14);
-    return { show: main.replace(/([+\-×÷])/g, ' $1 ').replace(/\+/g, '＋').replace(/-/g, '－') + ' ＝ ' + ans, ans: ans, wants: w.concat(w.map(function (x) { return x + '=' + ans; })) };
+    /* 只列了其中一步的寫法：200－50－104 的 200－50、200－104、50＋104 */
+    function bits(n) {
+      if (typeof n === 'string') return []; var o = bits(n.a).concat(bits(n.b)), a = n.a, b = n.b; if (typeof a !== 'string') o = o.concat(forms(a, true)); if (typeof b !== 'string') o = o.concat(forms(b, true)); function two(p, x, y) { if (typeof x === 'string' && typeof y === 'string' && !(p === '-' && +x <= +y)) o = o.concat(forms({ o: p, a: x, b: y }, true)); }
+      if (n.o === '-' && a.o === '-') { two('-', a.a, b); two('+', a.b, b); } if (n.o === '-' && a.o === '+') { two('-', a.a, b); two('-', a.b, b); } if (n.o === '+' && a.o === '-') two('+', a.a, b); if (n.o === '-' && b.o === '+') { two('-', a, b.a); two('-', a, b.b); } if (n.o === '+' && a.o === '+') { two('+', a.a, b); two('+', a.b, b); } if (n.o === '+' && b.o === '-') two('+', a, b.a); return o;
+    }
+    var tree = add(), w = forms(tree, true).filter(function (x, k, l) { return l.indexOf(x) === k; }).slice(0, 14), part = bits(tree).filter(function (x, k, l) { return l.indexOf(x) === k && w.indexOf(x) < 0 && HW.calc(x) !== ans; }).slice(0, 16);
+    return { part: part.concat(part.map(function (x) { return x + '=' + Math.round(HW.calc(x) * 1000) / 1000; })), show: main.replace(/([+\-×÷])/g, ' $1 ').replace(/\+/g, '＋').replace(/-/g, '－') + ' ＝ ' + ans, ans: ans, wants: w.concat(w.map(function (x) { return x + '=' + ans; })) };
   };
   /* 一題的配分：應用題的算式、答案、單位分開給分 */
   P.parts = function (it) { var p = it.pts || 0, x = it.expr ? Math.round(p * 0.4) : 0, u = it.unit ? Math.max(1, Math.round(p * 0.2)) : 0; return { expr: x, unit: u, ans: p - x - u }; };
@@ -91,7 +96,7 @@
     var out = weave(mon.concat(due), must.concat(fresh)).concat(rest), f = (P.first || []).map(function (x) { return x.id; }); if (!f.length) return out;
     return out.filter(function (c) { return f.indexOf(c.id) >= 0; }).sort(function (a, b) { return f.indexOf(a.id) - f.indexOf(b.id); }).concat(out.filter(function (c) { return f.indexOf(c.id) < 0; }));
   };
-  /* 出一張考卷。plan：[{ type, n, pts }]，配分會湊成 100 */
+  /* 出一張考卷。plan：[{ type, n, pts, word 要不要應用題, calc 要不要計算題（'v'＝可以寫成一個直式的） }]，配分會湊成 100 */
   P.build = function (st, subj, plan, d, seed) { // seed：同一個種子、同一份進度 → 出一樣的考卷（還原寫到一半的考卷用）
     if (!seed) return build(st, subj, plan, d); var r0 = Math.random, s = seed >>> 0; Math.random = function () { s = (s + 0x6D2B79F5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     try { var p = build(st, subj, plan, d); p.seed = seed; return p; } finally { Math.random = r0; }
@@ -104,7 +109,7 @@
     function clash(it) { var w = words(it), h = it.boxes.filter(function (b) { return b.k === 'han' && !b.isUnit; }).map(function (b) { return b.want; }), i; if (it.type === 'yin') h = [it.c]; for (i = 0; i < h.length; i++) if (shown.indexOf(h[i]) >= 0 || asked.indexOf(h[i]) >= 0) return true; if (subj === 'cn') for (i = 0; i < asked.length; i++) if (w.indexOf(asked[i]) >= 0) return true; asked += h.join(''); shown += w; return false; }
     plan.forEach(function (p) {
       var t = p.type, src = { zi: 'write', yin: 'write', gai: 'spot', tian: 'pick', sel: 'pick', fill: 'pick', num: 'num' }[t], list = P.cards(st, subj, function (c) { if (used[c.id]) return false; var w = root.Twins && c.type === 'write' && !as[c.id] ? root.Twins.turn(st, c, d) : ''; return w && w !== 'zi' ? t === w : c.type === src || as[c.id] === t && c.type === 'write'; }, d), items = [], seen = {}; // 寫對過幾次的字換一種問法（twins.js）
-      for (var i = 0; i < list.length && items.length < p.n; i++) { if (as[list[i].id] && as[list[i].id] !== t) continue; var it = P.item(list[i], t); if (!it || it.type !== t) continue; if (p.word !== undefined && it.type === 'num' && !!it.word !== p.word) continue; if (seen[it.ans] && t !== 'sel') continue; if (clash(it)) continue; seen[it.ans] = 1; used[list[i].id] = 1; it.pts = p.pts; items.push(it); }
+      for (var i = 0; i < list.length && items.length < p.n; i++) { if (as[list[i].id] && as[list[i].id] !== t) continue; var it = P.item(list[i], t); if (!it || it.type !== t) continue; if (p.word !== undefined && it.type === 'num' && !!it.word !== p.word || p.calc !== undefined && (p.calc === 'v' ? !(root.Vert && root.Vert.parse(it)) : !!it.calc !== p.calc)) continue; if (seen[it.ans] && t !== 'sel') continue; if (clash(it)) continue; seen[it.ans] = 1; used[list[i].id] = 1; it.pts = p.pts; items.push(it); }
       if (items.length) secs.push({ type: t, items: items, pts: p.pts, word: p.word, bank: t === 'fill' ? bankOf(items) : null });
     });
     // 湊成 100 分：差的分數從最後一大題開始，一題 1 分慢慢加（減）
@@ -137,7 +142,7 @@
   P.NO = '一二三四五六七八九十'.split('');
 
   /* 批改一題：pads 是這一題每個格子的 Pad。回傳 { v, boxes }
-     v：'ok' 對、'part' 答案對，可是單位或算式不對（noUnit 沒寫單位、noExpr 沒寫算式）、'wrong' 錯（算式對的話 r.x.ok 是 true，有算式的分數）、'almost' 少一筆（問孩子）、'unsure' 看不清楚（問孩子）、'blank' 沒寫 */
+     v：'ok' 對、'part' 答案對，可是單位或算式不對（noUnit 沒寫單位、noExpr 沒寫算式）、'wrong' 錯（算式對的話 r.x.ok 是 true，有算式的分數；只列了一步 r.x.v 是 'step'，給一半）、'almost' 少一筆（問孩子）、'unsure' 看不清楚（問孩子）、'blank' 沒寫 */
   P.judge = function (it, pads, work) { // work：應用題的計算區（Pad），用來看算式
     var rs = it.boxes.map(function (b, i) { var p = pads[i]; return p ? p.check(b.want, { also: b.also }) : { v: 'blank' }; }), main = rs.filter(function (r, i) { return !it.boxes[i].isUnit; }), unit = rs.filter(function (r, i) { return it.boxes[i].isUnit; });
     function has(l, v) { return l.some(function (r) { return r.v === v; }); }
@@ -148,7 +153,8 @@
     }
     var v = main.every(function (r) { return r.v === 'blank'; }) ? 'blank' : has(main, 'other') || has(main, 'blank') ? 'wrong' : has(main, 'unsure') ? 'unsure' : has(main, 'almost') ? 'almost' : 'ok';
     var u = true, x = null; if (unit.length) u = !(unit.every(function (r) { return r.v === 'blank'; }) || has(unit, 'other') || has(unit, 'blank') || unit.some(function (r) { return r.poor; }));
-    if (it.expr) { x = work ? HW.checkExpr(work.strokes ? work.strokes() : work, it.expr) : { v: 'blank' }; x.ok = x.v === 'ok' || x.v === 'unsure'; }
+    if (it.expr) { x = work ? HW.checkExpr(work.strokes ? work.strokes() : work, it.expr) : { v: 'blank' }; x.ok = x.v === 'ok' || x.v === 'unsure';
+      if (x.v !== 'ok' && x.v !== 'blank' && it.expr.part && it.expr.part.length) { var half = HW.checkExpr(work.strokes ? work.strokes() : work, { wants: it.expr.part, ans: NaN }); if (half.v === 'ok') x = { v: 'step', as: half.as, ok: false }; } } // 只列了一步：不是列對了
     if (v === 'ok' && (!u || x && !x.ok)) v = 'part';
     return { v: v, boxes: rs, x: x, unitOk: u, noUnit: v === 'part' && !u && unit.every(function (r) { return r.v === 'blank'; }), noExpr: v === 'part' && !!x && !x.ok };
   };
@@ -159,8 +165,9 @@
     if (res.v === 'blank') return '這一題還沒寫。';
     if (res.typo) return '語詞選對了！可是「' + b.want + '」' + (r.as ? '看起來寫成「' + r.as + '」了。' : '寫得不太對，再看清楚一次。');
     var bl = res.boxes.filter(function (x, n) { return x.v === 'blank' && !it.boxes[n].isUnit; }).length; if (bl) return '還有 ' + bl + ' 格沒有寫完。';
-    var X = res.x; if (X && X.ok && res.v === 'wrong') return '算式列對了！可是<b>算的時候算錯了</b>，再用直式算一次。';
-    if (res.v === 'part' && res.noExpr) return '答案算對了，可是' + (X.v === 'blank' ? '<b>沒有寫算式</b>。考卷的應用題，算式也有分數喔。' : X.v === 'none' ? '老師<b>沒有看到算式</b>。要有數字，也要有 ＋ － × ÷。' : /\./.test(it.expr.show) || !X.as ? '<b>算式不太對</b>，再對對看題目的數字和 ＋ － × ÷。' : '算式看起來寫成「' + P.pretty(X.as) + '」，再對對看題目。') + (res.unitOk ? '' : '單位也要寫：「' + it.unit + '」。');
+    var X = res.x; if (X && X.v === 'ok' && res.v === 'wrong') return '算式列對了！可是<b>算的時候算錯了</b>，再用直式算一次。';
+    if (X && X.v === 'step' && res.v === 'wrong') return '這一步列得對！可是<b>還沒有算完</b>，再看一次題目問什麼。';
+    if (res.v === 'part' && res.noExpr) return '答案算對了，可是' + (X.v === 'blank' ? '<b>沒有寫算式</b>。考卷的應用題，算式也有分數喔。' : X.v === 'none' ? '老師<b>沒有看到算式</b>。要有數字，也要有 ＋ － × ÷。' : X.v === 'step' ? '算式<b>只列了一步</b>，另外一步也要寫出來。' : /\./.test(it.expr.show) || !X.as ? '<b>算式不太對</b>，再對對看題目的數字和 ＋ － × ÷。' : '算式看起來寫成「' + P.pretty(X.as) + '」，再對對看題目。') + (res.unitOk ? '' : '單位也要寫：「' + it.unit + '」。');
     if (res.v === 'part') return res.noUnit ? '答案算對了，可是忘了寫單位「' + it.unit + '」。' : '答案算對了，單位再看一次：「' + it.unit + '」。';
     if (!r) return ''; if (r.v === 'almost') return r.miss && r.miss.length ? '很接近了！好像少了一筆。' : '很接近了！好像多了一筆。';
     if (r.v === 'other' && r.as) return b.k === 'han' ? '看起來寫成「' + r.as + '」了，應該是「' + b.want + '」。' : b.k === 'zy' ? '看起來寫成「' + r.as + '」，正確的是「' + b.want + '」。' : b.k === 'dig' ? '你寫的是 ' + r.as + '，答案是 ' + b.want + '。' : '你寫的是 ' + r.as + '，再算一次看看。';

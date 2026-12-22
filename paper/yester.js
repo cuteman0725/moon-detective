@@ -19,6 +19,7 @@
   function fresh() { if (Y.d !== G.today) Y = store.yester = { d: G.today, ids: [], mates: [], heal: [], run: 0 }; return Y; }
   function woke() { return Y.d === G.today && !!Y.mates && Y.mates.length > 0; }
   P.skip = function (c) { return Y.d === SRS.dayNum() && !!Y.ids && (Y.ids.indexOf(c.id) >= 0 || Y.ids.indexOf('字' + (c.type === 'write' ? c.c : c.type === 'spot' ? c.fix : '')) >= 0); }; // 同一個字換一張卡也不再考
+  function what(h) { return window.Kinds && Kinds.label ? Kinds.label(h) : '考卷'; } /* 那一張是哪一種考卷（kinds.js） */
   function hist0() { return store.hist[store.hist.length - 1]; }
   function mine(q, d) { return Mon.of(q.it, 0); }
 
@@ -77,7 +78,7 @@
   }
   function desk(x, p) {
     var sc = $('.scene', x.app), dk = $('.desk', sc), n = p.live.length, when = G.dayName(p.h.d); $$('.logo,.cast,.slip,.pin1', sc).forEach(function (e) { e.remove(); }); sc.classList.add('yS');
-    var bx = el('<div class="yTop"><button type="button" class="yPap" aria-label="叫醒睡著的隊員"><span class="win"><span class="tin"></span></span><b class="yTag">' + when + '的考卷</b></button><div class="yGo"><button type="button" class="btn big ready" data-go="wake">叫醒' + (n > 1 ? '他們' : '他') + '</button><button type="button" class="yLk" data-go="late">先寫今天的考卷</button></div></div>'); sc.insertBefore(bx, dk);
+    var bx = el('<div class="yTop"><button type="button" class="yPap" aria-label="叫醒睡著的隊員"><span class="win"><span class="tin"></span></span><b class="yTag">' + when + '的' + what(p.h) + '</b></button><div class="yGo"><button type="button" class="btn big ready" data-go="wake">叫醒' + (n > 1 ? '他們' : '他') + '</button><button type="button" class="yLk" data-go="late">先寫今天的考卷</button></div></div>'); sc.insertBefore(bx, dk);
     var pap = $('.yPap', bx), win = $('.win', bx), tin = $('.tin', bx), f, k, H, V, w;
     f = K.fit(tin, 100, p.h, p.d, { live: p.live }); H = f.H / f.k; size();
     function size() { var beside = dk.offsetLeft > bx.offsetLeft + 200, room = innerHeight - bx.getBoundingClientRect().top - scrollY - (beside ? 0 : dk.offsetHeight) - $('.yGo', bx).offsetHeight - (x.small ? 34 : beside ? 64 : 52); k = Math.max(x.small ? 0.58 : 0.74, Math.min(x.small ? 0.66 : 0.86, room / H)); w = Math.min(f.W * k, sc.clientWidth - 16); k = w / f.W; V = Math.max(x.small ? 200 : 250, Math.min(H * k, room)); tin.style.transform = 'scale(' + k + ')'; win.style.width = w + 'px'; win.style.height = V + 'px'; }
@@ -118,7 +119,7 @@
 
   /* ---------- 叫醒他們 ---------- */
   async function wake(p, from, k0) {
-    if (run) return; run = 1; var h = p.h, d = p.d, live = p.live, app = document.querySelector('#app'), T, i, ok, num, fast = false, got = 0; fresh(); G.clean(); G.go('home'); G.deep(); G.bar(G.dayName(h.d) + '的考卷', true); G.save(); F.snd('page');
+    if (run) return; run = 1; var h = p.h, d = p.d, live = p.live, app = document.querySelector('#app'), T, i, ok, num, fast = false, got = 0; fresh(); G.clean(); G.go('home'); G.deep(); G.bar(G.dayName(h.d) + '的' + what(h), true); G.save(); F.snd('page');
     try {
       T = stage(app, h, d, live, G.today, from, k0); num = $('.ySc b', T.w); num.textContent = K.sum(d);
       for (i = 0; i < live.length; i++) { ok = await one1(T.beds[i], i); if (gone()) return; if (ok) got++; }

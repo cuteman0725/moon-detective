@@ -15,3 +15,5 @@
 .vtAsk .box.big { width: 132px; height: 132px; } .vtAsk .box.big.wide { width: 250px; height: 112px; } .vtAsk .btns { margin: 0; padding: 0; }
 .vtBox .msg { flex: 1 0 100%; text-align: center; min-height: 28px; margin: 0; }
 @media (max-width: 599px) { .vt { --z: 30px; font-size: 27px; padding: 6px 10px 8px 2px; } .vt .r { height: 40px; } .vt b { height: 38px; } .vt em { width: 30px; } .vt.div .top, .vt.div [data-l$=m] { margin-left: 34px; } .vt.div .top em { width: 34px; margin-left: -34px; font-size: 23px; height: 38px; line-height: 38px; } .vt .fixed svg { width: 27px; height: 32px; } .vtBox { gap: 4px 14px; } .vtAsk .box.big { width: 118px; height: 118px; } .vtAsk .box.big.wide { width: 230px; height: 98px; } }
+/* 多寫的那一位（借走以後沒有了） */
+.vt .ex s { color: #e5484d; opacity: .75; }

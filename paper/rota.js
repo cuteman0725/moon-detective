@@ -6,4 +6,6 @@
   D.busy.night = function () { return !!G.night.v && G.today - G.night.v.d < 3; }; D.can.night = function (tm) { return tm || !!G.night.v; }; // 有人還被抓走，這兩天先去救他；一直沒寫到那一科就先換別的（他會等，輪到的時候再說）
   D.can.yester = function (tm) { return Yester.has(tm); }; // 昨天的考卷要有紅圈
   D.can.teach = function (tm) { var C = Teach.data; return tm ? Pupil.comer(C, G.store.hist, G.today + 1) >= 0 : !Pupil.today(C, G.today) && Pupil.comer(C, G.store.hist, G.today) >= 0; }; // 有頭目要來拜師
+  // 考卷上的花樣：一張考卷輪一種。頭目自己抄的、自己念的那兩種，一開始就是他的戲，不用再搗蛋；大考有封面要翻，也不搗蛋；翻面只有題型多的考卷才翻得起來
+  D.can.prank = function () { var k = G.cur && G.cur.kind; return k !== 'gai' && k !== 'listen' && k !== 'big'; }; D.can.star = function () { return true; }; D.can.flip = function () { var k = G.cur && G.cur.kind; return !k || k === 'quiz'; };
 })();

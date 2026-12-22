@@ -1,0 +1,61 @@
+/* 頭目搞鬼（prank.js）。.prk＝開場：蓋在考卷上面，弄好就拿掉 */
+.prk { position: fixed; left: 0; right: 0; z-index: 18; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+/* off＝弄好了（還擋著）　prkUp＝手還在紙上，提醒他放開　prkGo＝手都離開了，碰得到格子 */
+.prk.prkGo { pointer-events: none; } .prk.off:not(.prkUp) .prkT, .prk.off .prkH, .prk.prkUp .prkX { display: none; } .prk.prkUp .prkT { background: #fff0b0; padding-right: 20px; } .prk svg { display: block; width: 100%; height: auto; overflow: visible; } .prkF { position: absolute; inset: 0; }
+.prk.off .kn { display: none; }
+/* 頭目：站在標題右邊（和探頭一樣的位置），弄好以後在那裡跳腳 */
+.prkB { position: absolute; right: 12px; top: 8px; display: flex; align-items: flex-start; gap: 6px; pointer-events: none; z-index: 30; animation: nosy .34s cubic-bezier(.2,1.4,.4,1); transition: transform .26s; }
+.prkB > i { width: 148px; position: relative; transform-origin: 50% 90%; } .prkB > span { margin-top: 34px; background: #fff; border: 3px solid var(--out); border-radius: 16px; padding: 8px 14px; font-weight: 800; font-size: 20px; line-height: 1.35; }
+.prkB.mad > i { animation: prkMad .24s ease-in-out 6 alternate; } @keyframes prkMad { from { transform: scale(1.12,.86); } to { transform: translateY(-22px) rotate(7deg) scale(.94,1.1); } }
+.prkB.bye { transform: translateY(-240px); } .prkB.hid { display: none; } .cord { position: absolute; right: 150px; top: 60px; width: 54px; }
+/* 要做什麼，上面一條是做了多少 */
+.prkT { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: grid; grid-template-columns: 1fr auto; align-items: center; justify-items: center; gap: 7px 14px; min-width: 330px; background: #fffdf4; border: 4px solid var(--out); border-radius: 20px; padding: 10px 10px 8px 20px; box-shadow: 0 6px 0 var(--out); z-index: 31; white-space: nowrap; overflow: hidden; max-width: calc(100% - 16px); }
+.prkG { grid-column: 1 / -1; justify-self: stretch; position: relative; height: 20px; margin-left: -8px; border: 3px solid var(--out); border-radius: 12px; background: #e4dbf3; overflow: hidden; } .prkT u { position: absolute; inset: 0; background: linear-gradient(#ffd97a 0 45%, #ff9d2e 45%); transform: scaleX(0); transform-origin: 0 50%; transition: transform .14s ease-out; } .prkT b { position: relative; font: 700 29px/1.3 var(--kai); } .prkX { position: relative; font: 700 17px system-ui, sans-serif; color: #6d6480; background: rgba(255,255,255,.7); border: 2.5px solid #b9a9c9; border-radius: 13px; min-width: 64px; min-height: 46px; cursor: pointer; }
+/* 示範的手：碰到考卷就不見 */
+.prkH { position: absolute; left: 50%; top: 62%; width: 84px; margin-left: -20px; pointer-events: none; z-index: 29; animation: prkTap 1.3s .7s ease-in-out infinite backwards; filter: drop-shadow(0 5px 0 rgba(42,27,61,.35)); } .hot .prkH { display: none; }
+@keyframes prkTap { 0% { opacity: 0; transform: translate(30px, 40px); } 25%, 80% { opacity: 1; transform: none; } 40% { transform: scale(.86); } 100% { opacity: 0; transform: none; } }
+.k-snot .prkH, .k-bite .prkH { animation-name: prkRub; } @keyframes prkRub { 0%, 100% { transform: translate(-150px, -20px); } 50% { transform: translate(130px, 20px); } }
+.k-sock .prkH { animation-name: prkFlk; } @keyframes prkFlk { 0%, 20% { transform: translate(-60px, 0); opacity: 1; } 55% { transform: translate(200px, -170px); opacity: 1; } 70%, 100% { transform: translate(260px, -220px); opacity: 0; } }
+/* 打嗝：手按下去就不放，旁邊一圈慢慢滿（減少動態的時候是一張按著的圖） */
+.k-hic .prkH { width: 128px; margin-left: -50px; top: 44%; animation: prkHold 3.4s .5s ease-in-out infinite backwards; } @keyframes prkHold { 0% { opacity: 0; transform: translate(46px, 70px); } 13% { opacity: 1; transform: none; } 19%, 84% { opacity: 1; transform: translateY(5px) scale(.92); } 93%, 100% { opacity: 0; transform: translateY(5px) scale(.92); } }
+.prk .prkR { position: absolute; left: -53px; top: -84px; width: 206px; fill: none; stroke: rgba(42,27,61,.25); stroke-width: 11; } .prkR .b { stroke: var(--hot); stroke-linecap: round; stroke-dasharray: 314; stroke-dashoffset: 80; animation: prkRing 3.4s .5s linear infinite backwards; } @keyframes prkRing { 0%, 19% { stroke-dashoffset: 314; } 84%, 100% { stroke-dashoffset: 0; } }
+.k-lamp .prkH { display: none; } .k-lamp.dark:not(.hot):not(.off) .prkH { display: block; animation-name: prkRub; animation-duration: 2.2s; } .k-yell .prkH, .k-maze .prkH { display: none; }
+.pow { position: absolute; font-family: 'PaperKai', 'BiauKai', serif; font-weight: 900; line-height: 1; white-space: nowrap; -webkit-text-stroke: 14px var(--out); paint-order: stroke fill; transform: translate(-50%, -50%) rotate(-6deg); }
+/* 打嗝：手印和一圈進度 */
+.prkP1 { position: absolute; width: 190px; height: 190px; margin: -95px 0 0 -95px; opacity: 0; pointer-events: none; } .prkP1.on { opacity: 1; } .prkP1 > i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--hot) var(--p, 0deg), rgba(42,27,61,.2) 0); -webkit-mask: radial-gradient(circle, transparent 80px, #000 81px); mask: radial-gradient(circle, transparent 80px, #000 81px); } .prkP1 svg { position: absolute; inset: 28px; width: 134px; }
+/* 鼻涕 */
+.goo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 0; } .prkS { position: absolute; width: 132px; opacity: 0; pointer-events: none; z-index: 5; transform: translate(-50%, -50%); } .prkS.on { opacity: 1; }
+/* 臭襪 */
+.sk { position: absolute; background: none; border: 0; padding: 0; cursor: grab; filter: drop-shadow(0 8px 0 rgba(42,27,61,.28)); touch-action: none; } .sk.up { filter: drop-shadow(0 22px 6px rgba(42,27,61,.3)); } .pkStk { animation: prkStk 1.1s ease-in-out infinite alternate; } @keyframes prkStk { from { transform: translateY(5px); opacity: .5; } to { transform: translateY(-5px); } }
+.onHead { position: absolute; left: 14%; top: -34%; width: 72%; transform: rotate(168deg); }
+/* 賴床：開場全黑，一個光圈 */
+.prkD { position: absolute; inset: 0; overflow: hidden; background: rgba(18,12,48,.9); pointer-events: none; } .prkD i { display: none; position: absolute; left: -2400px; top: -2400px; width: 4800px; height: 4800px; background: radial-gradient(circle, rgba(255,226,130,.2) 0, rgba(255,226,130,.1) 120px, rgba(18,12,48,.9) 200px); } .prkD.on { background: none; } .prkD.on i { display: block; }
+.pkZz { position: absolute; width: 150px; transform: translate(-50%, -50%); } .zt { position: absolute; font: 900 46px/1 var(--kai); color: #ffe48a; pointer-events: none; z-index: 6; } .zt i { font-style: normal; display: inline-block; animation: mZz 2s ease-out infinite; } .zt i:nth-child(2) { font-size: 34px; animation-delay: .5s; } .zt i:nth-child(3) { font-size: 24px; animation-delay: 1s; }
+/* 寫的時候：每一大題一片淡淡的黑（題目還看得到），筆尖附近全亮 */
+.sheet .dk { display: block; position: absolute; left: 0; right: 0; overflow: hidden; pointer-events: none; z-index: 8; background: rgba(24,17,58,.56); transition: opacity .4s; } .dk > i { display: none; position: absolute; left: -2400px; top: -2400px; width: 4800px; height: 4800px; background: radial-gradient(circle, transparent 0 190px, rgba(24,17,58,.56) 340px); } .dk.near { background: none; } .dk.near > i { display: block; } .dk.lit { opacity: 0; } [data-phase]:not([data-phase=write]) .dk { display: none; }
+.pkBulb { position: absolute; left: -26px; top: -34px; width: 34px; z-index: 4; animation: pop .3s cubic-bezier(.2,1.8,.4,1); } .pkBulb ~ .fin, .fin:has(+ .pkBulb) { left: 14px; } .pkBulb svg { display: block; overflow: visible; }
+/* 尖叫 */
+.prkC { position: absolute; left: -4px; top: -4px; z-index: 9; pointer-events: none; } .kn { position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; border-radius: 50%; border: 4px solid var(--out); background: rgba(255,253,244,.94); padding: 12px; cursor: grab; box-shadow: 0 5px 0 rgba(42,27,61,.4); touch-action: none; } .kn i { display: block; animation: prkKn .5s ease-in-out infinite alternate; } @keyframes prkKn { from { transform: translateX(-4px); } to { transform: translateX(6px); } } .kn.ok { display: none; }
+/* 貪吃 */
+.pkCr { position: absolute; pointer-events: none; filter: drop-shadow(0 4px 0 rgba(42,27,61,.25)); } .prkBite { position: absolute; right: -4px; top: -4px; z-index: 6; overflow: visible; pointer-events: none; } .prkSpit i { width: 148px; } .prkSpit { z-index: 41; right: 40%; }
+.bitS { height: 100%; border: 2px solid var(--ink); background: #fff; text-align: center; font: 17px/1.5 var(--kai); }
+.pkTape { position: absolute; left: -26px; top: 14px; width: 54px; height: 20px; background: rgba(255,200,90,.8); transform: rotate(-38deg); } .pkTape.b { top: auto; bottom: 8px; left: -22px; transform: rotate(28deg); }
+/* 開場的時候，考卷上的字怪先不要動（平板要一直重畫整張考卷，會卡） */
+.sheet.prkBz { will-change: transform; } .prkBz .mon * { animation-play-state: paused !important; }
+/* 迷路 */
+.sheet.prkO { visibility: hidden; } .slot { position: absolute; } .prk .slot path { fill: rgba(255,255,255,.06); stroke: #8b7fc4; stroke-width: 3; stroke-dasharray: 12 10; }
+.pc { position: absolute; pointer-events: none; filter: drop-shadow(0 7px 0 rgba(12,8,30,.55)); transition: transform .16s; } .pc.up { transition: none; } .pc > div { width: 100%; height: 100%; pointer-events: auto; cursor: grab; } .pc.ok { filter: none; } .pc.ok > div { pointer-events: none; }
+/* 中途伸進來的手 */
+.prkA { position: fixed; right: 0; z-index: 18; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; } .prkA.l { right: auto; left: 0; } .prkA:before { content: ''; position: absolute; inset: -14px; } .am { display: block; position: relative; height: 100%; } .prkA.l .am { transform: scaleX(-1); } .am > svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; overflow: visible; } .am.red > svg { filter: sepia(1) saturate(5) hue-rotate(-40deg); }
+.pp { position: absolute; left: 0; top: 0; width: 31%; } .pp svg { display: block; width: 100%; overflow: visible; }
+.prkA.zz1, .nosy.zz1 { z-index: 61; }
+.prkSd { position: fixed; z-index: 17; touch-action: none; }
+[data-phase]:not([data-phase=write]) .prkA { display: none; }
+/* 決戰：還給他 */
+.finale .pb { position: absolute; left: 6%; top: 30%; width: 88%; } .finale .pb svg, .tossed svg, .torch svg { display: block; width: 100%; overflow: visible; } .tossed { position: absolute; left: 0; top: 0; z-index: 4; } .pb.hat { left: -6%; top: -72%; width: 118%; transform: rotate(180deg); } .pb.smear { top: 32%; } .pb.rag { left: 2%; width: 96%; } .pb.ball { left: -4%; top: 16%; width: 108%; } .pb.ck { left: 14%; top: 46%; width: 70%; } .pb.sg { left: 16%; top: -30%; width: 66%; }
+.torch { position: absolute; z-index: 3; } .torch i { display: none; position: absolute; left: 84%; top: 50%; width: 60vw; height: 70vh; margin-top: -35vh; background: linear-gradient(90deg, rgba(255,244,180,.95), rgba(255,244,180,.35)); clip-path: polygon(0 46%, 100% 0, 100% 100%, 0 54%); } .torch.on i { display: block; } .king.glare { filter: brightness(1.5) saturate(.7); z-index: 4; }
+@media (max-width: 599px) {
+  .prkB > i { width: 92px; } .prkB > span { font-size: 16px; padding: 5px 10px; margin-top: 20px; } .cord { right: 92px; top: 40px; width: 38px; } .prkT { padding: 8px 8px 7px 14px; gap: 6px 8px; bottom: 12px; min-width: 260px; } .prkT b { font-size: 22px; } .prkG { height: 17px; } .k-hic .prkH { width: 96px; margin-left: -38px; } .prk .prkR { width: 160px; left: -42px; top: -66px; } .prkX { font-size: 15px; min-width: 54px; } .prkH { width: 64px; } .pow { -webkit-text-stroke-width: 10px; }
+  .prkP1 { transform: scale(.8); } .prkS { width: 92px; } .pkZz { width: 104px; } .prkD i { background: radial-gradient(circle, rgba(255,226,130,.2) 0, rgba(255,226,130,.1) 84px, rgba(18,12,48,.9) 150px); } .dk > i { background: radial-gradient(circle, transparent 0 140px, rgba(24,17,58,.56) 250px); } .prkSpit i { width: 92px; } .pkBulb { left: -14px; width: 28px; } .kn { width: 64px; height: 64px; left: -32px; top: -32px; padding: 9px; }
+  @keyframes prkRub { 0%, 100% { transform: translate(-90px, -16px); } 50% { transform: translate(70px, 16px); } }
+}

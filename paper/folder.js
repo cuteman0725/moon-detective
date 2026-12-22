@@ -31,7 +31,7 @@
 
   /* ---------- 存 ---------- */
   G.on('score', function () {
-    var h = store.hist[store.hist.length - 1], l; if (!h || h.pk || !G.sh) return; h.no = store.hist.length; h.pk = h.d + '-' + h.no; K.keep(h, K.pack(G.sh)); l = K.list(); while (l.length > MAX) S.store.drop(l.shift().k); G.save();
+    var h = store.hist[store.hist.length - 1], l; if (!h || h.pk || !G.sh) return; h.no = store.hist.length; h.pk = h.d + '-' + h.no; K.keep(h, K.pack(G.sh)); l = K.list(); while (l.length > MAX) S.store.drop(l.shift().pk); /* 考卷的鍵是 pk（k 是哪一種考卷） */ G.save();
   });
   G.on('saved', function (x) { // 訂正的字也留著
     var h = store.hist[store.hist.length - 1], d = K.doc(h), q = x.q, k = {}; if (!d) return; if (q.badBox >= 0) { if (q.fixInks) Object.keys(q.fixInks).forEach(function (n) { k[n] = q.fixInks[n]; }); else k[q.badBox || 0] = q.pads[q.badBox || 0].save(); } d.fix[q.i] = { k: k, w: q.fixWork || '' }; K.keep(h, d);
@@ -49,13 +49,14 @@
     o = o || {}; var live = o.live || [], col = {}, ink = d.ink.map(function (a, i) {
       if (live.indexOf(i) >= 0) return a; var w = d.woke[i], f = d.fix[i], k = w && w.k || null; if (!k && !(f && f.k)) return a; col[i] = {}; return a.map(function (x, n) { var y = k ? k[n] : f.k[n]; if (y) { col[i][n] = '#2563c9'; return y; } return x; });
     }), work = d.work.map(function (w, i) { return live.indexOf(i) < 0 && d.fix[i] && d.fix[i].w || w; });
-    var sh = S.make(host, P.thaw(d.p), { sub: '第 ' + h.no + ' 張　' + K.day(h.d), zoom: false, still: { ink: ink, rt: d.rt, work: work, wr: d.wr, pick: d.pick, col: col } });
+    var pp = P.thaw(d.p), kd = window.Kinds && Kinds.still ? Kinds.still(h, d, pp) : { sheet: {} }; /* 標題、大題、樣子都照當天那一種考卷（kinds.js） */
+    var sh = S.make(host, pp, Object.assign({}, kd.sheet, { sub: '第 ' + h.no + ' 張　' + K.day(h.d), zoom: false, still: { ink: ink, rt: d.rt, work: work, wr: d.wr, pick: d.pick, col: col } }));
     sh.q.forEach(function (q) {
-      var i = q.i, r = d.res[i], b = q.el.querySelector('.box[data-b="' + K.where(d, i) + '"]');
+      var i = q.i, r = d.res[i], b = q.el.querySelector('.box[data-b="' + K.where(d, i) + '"]') || q.el.querySelector('.box'); /* 生字簿以前一個字存兩格 */
       if (live.indexOf(i) >= 0) { b.insertAdjacentHTML('beforeend', K.mark(0)); q.el.classList.add('live'); q.bx = b; return; } if (d.woke[i]) { b.insertAdjacentHTML('beforeend', K.mark(1)); q.el.classList.add('woke'); q.bx = b; return; }
       sh.mark(q, r, { quiet: true }); if (d.fix[i]) { q.el.classList.add('fixed'); q.bx = b; $$('.p-circle,.p-half', q.el).forEach(function (c) { c.classList.add('soft'); }); b.insertAdjacentHTML('beforeend', S.pen('tick', { style: 'right:-14px;bottom:-12px;width:40px;height:40px' })); }
     });
-    if (d.best >= 0 && sh.q[d.best]) sh.praise(sh.q[d.best], true); if (h.now && h.now !== h.score) sh.rescore(h.score, h.now, '#d92b2b'); else sh.setScore(h.score); if (d.seal != null) sh.el.appendChild(el('<div class="ySeal">' + K.seal(d.seal) + '</div>')); return sh;
+    if (d.best >= 0 && sh.q[d.best]) sh.praise(sh.q[d.best], true); if (h.now && h.now !== h.score) sh.rescore(h.score, h.now, '#d92b2b'); else sh.setScore(h.score); if (kd.done) kd.done(sh, live); if (d.seal != null) sh.el.appendChild(el('<div class="ySeal">' + K.seal(d.seal) + '</div>')); return sh;
   };
   /* 縮小放進一個框框裡：W 是考卷畫多寬。回傳 { sh, k 縮小幾倍, H 縮小以後多高 } */
   K.fit = function (tin, w, h, d, o) { var W = innerWidth < 600 ? 560 : 780, k = w / W, sh; tin.style.width = W + 'px'; tin.style.transform = 'scale(' + k + ')'; sh = K.still(tin, h, d, o); return { sh: sh, k: k, W: W, H: sh.el.offsetHeight * k }; };
@@ -90,15 +91,16 @@
   }
 
   /* ---------- 翻以前的考卷 ---------- */
+  function what(h) { return window.Kinds && Kinds.label ? Kinds.label(h) : P.SUBJ[h.s] + '考卷'; } /* 那一張叫什麼 */
   function turned(d) { return Object.keys(d.woke).length; }
   K.page = function () {
     G.clean(); G.go('home'); G.deep(); G.bar('考卷夾', true); F.snd('page'); var l = K.list().slice().reverse(), app = document.querySelector('#app'), i = 0;
-    app.innerHTML = '<div class="book fbk"><div class="fTop"><i>' + K.art(l.length) + '</i><p><b>考卷夾</b>' + (l.length ? '收了 ' + l.length + ' 張，點一張打開來看' : '') + '</p></div>' + (l.length ? '<div class="fGrid">' + l.map(function (h) { var d = K.doc(h), t = d ? turned(d) : 0; return d ? '<button type="button" class="fc1" data-k="' + h.pk + '" aria-label="' + K.day(h.d) + P.SUBJ[h.s] + '考卷 ' + (h.now || h.score) + ' 分"><span class="win"><span class="tin"></span></span><span class="cap"><b>' + K.day(h.d) + '</b> ' + P.SUBJ[h.s] + (t ? '<i>' + Array.apply(null, Array(Math.min(5, t))).map(function () { return K.mark(1); }).join('') + '</i>' : '') + '</span></button>' : ''; }).join('') + '</div>' + (l.length >= MAX ? '<p class="more">最多放 12 張，再來就換掉最舊的。</p>' : '') : '<div class="slip empty"><h2>還沒有考卷</h2><p>寫完一張，就會收進來。</p></div>') + '</div>';
+    app.innerHTML = '<div class="book fbk"><div class="fTop"><i>' + K.art(l.length) + '</i><p><b>考卷夾</b>' + (l.length ? '收了 ' + l.length + ' 張，點一張打開來看' : '') + '</p></div>' + (l.length ? '<div class="fGrid">' + l.map(function (h) { var d = K.doc(h), t = d ? turned(d) : 0; return d ? '<button type="button" class="fc1" data-k="' + h.pk + '" aria-label="' + K.day(h.d) + what(h) + ' ' + (h.now || h.score) + ' 分"><span class="win"><span class="tin"></span></span><span class="cap"><b>' + K.day(h.d) + '</b> ' + what(h) + (t ? '<i>' + Array.apply(null, Array(Math.min(5, t))).map(function () { return K.mark(1); }).join('') + '</i>' : '') + '</span></button>' : ''; }).join('') + '</div>' + (l.length >= MAX ? '<p class="more">最多放 12 張，再來就換掉最舊的。</p>' : '') : '<div class="slip empty"><h2>還沒有考卷</h2><p>寫完一張，就會收進來。</p></div>') + '</div>';
     var c = $$('.fc1', app); c.forEach(function (e) { e.onclick = function () { K.view(l.filter(function (h) { return h.pk === e.getAttribute('data-k'); })[0]); }; });
     (function next() { var e = c[i++]; if (!e || !e.isConnected) return; var h = l.filter(function (x) { return x.pk === e.getAttribute('data-k'); })[0]; K.fit($('.tin', e), $('.win', e).clientWidth, h, K.doc(h)); requestAnimationFrame(next); })();
   };
   K.view = function (h) {
-    var d = K.doc(h), l = K.list(), n = l.indexOf(h), app = document.querySelector('#app'), v, sh; if (!d) return; G.clean(); G.go('home'); G.deep(); G.bar(K.day(h.d) + '　' + P.SUBJ[h.s], true); F.snd('page');
+    var d = K.doc(h), l = K.list(), n = l.indexOf(h), app = document.querySelector('#app'), v, sh; if (!d) return; G.clean(); G.go('home'); G.deep(); G.bar(K.day(h.d) + '　' + what(h), true); F.snd('page');
     app.innerHTML = '<div class="fview away"><span class="tin"></span></div>'; v = $('.fview', app); sh = K.fit($('.tin', v), v.clientWidth, h, d); v.style.height = sh.H + 24 + 'px';
     sh.sh.q.forEach(function (q) { // 變成勾的那幾題：點一下，看當時的字和現在的字
       if (!q.bx) return; var i = q.i, b = K.where(d, i), a = d.ink[i][b], w = d.woke[i], z = w && w.k && w.k[b] || d.fix[i] && d.fix[i].k && d.fix[i].k[b]; if (!z) return; q.el.classList.add('tapq'); q.el.onclick = function () { F.snd('boing'); F.bump(q.bx, 1.1); G.sayAt(q.bx, '<span class="yBa">' + (a ? Pad.svg(a, { width: 6, color: '#8b8497' }) : '沒寫') + '<em>→</em>' + Pad.svg(z, { width: 6, color: '#2563c9' }) + '</span>', 2400); };

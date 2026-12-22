@@ -3,6 +3,7 @@
      FX.snd('write'|'tick'|'circle'|'stamp'|'pop'|'coin'|'up'|'bad'|'hit'|'big'|'page'|'win'|'magic')
      FX.snd('squeak'|'hug'|'wake'|'chomp'|'gulp'|'boing'|'splat'|'cork'|'crown'|'swish')   字怪的聲音
      FX.snd('knock'|'aha'|'huh'|'pencil')   徒弟的聲音：敲門、恍然大悟、咦、鉛筆抄字
+     FX.snd('drum'|'slap'|'peel'|'fall')   星星：鼓聲、貼上去、撕下來、掉下來
      FX.combo(n)              第 n 連擊的音（一個比一個高）
      FX.mute([true/false])    開關聲音（會記住，記在 paperSound；別的頁面要用自己的鍵，就在載入這個檔以前先寫 window.FX_KEY = '…'）
      FX.burst(x, y, { n, colors, emoji, spread, size, up })   碎片噴出來（x、y 是螢幕座標）
@@ -32,6 +33,7 @@
     chomp: function () { noise(0, 0.06, 1400, 0.7, 0.62); tone(300, 0, 0.08, 'square', 0.1, 120); noise(0.17, 0.05, 1100, 0.7, 0.45); noise(0.32, 0.05, 1200, 0.7, 0.38); }, gulp: function () { tone(240, 0, 0.16, 'triangle', 0.2, 560); tone(420, 0.15, 0.12, 'triangle', 0.13, 170); }, boing: function () { tone(180, 0, 0.22, 'triangle', 0.16, 620); tone(620, 0.1, 0.16, 'sine', 0.06, 300); },
     knock: function () { [0, 0.15].forEach(function (t) { tone(210, t, 0.09, 'sine', 0.34, 90); noise(t, 0.05, 700, 1.4, 0.5); }); }, aha: function () { tone(523, 0, 0.09, 'triangle', 0.1); tone(784, 0.08, 0.11, 'triangle', 0.1); tone(1175, 0.17, 0.24, 'triangle', 0.09); }, huh: function () { tone(330, 0, 0.1, 'triangle', 0.1, 300); tone(420, 0.12, 0.2, 'triangle', 0.1, 640); }, pencil: function () { noise(0, 0.09, 1500 + Math.random() * 500, 0.9, 0.2); },
     splat: function () { noise(0, 0.22, 600, 0.5, 0.95); tone(320, 0, 0.2, 'triangle', 0.28, 70); tone(120, 0, 0.24, 'sine', 0.3, 40); noise(0.05, 0.16, 1900, 0.7, 0.36); }, cork: function () { tone(300, 0, 0.05, 'sine', 0.25, 900); noise(0, 0.03, 1800, 1, 0.16); }, crown: function () { [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, i * 0.08, 0.26, 'triangle', 0.1); }); }, swish: function () { noise(0, 0.15, 2200, 0.7, 0.3); },
+    drum: function () { tone(118, 0, 0.26, 'sine', 0.5, 52); noise(0, 0.07, 300, 0.7, 0.5); }, slap: function () { noise(0, 0.05, 2300, 0.6, 0.9); tone(210, 0, 0.12, 'sine', 0.42, 80); tone(1320, 0.03, 0.12, 'triangle', 0.08, 1760); }, peel: function () { noise(0, 0.16, 3000, 1.4, 0.3); tone(520, 0.05, 0.1, 'sine', 0.06, 900); }, fall: function () { tone(740, 0, 0.42, 'triangle', 0.1, 190); }, // 星星：鼓聲、啪、撕下來、掉下來
     page: function () { noise(0, 0.22, 1500, 0.6, 0.3); }, win: function () { [523, 523, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { tone(f, [0, 0.12, 0.24, 0.36, 0.5, 0.64, 0.74, 0.88][i], i === 7 ? 0.6 : 0.16, 'triangle', 0.13); }); }, magic: function () { [880, 1175, 1480, 1760, 2093].forEach(function (f, i) { tone(f, i * 0.055, 0.24, 'sine', 0.06); }); }
   };
   F.snd = function (n) { if (off || F.hush || !SND[n] || !ctx()) return; try { SND[n](); } catch (e) {} };

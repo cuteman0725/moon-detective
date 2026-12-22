@@ -54,7 +54,7 @@
   }
   var P = Pad.prototype;
   P.fit = function () { // 轉向或改大小以後，重新對齊
-    var r = this.el.getBoundingClientRect(), w = Math.max(10, r.width), h = Math.max(10, r.height), d = Math.min(3, root.devicePixelRatio || 1), W = this.w, H = this.h;
+    if (this.w && !this.el.getClientRects().length) return; /* 在考卷的另一面，看不到的時候不要重算 */ var r = this.el.getBoundingClientRect(), w = Math.max(10, r.width), h = Math.max(10, r.height), d = Math.min(3, root.devicePixelRatio || 1), W = this.w, H = this.h;
     if (W && (Math.abs(W - w) > 1 || Math.abs(H - h) > 1)) this.S.forEach(function (s) { s.forEach(function (p) { p[0] = p[0] / W * w; p[1] = p[1] / H * h; }); });
     this.w = w; this.h = h; this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d); this.g.setTransform(d, 0, 0, d, 0, 0); this.lw = this.o.lw || Math.max(2.6, Math.min(8, Math.min(w, h) * (this.o.big ? 0.03 : 0.036))); this.draw();
   };

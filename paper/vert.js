@@ -32,9 +32,9 @@
     var d = Math.max(dl(v.a), dl(v.b)), A = al(v.a, d), B = v.op === '×' ? v.b : al(v.b, d), n = Math.max(A.length, v.op === '×' ? 0 : B.length), out = [], c = 0, i;
     for (i = 0; i < n || (c && v.op !== '－'); i++) {
       var x = A[A.length - 1 - i], y = v.op === '×' ? B : B[B.length - 1 - i], a = +(x || 0), b = +(y || 0), o = { up: 0 }, s;
-      if (v.op === '＋') { s = a + b + c; o.sub = i < n ? (x === undefined ? '' : a) + (x !== undefined && y !== undefined ? ' ＋ ' : '') + (y === undefined ? '' : b) : ''; o.hint = (o.sub ? o.sub + (c ? ' ＋ 進來的 1' : '') : '前面進來的 1') + (s > 9 ? ' ＝ ' + s + '，寫 ' + s % 10 + '，進 1' : o.sub ? ' ＝ ' + s : '，直接寫下來'); o.d = s % 10; o.up = s > 9 ? 1 : 0; o.tip = c ? '別忘了，後面有進 1。' : '再加一次看看。'; }
-      else if (v.op === '×') { s = a * b + c; o.sub = i < n ? a + ' × ' + b : ''; o.hint = i < n ? a + ' × ' + b + (c ? ' ＋ 進來的 ' + c : '') + ' ＝ ' + s + (s > 9 ? '，寫 ' + s % 10 + (i < n - 1 ? '，進 ' + Math.floor(s / 10) : '，' + Math.floor(s / 10) + ' 寫在前一格') : '') : '進來的 ' + c + '，直接寫下來'; o.d = s % 10; o.up = Math.floor(s / 10); o.tip = c ? '別忘了，後面進來 ' + c + '。' : '再想一次九九乘法。'; }
-      else { var z = a - c, t = z < b ? z + 10 : z; o.sub = y === undefined ? String(a) : a + ' － ' + b; o.hint = (c ? (a ? a + ' 被借走 1，剩 ' + (a - 1) : '0 被借走 1，先跟前面借，變成 9') : '') + (z < b && (a || !c) ? (c ? '；' : '') + (c ? a - 1 : a) + ' 不夠減 ' + b + '，跟前面借 1，變 ' + t : '') + (c || z < b ? '。' : '') + t + ' － ' + b + ' ＝ ' + (t - b); o.d = t - b; o.up = z < b ? 1 : 0; o.tip = c && z < b ? '後面借走了 1，而且這一位也不夠減，要再跟前面借。' : c ? '後面借走了 1，這一位要少 1。' : z < b ? '不夠減，要先跟前面借 1。' : '再減一次看看。'; }
+      if (v.op === '＋') { s = a + b + c; o.sub = i < n ? (x === undefined ? '' : a) + (x !== undefined && y !== undefined ? ' ＋ ' : '') + (y === undefined ? '' : b) + (c && (x === undefined || y === undefined) ? ' ＋ 進來的 1' : '') : ''; o.full = s > 9 ? String(s) : ''; o.hint = (o.sub ? o.sub + (c && o.sub.indexOf('進來') < 0 ? ' ＋ 進來的 1' : '') : '前面進來的 1') + (s > 9 ? ' ＝ ' + s + '，寫 ' + s % 10 + '，進 1' : o.sub ? ' ＝ ' + s : '，直接寫下來'); o.d = s % 10; o.up = s > 9 ? 1 : 0; o.tip = c ? '別忘了，後面有進 1。' : '再加一次看看。'; }
+      else if (v.op === '×') { s = a * b + c; o.full = s > 9 ? String(s) : ''; o.sub = i < n ? a + ' × ' + b : ''; o.hint = i < n ? a + ' × ' + b + (c ? ' ＋ 進來的 ' + c : '') + ' ＝ ' + s + (s > 9 ? '，寫 ' + s % 10 + (i < n - 1 ? '，進 ' + Math.floor(s / 10) : '，' + Math.floor(s / 10) + ' 寫在前一格') : '') : '進來的 ' + c + '，直接寫下來'; o.d = s % 10; o.up = Math.floor(s / 10); o.tip = c ? '別忘了，後面進來 ' + c + '。' : '再想一次九九乘法。'; }
+      else { var z = a - c, t = z < b ? z + 10 : z; o.sub = y === undefined ? a + (c ? ' － 借走的 1' : '') : a + ' － ' + b; o.hint = (c ? (a ? a + ' 被借走 1，剩 ' + (a - 1) : '0 被借走 1，先跟前面借，變成 9') : '') + (z < b && (a || !c) ? (c ? '；' : '') + (c ? a - 1 : a) + ' 不夠減 ' + b + '，跟前面借 1，變 ' + t : '') + (c || z < b ? '。' : '') + t + ' － ' + b + ' ＝ ' + (t - b); o.d = t - b; o.up = z < b ? 1 : 0; o.tip = c && z < b ? '後面借走了 1，而且這一位也不夠減，要再跟前面借。' : c ? '後面借走了 1，這一位要少 1。' : z < b ? '不夠減，要先跟前面借 1。' : '再減一次看看。'; }
       o.name = i < d ? DEC[d - 1 - i] : INT[i - d]; o.c = i; out.push(o); c = o.up;
     }
     return { d: d, A: A, B: B, cols: out };
@@ -50,8 +50,8 @@
       o.steps.forEach(function (s) { s.wide = true; }); return o;
     }
     var k = columns(v), R = al(ok, k.d), W = as && /^[\d.]+$/.test(as) ? al(as, k.d) : ''; if (W && dl(as) > k.d) W = ''; o.d = k.d; o.rows = [['', k.A, '', dl(v.a)], [v.op, k.B, '', dl(v.b)], ['', R, 'ans', k.d]]; o.cols = k.cols; o.as = W && Math.abs(W.length - R.length) < 2 ? W : '';
-    for (i = 0; i < R.length; i++) { var c = k.cols[i]; if (!c) break; if (o.as && o.as[o.as.length - 1 - i] === R[R.length - 1 - i]) continue; o.wrong.push(i); o.steps.push({ ask: c.name, sub: c.sub, want: R[R.length - 1 - i], hint: c.hint, tip: c.tip, at: 2, c: i }); }
-    if (o.as && !o.steps.length) { o.as = ''; o.steps = []; o.wrong = []; for (i = 0; i < R.length; i++) { o.wrong.push(i); o.steps.push({ ask: k.cols[i].name, sub: k.cols[i].sub, want: R[R.length - 1 - i], hint: k.cols[i].hint, tip: k.cols[i].tip, at: 2, c: i }); } } // 位數多寫了或小數點放錯
+    for (i = 0; i < R.length; i++) { var c = k.cols[i]; if (!c) break; if (o.as && o.as[o.as.length - 1 - i] === R[R.length - 1 - i]) continue; o.wrong.push(i); o.steps.push({ ask: c.name, sub: c.sub, want: R[R.length - 1 - i], hint: c.hint, tip: c.tip, full: c.full, up: c.up, at: 2, c: i }); }
+    if (o.as && !o.steps.length) { o.as = ''; o.steps = []; o.wrong = []; for (i = 0; i < R.length; i++) { o.wrong.push(i); o.steps.push({ ask: k.cols[i].name, sub: k.cols[i].sub, want: R[R.length - 1 - i], hint: k.cols[i].hint, tip: k.cols[i].tip, full: k.cols[i].full, up: k.cols[i].up, at: 2, c: i }); } } // 位數多寫了或小數點放錯
     return o;
   };
   function divide(v, as, o) {
@@ -71,7 +71,7 @@
     if (o.div) return drawDiv(v, o); var w = Math.max.apply(null, o.rows.map(function (r) { return r[1].length; })), dot = o.d ? w - o.d - 1 : -1, h = '';
     o.rows.forEach(function (r, y) {
       var t = r[1], ans = r[2] === 'ans', mid = r[2] === 'mid', cells = ''; if (y === 2) h += '<i class="ln"></i>'; if (ans && y === 4) h += '<i class="ln"></i>';
-      for (var x = 0; x < w; x++) { var c = w - 1 - x, ch = t[t.length - 1 - c], g = '', cl = ''; if (ch !== undefined) { var pad0 = !ans && r[3] !== undefined && c < o.d - r[3]; if (ans || mid) { if (ans && o.as) { var mine = o.as[o.as.length - 1 - c]; g = o.wrong.indexOf(c) < 0 ? ch : mine === undefined ? '' : '<s>' + mine + '</s>'; cl = o.wrong.indexOf(c) < 0 ? 'ok' : 'no'; } else cl = 'no'; } else { g = ch; if (pad0) cl = 'z'; } } cells += '<b class="' + cl + (x === dot ? ' dot' : '') + '" data-y="' + y + '" data-c="' + c + '">' + g + '</b>'; }
+      for (var x = 0; x < w; x++) { var c = w - 1 - x, ch = t[t.length - 1 - c], g = '', cl = ''; if (ch !== undefined) { var pad0 = !ans && r[3] !== undefined && c < o.d - r[3]; if (ans || mid) { if (ans && o.as) { var mine = o.as[o.as.length - 1 - c]; g = o.wrong.indexOf(c) < 0 ? ch : mine === undefined ? '' : '<s>' + mine + '</s>'; cl = o.wrong.indexOf(c) < 0 ? 'ok' : 'no'; } else cl = 'no'; } else { g = ch; if (pad0) cl = 'z'; } } else if (ans && o.as && o.as[o.as.length - 1 - c] !== undefined) { g = '<s>' + o.as[o.as.length - 1 - c] + '</s>'; cl = 'ex'; } cells += '<b class="' + cl + (x === dot ? ' dot' : '') + '" data-y="' + y + '" data-c="' + c + '">' + g + '</b>'; }
       h += '<div class="r"><em>' + r[0] + '</em>' + cells + '</div>';
     });
     return '<div class="vt" style="--w:' + w + '">' + h + '</div>';
@@ -85,13 +85,13 @@
 
   /* ---------- 動手：一次亮一格，寫對就飛進去 ---------- */
   V.play = function (body, it, res, done) {
-    var v = V.parse(it), as = res && res.boxes && res.boxes[0] ? res.boxes[0].v === 'ok' ? it.boxes[0].want : res.boxes[0].as || '' : '', o = V.steps(v, as), i = 0, tries = 0, pad = null, over = false, qx = body.querySelector('.qx'), yes = body.querySelector('.yes'), why = body.querySelector('.why'); if (!o.steps.length) return false;
-    var one = o.as && o.wrong.length && o.wrong.length < 4; if (why && one) why.innerHTML = '<b>' + o.wrong.slice().reverse().map(function (c) { return o.cols[c].name; }).join('、') + '</b>不對，其他都對了。只要重算' + (o.wrong.length > 1 ? '這幾位' : '這一位') + '！'; else if (why && !o.div && !(o.as && o.wrong.length)) why.innerHTML = o.steps[0].wide ? '一層一層算，每一層都對，答案就對。' : '從右邊開始，一位一位再算一次。'; else if (why && o.div) why.innerHTML = o.lines[0].done ? '前面都對，從這一步再算一次。' : '一步一步來：商幾 → 剩多少 → 拿下一位。';
+    var v = V.parse(it), as = res && res.boxes && res.boxes[0] ? res.boxes[0].v === 'ok' ? it.boxes[0].want : res.boxes[0].as || '' : '', o = V.steps(v, as), i = 0, tries = 0, bads = 0, late = 0, pad = null, over = false, qx = body.querySelector('.qx'), yes = body.querySelector('.yes'), why = body.querySelector('.why'); if (!o.steps.length) return false;
+    var one = o.as && o.wrong.length && o.wrong.length < 4 && o.wrong.length < v.ans.replace('.', '').length; if (why && one) why.innerHTML = '<b>' + o.wrong.slice().reverse().map(function (c) { return o.cols[c].name; }).join('、') + '</b>不對，其他都對了。只要重算' + (o.wrong.length > 1 ? '這幾位' : '這一位') + '！'; else if (why && !o.div) why.innerHTML = o.steps[0].wide ? '一層一層算，每一層都對，答案就對。' : '從右邊開始，一位一位再算一次。'; else if (why && o.div) why.innerHTML = o.lines[0].done ? '前面都對，從這一步再算一次。' : '一步一步來：商幾 → 剩多少 → 拿下一位。';
     if (qx) qx.style.display = 'none'; yes.style.display = 'none'; var box = document.createElement('div'); box.className = 'vtBox'; box.innerHTML = draw(v, o) + '<div class="vtAsk"><p></p><div class="box big num"></div><div class="btns"><button type="button" class="clr">擦掉</button></div></div><p class="msg" aria-live="polite"></p>'; body.insertBefore(box, yes.parentNode); var ask = box.querySelector('.vtAsk p'), cell = box.querySelector('.box.big'), msg = box.querySelector('.msg'), clr = box.querySelector('.clr');
     function spots(s) { if (o.div) return s.k === 'q' ? [box.querySelector('[data-k="q' + s.L.n + '"]')] : [].slice.call(box.querySelectorAll('[data-k^="r' + s.L.n + '-"]')); if (s.wide) return [].slice.call(box.querySelectorAll('[data-y="' + s.at + '"].no')); return [box.querySelector('[data-y="2"][data-c="' + s.c + '"]')]; }
     function hot(s, on) { [].forEach.call(box.querySelectorAll('.hot'), function (x) { x.classList.remove('hot'); }); if (!on) return; spots(s).forEach(function (x) { if (x) x.classList.add('hot'); }); if (!o.div && !s.wide) [0, 1].forEach(function (y) { var x = box.querySelector('[data-y="' + y + '"][data-c="' + (y && v.op === '×' ? 0 : s.c) + '"]'); if (x) x.classList.add('hot'); }); }
     function next() {
-      if (i >= o.steps.length) { over = true; hot(null, false); if (F) F.snd('up'); setTimeout(function () { if (body.isConnected && done) done(); }, F && F.calm ? 200 : 560); return; } tries = 0; var s = o.steps[i]; hot(s, true); if (o.div && s.k === 'r') { var m = box.querySelector('[data-l="' + s.L.n + 'm"]'), r = box.querySelector('[data-l="' + s.L.n + 'r"]'); if (m) m.hidden = false; if (r) r.hidden = false; }
+      if (i >= o.steps.length) { over = true; hot(null, false); if (F) F.snd('up'); setTimeout(function () { if (body.isConnected && done) done(); }, F && F.calm ? 200 : 560); return; } tries = 0; bads = 0; late = 0; var s = o.steps[i]; hot(s, true); if (o.div && s.k === 'r') { var m = box.querySelector('[data-l="' + s.L.n + 'm"]'), r = box.querySelector('[data-l="' + s.L.n + 'r"]'); if (m) m.hidden = false; if (r) r.hidden = false; }
       ask.innerHTML = '<b>' + s.ask + '</b>' + (s.sub ? '<span>' + s.sub + '</span>' : ''); msg.textContent = ''; cell.classList.toggle('wide', s.want.length > 2); mk(s);
     }
     function mk(s) {
@@ -99,7 +99,10 @@
     }
     function look(s, push) {
       if (over || !pad || pad.locked || pad.empty()) return; var r = pad.check(s.want, {}), tr = r.v === 'ok' || (r.v === 'almost' || r.v === 'unsure') && !r.poor && tries >= 2; if (!tr && r.v !== 'other' && !push && pad.count() < s.want.length) return; // 還沒寫完，再等一下
-      if (tr) { good(s); return; } tries++; if (F) { F.snd('bad'); F.shake(cell, 6); } msg.innerHTML = tries > 1 ? s.hint : r.v === 'other' && r.as ? '你寫 ' + r.as + '。' + s.tip : '看不太清楚，再寫一次。'; var p = pad; setTimeout(function () { if (p === pad && !p.locked) p.clear(); }, 650);
+      if (tr) { good(s); return; }
+      if (s.full && r.v === 'other' && !push && !late && r.as === s.full[0]) { late = 1; var p0 = pad; setTimeout(function () { if (p0 === pad) look(s, true); }, 1000); return; } // 「10」才寫了 1，再等一下
+      late = 0; if (s.full && r.as === s.full) { var p1 = pad; if (F) F.snd('tick'); msg.innerHTML = '對，是 ' + s.full + '！這一格只寫 <b>' + s.want + '</b>，' + s.up + ' 要進到前一位。'; setTimeout(function () { if (p1 === pad && !p1.locked) p1.clear(); }, 1300); return; } // 整個和都寫了：算對了，只是還沒拆開
+      tries++; if (r.v === 'other' && r.as) bads++; if (F) { F.snd('bad'); F.shake(cell, 6); } msg.innerHTML = bads > 1 || tries > 3 ? s.hint : r.v === 'other' && r.as ? '你寫 ' + r.as + '。' + s.tip : '看不太清楚，再寫一次。'; var p = pad; setTimeout(function () { if (p === pad && !p.locked) p.clear(); }, 650);
     }
     async function good(s) {
       pad.lock(true); pad.setInk('#2563c9'); if (F) F.snd('coin'); var ink = pad.save(), sp = spots(s).filter(Boolean), svg = Pad.svg(ink, { width: 7, color: '#2563c9' }), to = sp[Math.floor((sp.length - 1) / 2)]; i++;
