@@ -1,7 +1,8 @@
 # 步驟拼圖破案（`math/step-puzzle/`）
 
 獨立破案關卡：把康軒第 8 單元「併式」的遞等式步驟（逐次減項）排回正確順序。
-題目來自 `review/bank.js` 既有出題函式（`ordAS`／`ordMD`／`ordMix`／`ordMixP`），**不新增複習卡、不改卡片 id**。
+題目來自 `review/bank.js` 既有出題函式（`ordAS`／`ordMD`／`ordMix`／`ordMixP`）。本頁判定與紀錄不變。
+每日複習另有 `stepPuzzle-*` 卡（見 `review/bank.md`）；本頁仍可單獨玩。
 紀錄用新鍵 `mathStepPuzzleV1`，不碰 `studyReviewV1`／`studyBackupAt`／`g1:`。
 
 ## 類別圖
@@ -88,20 +89,19 @@ erDiagram
 
 ```mermaid
 flowchart LR
-  subgraph 不動
-    SRS[review/srs.js]
-    BankCards[bank.js 卡片 id]
-    Study[studyReviewV1]
-    HomeG4[g4 今天的複習區塊]
-  end
-  subgraph 本頁
+  subgraph 本頁保留
     Page[step-puzzle/index.html]
     Key[mathStepPuzzleV1]
     GenOnly[只用 GEN 出題函式]
   end
+  subgraph 每日複習另開
+    Cards[stepPuzzle-* 卡]
+    ReviewUI[review/index.html renderStepPuzzle]
+    Study[studyReviewV1 經既有 grade]
+  end
   Page --> GenOnly
   Page --> Key
-  GenOnly -.->|讀| BankCards
+  Cards --> ReviewUI
+  ReviewUI --> Study
   Page -.->|不寫| Study
-  Page -.->|不改| SRS
 ```

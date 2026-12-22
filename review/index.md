@@ -1,8 +1,38 @@
 # 複習頁（`review/index.html`）
 
-`review/index.html` 靜態「← 首頁」與完成後程式產生的「← 回首頁」都改為 `../g4/`。不改 `srs.js`／`studyReviewV1`。
+`review/index.html` 靜態「← 首頁」與完成後程式產生的「← 回首頁」都改為 `../g4/`。不改 `studyReviewV1`／`studyBackupAt` 的意義。
 
-## 本次修復（高優先）
+## 步驟拼圖複習卡
+
+`renderStepPuzzle`：第一次排錯呼叫既有 `grade(fail)`；之後再排只供看正確步驟，不改判定。獨立關卡 `math/step-puzzle/` 仍保留。
+
+```mermaid
+flowchart TD
+  Draw[顯示線索＋槽位＋積木] --> Fill{槽位填滿?}
+  Fill -->|是| Check{順序對且無干擾?}
+  Check -->|第一次對| Ok[grade ok]
+  Check -->|第一次錯| Fail[grade fail]
+  Fail --> Retry[可再排一次]
+  Retry -->|再對| Keep[不改排程／顯示說明]
+  Ok --> Next[下一張]
+  Keep --> Next
+  Fail --> Next
+```
+
+```mermaid
+classDiagram
+  class renderStepPuzzle {
+    +graded bool
+    +check()
+    +showRetry()
+  }
+  class result {
+    +grade via SRS
+  }
+  renderStepPuzzle --> result : 僅第一次
+```
+
+## 先前修復
 
 1. **放到對的位置**：手指微滑誤觸鄰近格會累積 `miss`，造成「全放對卻判錯」。改為微滑當點選、slot 用字串比對。
 2. **手寫卡**：畫布尚未落筆時停用「寫對了」；清除後即時重置。
