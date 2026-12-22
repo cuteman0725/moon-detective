@@ -1,0 +1,10 @@
+/* 一年級首頁最上面「寫字考卷」的大牌子（banner.js 畫的） */
+.pbn { position: relative; display: block; overflow: hidden; margin: 12px 0; height: 236px; border: 4px solid #2a1b3d; border-radius: 28px; background: radial-gradient(130% 88px at 26% 100%, #a9e08a 99%, transparent), radial-gradient(120% 104px at 84% 100%, #86cf74 99%, transparent), linear-gradient(#7ccbff, #d8f2ff 72%); box-shadow: 0 7px 0 #2a1b3d; color: #2a1b3d; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.pbn:active { transform: translateY(5px); box-shadow: 0 2px 0 #2a1b3d; }
+.pbn .sun { position: absolute; right: 26px; top: 20px; width: 50px; height: 50px; border-radius: 50%; background: #ffe066; box-shadow: 0 0 0 9px rgba(255, 224, 102, .35); }
+.pbn .tx { position: absolute; left: 22px; top: 10px; right: 100px; } .pbn .tx b { display: block; font-size: 40px; font-weight: 900; line-height: 1.45; } .pbn .tx small { display: block; font-size: 23px; font-weight: 800; line-height: 1.6; } .pbn .nb { display: inline-block; }
+.pbn .row { position: absolute; left: 20px; right: 116px; bottom: 12px; height: 104px; display: flex; align-items: flex-end; gap: 6px; } .pbn .pf { height: 84px; flex: 0 1 auto; min-width: 0; } .pbn .pf.me { height: 104px; margin-right: 6px; } .pbn.solo .row { justify-content: center; }
+.pbn .gob { position: absolute; right: 18px; bottom: 18px; width: 82px; height: 82px; display: flex; align-items: center; justify-content: center; border: 5px solid #2a1b3d; border-radius: 50%; background: #ffc93c; box-shadow: 0 6px 0 #2a1b3d; font-size: 38px; font-weight: 900; animation: pbnGo 1.1s ease-in-out infinite; }
+@keyframes pbnGo { 50% { transform: scale(1.08); } }
+@media (max-width: 599px) { .pbn { height: 224px; } .pbn .tx { left: 16px; right: 12px; } .pbn .tx b { font-size: 33px; } .pbn .tx small { font-size: 20px; } .pbn .sun { right: 14px; top: 14px; width: 34px; height: 34px; } .pbn .row { left: 12px; right: 96px; height: 90px; } .pbn .pf { height: 68px; } .pbn .pf.me { height: 88px; } .pbn .gob { right: 12px; bottom: 14px; width: 72px; height: 72px; } }
+@media (prefers-reduced-motion: reduce) { .pbn .gob { animation: none; } }

@@ -60,3 +60,5 @@ jobs:
         run: node tests/check-pages.js
       - name: 字怪考卷從頭寫到尾
         run: node tests/check-paper-play.js
+      - name: 一年級寫字考卷從頭寫到尾
+        run: node tests/check-g1-paper.js

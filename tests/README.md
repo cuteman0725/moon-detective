@@ -1,6 +1,6 @@
 # 自動檢查
 
-每個 PR 和每次合併到 `main`，GitHub 會自動跑這裡的六個檢查（設定在 `.github/workflows/check.yml`）。
+每個 PR 和每次合併到 `main`，GitHub 會自動跑這裡的七個檢查（設定在 `.github/workflows/check.yml`）。
 PR 頁面下方會看到綠色勾勾或紅色叉叉；紅的就先不要合併，點進去看是哪一項。
 
 | 檔案 | 要不要安裝東西 | 檢查什麼 |
@@ -10,6 +10,7 @@ PR 頁面下方會看到綠色勾勾或紅色叉叉；紅的就先不要合併�
 | `check-handwriting.js` | 不用 | 手寫批改 `handwriting/`：生字的字形和筆順檔都在；寫對的字不會被判錯；寫成別的字、亂畫不能過；數字和注音也一樣 |
 | `check-paper.js` | 不用 | 字怪考卷 `paper/` 的出題和批改：每一科出很多張，題數、總分、選項都對，要考的字沒有印在同一張考卷上；要寫的字都有字形和筆順檔；寫對會過，空白、亂畫、寫成別的字不會過 |
 | `check-paper-play.js` | 要 playwright | 字怪考卷從頭寫到尾：寫字 → 重新整理（字還在）→ 交卷 → 批改 → 訂正 → 成績 → 隔天再打開；沒有程式錯誤、沒有超出畫面、紀錄有存到每日複習 |
+| `check-g1-paper.js` | 要 playwright | 一年級寫字考卷從頭寫到尾：第一格亂畫不能過 → 一格一格寫 → 批改 → 寫錯的再寫一次 → 合照 → 隔天再打開；每個國字都有注音、只寫 `g1:` 的紀錄、一年級首頁的大牌子上有他寫的字 |
 | `check-pages.js` | 要 playwright | 用瀏覽器（寬 390）開每一頁：沒有程式錯誤、沒有超出畫面、沒有連到外面；一年級每個國字都有注音、只寫 `g1:` 的紀錄；每日複習照正確答案作答都要判成答對；「其實是用猜的」的紀錄、每一張升級題都拼得出來；首頁每一種開始的選法都只換順序；全家罐在選擇頁看得到、選擇頁只讀不寫；考考爸媽從出題走到成績 |
 
 ## 在自己電腦上跑
@@ -60,6 +61,10 @@ node tests/check-pages.js
 
 ```bash
 node tests/check-paper-play.js
+```
+
+```bash
+node tests/check-g1-paper.js
 ```
 
 只跑一部分：`node tests/check-pages.js review`（只做複習作答）、`node tests/check-pages.js pages g1/`（只開路徑裡有 `g1/` 的頁面）。

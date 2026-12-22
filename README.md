@@ -18,9 +18,10 @@
                           紀錄一律存在 localStorage 的 g1: 開頭的鍵，和四年級分開。整理筆記在 docs/g1/。
                           g1/math/practice1/、g1/chinese/practice1/ 是「加強練習」：照評量裡容易錯的題型自己出題；
                           首頁的「今天練習這些」會從做過的頁面挑今天該回去練的。
+                          g1/paper/ 是「寫字考卷」：每天一張，寫對的字會站起來；角色和批改共用 paper/、handwriting/。
                           注音修正流程圖：g1/g1.md、g1/chinese/zhuyin/app.md、g1/chinese/lesson2～6/app.md。
 /handwriting/             手寫批改：看孩子在螢幕上寫的字像不像、播教育部的筆順（全部在平板上算，不傳出去）。
-                          用在一年級的描寫板（G1.pad）和四年級的字怪考卷。說明和資料授權看 handwriting/README.md。
+                          用在一年級的描寫板（G1.pad）、一年級的寫字考卷和四年級的字怪考卷。說明和資料授權看 handwriting/README.md。
 /paper/                   字怪考卷：四年級的「寫考卷」，國語、數學、自然、社會都用手寫，交卷以後紅筆批改、馬上訂正。
                           題目讀 review/bank.js，進度寫回每日複習的紀錄。說明看 paper/README.md。
 /chinese/                 國語（南一版，第 1～12 課、1～6 課總複習、語文天地三・四）

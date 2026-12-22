@@ -65,7 +65,7 @@ node tests/check-files.js
 node tests/check-bank.js
 ```
 
-這兩個不用安裝任何東西，幾秒就跑完（改到 `handwriting/` 再加跑 `node tests/check-handwriting.js`，改到 `paper/` 再加跑 `node tests/check-paper.js` 和 `node tests/check-paper-play.js`）。改了頁面的話再跑瀏覽器的檢查（要先 `npm install` 和 `npx playwright install chromium`）：
+這兩個不用安裝任何東西，幾秒就跑完（改到 `handwriting/` 再加跑 `node tests/check-handwriting.js`，改到 `paper/` 再加跑 `node tests/check-paper.js`、`node tests/check-paper-play.js` 和 `node tests/check-g1-paper.js`）。改了頁面的話再跑瀏覽器的檢查（要先 `npm install` 和 `npx playwright install chromium`）：
 
 ```bash
 node tests/check-pages.js

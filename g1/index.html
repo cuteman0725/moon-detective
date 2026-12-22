@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#2a9d8f">
 <title>一年級學習樂園 🌱</title>
 <link rel="stylesheet" href="g1.css">
+<link rel="stylesheet" href="../paper/crew.css">
+<link rel="stylesheet" href="paper/banner.css">
 </head>
 <body class="g1">
 <!-- 一年級首頁：科目和頁面清單寫在 pages.js，這一頁不用改 -->
@@ -16,6 +18,7 @@
 </header>
 <main class="g1-main">
   <div class="g1-mystars"><span data-zy>我(ㄨㄛˇ)的(˙ㄉㄜ)星(ㄒㄧㄥ)星(˙ㄒㄧㄥ)</span><b>⭐ <span data-g1-stars>0</span></b><span data-zy>顆(ㄎㄜ)</span></div>
+  <div id="paperBanner"></div>
   <div id="today"></div>
   <div id="subjects"></div>
   <div class="g1-foot">
@@ -25,6 +28,12 @@
 </main>
 <script src="g1.js"></script>
 <script src="pages.js"></script>
+<!-- 最上面那張「寫字考卷」的大牌子：孩子自己寫的字站在草地上 -->
+<script src="../handwriting/hw.js"></script>
+<script src="../paper/pad.js"></script>
+<script src="../paper/crew.js"></script>
+<script src="paper/state.js"></script>
+<script src="paper/banner.js"></script>
 <script>
 /* 把 pages.js 的清單畫出來：有頁面的科目可以點，下面列出做好的頁面；還沒有頁面的科目顯示「快好了」。 */
 (function () {
@@ -54,6 +63,7 @@
 </script>
 <script>
 /* 「今天練習這些」：從做過的頁面裡挑該複習的，最多 3 頁。只看每一頁的紀錄（g1:page:*），不另外出題。
+   pages.js 標 daily 的頁面（寫字考卷）本來就每天玩、上面有自己的大牌子，不排進來。
    怎麼挑：① pages.js 標 focus 的加強練習，還沒玩過的先排（最多 2 頁）
            ② 玩過、而且不是今天玩的：還沒全對的排前面，其次是最久沒玩的
            ③ 還有位子就放一頁沒玩過的（國語、數學一天換一科）
@@ -75,6 +85,7 @@
   var today = ymd(new Date()), all = [], byId = {};
   Object.keys(G1_PAGES).forEach(function (key, si) {
     G1_PAGES[key].pages.forEach(function (p) {
+      if (p.daily) return;
       var acts = G1.pageInfo(p.id).acts, last = "", miss = false, n = 0;
       Object.keys(acts).forEach(function (k) { var a = acts[k] || {}; n++;
         if (typeof a.last === "string" && a.last > last) last = a.last;

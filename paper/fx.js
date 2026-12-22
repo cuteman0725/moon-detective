@@ -3,7 +3,7 @@
      FX.snd('write'|'tick'|'circle'|'stamp'|'pop'|'coin'|'up'|'bad'|'hit'|'big'|'page'|'win'|'magic')
      FX.snd('squeak'|'hug'|'wake'|'chomp'|'gulp'|'boing'|'splat'|'cork'|'crown'|'swish')   字怪的聲音
      FX.combo(n)              第 n 連擊的音（一個比一個高）
-     FX.mute([true/false])    開關聲音（會記住）
+     FX.mute([true/false])    開關聲音（會記住，記在 paperSound；別的頁面要用自己的鍵，就在載入這個檔以前先寫 window.FX_KEY = '…'）
      FX.burst(x, y, { n, colors, emoji, spread, size, up })   碎片噴出來（x、y 是螢幕座標）
      FX.at(el)                這個東西的中心座標 [x, y]
      FX.fly(node, 從哪, 到哪, { ms, arc, scale, spin }) → Promise   東西飛過去（從哪、到哪可以是元素或 [x,y]）
@@ -13,7 +13,7 @@
    ===================================================================== */
 (function (root) {
   'use strict';
-  var F = {}, ac = null, off = false, D = document, KEY = 'paperSound';
+  var F = {}, ac = null, off = false, D = document, KEY = root.FX_KEY || 'paperSound';
   try { off = localStorage.getItem(KEY) === '0'; } catch (e) {}
   var calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); F.calm = calm;
   function ctx() { if (!ac) { var A = root.AudioContext || root.webkitAudioContext; if (A) try { ac = new A(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
