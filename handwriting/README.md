@@ -10,10 +10,11 @@
 |---|---|
 | `hw.js` | 批改的程式（國字、注音、數字）和播筆順。 |
 | `hw-g1.js` | 一年級描寫板要用的字形（74 個生字＋和它們長得像的字）。 |
+| `hw-data.js` | 四年級「字怪考卷」要用的字形（兩千多個字，才認得出孩子寫成哪個字）和同音字表。 |
 | `strokes/` | 教育部的筆順檔，一個字一個檔。來源和授權看 [`strokes/README.md`](strokes/README.md)。 |
 | `ARPHICPL.TXT` | 字形資料的授權（文鼎科技，Arphic Public License）。 |
 
-`hw-*.js` 是由 Make Me a Hanzi／hanzi-writer-data 的字形中線整理的：只留中線、簡化、縮成 64 格，**由程式產生，不要手改**。
+`hw-*.js` 是由 Make Me a Hanzi／hanzi-writer-data 的字形中線整理的：只留中線、簡化、縮成 64 格，**由程式產生，不要手改**。`hw-data.js` 最後面的同音字表是用 pypinyin（MIT 授權）的讀音產生的，只用來猜「是不是寫成念起來一樣的字」。
 
 ## 用法
 
@@ -34,6 +35,7 @@ HW.check(筆畫, "拍")   // 筆畫：[[[x, y], …], …]，座標 0～100，y 
 - 第二個參數可以是國字、注音音節（`"ㄆㄞ"`）或數字（`"12"`、`"3.5"`）。
 - `HW.loadStd("拍")` 載入筆順檔（回傳 Promise），`HW.order(元素, "拍", { … })` 一筆一筆播出來。
 - 字不在資料裡時 `HW.has(字)` 是 `false`，`check` 會回 `unsure`。
+- `HW.checkExpr(筆畫, { wants: ["38×3-38", …], ans: 76 })` 看應用題的算式：分兩行寫、旁邊有直式都可以；回傳 `ok`、`other`（看起來是別的算式）、`none`（沒有看到算式）、`unsure`、`blank`。
 
 ## 加新的字
 

@@ -170,6 +170,8 @@
   }
   HW.tpl = tpl; HW.has = function (ch) { return !!DATA[ch]; };
   HW.strokesOf = function (ch) { var t = tpl(ch); return t ? t[0].st : null; };
+  HW.chars = function () { return Object.keys(DATA); };
+  HW.featOf = function (ch) { var d = [].concat(DATA[ch])[0]; return feature(normalize(typeof d === 'string' ? HW.decode(d) : d)); }; // 只算整體的樣子，不留在記憶體
   HW.addShape = function (name, variants) { DATA[name] = variants; delete TPL[name]; };
 
   /* 跟一個字比：sim 整體像不像（0~1）、cost 筆畫差多少（越小越好）、s 合起來的分數 */
@@ -210,7 +212,7 @@
     '7': ['16,10 84,10 58,48 42,95', '18,12 18,30|18,10 82,10 82,28 60,56 52,95', '16,10 84,10 58,48 42,95|34,50 76,50'],
     '8': ['72,20 50,7 28,20 32,40 62,54 80,74 62,93 36,93 20,76 36,56 66,40 73,20', '50,48 28,30 32,12 52,6 72,14 72,32 50,48 24,68 26,88 50,95 76,88 76,66 50,48', '50,6 28,24 50,46 72,24 50,6|50,46 22,70 50,95 80,70 50,46'],
     '9': ['78,30 60,8 34,11 22,32 36,50 62,48 78,30 76,60 60,95', '76,26 54,7 28,18 26,40 48,52 74,38 78,20 78,95'],
-    '+': ['10,50 90,50|50,10 50,90'], '-': ['8,50 92,50'], '×': ['18,16 82,84|82,16 18,84'], '÷': ['8,50 92,50|50,20 52,24|50,76 52,80'], '=': ['8,34 92,34|8,66 92,66'],
+    '+': ['10,50 90,50|50,10 50,90'], '-': ['8,50 92,50'], '×': ['18,16 82,84|82,16 18,84'], '÷': ['8,50 92,50|50,20 52,24|50,76 52,80'], '=': ['8,34 92,34|8,66 92,66'], '(': ['64,4 40,26 33,50 40,74 64,96'], ')': ['36,4 60,26 67,50 60,74 36,96'],
     'ㄅ': ['28,4 12,32 88,24 72,94 46,78', '28,4 12,32|12,32 88,24 72,94 46,78'],
     'ㄆ': ['32,4 14,36|24,28 72,22 50,60 8,94|24,48 88,94', '32,4 14,36|24,28 72,22 50,60 8,94|30,50 66,76', '32,4 14,36 72,24 50,60 8,94|24,48 88,94'],
     'ㄇ': ['12,12 18,92|12,12 88,8 82,92', '12,12 18,92|12,12 88,8 82,92 70,84', '18,92 12,12 88,8 82,92'],
@@ -279,13 +281,29 @@
     function grp(i, k) { // 從 i 開始拿 k 筆
       var key = i + ',' + k; if (cache[key]) return cache[key];
       var idx = ord.slice(i, i + k).sort(function (a, b) { return a - b; }), st = idx.map(function (x) { return strokes[x]; }), b = HW.bbox(st), sc = symScores(st, alpha, 7);
+      if (alpha.indexOf('÷') >= 0) signs(idx, sc);
       // 和其他筆畫重疊太多（或別的細筆畫落在這一組中間），表示切錯了
-      var pen = 0, wd = b[ax + 2] - b[ax]; for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0) {
+      var pen = 0, cut = idx.some(function (x) { for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0 && X(x, j)) return true; return false; }) ? 0.45 : 0, wd = b[ax + 2] - b[ax]; for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0) {
         var wj = B[j][ax + 2] - B[j][ax], ov = Math.min(b[ax + 2], B[j][ax + 2]) - Math.max(b[ax], B[j][ax]), sm = Math.min(wd, wj);
         if (sm > cross * 0.12) { if (ov > 0) pen = Math.max(pen, ov / sm); }
         else { var thin = wd < wj ? b : B[j], fat = wd < wj ? B[j] : b, c0 = (thin[ax] + thin[ax + 2]) / 2, fw = fat[ax + 2] - fat[ax]; if (fw > cross * 0.12 && c0 > fat[ax] + fw * 0.15 && c0 < fat[ax + 2] - fw * 0.10) pen = 1; }
       }
-      return (cache[key] = { b: b, st: st, sc: sc, pen: (pen > 0.45 ? 0.25 * Math.min(1, pen) : 0) + (idx.some(function (x) { for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0 && touch(x, j)) return true; return false; }) ? TOUCH : 0), k: k });
+      return (cache[key] = { b: b, st: st, sc: sc, pen: cut + (pen > 0.45 ? 0.25 * Math.min(1, pen) : 0) + (idx.some(function (x) { for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0 && touch(x, j)) return true; return false; }) ? TOUCH : 0), k: k });
+    }
+    // 算式：＋ × 的兩筆在中間交叉，一定是同一個符號；一條橫線上下有小點就是 ÷
+    function X(i, j) {
+      if (dir !== 'h' || alpha.indexOf('÷') < 0) return false; var a = B[i], b = B[j], z = Math.max(a[2] - a[0], a[3] - a[1], b[2] - b[0], b[3] - b[1]); if (Math.min(Math.max(a[2] - a[0], a[3] - a[1]), Math.max(b[2] - b[0], b[3] - b[1])) < z * 0.4) return false;
+      return Math.abs(a[0] + a[2] - b[0] - b[2]) / 2 < z * 0.26 && Math.abs(a[1] + a[3] - b[1] - b[3]) / 2 < z * 0.26 && !!(i > j ? near[i][j] : near[j][i]);
+    }
+    function signs(idx, sc) {
+      if (idx.length === 2 && X(idx[0], idx[1])) { // 兩筆在中間交叉：一橫一直是 ＋，兩條斜線是 ×
+        var P = idx.map(function (x) { var s = strokes[x], a = s[0], b = s[s.length - 1], L = HW.len(s) || 1, d = Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); return d / L < 0.86 ? -1 : Math.atan2(Math.abs(b[1] - a[1]), Math.abs(b[0] - a[0])) * 180 / PI; }), lo = Math.min(P[0], P[1]), hi = Math.max(P[0], P[1]);
+        if (lo >= 0) { var c = lo < 24 && hi > 62 ? '+' : lo > 22 && hi < 74 ? '×' : ''; if (c) { Object.keys(sc).forEach(function (k) { if (k !== c) sc[k] -= 0.3; }); sc[c] = Math.max(sc[c] || 0, 0.93); return; } }
+      }
+      var bar = [], dot = [], els = 0; idx.forEach(function (x) { var b = B[x], w = b[2] - b[0], h = b[3] - b[1]; if (Math.max(w, h) < cross * 0.24) dot.push(b); else if (w > h * 2) bar.push(b); else els++; });
+      if (bar.length === 1 && dot.length && !els) { var L = bar[0], m = (L[1] + L[3]) / 2, up = false, dn = false; dot.forEach(function (d) { var x = (d[0] + d[2]) / 2, y = (d[1] + d[3]) / 2; if (x < L[0] || x > L[2]) return; if (y < m) up = true; else dn = true; }); if (up || dn) { delete sc['-']; delete sc['=']; delete sc['+']; delete sc['7']; sc['÷'] = Math.max(sc['÷'] || 0, up && dn ? 0.95 : 0.8); } }
+      if (bar.length === 2 && !dot.length && !els) { delete sc['-']; }
+      if (bar.length === 1 && dot.length === 0 && !els) { delete sc['÷']; delete sc['=']; }
     }
     // 筆畫碰在一起的，通常是同一個符號
     var near = []; strokes.forEach(function (a, i) { near.push([]); strokes.forEach(function (c, j) { if (j >= i) { near[i].push(0); return; } var ra = HW.resampleN(a, 14), rc = HW.resampleN(c, 14), m = 1e9; ra.forEach(function (p) { rc.forEach(function (q) { var x = p[0] - q[0], y = p[1] - q[1], d = x * x + y * y; if (d < m) m = d; }); }); near[i].push(Math.sqrt(m) < (dir === 'v' ? cross : size / Math.max(1, n / 1.5)) * 0.07 ? 1 : 0); }); });
@@ -319,8 +337,7 @@
     var r = null; for (st = 0; st < NS; st++) if (best[n][st] && (!r || best[n][st].s > r.s)) r = best[n][st];
     r = r || { s: -9, t: '', g: [] };
     // 一定要讀成 want 的話，最好可以幾分
-    var forced = null;
-    if (want) {
+    function force(want) {
       var W = want.split ? want.split('') : want, m = W.length, tb = []; for (i = 0; i <= n; i++) { tb.push([]); for (k = 0; k <= m; k++) tb[i].push(null); } tb[0][0] = { s: 0, g: [] };
       for (i = 1; i <= n; i++) for (q = 1; q <= m; q++) for (k = 1; k <= Math.min(maxPer, i); k++) {
         var p2 = tb[i - k][q - 1]; if (!p2) continue; var G2 = grp(i - k, k), c2 = W[q - 1], s0 = G2.sc[c2];
@@ -328,9 +345,9 @@
         var v2 = p2.s + (s0 + shape(c2, G2.b) - G2.pen - BASE) * Math.pow(k, 0.7);
         if (!tb[i][q] || v2 > tb[i][q].s) tb[i][q] = { s: v2, g: p2.g.concat([{ c: c2, s: s0 + shape(c2, G2.b), b: G2.b, k: k }]) };
       }
-      forced = tb[n][m];
+      return tb[n][m];
     }
-    return { t: r.t, s: r.s, g: r.g, want: forced };
+    return { t: r.t, s: r.s, g: r.g, want: want ? force(want) : null, force: force };
   }
   HW._reader = reader;
   // 小數點：很小的一點，先拿出來
@@ -356,6 +373,47 @@
       else out.v = 'unsure';
     }
     return out;
+  };
+  /* ---------- 算式：寫在一大塊空白裡，可以寫成一行、分成兩三行，旁邊還可以有直式 ---------- */
+  var EXP = DIG.concat(OPS), PAR = EXP.concat(['(', ')']);
+  /* 切成一行一行（同一行裡隔很遠的再切開）→ [[筆畫…], …] */
+  HW.lines = function (strokes) {
+    var L = strokes.filter(function (s) { return s.length; }).map(function (s) { var b = HW.bbox([s]); return { s: s, b: b, h: b[3] - b[1], w: b[2] - b[0], y: (b[1] + b[3]) / 2 }; }), hs = L.map(function (o) { return o.h; }).sort(function (a, b) { return b - a; }); if (!L.length) return [];
+    var H = Math.max(hs[Math.floor(hs.length * 0.3)], hs[0] * 0.35, 1), rows = []; L = L.filter(function (o) { return !(o.w > H * 2.6 && o.h < H * 0.5); }); // 直式的橫線不算
+    L.filter(function (o) { return o.h > H * 0.5; }).sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { var r = rows[rows.length - 1]; if (r && o.y - r.y < H * 0.62) { r.l.push(o); r.y = r.l.reduce(function (a, x) { return a + x.y; }, 0) / r.l.length; } else rows.push({ y: o.y, l: [o] }); });
+    if (!rows.length) return [L.map(function (o) { return o.s; })];
+    L.filter(function (o) { return o.h <= H * 0.5; }).forEach(function (o) { rows.sort(function (a, b) { return Math.abs(a.y - o.y) - Math.abs(b.y - o.y); })[0].l.push(o); });
+    var out = []; rows.sort(function (a, b) { return a.y - b.y; }).forEach(function (r) {
+      var g = [], c = [], end = -1e9, i, j; r.l.sort(function (a, b) { return a.b[0] - b.b[0]; }).forEach(function (o) { if (c.length && o.b[0] - end > H * 0.8) { g.push(c); c = []; } c.push(o); end = Math.max(end, o.b[2]); }); g.push(c);
+      out.push(r.l); if (g.length > 1 && g.length < 9) for (i = 0; i < g.length; i++) for (j = i; j < g.length; j++) if ((i || j < g.length - 1) && out.length < 24) { c = [].concat.apply([], g.slice(i, j + 1)); if (c.length > 3) out.push(c); } // 旁邊有直式：連續的幾段都試試看
+    });
+    return out.map(function (c) { return strokes.filter(function (s) { return c.some(function (o) { return o.s === s; }); }); });
+  };
+  /* 小數點拿掉（÷ 的兩個點、短橫線留著） */
+  function noDots(st) {
+    var b = HW.bbox(st), h = Math.max(b[3] - b[1], 1), B = st.map(function (s) { return HW.bbox([s]); });
+    return st.filter(function (s, i) { var a = B[i], x = (a[0] + a[2]) / 2; if (Math.max(a[2] - a[0], a[3] - a[1]) >= h * 0.2 || (a[1] + a[3]) / 2 < b[1] + h * 0.55) return true; return B.some(function (c, j) { return j !== i && c[2] - c[0] > (c[3] - c[1]) * 2.2 && c[2] - c[0] < h * 1.3 && x > c[0] && x < c[2]; }); });
+  }
+  /* 算算看：'200-(28+38)' → 134；不是算式回 NaN */
+  HW.calc = function (t) {
+    var i = 0, bad = false; function num() { if (t[i] === '(') { i++; var v = sum(); if (t[i] !== ')') bad = true; i++; return v; } var m = /^\d+(\.\d+)?/.exec(t.slice(i)); if (!m) { bad = true; return NaN; } i += m[0].length; return +m[0]; }
+    function mul() { var v = num(), o; while (!bad && (t[i] === '×' || t[i] === '÷')) { o = t[i++]; var w = num(); v = o === '×' ? v * w : v / w; } return v; }
+    function sum() { var v = mul(), o; while (!bad && (t[i] === '+' || t[i] === '-')) { o = t[i++]; var w = mul(); v = o === '+' ? v + w : v - w; } return v; }
+    if (!/[+\-×÷]/.test(t)) return NaN; var r = sum(); return bad || i < t.length ? NaN : Math.round(r * 1e6) / 1e6;
+  };
+  /* 批改算式。x：{ wants: ['38×3-38', …] 這樣寫都算對（不含小數點也行）, nums: 題目裡的數字, ans: 答案 }
+     回傳 { v:'blank'｜'ok'｜'other' 看起來是別的算式（as）｜'none' 沒有看到算式（只有數字、亂畫）｜'unsure' 有列式，但看不太清楚, as } */
+  HW.checkExpr = function (strokes, x) {
+    strokes = (strokes || []).filter(function (s) { return s && s.length; }); if (!strokes.length) return { v: 'blank', as: '' }; if (strokes.length < 3 || strokes.length > 90) return { v: strokes.length < 3 ? 'none' : 'unsure', as: '' };
+    var al = x.wants.some(function (w) { return w.indexOf('(') >= 0; }) ? PAR : EXP, W = x.wants.map(function (w) { return w.replace(/\./g, ''); }), best = null, full = null;
+    HW.lines(strokes).forEach(function (st) {
+      st = noDots(st); if (st.length < 3 || st.length > 40) return; var R = reader(st, al, 'h', 3), t = R.t, mn = R.g.length ? R.g.reduce(function (a, o) { return a + o.s; }, 0) / R.g.length : 0;
+      W.forEach(function (w) { if (full || w.length > st.length + 2) return; var f = R.force(w); if (!f) return; var g = f.s - R.s, m = Math.min.apply(null, f.g.map(function (o) { return o.s; })); if (g > -0.1 - 0.025 * w.length && m > 0.4) full = w; });
+      if (!full) t.split('=').forEach(function (p) { if (W.indexOf(p) >= 0 || HW.calc(p) === x.ans) full = p; });
+      var op = /\d[+\-×÷]\(?\d/.test(t); if (!best || (op && !best.op) || (op === best.op && mn > best.mn)) best = { t: t, op: op, mn: mn };
+    });
+    if (full) return { v: 'ok', as: full }; if (!best || !best.op || best.mn < 0.55) return { v: 'none', as: best ? best.t : '' };
+    return { v: best.mn > 0.72 && !isNaN(HW.calc(best.t.split('=')[0])) ? 'other' : 'unsure', as: best.t.split('=')[0] };
   };
   /* 讀注音（直的寫，聲調在右邊或上面）。want 例：'ㄏㄨˋ' */
   function toneOf(s, col) { // 一筆看是哪個聲調
@@ -403,6 +461,8 @@
   var HW = root.HW;
   /* 長得像的字：NB[字] = '像的字連在一起'（hw-data.js） */
   var NB = {}; HW.addNear = function (o) { Object.keys(o).forEach(function (k) { NB[k] = o[k]; }); }; HW.near = function (c) { return NB[c] || ''; };
+  /* 同音字：SAME[字] = '念起來一樣的字'；COMMON：題庫裡出現過的字。猜孩子寫了哪個字的時候，這兩種優先 */
+  var SAME = {}, COMMON = ''; HW.addSame = function (o, c) { SAME = o; COMMON = c || ''; }; HW.same = function (c) { return SAME[c] || ''; };
   /* 標準字形（教育部筆順，strokes/ 裡的檔）：載入以後，正確答案就多一種樣子可以比，也才能說少了哪一筆 */
   var STD = {}; HW.std = STD;
   HW.addStd = function (ch, medians) { // medians：1024 的座標、y 往上
@@ -411,6 +471,17 @@
     HW.addShape(ch, [st].concat(o)); HW.tpl(ch)[0].std = true;
   };
   function isHan(c) { return /[\u3400-\u9fff\uf900-\ufaff]/.test(c); }
+  /* 孩子到底寫了哪個字：從全部認得的字裡找最像的。字形要先準備（HW.warm 會趁空檔一點一點做，沒做完就用到時一次做完） */
+  var ALL = null, F32 = null, FNN = 0, at = 0;
+  function prep(ms) {
+    if (!ALL) { ALL = HW.chars().filter(isHan); FNN = HW.featOf(ALL[0]).length; F32 = new Float32Array(ALL.length * FNN); at = 0; }
+    var t0 = Date.now(); while (at < ALL.length) { F32.set(HW.featOf(ALL[at]), at * FNN); at++; if (ms && at % 8 === 0 && Date.now() - t0 > ms) return false; } return true;
+  }
+  HW.warm = function () { if (HW._warm) return; HW._warm = true; var idle = root.requestIdleCallback || function (f) { return setTimeout(f, 60); }; (function go() { if (!prep(9)) idle(go, { timeout: 400 }); })(); };
+  HW.guess = function (pr, n) { // 回傳最像的 n 個字（粗看）
+    prep(); var o = [], f = pr.f, i, j, s, k; for (i = 0; i < ALL.length; i++) { s = 0; k = i * FNN; for (j = 0; j < FNN; j++) s += F32[k + j] * f[j]; o.push([s, i]); }
+    return o.sort(function (a, b) { return b[0] - a[0]; }).slice(0, n || 12).map(function (x) { return ALL[x[1]]; });
+  };
   /* 批改一個格子。strokes：[[ [x,y], … ], …]；want：應該寫什麼（一個國字、一個注音音節、一個數字）
      回傳 { v, as, miss, extra, why }
        v＝'blank'  沒有寫
@@ -418,7 +489,7 @@
           'almost' 是這個字，但是好像少一筆或多一筆（miss：少了第幾筆，從 0 開始；extra：多了孩子的第幾筆）
           'other'  看起來是別的（as：看成什麼）
           'unsure' 看不清楚，請孩子自己核對，不要直接當成錯
-                   （poor：不太像這個字，十次有九次是亂畫；far：差太多，一定是塗鴉）
+                   （poor：不太像這個字，多半是亂畫；far：差太多，一定是塗鴉）
      want 給陣列＝這些都算對 */
   HW.check = function (strokes, want, opt) {
     opt = opt || {}; strokes = (strokes || []).filter(function (s) { return s && s.length; });
@@ -426,13 +497,19 @@
     if (Array.isArray(want)) { var rs = want.map(function (w) { return HW.check(strokes, w, opt); }), od = ['ok', 'almost', 'unsure', 'other', 'blank'], b = rs[0]; rs.forEach(function (r) { if (od.indexOf(r.v) < od.indexOf(b.v)) b = r; }); return b; }
     want = String(want); var ink = 0; strokes.forEach(function (s) { ink += HW.len(s); });
     var bb = HW.bbox(strokes), size = Math.max(bb[2] - bb[0], bb[3] - bb[1]);
-    if (/^[0-9.,+\-×÷=]+$/.test(want)) { var n = HW.readNumber(strokes, want, /[+\-×÷=]/.test(want)); return { v: n.v === 'ok' ? 'ok' : n.v, as: n.t, gap: n.gap }; }
-    if (/[ㄅ-ㄩ]/.test(want)) { var z = HW.readZhuyin(strokes, want); return { v: z.v, as: z.t, gap: z.gap }; }
+    if (/^[0-9.,+\-×÷=]+$/.test(want)) { var n = HW.readNumber(strokes, want, /[+\-×÷=]/.test(want)); return { v: n.v, as: n.t, gap: n.gap, poor: n.v === 'unsure' && !(n.gap > -0.15 && n.fmin > 0.35) }; }
+    if (/[ㄅ-ㄩ]/.test(want)) { var z = HW.readZhuyin(strokes, want); return { v: z.v, as: z.t, gap: z.gap, poor: z.v === 'unsure' && !(z.gap > -0.15 && z.fmin > 0.35) }; }
     if (!isHan(want) || !HW.has(want)) return { v: 'unsure', as: '' };
     var pr = HW.prepare(strokes), e = HW.compare(pr, want), cand = (NB[want] || '').split('').concat(opt.also || []).filter(function (c, i, l) { return c !== want && HW.has(c) && l.indexOf(c) === i; }), o = null;
     if (cand.length > 18) cand = cand.map(function (c) { return [c, Math.max.apply(null, HW.tpl(c).map(function (t) { return HW.dot(pr.f, t.f); }))]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 14).map(function (x) { return x[0]; }); // 要比的字很多時，先用整體的樣子挑出最像的，再細比
     cand.forEach(function (c) { var r = HW.compare(pr, c); if (!o || r.s > o.s) o = r; });
     var gap = o ? e.s - o.s : 0.1, std = STD[want] && HW.tpl(want)[0].std, r = { as: want, gap: gap, sim: e.sim, cost: e.cost, miss: [], extra: [] };
+    r = judge(); if (r.v !== 'ok' && r.v !== 'other' && !opt.fast) { // 不像正確答案：看看是不是寫成別的字（同音字、別的生字……）
+      var g = null; HW.guess(pr, 14).forEach(function (c) { if (c === want || cand.indexOf(c) >= 0) return; var x = HW.compare(pr, c); x.s2 = x.s + (HW.same(want).indexOf(c) >= 0 ? 0.03 : 0) + (COMMON.indexOf(c) >= 0 ? 0.02 : 0); if (!g || x.s2 > g.s2) g = x; });
+      if (g && e.s - g.s < -0.06 && g.sim > 0.87 && g.cost < 0.62) { r.v = 'other'; r.as = g.ch; r.gap = e.s - g.s; delete r.poor; delete r.far; r.miss = []; r.extra = []; }
+    }
+    return r;
+    function judge() {
     // 塗鴉、差太多：不像任何一個
     if (e.sim < 0.80 || e.cost > 1.05) { r.v = o && o.sim > 0.88 && o.cost < 0.55 ? 'other' : 'unsure'; r.as = r.v === 'other' ? o.ch : ''; r.poor = true; if (e.sim < 0.74 || e.cost > 1.4) r.far = true; return r; }
     if (o && gap < -0.03 && o.sim > 0.87 && o.cost < 0.62) { r.v = 'other'; r.as = o.ch; return r; }
@@ -444,6 +521,7 @@
     }
     if (gap >= 0.004 && e.sim > 0.86 && e.cost < 0.68) r.v = 'ok'; else r.v = 'unsure';
     return r;
+    }
   };
 })(typeof window !== 'undefined' ? window : this);
 
