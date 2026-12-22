@@ -297,7 +297,33 @@ async function checkReview(browser, base) {
     if (!/今天的複習/.test(title.text)) bad('review/', '標題不是「今天的複習」：' + title.text);
     if (title.truncated) bad('review/', '390 寬時標題被截斷（音效開關可能擠掉了「今天的複習」）');
     if (!title.sfx) bad('review/', '找不到音效開關');
-    console.log('  預告／先來順序與標題列 OK');
+    // 同一語詞／句型要同組，打散後不要緊鄰（填料夠時）
+    const phraseSep = await page.evaluate(() => {
+      const mu = ['cn:目', 'cnq:mu-miss', 'cnq:mu-pick', 'cnf7:目不轉睛', 'cnw7:目不轉睛'].filter(id => REVIEW_BANK.cards.some(c => c.id === id));
+      const chu = ['cnq:chu-miss', 'cnq:chu-pick'].filter(id => REVIEW_BANK.cards.some(c => c.id === id));
+      const fillers = REVIEW_BANK.cards.filter(c => c.s === 'na' && c.type === 'pick').slice(0, 8).map(c => c.id);
+      const keys = id => __reviewTest.spiceKey(id);
+      const muKeys = [...new Set(mu.map(keys))];
+      const chuKeys = [...new Set(chu.map(keys))];
+      const adj = (ids, group) => {
+        const set = new Set(group);
+        const out = __reviewTest.spice(ids, {});
+        for (let i = 0; i < out.length - 1; i++) if (set.has(out[i]) && set.has(out[i + 1])) return { ok: false, out, at: i };
+        return { ok: true, out };
+      };
+      const muMix = adj(mu.concat(fillers), mu);
+      const chuMix = adj(chu.concat(fillers), chu);
+      return {
+        muKeys, chuKeys, muSame: muKeys.length === 1, chuSame: chuKeys.length === 1,
+        muSep: muMix.ok, chuSep: chuMix.ok,
+        muOut: muMix.out, chuOut: chuMix.out
+      };
+    });
+    if (!phraseSep.muSame) bad('review/', '「目不轉睛」相關卡沒有分到同一組：' + JSON.stringify(phraseSep.muKeys));
+    if (!phraseSep.chuSame) bad('review/', '「除了……更……」相關卡沒有分到同一組：' + JSON.stringify(phraseSep.chuKeys));
+    if (!phraseSep.muSep) bad('review/', '打散後「目不轉睛」相關卡仍緊鄰：' + (phraseSep.muOut || []).join(','));
+    if (!phraseSep.chuSep) bad('review/', '打散後「除了……更……」相關卡仍緊鄰：' + (phraseSep.chuOut || []).join(','));
+    console.log('  預告／先來順序、語詞句型打散與標題列 OK');
   } catch (e) { bad('review/', '首頁「今天想從哪裡開始」卡住：' + e.message.split('\n')[0].slice(0, 120)); }
   // 全家罐：爸媽設定以後，根目錄選擇頁要看得到，而且選擇頁只讀不寫
   try {

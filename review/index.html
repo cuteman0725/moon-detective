@@ -1126,20 +1126,73 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
       o.start(t0); o.stop(t0 + 0.22);
     } catch (e) {}
   }
-  /* 同一輪打散重複語詞／句型，並把既有升級題穿插開（不改 plan 選了哪些卡，只改呈現順序） */
+  /* 同一輪打散重複語詞／句型，並把既有升級題穿插開（不改 plan 選了哪些卡，只改呈現順序）
+     分組依據（只用題庫既有文字，不改 bank／id）：
+     1) label 冒號後面的語詞／句型（如「語詞：目不轉睛」→ 目不轉睛）
+     2) 題目裡「」包起來的詞
+     3) 選擇題正確答案若是詞語（c.a 字串；不用錯誤選項 c.w）
+     4) 手寫卡的語詞 c.w（長度≥3，例如「目」的「目不轉睛」）
+     再收成 stem：有……的句型取前段骨架；一般語詞取前 3 字（目不轉睛／目不轉同組）。
+     做不到：段內幾乎都是同一組、或只剩 2 張同組時，無法隔開。 */
+  function spicePlain(s) {
+    return String(s || '').replace(/<[^>]+>/g, '').replace(/[「」『』【】《》]/g, '').replace(/[0-9０-９]+/g, '').replace(/\s+/g, '');
+  }
+  function spiceAfterColon(s) {
+    var m = String(s || '').match(/[：:](.+)$/);
+    return m ? spicePlain(m[1]) : '';
+  }
+  function spiceStem(s) {
+    s = spicePlain(s).replace(/…+/g, '…').replace(/\.{2,}/g, '…');
+    if (!s) return '';
+    if (/…/.test(s) || /^(除了|不但沒有|不但|既然|無論|不得不|隨著|等到)/.test(s)) return s.replace(/…+/g, '…').slice(0, 6);
+    if (/^[\u4e00-\u9fff]{3,}/.test(s)) return s.slice(0, 3);
+    return s.slice(0, 8);
+  }
+  function spiceTheme(c) {
+    /* 優先序：label 冒號後 → 題目「」詞 → 手寫語詞 → 短答案（不要把意思長句當主題） */
+    var lab = spiceAfterColon(c.label);
+    if (lab) return spiceStem(lab);
+    var qm = String(c.q || '').match(/[「『]([^」』]+)[」』]/);
+    if (qm) return spiceStem(spicePlain(qm[1]));
+    if (c.type === 'write' && c.w && c.w.length) {
+      var words = c.w.map(function (w) { return spicePlain(w); }).filter(function (w) { return w.length >= 3; })
+        .sort(function (a, b) { return b.length - a.length; });
+      if (words.length) return spiceStem(words[0]);
+    }
+    if (typeof c.a === 'string') {
+      var ans = spicePlain(c.a);
+      if (ans.length >= 2 && ans.length <= 8 && !/[，,。！？；;]/.test(c.a)) return spiceStem(ans);
+    }
+    return '';
+  }
   function spiceKey(c) {
-    var lab = String(c.label || c.q || '').replace(/<[^>]+>/g, '').replace(/[0-9０-９]+/g, '').replace(/\s+/g, '');
+    var th = spiceTheme(c);
+    if (th) return 't:' + th;
     if (c.s === 'cn' && c.type === 'write') return 'cw:' + c.c;
-    if (c.s === 'cn') return 'cn:' + lab.slice(0, 8);
     if (c.gen) return c.s + ':g:' + c.gen;
+    var lab = spicePlain(c.label || c.q || '');
     return c.s + ':' + c.type + ':' + (lab.slice(0, 8) || c.id);
   }
   function willBuild(c) { var r = st.cards[c.id]; return !!c.bd && !!r && r.b >= 2; }
+  /* 貪婪：下一張盡量選「與上一張不同組、剩餘最多」；只有全剩同組時才會緊鄰 */
   function diversifyByKey(list) {
-    var g = {}, ks = [], out = [], more = true;
-    list.forEach(function (c) { var k = spiceKey(c); if (!g[k]) { g[k] = []; ks.push(k); } g[k].push(c); });
+    var g = {}, ks = [], out = [], last = null, i, k, n, best, bestN, alt;
+    list.forEach(function (c) { k = spiceKey(c); if (!g[k]) { g[k] = []; ks.push(k); } g[k].push(c); });
     ks = S.shuffle(ks);
-    while (more) { more = false; ks.forEach(function (k) { if (g[k].length) { out.push(g[k].shift()); more = true; } }); }
+    while (out.length < list.length) {
+      best = -1; bestN = -1; alt = -1;
+      for (i = 0; i < ks.length; i++) {
+        k = ks[i]; n = g[k].length;
+        if (!n) continue;
+        if (k !== last && n > bestN) { best = i; bestN = n; }
+        if (n > (alt < 0 ? -1 : g[ks[alt]].length)) alt = i;
+      }
+      if (best < 0) best = alt;
+      if (best < 0) break;
+      k = ks[best];
+      out.push(g[k].shift());
+      last = k;
+    }
     return out;
   }
   function spreadInto(a, b) {
@@ -1151,12 +1204,26 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     }
     return out;
   }
+  /* 若同組緊鄰且後面還有別組可換，就換開（段太短或同組過多時仍可能緊鄰） */
+  function avoidAdjacentTheme(list) {
+    var out = list.slice(), i, j, t;
+    for (i = 0; i < out.length - 1; i++) {
+      if (spiceKey(out[i]) !== spiceKey(out[i + 1])) continue;
+      for (j = i + 2; j < out.length; j++) {
+        if (spiceKey(out[j]) === spiceKey(out[i])) continue;
+        if (i > 0 && spiceKey(out[j]) === spiceKey(out[i - 1])) continue;
+        t = out[i + 1]; out[i + 1] = out[j]; out[j] = t;
+        break;
+      }
+    }
+    return out;
+  }
   /* 一段內打散重複語詞／穿插升級題（不改卡片集合） */
   function spiceSegment(list) {
     if (!list || list.length < 3) return list ? list.slice() : [];
     var builds = [], rest = [];
     list.forEach(function (c) { (willBuild(c) ? builds : rest).push(c); });
-    return spreadInto(diversifyByKey(rest), diversifyByKey(builds));
+    return avoidAdjacentTheme(spreadInto(diversifyByKey(rest), diversifyByKey(builds)));
   }
   /* opts.tease：第一張若是昨天預告就釘住；opts.frontN：「先來」前段張數（預告之後），整段留在前面、只在段內打散 */
   function spiceQueue(queue, opts) {
@@ -2350,7 +2417,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   }
 
   // 給 tests/check-pages.js 用的（網址加 ?selftest 才有，平常不會用到）：指定幾張卡直接開始、看現在出的是哪一題。
-  if (/[?&]selftest\b/.test(location.search)) window.__reviewTest = { queue: function () { return run ? run.q.map(function (x) { return x.c.id; }) : null; }, start: function (ids, o) { start(ids.map(function (i) { return CARD[i]; }), true, o && o.build, o && o.spice); }, spice: function (ids, opts) { return spiceQueue(ids.map(function (i) { return CARD[i]; }), opts || {}).map(function (c) { return c.id; }); }, now: function () { if (run && run.waitingWave) return { wave: true, mainDone: run.mainDone, mainTotal: run.mainTotal }; var x = run && run.q[run.i]; return x && x.Q ? { id: x.c.id, Q: x.Q, build: !!x.build, again: !!x.again, phase: run.phase, mainDone: run.mainDone, mainTotal: run.mainTotal } : null; }, quiz: function (ids) { startQuiz(ids.map(function (i) { return CARD[i]; })); }, quizNow: function () { return quiz && quiz.now ? quiz.now : null; } };
+  if (/[?&]selftest\b/.test(location.search)) window.__reviewTest = { queue: function () { return run ? run.q.map(function (x) { return x.c.id; }) : null; }, start: function (ids, o) { start(ids.map(function (i) { return CARD[i]; }), true, o && o.build, o && o.spice); }, spice: function (ids, opts) { return spiceQueue(ids.map(function (i) { return CARD[i]; }), opts || {}).map(function (c) { return c.id; }); }, spiceKey: function (id) { return CARD[id] ? spiceKey(CARD[id]) : null; }, now: function () { if (run && run.waitingWave) return { wave: true, mainDone: run.mainDone, mainTotal: run.mainTotal }; var x = run && run.q[run.i]; return x && x.Q ? { id: x.c.id, Q: x.Q, build: !!x.build, again: !!x.again, phase: run.phase, mainDone: run.mainDone, mainTotal: run.mainTotal } : null; }, quiz: function (ids) { startQuiz(ids.map(function (i) { return CARD[i]; })); }, quizNow: function () { return quiz && quiz.now ? quiz.now : null; } };
   renderHome();
   if (location.hash === '#parent') { renderParent(); show('vParent'); }
   // 從首頁的「考卷魔王塔」進來：直接捲到塔那一格

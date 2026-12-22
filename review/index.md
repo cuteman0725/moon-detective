@@ -6,8 +6,27 @@
 
 1. **5 題一小波**：主進度固定為當輪原本張數；每 5 題存檔慶祝，再繼續下一波。答錯重考改到收尾「打怪反擊戰」，不拉長分母。
 2. **簡化點擊／連對／收服櫃／音效**：答對主按鈕「下一張」；「用猜的」縮成旁側小按鈕；連對 3／5／10 歡呼；收服櫃用新鍵 `studyReviewCatchV1`；站內 Web Audio 音效開關。
-3. **輪內打散**：`spiceQueue` 在各段內打散重複語詞／句型並穿插升級題。**昨天預告卡釘在第一張**；「先打怪／先動手／選一科」的前段整段留在前面（只在段內打散），其餘在後段打散。不改 `plan` 選卡。步驟拼圖見 PR 可行性說明。
+3. **輪內打散**：`spiceKey`／`spiceTheme` 只用題庫既有文字認同一語詞／句型（見下圖）；同組輪流排開並盡量避免緊鄰。**昨天預告卡釘在第一張**；「先打怪／先動手／選一科」前段整段留在前面。不改 `plan`／`bank`／id／新增題目。步驟拼圖見 PR 可行性說明。
 4. **手寫自檢**：空白仍不能按「寫對了」；看答案後須勾通用易錯點自檢，且至少兩筆，才解鎖「寫對了」。
+
+```mermaid
+flowchart TD
+  Card[卡片] --> Lab{label 有冒號後文字？}
+  Lab -->|是| Stem[spiceStem]
+  Lab -->|否| Quote{題目有「」詞？}
+  Quote -->|是| Stem
+  Quote -->|否| Write{手寫 type=write 且 w≥3 字？}
+  Write -->|是| LongW[取最長語詞]
+  LongW --> Stem
+  Write -->|否| Ans{短答案≤8字且非長句？}
+  Ans -->|是| Stem
+  Ans -->|否| Fallback[科目+題型+label前8／手寫字]
+  Stem --> Key["t:目不轉／t:除了…更…"]
+  Key --> Greedy[diversifyByKey 貪婪隔開]
+  Greedy --> Spread[穿插升級題]
+  Spread --> Swap[avoidAdjacentTheme 再換開]
+  Swap --> Note[做不到：段太短或同組過多]
+```
 
 ```mermaid
 flowchart TD
