@@ -1,0 +1,26 @@
+/* 隊員的動作（畫在 crew.js）。.still＝不動；.walk 走路、.wave 揮手、.cheer 歡呼 */
+svg.cw { display: block; height: 100%; width: auto; overflow: visible; }
+.cw .cb0 { transform-origin: 0 0; animation: cBob 1.5s var(--cd, 0s) ease-in-out infinite; } @keyframes cBob { 50% { transform: translateY(-2.5px) scale(1.012, .985); } }
+.cw .ce { animation: cBlink 3.8s var(--cd, 0s) infinite; } @keyframes cBlink { 0%, 92%, 100% { transform: none; } 95.5% { transform: scaleY(.08); } }
+.cw .cp { transform: translate(calc(var(--lx, 0px) * .7), calc(var(--ly, 0px) * .7)); transition: transform .12s linear; }
+.cw.walk .lg.a { animation: cLeg .34s linear infinite alternate; } .cw.walk .lg.b { animation: cLeg .34s linear infinite alternate-reverse; } @keyframes cLeg { from { transform: rotate(30deg); } to { transform: rotate(-30deg); } }
+.cw.walk .cb0 { animation: cHop .34s ease-in-out infinite; } @keyframes cHop { 50% { transform: translateY(-4px); } }
+.cw.walk .ar.l { animation: cArm .34s linear infinite alternate; } .cw.walk .ar.r { animation: cArm .34s linear infinite alternate-reverse; } @keyframes cArm { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
+.cw.wave .ar.r { animation: cWave .36s ease-in-out infinite alternate; } @keyframes cWave { from { transform: rotate(-52deg); } to { transform: rotate(4deg); } }
+.cw.cheer .ar.l { animation: cUpL .3s ease-in-out infinite alternate; } .cw.cheer .ar.r { animation: cUpR .3s ease-in-out infinite alternate; } @keyframes cUpL { from { transform: rotate(30deg); } to { transform: rotate(75deg); } } @keyframes cUpR { from { transform: rotate(-20deg); } to { transform: rotate(-55deg); } }
+.cw .cape { animation: cCape 1.1s var(--cd, 0s) ease-in-out infinite alternate; } @keyframes cCape { from { transform: skewX(-4deg); } to { transform: skewX(5deg) scaleY(1.04); } }
+.cw .aura { animation: cAura 7s linear infinite; transform-box: fill-box; transform-origin: center; } @keyframes cAura { to { transform: rotate(360deg); } }
+.cw .zap { animation: cZap .8s steps(2) infinite; } .cw .z2 { animation-delay: -.4s; } @keyframes cZap { 50% { opacity: 0; } }
+.cw .xt { animation: cXt .5s ease-in-out infinite alternate; } @keyframes cXt { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+.cw .swt { animation: mSweat 1.1s ease-in infinite; } .cw .czz { animation: mZz 2s ease-out infinite; } .cw .spin { animation: cAura 1.2s linear infinite; transform-box: view-box; }
+.cw .note1 { animation: cNote .7s ease-in-out infinite alternate; } @keyframes cNote { to { translate: 3px -5px; rotate: 9deg; } }
+.cw .blk { transform-origin: 0 14px; animation: cBlk 2.4s var(--cd, 0s) ease-in-out infinite; } @keyframes cBlk { 50% { transform: scale(1.03, 1.08); } }
+.cw .gh { animation: cGh 1.3s ease-in-out infinite alternate; } @keyframes cGh { from { opacity: .95; } to { opacity: .62; } }
+.cw.m-worry .cb0, .cw.m-dizzy .cb0 { animation: cWob 1.1s ease-in-out infinite; } @keyframes cWob { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+.cw.m-sleep .cb0 { animation: none; }
+/* 偷偷睜開眼睛：一次一個小動作 */
+.peek { z-index: 3; pointer-events: none; animation: pkIn .16s ease-out; } @keyframes pkIn { from { opacity: 0; } } .peek .cb0 { animation: none !important; }
+.peek .fc { animation: pkFc .22s cubic-bezier(.2, 1.7, .4, 1); transform-box: fill-box; transform-origin: center; } @keyframes pkFc { from { transform: scaleY(.05); } }
+.peek.a0 .ar.r, .peek.a4 .ar.r { animation: cWave .3s ease-in-out infinite alternate; } .peek.a1 .ar.l { animation: cUpL .22s ease-in-out infinite alternate; } .peek.a1 .ar.r { animation: cUpR .22s ease-in-out infinite alternate; } .peek.a5 .ar.r { animation: cJab .2s ease-in-out infinite alternate; } @keyframes cJab { to { transform: translate(7px, 5px); } } .peek.a4 .lg, .peek.a2 .lg { animation: cLeg .2s linear infinite alternate; }
+.cw.still *, .cw.still { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .cw * { animation: none !important; } }
