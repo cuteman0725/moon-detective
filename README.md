@@ -48,6 +48,8 @@
                           kilometers/ 說明與用語修正圖：math/kilometers/index.md
   decimals/               小數積木工廠（第 7 單元 小數）
   mixed-ops/              算式小館（第 8 單元 整數四則計算）
+  step-puzzle/            步驟拼圖破案（第 8 單元：併式遞等式排順序／逐次減項；獨立紀錄 mathStepPuzzleV1）
+                          流程圖：math/step-puzzle/index.md
   fractions/              分數烘焙坊（第 9 單元 分數）
   charts/                 統計圖小記者（第 10 單元 統計圖）
 /phases/                  舊網址，自動轉到 /nature/moon-phases/
