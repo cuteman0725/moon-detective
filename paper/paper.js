@@ -75,7 +75,9 @@
     }
     return null;
   };
-  /* 這一科現在該考哪些卡：小怪物 → 到期的 → 考卷錯題 → 新卡 → 還沒到期的（多練一次） */
+  /* 舊題（小怪物、到期的）和新題（考卷錯題、還沒考過的）輪流排：一題舊、一題新。全部先考舊題的話，每天都是那幾個字，考試以前也考不到幾課 */
+  function weave(a, b) { var o = []; a = a.slice(); b = b.slice(); while (a.length || b.length) { if (a.length) o.push(a.shift()); if (b.length) o.push(b.shift()); } return o; }
+  /* 這一科現在該考哪些卡：昨天考卷寫錯的（P.first）→ 舊題和新題輪流 → 還沒到期的（多練一次） */
   P.cards = function (st, subj, ok, d) {
     d = d === undefined ? S.dayNum() : d;
     var l = B.cards.filter(function (c) { return c.s === subj && S.unitOn(st, c.u, c.later) && ok(c); }), r = function (c) { return st.cards[c.id]; };
@@ -84,7 +86,7 @@
     // 新卡：從最近教的單元先拿（離下次考試比較近），混一點前面的，不要每次都從第一課開始
     var ord = {}, top = 0; (B.units || []).forEach(function (u, i) { ord[u.k] = i; }); fresh.forEach(function (c) { top = Math.max(top, ord[c.u] || 0); });
     fresh = fresh.map(function (c) { return { c: c, w: top - (ord[c.u] || 0) + Math.random() * 3 }; }).sort(function (a, b) { return a.w - b.w; }).map(function (x) { return x.c; });
-    var out = mon.concat(due, must, fresh, rest), f = (P.first || []).map(function (x) { return x.id; }); if (!f.length) return out;
+    var out = weave(mon.concat(due), must.concat(fresh)).concat(rest), f = (P.first || []).map(function (x) { return x.id; }); if (!f.length) return out;
     return out.filter(function (c) { return f.indexOf(c.id) >= 0; }).sort(function (a, b) { return f.indexOf(a.id) - f.indexOf(b.id); }).concat(out.filter(function (c) { return f.indexOf(c.id) < 0; }));
   };
   /* 出一張考卷。plan：[{ type, n, pts }]，配分會湊成 100 */
@@ -153,7 +155,7 @@
     if (res.v === 'part') return res.noUnit ? '答案算對了，可是忘了寫單位「' + it.unit + '」。' : '答案算對了，單位再看一次：「' + it.unit + '」。';
     if (!r) return ''; if (r.v === 'almost') return r.miss && r.miss.length ? '很接近了！好像少了一筆。' : '很接近了！好像多了一筆。';
     if (r.v === 'other' && r.as) return b.k === 'han' ? '看起來寫成「' + r.as + '」了，應該是「' + b.want + '」。' : b.k === 'zy' ? '看起來寫成「' + r.as + '」，正確的是「' + b.want + '」。' : b.k === 'dig' ? '你寫的是 ' + r.as + '，答案是 ' + b.want + '。' : '你寫的是 ' + r.as + '，再算一次看看。';
-    if (r.v === 'unsure') return '老師看不太清楚這個字。'; return '再看一次正確的寫法。';
+    if (r.v === 'unsure') return '老師看不太清楚這個' + (b.k === 'zy' ? '注音' : b.k === 'han' ? '字' : '數字') + '。'; return '再看一次正確的寫法。';
   };
   /* 記到每日複習的進度：res＝'ok'｜'hard'（少一筆、漏單位）｜'fail'。self：老師看不清楚、孩子自己說寫對 → 當作「再確認一次」，明天再考 */
   P.record = function (st, it, res, self, d) {

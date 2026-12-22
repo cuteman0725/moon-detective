@@ -216,17 +216,17 @@
     'ㄅ': ['28,4 12,32 88,24 72,94 46,78', '28,4 12,32|12,32 88,24 72,94 46,78'],
     'ㄆ': ['32,4 14,36|24,28 72,22 50,60 8,94|24,48 88,94', '32,4 14,36|24,28 72,22 50,60 8,94|30,50 66,76', '32,4 14,36 72,24 50,60 8,94|24,48 88,94'],
     'ㄇ': ['12,12 18,92|12,12 88,8 82,92', '12,12 18,92|12,12 88,8 82,92 70,84', '18,92 12,12 88,8 82,92'],
-    'ㄈ': ['12,14 88,8|14,14 14,70 26,88 90,86', '88,8 14,14 14,70 26,88 90,86', '14,14 88,8|16,14 16,88 90,88'],
+    'ㄈ': ['12,14 88,8|14,14 14,70 26,88 90,86', '88,8 14,14 14,70 26,88 90,86', '14,14 88,8|16,14 16,88 90,88', '10,8 90,14|14,8 18,88 92,92', '12,10 90,10|16,10 10,86 90,80'],
     'ㄉ': ['26,4 12,34 92,24 74,94 46,78|50,28 38,62 8,94', '26,4 12,34|12,34 92,24 74,94 46,78|50,28 38,62 8,94', '12,28 90,24 74,94 48,80|48,26 38,62 8,94'],
     'ㄌ': ['26,8 14,38 92,28 76,94 46,78|58,2 44,56 6,96', '26,8 14,38|14,38 92,28 76,94 46,78|58,2 44,56 6,96', '10,36 90,28 74,94 46,80|52,2 42,56 6,96'],
     'ㄊ': ['8,38 92,28|50,4 20,82 78,70|62,54 92,90', '8,38 92,28|50,4 20,82 78,70 |70,60 90,88'],
     'ㄋ': ['16,12 74,6 36,40 78,38 62,94 32,76', '16,12 74,6 40,42|36,42 78,38 62,94 32,76'],
     'ㄍ': ['38,6 10,48 40,94|82,6 54,48 84,94'],
     'ㄎ': ['6,14 94,8|40,12 28,46 80,40 62,94 38,78', '6,14 94,8|40,12 28,46|28,46 80,40 62,94 38,78'],
-    'ㄏ': ['14,12 94,6|22,12 20,58 4,96', '94,6 20,12 20,58 4,96'],
+    'ㄏ': ['14,12 94,6|22,12 20,58 4,96', '94,6 20,12 20,58 4,96', '10,6 94,14|18,8 16,56 6,94', '10,10 94,10|20,10 24,54 16,96', '8,10 94,10|14,10 12,60 4,94'],
     'ㄐ': ['24,8 26,60 70,44|72,4 74,96', '24,8 20,56 70,46|72,4 74,96'],
     'ㄑ': ['72,4 22,48 76,96'],
-    'ㄒ': ['4,12 96,8|50,10 50,94'],
+    'ㄒ': ['4,12 96,8|50,10 50,94', '4,6 96,14|50,10 50,94', '4,10 96,10|50,10 58,94', '4,10 96,10|50,10 40,94', '4,6 96,14|50,10 38,94', '4,16 96,4|52,10 62,94'],
     'ㄓ': ['18,20 20,58 80,48|48,4 50,84|78,16 80,50|4,90 96,82', '48,4 50,84|18,20 20,58 80,48|78,16 80,50|4,90 96,82', '18,20 20,58 80,48 78,16|48,4 50,84|4,90 96,82'],
     'ㄔ': ['64,4 14,38|80,26 8,72|52,50 52,96', '58,4 20,34|68,26 12,66|46,48 46,96'],
     'ㄕ': ['12,10 90,6 82,42|24,44 82,38|24,42 20,66 4,96', '12,10 90,6 82,42|22,42 82,38|22,10 20,62 4,96', '20,10 84,8 82,42|20,42 82,40|20,10 18,62 4,96'],
@@ -449,7 +449,7 @@
     if (want) {
       var f = null; res.forEach(function (x) { if (x.want && (!f || x.want.s > f.s)) f = x.want; });
       var fmin = f ? Math.min.apply(null, f.g.map(function (o) { return o.s; })) : -9; out.gap = f ? f.s - top.s : -9; out.fmin = fmin;
-      out.v = f && out.gap > -0.03 && fmin > 0.50 ? 'ok' : out.min > 0.60 && out.gap < -0.06 ? 'other' : 'unsure';
+      out.v = f && out.gap > -0.03 && fmin > 0.50 ? 'ok' : (out.min > 0.60 || (out.min > 0.42 && top.t.replace(/[ˊˇˋ˙]/g, '') === wb)) && out.gap < -0.06 ? 'other' : 'unsure'; // 符號都對、只有聲調不同：直接說聲調不一樣
     }
     return out;
   };
@@ -465,9 +465,11 @@
   var SAME = {}, COMMON = ''; HW.addSame = function (o, c) { SAME = o; COMMON = c || ''; }; HW.same = function (c) { return SAME[c] || ''; };
   /* 標準字形（教育部筆順，strokes/ 裡的檔）：載入以後，正確答案就多一種樣子可以比，也才能說少了哪一筆 */
   var STD = {}; HW.std = STD;
+  function lean(st, deg) { var C = Math.cos(deg * Math.PI / 180), S = Math.sin(deg * Math.PI / 180); return st.map(function (s) { var x = 0, y = 0; s.forEach(function (p) { x += p[0] / s.length; y += p[1] / s.length; }); return s.map(function (p) { return [x + (p[0] - x) * C - (p[1] - y) * S, y + (p[0] - x) * S + (p[1] - y) * C]; }); }); }
   HW.addStd = function (ch, medians) { // medians：1024 的座標、y 往上
     var st = medians.map(function (m) { return m.map(function (p) { return [p[0] / 1024 * 100, (900 - p[1]) / 1024 * 100]; }); });
     STD[ch] = st; var o = HW.has(ch) ? HW.tpl(ch).filter(function (t) { return !t.std; }).map(function (t) { return t.st; }) : [];
+    if (st.length <= 4) [5, -5].forEach(function (deg) { o.push(lean(st, deg)); }); // 筆畫少的字，每一筆歪一點點看起來就差很多：歪的樣子也放進來比
     HW.addShape(ch, [st].concat(o)); HW.tpl(ch)[0].std = true;
   };
   function isHan(c) { return /[\u3400-\u9fff\uf900-\ufaff]/.test(c); }
@@ -501,6 +503,7 @@
     if (/[ㄅ-ㄩ]/.test(want)) { var z = HW.readZhuyin(strokes, want); return { v: z.v, as: z.t, gap: z.gap, poor: z.v === 'unsure' && !(z.gap > -0.15 && z.fmin > 0.35) }; }
     if (!isHan(want) || !HW.has(want)) return { v: 'unsure', as: '' };
     var pr = HW.prepare(strokes), e = HW.compare(pr, want), cand = (NB[want] || '').split('').concat(opt.also || []).filter(function (c, i, l) { return c !== want && HW.has(c) && l.indexOf(c) === i; }), o = null;
+    if (!cand.length && !opt.fast) cand = HW.guess(pr, 8).filter(function (c) { return c !== want; }); // 沒有形近字表的字：從認得的字裡挑最像的來比
     if (cand.length > 18) cand = cand.map(function (c) { return [c, Math.max.apply(null, HW.tpl(c).map(function (t) { return HW.dot(pr.f, t.f); }))]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 14).map(function (x) { return x[0]; }); // 要比的字很多時，先用整體的樣子挑出最像的，再細比
     cand.forEach(function (c) { var r = HW.compare(pr, c); if (!o || r.s > o.s) o = r; });
     var gap = o ? e.s - o.s : 0.1, std = STD[want] && HW.tpl(want)[0].std, r = { as: want, gap: gap, sim: e.sim, cost: e.cost, miss: [], extra: [] };

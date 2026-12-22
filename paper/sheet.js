@@ -80,7 +80,10 @@
     sh.mark = function (q, r) {
       r = r || q.res; q.el.classList.add('marked', 'm-' + r.v); unmark(q); var k = r.v === 'ok' ? 'tick' : r.v === 'part' ? 'half' : r.v === 'unsure' || r.v === 'almost' ? 'ask' : 'circle', main = q.el.querySelector('.box[data-b="0"]'), i, b;
       if (k === 'circle') { r.boxes.forEach(function (x, n) { if (x.v === 'ok' && r.v !== 'blank') return; b = q.el.querySelector('.box[data-b="' + n + '"]'); if (b) b.insertAdjacentHTML('beforeend', S.pen('circle', { style: 'left:-9%;top:-9%;width:118%;height:118%' })); }); }
-      else { b = main; b.insertAdjacentHTML('beforeend', S.pen(k, { style: k === 'ask' ? 'right:-8px;top:-10px;width:44px;height:52px' : q.it.type === 'num' ? 'right:-14px;top:-12px;width:60px;height:60px' : 'left:18%;top:6%;width:92%;height:88%' })); }
+      else {
+        b = main;
+        if (q.it.type === 'fill' && k !== 'ask') r.boxes.forEach(function (x, n) { var e = q.el.querySelector('.box[data-b="' + n + '"]'); if (!e) return; if (x.v === 'ok') b = e; else e.insertAdjacentHTML('beforeend', S.pen('circle', { style: 'left:-9%;top:-9%;width:118%;height:118%' })); }); // 語詞：勾打在最後一個寫對的字上，寫錯的字圈起來
+        b.insertAdjacentHTML('beforeend', S.pen(k, { style: k === 'ask' ? 'right:-8px;top:-10px;width:44px;height:52px' : q.it.type === 'num' ? 'right:-14px;top:-12px;width:60px;height:60px' : 'left:18%;top:6%;width:92%;height:88%' })); }
       if (q.it.expr && r.x && k !== 'ask' && q.work) q.work.el.insertAdjacentHTML('beforeend', S.pen(r.x.ok ? 'tick' : 'circle', { style: r.x.ok ? 'right:10px;top:8px;width:46px;height:46px' : around(q.work) }) + '<b class="gain">' + (r.x.ok ? '＋' + P.parts(q.it).expr : '') + '</b>');
       if (r.max && r.pts < r.max && k !== 'ask') (q.el.closest('.sec.v') && q.el.querySelector('.cell') || q.el).insertAdjacentHTML('beforeend', '<span class="minus">－' + (r.max - r.pts) + '</span>');
       FX.snd(k === 'tick' || k === 'half' ? 'tick' : 'circle');
