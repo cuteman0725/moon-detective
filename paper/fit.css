@@ -1,0 +1,23 @@
+/* 首頁塞進一個畫面（最後載入，只管大小和位置）
+   直拿的平板：東西多的日子（有「快要忘記了」、昨天的考卷）大標題收起來，黑影、按鈕、架子矮一點
+   橫拿的平板：左邊是今天的考卷，右邊是桌子、筆盒和隊員 */
+@media (min-width: 700px) and (min-height: 860px) and (max-height: 1260px) {
+  .scene:has(.hs) .logo { display: none; } .scene:not(.hi):has(.hs) .cast { margin-top: 30px; height: 118px; } .scene:has(.hs) .pin { width: 88px; top: 4px; } .scene:has(.hs) .moon { width: 48px; height: 48px; }
+  .scene .slip.hs { padding: 16px 28px 16px; } .scene .slip.hs h2 { font-size: 30px; margin-bottom: 4px; } .scene:not(.hi) .slip.hs .story p { font-size: 18px; margin-bottom: 8px; } .slip.hs .story p br { display: none; }
+  .scene .soon { padding: 8px 9px 8px; margin-bottom: 11px; } .scene .soon h3 { font-size: 22px; margin-bottom: 5px; } .scene .sn { padding: 5px 4px 4px; } .scene .sn .za { height: 58px; } .scene .zb2 { height: 66px; } .scene .sn small { margin-top: 2px; font-size: 15px; } .scene .sj { left: 4px; top: 4px; }
+  .scene:not(.hi) .slip.hs .subs { gap: 9px 12px; } .scene:not(.hi) .slip.hs .sub { min-height: 84px; } .scene:not(.hi) .slip.hs .sub b { font-size: 38px; } .scene:not(.hi) .slip.hs .sub.small { min-height: 60px; } .scene:not(.hi) .slip.hs .sub.small b { font-size: 25px; }
+  .scene .slip.hs ~ .desk { padding-top: 14px; } .scene.yS .desk { padding-top: 60px; }
+  .scene .shelf { padding: 16px 12px 7px; } .scene .trayRow, .scene .tp { height: 60px; } .scene .tp > svg, .scene .tp .penFill { height: 52px; } .scene .tp.on > svg { height: 66px; } .scene .trayNote { margin-top: 2px; } .scene .tray { padding: 13px 8px 4px; }
+  .scene .seats { padding: 13px 8px 12px; } .scene .seat { height: 76px; } .scene .seat span { height: 74px; } .scene .shelved .plank { padding-top: 7px; padding-bottom: 7px; } .scene .shelved .plank button { min-height: 52px; padding-top: 2px; padding-bottom: 2px; } [data-phase=home] #app { padding-top: 8px; padding-bottom: 14px; } .scene:not(.hi) { min-height: calc(100vh - 92px); }
+}
+.yS .pin { display: none; } /* 不要蓋住考卷的名字（相簿從桌上的按鈕也進得去） */
+@media (min-width: 960px) and (max-height: 859px) {
+  [data-phase=home] #app { padding: 6px 18px 12px; }
+  .scene:not(.hi) { max-width: 1180px; min-height: calc(100vh - 84px); display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 26px; }
+  .scene:not(.hi) .cast { grid-area: 1 / 1; height: 108px; margin: 22px 10px -19px; } .scene:not(.hi) .slip { grid-area: 2 / 1; align-self: start; padding: 16px 22px 16px; } .scene:not(.hi) .desk { grid-area: 1 / 2 / 3 / 3; align-self: end; margin: 0; padding-top: 190px; } .scene:not(.hi) .yTop { grid-area: 1 / 1 / 3 / 2; }
+  .scene:not(.hi) .logo { grid-area: 1 / 2; align-self: start; margin: 12px 0 0; font-size: 62px; } .scene:not(.hi) .logo span { width: 84px; height: 84px; } .scene:not(.hi) .moon { right: 0; top: 0; }
+  .scene:not(.hi) .slip h2 { font-size: 28px; margin-bottom: 4px; } .scene:not(.hi) .slip p { font-size: 18px; line-height: 1.45; margin-bottom: 10px; } .slip.hs .story p br { display: none; }
+  .scene .soon { padding: 8px 9px; margin: 0 -8px 11px; } .scene .soon h3 { font-size: 21px; margin-bottom: 5px; } .scene .sn { padding: 5px 2px 4px; } .scene .sn .za { height: 54px; } .scene .zb2 { height: 62px; } .scene .sn small { margin-top: 2px; font-size: 14.5px; } .scene .sj { left: 4px; top: 4px; }
+  .scene:not(.hi) .subs { gap: 9px 12px; } .scene:not(.hi) .sub { min-height: 82px; } .scene:not(.hi) .sub b { font-size: 37px; } .scene:not(.hi) .sub.small { min-height: 60px; } .scene:not(.hi) .sub.small b { font-size: 25px; }
+  .scene .floor .wk.wide { height: 60px; } .scene .shelved .plank b { font-size: 20px; letter-spacing: 0; } .scene .seat { width: 66px; } .scene .seat .plus { left: 5px; right: 5px; } .scene .pin { width: 84px; left: -8px; top: 2px; padding: 5px 5px 14px; }
+}

@@ -1,0 +1,14 @@
+/* 合體密碼：巨人站在板子上面，一塊一塊補起來 */
+[hidden] { display: none !important; }
+.recall .pn h3 small { display: block; margin: 2px 0 0; padding: 0; background: none; color: #6b6557; font: 600 17px system-ui, 'PingFang TC', 'Noto Sans TC', sans-serif; }
+.recall .pn { flex: none; } .recall .work { height: 130px; } .recall .qx { font-size: 22px; text-align: center; }
+.pnBg.codeBg { flex-direction: column; align-items: center; justify-content: flex-end; background: radial-gradient(ellipse 80% 46% at 40% 34%, #56439a, #1b1236 80%); }
+.codeTop { flex: 1 1 0; min-height: 0; width: 100%; max-width: 760px; position: relative; }
+.codeTop .robo { position: absolute; left: 40%; bottom: 0; width: 0; height: 0; transform: scale(calc(var(--g, .8) * var(--fit, 1))); transform-origin: 0 0; transition: transform .3s cubic-bezier(.2, 1.9, .4, 1), opacity .3s; opacity: var(--l, 1); }
+.codeTop .giant { left: 0; bottom: calc(var(--u) * 1.15); } .codeTop .wing { display: none; }
+.codeTop:before { content: ''; position: absolute; left: 40%; bottom: 0; width: 520px; height: 110%; translate: -50% 0; background: radial-gradient(closest-side, var(--gc), transparent); opacity: 0; transition: opacity .3s; } .codeTop.all:before { opacity: .8; }
+.codeTop .gap2 { aspect-ratio: 1; border: 3px dashed #cfc3f2; border-radius: 50%; background: #2a1b3d99; } .codeTop .gap2 svg { margin: 0 auto; }
+.codeTop .now { border-color: #ffd23e; animation: codeNow .6s infinite alternate; } .codeTop .now.grow { scale: 1.35; border-color: transparent; background: none; animation: none; } @keyframes codeNow { to { background: #ffd23ecc; } }
+.codeTop .now svg, .codeTop .in svg { max-width: calc(var(--u) * 2.9); object-fit: contain; } .codeTop .giant .in { filter: drop-shadow(0 0 5px #ffd23e); }
+.codeK { position: absolute; right: 7%; bottom: 4px; width: 22%; max-width: 150px; transition: transform .3s; transform-origin: 70% 100%; } .codeK.k1 { transform: scale(.82); } .codeK.k2 { transform: scale(.62); }
+.pnBg.codeBg.nx, .pnBg.codeBg.nx .pn { animation: none; } .pnBg.bye:has(+ .codeBg.nx) { display: none; }

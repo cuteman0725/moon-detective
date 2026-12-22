@@ -2,6 +2,7 @@
    聲音和動畫的小工具（不用外部檔案）
      FX.snd('write'|'tick'|'circle'|'stamp'|'pop'|'coin'|'up'|'bad'|'hit'|'big'|'page'|'win'|'magic')
      FX.snd('squeak'|'hug'|'wake'|'chomp'|'gulp'|'boing'|'splat'|'cork'|'crown'|'swish')   字怪的聲音
+     FX.snd('knock'|'aha'|'huh'|'pencil')   徒弟的聲音：敲門、恍然大悟、咦、鉛筆抄字
      FX.combo(n)              第 n 連擊的音（一個比一個高）
      FX.mute([true/false])    開關聲音（會記住，記在 paperSound；別的頁面要用自己的鍵，就在載入這個檔以前先寫 window.FX_KEY = '…'）
      FX.burst(x, y, { n, colors, emoji, spread, size, up })   碎片噴出來（x、y 是螢幕座標）
@@ -29,11 +30,13 @@
     bad: function () { tone(260, 0, 0.16, 'triangle', 0.1, 200); tone(196, 0.13, 0.22, 'triangle', 0.09, 160); }, hit: function () { noise(0, 0.11, 1100, 0.5, 0.85); tone(330, 0, 0.14, 'square', 0.12, 90); tone(1050, 0, 0.05, 'triangle', 0.14, 300); }, big: function () { noise(0, 0.42, 700, 0.5, 0.95); noise(0.02, 0.2, 2600, 0.7, 0.32); tone(230, 0, 0.45, 'sawtooth', 0.18, 55); tone(660, 0.05, 0.3, 'triangle', 0.1, 1320); },
     squeak: function () { var f = 620 + Math.random() * 380; tone(f, 0, 0.07, 'sine', 0.07, f * 1.5); }, hug: function () { tone(330, 0, 0.1, 'sine', 0.09, 520); tone(520, 0.1, 0.12, 'sine', 0.07, 420); }, wake: function () { tone(300, 0, 0.12, 'triangle', 0.07, 600); tone(600, 0.1, 0.1, 'triangle', 0.05, 450); },
     chomp: function () { noise(0, 0.06, 1400, 0.7, 0.62); tone(300, 0, 0.08, 'square', 0.1, 120); noise(0.17, 0.05, 1100, 0.7, 0.45); noise(0.32, 0.05, 1200, 0.7, 0.38); }, gulp: function () { tone(240, 0, 0.16, 'triangle', 0.2, 560); tone(420, 0.15, 0.12, 'triangle', 0.13, 170); }, boing: function () { tone(180, 0, 0.22, 'triangle', 0.16, 620); tone(620, 0.1, 0.16, 'sine', 0.06, 300); },
+    knock: function () { [0, 0.15].forEach(function (t) { tone(210, t, 0.09, 'sine', 0.34, 90); noise(t, 0.05, 700, 1.4, 0.5); }); }, aha: function () { tone(523, 0, 0.09, 'triangle', 0.1); tone(784, 0.08, 0.11, 'triangle', 0.1); tone(1175, 0.17, 0.24, 'triangle', 0.09); }, huh: function () { tone(330, 0, 0.1, 'triangle', 0.1, 300); tone(420, 0.12, 0.2, 'triangle', 0.1, 640); }, pencil: function () { noise(0, 0.09, 1500 + Math.random() * 500, 0.9, 0.2); },
     splat: function () { noise(0, 0.22, 600, 0.5, 0.95); tone(320, 0, 0.2, 'triangle', 0.28, 70); tone(120, 0, 0.24, 'sine', 0.3, 40); noise(0.05, 0.16, 1900, 0.7, 0.36); }, cork: function () { tone(300, 0, 0.05, 'sine', 0.25, 900); noise(0, 0.03, 1800, 1, 0.16); }, crown: function () { [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, i * 0.08, 0.26, 'triangle', 0.1); }); }, swish: function () { noise(0, 0.15, 2200, 0.7, 0.3); },
     page: function () { noise(0, 0.22, 1500, 0.6, 0.3); }, win: function () { [523, 523, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { tone(f, [0, 0.12, 0.24, 0.36, 0.5, 0.64, 0.74, 0.88][i], i === 7 ? 0.6 : 0.16, 'triangle', 0.13); }); }, magic: function () { [880, 1175, 1480, 1760, 2093].forEach(function (f, i) { tone(f, i * 0.055, 0.24, 'sine', 0.06); }); }
   };
-  F.snd = function (n) { if (off || !SND[n] || !ctx()) return; try { SND[n](); } catch (e) {} };
+  F.snd = function (n) { if (off || F.hush || !SND[n] || !ctx()) return; try { SND[n](); } catch (e) {} };
   F.combo = function (n) { if (off || !ctx()) return; var s = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19], k = Math.min(s.length - 1, Math.max(0, n)); tone(440 * Math.pow(2, s[k] / 12), 0, 0.15, 'triangle', 0.12); tone(880 * Math.pow(2, s[k] / 12), 0.02, 0.12, 'sine', 0.05); };
+  F.tone = function () { if (!off && ctx()) tone.apply(null, arguments); }; F.noise = function () { if (!off && ctx()) noise.apply(null, arguments); }; // 給別的檔案自己做聲音
   F.wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   F.at = function (e) { if (Array.isArray(e)) return e; var r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   function layer() { var l = D.getElementById('fxLayer'); if (!l) { l = D.createElement('div'); l.id = 'fxLayer'; l.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999'; D.body.appendChild(l); } return l; }

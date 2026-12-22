@@ -11,6 +11,8 @@
        sh.lock(true)              不能再寫
        sh.dump() / sh.restore(d)  存草稿、還原
        Sheet.make 還可以掛：onTouch(q, 第幾格, pad) 筆尖碰到格子、onWipe(q, 第幾格) 擦掉了、onWork(q, pad) 在算式或計算區寫了一筆、onZoom(q, 第幾格, 大格子元素, 大 pad) 放大寫的板子打開了
+       以前的考卷：Sheet.make(元素, P.thaw(p), { still: { ink 筆跡[題][格], rt 格子寬÷高, work 算式, wr 計算區高÷寬, pick 圈了第幾個字, col 換顏色 } })   用存起來的筆跡印出來，不能寫
+       sh.mark(q, r, { quiet: true })  直接出現，沒有聲音和動畫（看以前的考卷）      sh.rescore(原來, 現在, 顏色)  舊分數劃掉、寫新的
      Sheet.redo(sh, q, { title }) → Promise(批改結果)   看不清楚的（unsure、almost）：先請孩子再寫一次，還是看不清楚才讓他自己比。整張改完以後才叫，不要中途打斷
      Sheet.ask(q, res, { title }) → Promise(true/false)      讓孩子自己比（redo 會用到，通常不用自己叫）
      Sheet.fix(q, res, { title }) → Promise({ tries, ink })   訂正：看哪裡不對 → 看筆順 → 蓋起來自己再寫一次
@@ -18,6 +20,7 @@
      Sheet.panel({ cls, html, close }) → { el, body, close() }    從下面升上來的白板
      Sheet.pen('tick'|'circle'|'half'|'ask'|'cross')           紅筆的記號（SVG 字串）
      Sheet.store.load() / save()   考卷自己的紀錄（鍵：paperV1），不會動到每日複習的紀錄
+     Sheet.store.sheet(k) / put(k, 內容) / drop(k)   一張考卷的內容，存在 papers[k]（裝不下就先丟最舊的一張）
    ===================================================================== */
 (function (root) {
   'use strict';
@@ -37,7 +40,7 @@
   };
 
   S.make = function (host, paper, o) {
-    o = o || {}; var sh = { paper: paper, o: o, q: [], el: el('div', 'sheet' + (o.cls ? ' ' + o.cls : '')) }, d = sh.el, no = 0, small = root.innerWidth < 600;
+    o = o || {}; var sh = { paper: paper, o: o, q: [], el: el('div', 'sheet' + (o.cls ? ' ' + o.cls : '')) }, d = sh.el, no = 0, small = root.innerWidth < 600, still = o.still || null;
     sh.zoom = o.zoom === undefined || o.zoom === 'auto' ? small : !!o.zoom;
     var hs = S.store.load(); if (Pad.seen.pen) hs.pen = 1; D.documentElement.classList.toggle('finger', !small && !!Pad.seen.touch && !hs.pen); // 用手指寫（沒看過觸控筆）：格子放大
     d.innerHTML = '<div class="head"><h1>' + (o.title || '四年級' + P.SUBJ[paper.s] + '小考') + '<small>' + (o.sub || '') + '</small></h1>' + (o.score === false ? '' : '<div class="scoreBox"><span>得分</span><b class="score"></b></div>') + '</div>';
@@ -48,8 +51,15 @@
     });
     host.appendChild(d);
     function changed(q) { if (o.onChange) o.onChange(q); }
+    /* 以前的考卷：把存起來的筆跡印上去 */
+    function frozen(q) {
+      var ink = still.ink[q.i] || [], rt = still.rt[q.i] || [], w = q.el.querySelector('[data-work]'), k = still.work[q.i], r = still.wr && still.wr[q.i] || 0.23; q.pick = still.pick ? still.pick[q.i] : null; q.el.classList.add('marked');
+      Array.prototype.forEach.call(q.el.querySelectorAll('.box[data-b]'), function (b) { var i = +b.getAttribute('data-b'); if (ink[i]) S.print(b, ink[i], rt[i], still.col && still.col[q.i] && still.col[q.i][i]); });
+      if (w && k) { w.classList.add('has'); w.insertAdjacentHTML('beforeend', Pad.svg(k, { cls: 'was', color: '#3a3f4b', width: 0.55, box: [100, 100 * r] })); } ring(q);
+    }
+    if (still) { sh.locked = true; d.classList.add('locked', 'old'); }
     sh.q.forEach(function (q) {
-      var it = q.it;
+      var it = q.it; if (still) return frozen(q);
       Array.prototype.forEach.call(q.el.querySelectorAll('.box[data-b]'), function (b) {
         var i = +b.getAttribute('data-b'), bx = it.boxes[i];
         var pad = Pad.make(b, { want: bx.want, k: bx.k, also: bx.also, label: '第 ' + (q.i + 1) + ' 題的格子', idle: o.idle || 800,
@@ -77,8 +87,8 @@
       p = P.parts(it); return (r.x && r.x.ok ? p.expr : 0) + (r.v === 'ok' || r.v === 'part' ? p.ans + (r.unitOk ? p.unit : 0) : 0);
     }
     sh.sure = function (q, yes) { var r = q.res; r.v = !yes ? 'wrong' : r.x && !r.x.ok || r.unitOk === false ? 'part' : 'ok'; r.self = yes; r.pts = points(q.it, r); return r; }; // 孩子自己核對以後
-    sh.mark = function (q, r) {
-      r = r || q.res; q.el.classList.add('marked', 'm-' + r.v); unmark(q); var k = r.v === 'ok' ? 'tick' : r.v === 'part' ? 'half' : r.v === 'unsure' || r.v === 'almost' ? 'ask' : 'circle', main = q.el.querySelector('.box[data-b="0"]'), i, b;
+    sh.mark = function (q, r, m) {
+      q.el.classList.toggle('quiet', !!(m && m.quiet)); r = r || q.res; q.el.classList.add('marked', 'm-' + r.v); unmark(q); var k = r.v === 'ok' ? 'tick' : r.v === 'part' ? 'half' : r.v === 'unsure' || r.v === 'almost' ? 'ask' : 'circle', main = q.el.querySelector('.box[data-b="0"]'), i, b;
       if (k === 'circle') { r.boxes.forEach(function (x, n) { if (x.v === 'ok' && r.v !== 'blank') { b = !q.it.boxes[n].isUnit && q.el.querySelector('.box[data-b="' + n + '"]'); if (b) b.insertAdjacentHTML('beforeend', S.pen('tick', { style: 'right:-14px;top:-12px;width:50px;height:50px' })); return; } b = q.el.querySelector('.box[data-b="' + n + '"]'); if (b) b.insertAdjacentHTML('beforeend', S.pen('circle', { style: 'left:-9%;top:-9%;width:118%;height:118%' })); }); }
       else {
         b = main; if (k === 'half' && r.unitOk === false) { k = 'tick'; r.boxes.forEach(function (x, n) { var e = q.it.boxes[n].isUnit && x.v !== 'ok' && q.el.querySelector('.box[data-b="' + n + '"]'); if (e) e.insertAdjacentHTML('beforeend', S.pen('circle', { style: 'left:-9%;top:-9%;width:118%;height:118%' })); }); } // 只有單位不對
@@ -86,7 +96,7 @@
         b.insertAdjacentHTML('beforeend', S.pen(k, { style: k === 'ask' ? 'right:-8px;top:-10px;width:44px;height:52px' : q.it.type === 'num' ? 'right:-14px;top:-12px;width:60px;height:60px' : 'left:18%;top:6%;width:92%;height:88%' })); }
       if (q.it.expr && r.x && k !== 'ask' && q.work) q.work.el.insertAdjacentHTML('beforeend', S.pen(r.x.ok ? 'tick' : 'circle', { style: r.x.ok ? 'right:10px;top:8px;width:46px;height:46px' : around(q.work) }) + '<b class="gain">' + (r.x.ok ? '＋' + P.parts(q.it).expr : '') + '</b>');
       if (r.max && r.pts < r.max && k !== 'ask') (q.el.closest('.sec.v') && q.el.querySelector('.cell') || q.el).insertAdjacentHTML('beforeend', '<span class="minus">－' + (r.max - r.pts) + '</span>');
-      FX.snd(k === 'tick' || k === 'half' ? 'tick' : 'circle');
+      if (!m || !m.quiet) FX.snd(k === 'tick' || k === 'half' ? 'tick' : 'circle');
     };
     function around(p) { // 圈住孩子寫的算式（沒寫就圈「算式」兩個字）
       if (p.empty()) return 'left:2px;top:2px;width:74px;height:42px'; var K = Math.max(p.w, p.h) / 100, a = [1e9, 1e9, -1e9, -1e9]; p.strokes().forEach(function (s) { s.forEach(function (o) { a = [Math.min(a[0], o[0]), Math.min(a[1], o[1]), Math.max(a[2], o[0]), Math.max(a[3], o[1])]; }); });
@@ -97,12 +107,13 @@
     sh.fixed = function (q, ink) { q.fixed = true; q.el.classList.add('fixed'); if (q.fixWork && q.work) { q.work.ink = '#2563c9'; q.work.load(q.fixWork); q.work.el.classList.add('has'); var wc = q.work.el.querySelector('.p-circle'); if (wc) wc.classList.add('soft'); q.work.el.insertAdjacentHTML('beforeend', S.pen('tick', { style: 'right:10px;bottom:8px;width:40px;height:40px' })); if (q.badBox < 0) return; } var b = q.el.querySelector('.box[data-b="' + (q.badBox || 0) + '"]'), p = q.pads[q.badBox || 0]; if (q.fixInks) Object.keys(q.fixInks).forEach(function (n) { var x = q.pads[n]; if (!x) return; x.old = x.save(); x.ink = '#2563c9'; x.load(q.fixInks[n]); x.el.classList.add('has'); }); else if (ink && p) { p.old = p.save(); p.ink = '#2563c9'; p.load(ink); } var c = b.querySelector('.p-circle,.p-ask,.p-half'); if (c) c.classList.add('soft'); b.insertAdjacentHTML('beforeend', S.pen('tick', { style: 'right:-14px;bottom:-12px;width:40px;height:40px' })); };
     /* 最漂亮的國字：回傳那一題（沒有寫對的國字就是 null）。sh.praise(q)：紅筆畫雙圈、寫「佳」 */
     sh.best = function () { var b = null, v = 0; sh.q.forEach(function (q) { var r = q.res && q.res.v === 'ok' && !q.res.self && q.it.type !== 'fill' && q.res.boxes[0]; if (!r || q.it.boxes[0].k !== 'han') return; var s = r.sim - (r.cost || 0) * 0.12 + Math.min(16, q.pads[0].count()) * 0.0035; if (s > v) { v = s; b = q; } }); return b; };
-    sh.praise = function (q) { var b = q.el.querySelector('.box[data-b="0"]'); q.el.classList.add('best'); unmark(q); b.insertAdjacentHTML('beforeend', '<span class="jia"><svg class="pen" viewBox="0 0 100 100"><path vector-effect="non-scaling-stroke" d="M60 4 C26 -3 2 22 4 52 C6 84 36 99 64 94 C94 86 102 54 91 29 C82 10 58 1 36 13"/><path vector-effect="non-scaling-stroke" style="animation-delay:.3s" d="M62 13 C32 6 12 27 13 53 C15 78 38 90 62 85 C85 79 92 54 84 34 C76 18 58 11 40 20"/></svg><svg class="pen jw" viewBox="0 0 104 100">' + ['M30 6C26 22 17 37 5 49', 'M21 34L21 95', 'M46 22L90 18', 'M67 5L67 45', 'M38 47L97 43', 'M46 67L90 64', 'M67 50L67 90', 'M35 93L99 89'].map(function (d, i) { return '<path vector-effect="non-scaling-stroke" style="animation-delay:' + (0.62 + i * 0.07).toFixed(2) + 's" d="' + d + '"/>'; }).join('') + '</svg></span>'); FX.snd('circle'); };
+    sh.praise = function (q, quiet) { var b = q.el.querySelector('.box[data-b="0"]'); q.el.classList.add('best'); if (quiet) q.el.classList.add('quiet'); unmark(q); b.insertAdjacentHTML('beforeend', '<span class="jia"><svg class="pen" viewBox="0 0 100 100"><path vector-effect="non-scaling-stroke" d="M60 4 C26 -3 2 22 4 52 C6 84 36 99 64 94 C94 86 102 54 91 29 C82 10 58 1 36 13"/><path vector-effect="non-scaling-stroke" style="animation-delay:.3s" d="M62 13 C32 6 12 27 13 53 C15 78 38 90 62 85 C85 79 92 54 84 34 C76 18 58 11 40 20"/></svg><svg class="pen jw" viewBox="0 0 104 100">' + ['M30 6C26 22 17 37 5 49', 'M21 34L21 95', 'M46 22L90 18', 'M67 5L67 45', 'M38 47L97 43', 'M46 67L90 64', 'M67 50L67 90', 'M35 93L99 89'].map(function (d, i) { return '<path vector-effect="non-scaling-stroke" style="animation-delay:' + (0.62 + i * 0.07).toFixed(2) + 's" d="' + d + '"/>'; }).join('') + '</svg></span>'); if (!quiet) FX.snd('circle'); };
     /* 訂正好一題，補回扣掉的分數的一半：舊分數變小劃掉，用藍筆寫新的分數。回傳補了幾分 */
     sh.regain = function (q) {
       var s = d.querySelector('.score'), g = Math.ceil((q.res.max - q.res.pts) / 2); if (!s || !g || q.back) return 0; q.back = g; if (sh.now == null) { sh.first = sh.q.reduce(function (a, x) { return a + (x.res ? x.res.pts : 0); }, 0); sh.now = sh.first; } sh.now += g;
-      s.innerHTML = '<i class="was">' + sh.first + '</i>'; var b = el('span', 'nowN'); s.appendChild(b); S.penNum(b, sh.now, { size: small ? 34 : 46, color: '#2563c9' }); var m = q.el.querySelector('.minus'); if (m) { m.classList.add('got'); m.insertAdjacentHTML('beforeend', '<em>＋' + g + '</em>'); } return g;
+      sh.rescore(sh.first, sh.now, '#2563c9'); var m = q.el.querySelector('.minus'); if (m) { m.classList.add('got'); m.insertAdjacentHTML('beforeend', '<em>＋' + g + '</em>'); } return g;
     };
+    sh.rescore = function (a, b, c) { var s = d.querySelector('.score'), n = el('span', 'nowN'); if (!s) return 0; s.innerHTML = '<i class="was">' + a + '</i>'; s.appendChild(n); return S.penNum(n, b, { size: small ? 34 : 46, color: c }); };
     /* 直的題目排不下一行的時候，兩行排得一樣多（不要一題自己掉到下一行） */
     sh.balance = function () { paper.secs.forEach(function (sec) { var bx = sec.el.querySelector('.items'), l = [].slice.call(bx.children).filter(function (x) { return x.classList.contains('q'); }), n = l.length, w = 0; if (!sec.el.classList.contains('v')) return; l.forEach(function (x) { x.style.flex = '0 0 auto'; w = Math.max(w, x.offsetWidth); }); l.forEach(function (x) { x.style.flex = ''; }); if (!w || !bx.clientWidth) return; var m = Math.max(1, Math.floor((bx.clientWidth + 2) / (w + 2))); if (n <= m || m < 2) return; var c = Math.ceil(n / Math.ceil(n / m)); l.forEach(function (x) { x.style.flex = '0 0 calc(' + (100 / c).toFixed(3) + '% - 2px)'; }); }); };
     sh.balance(); var rz = function () { if (d.isConnected) sh.balance(); else root.removeEventListener('resize', rz); }; root.addEventListener('resize', rz);
@@ -111,8 +122,10 @@
     sh.dump = function () { return sh.q.map(function (q) { return { id: q.it.id, a: String(q.it.ans), k: q.pads.map(function (p) { return p.save(true); }), w: q.work ? q.work.save() : '', p: q.pick }; }); };
     sh.restore = function (a) { (a || []).forEach(function (x, i) { var q = sh.q[i]; if (!q || q.it.id !== x.id || String(q.it.ans) !== x.a) return; x.k.forEach(function (s, n) { if (s && q.pads[n]) { q.pads[n].load(s); q.pads[n].el.classList.add('has'); } }); if (x.w && q.work) { q.work.load(x.w); q.work.el.classList.add('has'); } q.pick = x.p; ring(q); }); };
     sh.off = function () { Pad.list().forEach(function (p) { if (d.contains(p.cv)) p.off(); }); d.remove(); };
-    if (HW.warm) setTimeout(HW.warm, 900); root.__sheet = sh; return sh;
+    if (!still) { if (HW.warm) setTimeout(HW.warm, 900); root.__sheet = sh; } return sh;
   };
+  /* 把筆跡印在格子裡（和當初寫的位置一樣） */
+  S.print = function (b, ink, rt, color) { rt = rt || 1; b.insertAdjacentHTML('beforeend', Pad.svg(ink, { cls: 'was', color: color || '#33384a', width: Math.max(1.4, 3.6 * Math.min(rt, 1 / rt)), box: rt >= 1 ? [100, 100 / rt] : [100 * rt, 100] })); };
 
   /* ---------- 從下面升上來的白板 ---------- */
   S.panel = function (o) {
@@ -244,7 +257,10 @@
   /* 考卷自己的紀錄：成績、筆跡。ink[卡片 id]＝[[日期, 筆跡], …]（最多留第一次和最近兩次） */
   S.store = {
     KEY: 'paperV1', d: null, load: function () { if (this.d) return this.d; var x = null; try { x = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) {} if (!x || x.v !== 1) x = { v: 1, hist: [], ink: {} }; x.hist = x.hist || []; x.ink = x.ink || {}; return (this.d = x); },
-    save: function () { try { localStorage.setItem(this.KEY, JSON.stringify(this.d)); } catch (e) {} },
+    save: function () { var n = 0, l; while (n++ < 30) { try { localStorage.setItem(this.KEY, JSON.stringify(this.d)); return true; } catch (e) { l = (this.d || {}).papers || {}; l = Object.keys(l).filter(function (k) { return l[k]; })[0]; if (!l) return false; this.drop(l); } } return false; }, // 裝不下就先丟最舊的一張考卷
+    sheet: function (k) { var p = this.load().papers; return k && p && p[k] || null; },
+    drop: function (k) { var d = this.load(); if (d.papers) delete d.papers[k]; d.hist.forEach(function (h) { if (h.pk === k) delete h.pk; }); },
+    put: function (k, v) { var d = this.load(); (d.papers = d.papers || {})[k] = v; return this.save(); },
     addInk: function (id, day, ink) { if (!ink) return; var d = this.load(), l = d.ink[id] = d.ink[id] || []; if (l.length && l[l.length - 1][0] === day) l.pop(); l.push([day, ink]); while (l.length > 3) l.splice(1, 1); }
   };
   root.Sheet = S;
