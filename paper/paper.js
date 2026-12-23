@@ -22,18 +22,21 @@
 
   /* 應用題的算式，從解說裡拿：→ { show:'38 × 3 － 38 ＝ 76', ans:76, wants:['38×3-38', …] }。換個順序、分成兩步寫都算對；沒有算式的題目（看圖表）回傳 null */
   P.expr = function (Q) {
-    if (!Q.ans || Q.ans.length !== 1 || /class="fq"/.test(Q.ex + Q.q)) return null; var ans = Math.round(Q.ans[0] * 1000) / 1000, main = null;
+    if (!Q.ans || Q.ans.length !== 1 || /class="fq"/.test(Q.ex + Q.q)) return null; var ans = Math.round(Q.ans[0] * 1000) / 1000, main = null, eqs = [], two = false;
     (plain(Q.ex).replace(/[（(][^\d（()）]{1,4}[)）]|°C?/g, '').match(/[\d.＋－×÷()（）＝ ]+/g) || []).forEach(function (m) {
-      m = m.replace(/ /g, '').replace(/＋/g, '+').replace(/－/g, '-').replace(/（/g, '(').replace(/）/g, ')').replace(/^\((.*＝.*)\)$/, '$1').split('＝'); if (m.length < 2) return; var v = HW.calc(m[m.length - 2]); if (v === ans && +m[m.length - 1].replace(/\.$/, '') === v && (!main || m[m.length - 2].length > main.length)) main = m[m.length - 2];
+      m = m.replace(/ /g, '').replace(/＋/g, '+').replace(/－/g, '-').replace(/（/g, '(').replace(/）/g, ')').replace(/^\((.*＝.*)\)$/, '$1').split('＝'); if (m.length < 2) return; var v = HW.calc(m[m.length - 2]); if (!isNaN(v) && +m[m.length - 1].replace(/\.$/, '') === v) eqs.push({ e: m[m.length - 2], v: v }); if (v === ans && +m[m.length - 1].replace(/\.$/, '') === v && (!main || m[m.length - 2].length > main.length)) main = m[m.length - 2];
     });
     if (!main) return null; var i = 0;
+    /* 分兩條講的（14.46＋6.99＝21.45，21.45－20.81＝0.64）：題目沒有 21.45，把前一條代回去，寫成一行也算對 */
+    var qn = plain(Q.q).match(/\d+(?:\.\d+)?/g) || [], whole = main.replace(/\d+(?:\.\d+)?/g, function (t) { if (qn.indexOf(t) >= 0) return t; var z = eqs.filter(function (o) { return o.v === +t && o.e !== main; })[0]; return z ? '(' + z.e + ')' : t; });
+    if (whole !== main && HW.calc(whole) === ans && whole.match(/[+\-×÷]/g).length < 4) { main = whole; two = true; }
     function atom() { if (main[i] === '(') { i++; var v = add(); i++; return v; } var m = /^[\d.]+/.exec(main.slice(i))[0]; i += m.length; return m; }
     function mul() { var a = atom(); while (main[i] === '×' || main[i] === '÷') { var o = main[i++]; a = { o: o, a: a, b: atom() }; } return a; }
     function add() { var a = mul(); while (main[i] === '+' || main[i] === '-') { var o = main[i++]; a = { o: o, a: a, b: mul() }; } return a; }
     function low(t) { return /[+\-]/.test(t.replace(/\([^()]*\)/g, '')); }
     function forms(n, top) { // 這一段可以怎麼寫：原來的、交換的、先算出來的
       if (typeof n === 'string') return [n]; var out = [], A = forms(n.a), B = forms(n.b), md = n.o === '×' || n.o === '÷';
-      A.forEach(function (a) { B.forEach(function (b) { var x = md && low(a) ? '(' + a + ')' : a, y = md && low(b) || n.o === '-' && low(b) || md && /[×÷]/.test(b) ? '(' + b + ')' : b; out.push(x + n.o + y); if (n.o === '+' || n.o === '×') out.push((md || !low(b) ? y : b) + n.o + (n.o === '+' && low(a) ? a : x)); }); });
+      A.forEach(function (a) { B.forEach(function (b) { var x = md && low(a) ? '(' + a + ')' : a, y = md && low(b) || n.o === '-' && low(b) || md && /[×÷]/.test(b) ? '(' + b + ')' : b; out.push(x + n.o + y); if (n.o === '+' || n.o === '×') out.push((md || !low(b) ? y : b) + n.o + (n.o === '+' && low(a) ? a : x)); if (two && n.o === '+' && low(b)) out.push(a + '+(' + b + ')'); }); });
       if (!top) out.push(String(HW.calc(out[0]))); return out.slice(0, 14);
     }
     /* 只列了其中一步的寫法：200－50－104 的 200－50、200－104、50＋104 */
@@ -41,7 +44,7 @@
       if (typeof n === 'string') return []; var o = bits(n.a).concat(bits(n.b)), a = n.a, b = n.b; if (typeof a !== 'string') o = o.concat(forms(a, true)); if (typeof b !== 'string') o = o.concat(forms(b, true)); function two(p, x, y) { if (typeof x === 'string' && typeof y === 'string' && !(p === '-' && +x <= +y)) o = o.concat(forms({ o: p, a: x, b: y }, true)); }
       if (n.o === '-' && a.o === '-') { two('-', a.a, b); two('+', a.b, b); } if (n.o === '-' && a.o === '+') { two('-', a.a, b); two('-', a.b, b); } if (n.o === '+' && a.o === '-') two('+', a.a, b); if (n.o === '-' && b.o === '+') { two('-', a, b.a); two('-', a, b.b); } if (n.o === '+' && a.o === '+') { two('+', a.a, b); two('+', a.b, b); } if (n.o === '+' && b.o === '-') two('+', a, b.a); return o;
     }
-    var tree = add(), w = forms(tree, true).filter(function (x, k, l) { return l.indexOf(x) === k; }).slice(0, 14), part = bits(tree).filter(function (x, k, l) { return l.indexOf(x) === k && w.indexOf(x) < 0 && HW.calc(x) !== ans; }).slice(0, 16);
+    var tree = add(); if (two) main = forms(tree, true)[0]; var w = forms(tree, true).filter(function (x, k, l) { return l.indexOf(x) === k; }).slice(0, 14), part = bits(tree).filter(function (x, k, l) { return l.indexOf(x) === k && w.indexOf(x) < 0 && HW.calc(x) !== ans; }).slice(0, 16);
     return { part: part.concat(part.map(function (x) { return x + '=' + Math.round(HW.calc(x) * 1000) / 1000; })), show: main.replace(/([+\-×÷])/g, ' $1 ').replace(/\+/g, '＋').replace(/-/g, '－') + ' ＝ ' + ans, ans: ans, wants: w.concat(w.map(function (x) { return x + '=' + ans; })), nums: (plain(Q.q).match(/\d+(?:\.\d+)?/g) || []).filter(function (n, i, l) { return l.indexOf(n) === i; }).slice(0, 5) };
   };
   /* 一題的配分：應用題的算式、答案、單位分開給分 */
@@ -128,12 +131,18 @@
     add = a.concat(add); w1 = Math.max.apply(null, add.map(function (w) { return w.length; })); items.forEach(function (x) { x.gh = Math.max(0, Math.min(4, w1) - x.ans.length); }); /* 每一題都印一樣多格，數格子猜不到答案 */ return mix(add);
   };
   /* 整張考卷存成純資料，P.thaw 再變回考卷 */
-  var KEEP = ['id', 'type', 'u', 'label', 'text', 'c', 'zy', 'parts', 'bad', 'wrong', 'q', 'opts', 'a', 'word', 'calc', 'unit', 'ans', 'boxes', 'pts'];
+  var KEEP = ['id', 'type', 'u', 'label', 'text', 'c', 'zy', 'parts', 'bad', 'wrong', 'q', 'opts', 'a', 'word', 'calc', 'unit', 'ans', 'boxes', 'pts', 'ex' /* 解說：回來訂正的時候要給他看 */];
   P.freeze = function (paper) { return { s: paper.s, secs: paper.secs.map(function (s) { return { type: s.type, word: s.word, pts: s.pts, bank: s.bank || undefined, items: s.items.map(function (it) { var o = {}; KEEP.forEach(function (k) { if (it[k] !== undefined) o[k] = it[k]; }); if (it.expr) o.expr = 1; return o; }) }; }) }; };
   P.thaw = function (f) {
-    var all = [], secs = f.secs.map(function (s) { return { type: s.type, word: s.word, pts: s.pts, bank: s.bank || null, items: s.items.map(function (x) { var it = Object.assign({}, x); it.card = B.cards.filter(function (c) { return c.id === it.id; })[0] || null; all.push(it); return it; }) }; });
+    var all = [], secs = f.secs.map(function (s) { return { type: s.type, word: s.word, pts: s.pts, bank: s.bank || null, items: s.items.map(function (x) { var it = Object.assign({}, x); it.card = B.cards.filter(function (c) { return c.id === it.id; })[0] || null; if (it.expr === 1) it.expr = again(it); all.push(it); return it; }) }; });
     return { s: f.s, secs: secs, items: all, total: 100 };
   };
+  /* 存的時候算式只記「有」。拿出來的時候，從解說再算一次怎麼寫都算對；以前存的沒有解說，題目一樣就從題庫拿，都沒有的話，算出來是答案就算對 */
+  function again(it) {
+    var a = +((it.boxes || [])[0] || {}).want, x = it.ex ? P.expr({ ans: [a], ex: it.ex, q: it.q }) : null, Q; if (x) return x;
+    try { Q = it.card && B.make(it.card); } catch (e) { Q = null; } if (Q && plain(Q.q) === plain(it.q)) { it.ex = Q.ex; x = P.expr(Q); }
+    return x || { show: '', wants: [], part: [], nums: (plain(it.q).match(/\d+(?:\.\d+)?/g) || []).slice(0, 5), ans: a };
+  }
   P.PLAN = {
     cn: [{ type: 'zi', n: 6, pts: 7 }, { type: 'yin', n: 2, pts: 7 }, { type: 'gai', n: 3, pts: 8 }, { type: 'tian', n: 2, pts: 10 }] /* 一題不超過 10 分 */,
     ma: [{ type: 'num', n: 5, pts: 10, word: false }, { type: 'num', n: 2, pts: 10, word: true }, { type: 'sel', n: 3, pts: 10 }],

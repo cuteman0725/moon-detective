@@ -57,3 +57,5 @@
 /* 又寫錯：旁邊留著剛剛寫的字，開始寫就變淡 */
 .spWas { margin: 0; width: 112px; align-self: center; text-align: center; transition: opacity .25s; } .spWas i { display: block; height: 112px; border: 2px dashed #c9bfae; border-radius: 10px; background: #fff; font-style: normal; overflow: hidden; } .spWas i svg { display: block; width: 100%; height: 100%; } .spWas figcaption { font-size: 15px; color: #6b6475; margin-top: 4px; } .spWas.off { opacity: .25; }
 @media (max-width: 599px) { .spWas { width: 78px; } .spWas i { height: 78px; } .spWas figcaption { font-size: 13px; } }
+/* 選擇題換位置再點一次：號碼先收起來 */
+.sp.spMix .op b { display: none; }

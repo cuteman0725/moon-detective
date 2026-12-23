@@ -150,7 +150,7 @@
   /* ---------- 認人：一題 ---------- */
   T.who = function (q) {
     var it = q.it, r = q.res, b = r && r.boxes; if (!it || it.type !== 'num' || !r || r.v === 'ok' || r.v === 'blank' || r.copy /* 自己抄錯的，沒有人在搞鬼 */) return; var i = it.boxes.findIndex(function (x, n) { return !x.isUnit && b[n].v !== 'ok'; });
-    if (i < 0) { if (!it.unit || r.unitOk !== false) return; var u = it.boxes.map(function (x, n) { return x.isUnit && b[n].v !== 'blank' ? b[n].as || '' : ''; }).join(''); return got('unit', r.noUnit ? '答案後面的「<b>' + it.unit + '</b>」<br>被牠叼走了！' : '題目問的是幾「<b>' + it.unit + '</b>」。<br>' + (u ? '牠換成別的了。' : '牠把單位弄亂了。'), { a: it.boxes[0].want, b: '', chip: it.unit }); }
+    if (i < 0) { if (!it.unit || r.unitOk !== false) return; var u = it.boxes.map(function (x, n) { return !x.isUnit || b[n].v === 'blank' ? '' : b[n].v === 'ok' ? x.want : b[n].as || '？'; }).join(''); if (u === it.unit || u.indexOf('？') >= 0) u = ''; return got('unit', r.noUnit ? '答案後面的「<b>' + it.unit + '</b>」<br>被牠叼走了！' : '題目問的是幾「<b>' + it.unit + '</b>」。<br>' + (u ? '牠換成「' + u + '」了。' : '牠把單位弄亂了。'), { a: it.boxes[0].want, b: '', chip: !r.noUnit && u || it.unit }); }
     if (b[i].v === 'blank') return; var as = b[i].as, ans = it.boxes[i].want, v = V && V.parse(it), l = T.nodes(it), last = l[l.length - 1], w, x; if (b[i].v !== 'other' || !/^\d+(\.\d+)?$/.test(as || '')) return null; // 看不出寫了什麼數字，就不要猜
     if (v) return T.calc(v.op, v.a, v.b, v.ans, v.op === '÷' ? (b[0].v === 'ok' ? v.ans : b[0].as || '') : as, v.rem, v.op === '÷' ? (b[1].v === 'ok' ? v.rem : /^\d+$/.test(b[1].as || '') ? b[1].as : '') : undefined);
     if (last && it.boxes.filter(function (z) { return !z.isUnit; }).length === 1) {

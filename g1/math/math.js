@@ -50,6 +50,7 @@ var T = G1M.T = {
   ans: "答(ㄉㄚˊ)：",
   ok: "✅ 好(ㄏㄠˇ)了(˙ㄌㄜ)",
   calc: "算(ㄙㄨㄢˋ)算(ㄙㄨㄢˋ)看(ㄎㄢˋ)！",
+  redo: "剛(ㄍㄤ)剛(ㄍㄤ)寫(ㄒㄧㄝˇ)錯(ㄘㄨㄛˋ)的(˙ㄉㄜ)，再(ㄗㄞˋ)來(ㄌㄞˊ)一(ㄧˊ)次(ㄘˋ)！",
   readAs: "讀(ㄉㄨˊ)作(ㄗㄨㄛˋ)",
   demo: "用(ㄩㄥˋ)花(ㄏㄨㄚ)片(ㄆㄧㄢˋ)排(ㄆㄞˊ)排(ㄆㄞˊ)看(ㄎㄢˋ)：",
   change: "🔄 換(ㄏㄨㄢˋ)一(ㄧˋ)題(ㄊㄧˊ)"
@@ -474,7 +475,7 @@ G1M.fill = function (host, item, opt) {
     order.forEach(function (k) {
       var b = box(k), good = val[k] === e[k];
       b.classList.remove("cur"); b.classList.add(good ? "ok" : "try"); b.disabled = true;
-      if (!good) { ok = false; b.classList.remove("ikI"); b.textContent = k === "op" ? SYM[e[k]] : e[k]; }
+      if (!good) { ok = false; b.classList.remove("ikI"); b.textContent = k === "op" ? SYM[e[k]] : e[k]; if (inks[k]) root.G1Ink.was(b, inks[k]); }
       else if (inks[k]) root.G1Ink.stand(b, inks[k]);   /* 寫對的站起來 */
     });
     kp.hide();
@@ -523,13 +524,14 @@ G1M.eqShow = function (q) {
    設定： { page: G1.page(…), id: "calc"（紀錄用的活動代號）, max: 10, ink: true（用手寫）, q: 每一題共用的題目字,
            intro: "開始前的說明（有注音）"（有 intro 才會先出現「開始」按鈕）, autoSay: true（每一題自動念題目；要搭配 intro）,
            bonus: 1（做完再加幾顆星）, onDone: function (答對, 總題數) {} }
-   規則：答對一題 1 顆星；答錯不扣分，馬上顯示正確的算式、念出來，並用花片示範。 */
+   規則：答對一題 1 顆星；答錯不扣分，馬上顯示正確的算式、念出來，並用花片示範。
+         一輪做完，答錯的（最多 3 題）再來一次，全部看過一遍再寫才記得住；紀錄（對幾題）算第一次的。 */
 G1M.drill = function (host, items, opt) {
   host = $(host); opt = opt || {};
-  var page = opt.page, list = [], i = 0, right = 0;
+  var page = opt.page, list = [], i = 0, right = 0, first = null;   /* first：第一輪的成績 [對幾題, 共幾題]，有值就是在做「再來一次」 */
   function begin() {
     var src = typeof items === "function" ? items() : items;
-    list = src.map(function (s) { return { src: s, ok: null }; }); i = 0; right = 0;
+    list = src.map(function (s) { return { src: s, ok: null }; }); i = 0; right = 0; first = null;
     draw();
   }
   function intro() {
@@ -548,7 +550,7 @@ G1M.drill = function (host, items, opt) {
     h += '<div class="g1-qrow"><div class="g1-qt">' + zy(q) + '</div><button type="button" class="g1-say g1m-qsay" aria-label="念題目">🔊</button></div>' +
       '<div class="g1m-fillhost"></div><div class="g1-fb" aria-live="polite"></div><div class="g1m-demohost"></div>' +
       '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next g1-hidden">' + zy(i < list.length - 1 ? G1.T.next : G1.T.seeResult) + "</button></div>";
-    host.innerHTML = h;
+    host.innerHTML = (first ? '<div class="g1-tip g1m-center">🔁 ' + zy(T.redo) + "</div>" : "") + h;
     host.querySelector(".g1m-qsay").addEventListener("click", function () { G1.say(sayText(s)); });
     host.querySelector(".g1-next").addEventListener("click", function () { i++; if (i < list.length) draw(); else finish(); });
     G1M.fill(host.querySelector(".g1m-fillhost"), s, { max: opt.max, auto: opt.auto, ink: opt.ink, onDone: answered });
@@ -577,10 +579,13 @@ G1M.drill = function (host, items, opt) {
     G1M.reveal(host.querySelector(".g1-next"));
   }
   function finish() {
-    var bonus = opt.bonus == null ? 1 : opt.bonus;
-    if (page) { page.addStars(bonus, host); if (opt.id) page.finish(opt.id, right, list.length); }
-    G1.finishPanel(host, right, list.length, right + bonus, begin);
-    if (opt.onDone) opt.onDone(right, list.length);
+    var bonus = opt.bonus == null ? 1 : opt.bonus, bad = list.filter(function (x) { return !x.ok; }).slice(0, 3), n = list.length, all = right;
+    if (first) { n = first[1]; all += first[0]; right = first[0]; }
+    else if (bad.length && opt.redo !== false) { first = [right, n]; list = bad.map(function (x) { return { src: x.src, ok: null }; }); i = 0; right = 0; draw(); G1.say(T.redo); return; }
+    first = null;
+    if (page) { page.addStars(bonus, host); if (opt.id) page.finish(opt.id, right, n); }
+    G1.finishPanel(host, right, n, all + bonus, begin);
+    if (opt.onDone) opt.onDone(right, n);
   }
   if (opt.intro) intro(); else begin();
   return { restart: opt.intro ? intro : begin };

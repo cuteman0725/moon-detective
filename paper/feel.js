@@ -31,14 +31,16 @@
   function press(s, i) { // 寫快細、寫慢粗；存起來再拿出來的（沒有時間）就差不多一樣粗
     var a = s[i - 1], b = s[i]; if (!b[2] || !a[2]) return 1; return clamp(1.24 - dist(a, b) / Math.max(1, b[2] - a[2]) * 0.52, 0.62, 1.24);
   }
+  /* 筆畫多的字、紅筆：畫細一點，寫小了才不會糊成一團，自己也看得清楚每一筆 */
+  function fine(me) { var c = me.o.k === 'han' && !me.o.lw && me.o.want, n = c && window.HW && HW.std && HW.std[c] ? HW.std[c].length : 0; return me.lw * (n > 15 ? 0.74 : n > 11 ? 0.84 : n > 8 ? 0.93 : 1) * (/^#[c-e]/.test(me.ink) ? 0.8 : 1); }
   function live(me, s, i) { // 正在寫的那一小段：先畫出來跟上手指，提筆的時候再整筆畫漂亮
     var g = me.g, a = s[i - 1], b = s[i], z = s[i - 2] || a; if (i === 1) { s.pw = 0.8; s.pl = 0; } s.pl += dist(a, b); s.pw = s.pw * 0.72 + press(s, i) * 0.28;
-    g.strokeStyle = paint(me); g.lineCap = g.lineJoin = 'round'; g.lineWidth = me.lw * s.pw * clamp(0.5 + s.pl / 14, 0.5, 1); g.beginPath(); g.moveTo((z[0] + a[0]) / 2, (z[1] + a[1]) / 2); g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if (i === s.length - 1) g.lineTo(b[0], b[1]); g.stroke();
+    g.strokeStyle = paint(me); g.lineCap = g.lineJoin = 'round'; g.lineWidth = fine(me) * s.pw * clamp(0.5 + s.pl / 14, 0.5, 1); g.beginPath(); g.moveTo((z[0] + a[0]) / 2, (z[1] + a[1]) / 2); g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if (i === s.length - 1) g.lineTo(b[0], b[1]); g.stroke();
   }
   /* 整筆：先把線磨平（轉折的地方不磨），再切成很短的一段一段，每一段有自己的粗細 */
   function smooth(s) { return s.map(function (p, i) { var a = s[i - 1], b = s[i + 1]; if (!a || !b) return p; var ux = p[0] - a[0], uy = p[1] - a[1], vx = b[0] - p[0], vy = b[1] - p[1], c = (ux * vx + uy * vy) / (Math.sqrt((ux * ux + uy * uy) * (vx * vx + vy * vy)) || 1); return c < 0.55 ? p : [(a[0] + p[0] * 2 + b[0]) / 4, (a[1] + p[1] * 2 + b[1]) / 4, p[2]]; }); }
   function whole(me, s) {
-    var g = me.g, lw = me.lw, q = smooth(s), n = q.length, o = [], w = 0.86, i, k, m, L = 0; if (n < 2) return dab(me, s[0]);
+    var g = me.g, lw = fine(me), q = smooth(s), n = q.length, o = [], w = 0.86, i, k, m, L = 0; if (n < 2) return dab(me, s[0]);
     function add(x, y, r) { var l = o[o.length - 1]; if (l) { var d = dist(l, [x, y]); if (d < 1.1) return; L += d; } o.push([x, y, r, L]); }
     add(q[0][0], q[0][1], w); for (i = 1; i < n; i++) { var a = q[i - 1], b = q[i], c = q[i + 1], e = c ? [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2] : b, f = i > 1 ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a, w0 = w; w = w * 0.66 + press(s, i) * 0.34; m = Math.max(1, Math.ceil((dist(f, b) + dist(b, e)) / 3)); for (k = 1; k <= m; k++) { var t = k / m, u = 1 - t; add(u * u * f[0] + 2 * u * t * b[0] + t * t * e[0], u * u * f[1] + 2 * u * t * b[1] + t * t * e[1], w0 + (w - w0) * t); } }
     if (o.length < 2) return dab(me, s[0]);
@@ -52,7 +54,7 @@
     }
     if (me.ink === PENCIL) { fill(1.16, paint(me, true)); fill(0.94, paint(me)); } else fill(1, me.ink);
   }
-  function dab(me, p) { var g = me.g; g.fillStyle = paint(me); g.beginPath(); g.arc(p[0], p[1], me.lw * 0.5, 0, 7); g.fill(); }
+  function dab(me, p) { var g = me.g; g.fillStyle = paint(me); g.beginPath(); g.arc(p[0], p[1], fine(me) * 0.5, 0, 7); g.fill(); }
   function soft(me) { return !me.pen; }
   var dot0 = P.dot, seg0 = P.seg, spare = [];
   P.dot = function (p) { if (soft(this)) dab(this, p); else dot0.call(this, p); };

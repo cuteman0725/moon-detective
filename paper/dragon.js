@@ -157,11 +157,13 @@
 
   /* ---------- 直式區：印好位值 ---------- */
   var S1 = ['個', '十', '百', '千', '萬', '十萬', '百萬', '千萬', '億'], S2 = ['十分', '百分', '千分'];
-  function cols(v, known) { // known＝這種題目對過兩天了：格線還在，位值的字不印了（慢慢放手）
+  /* 慢慢放手：這種題目 0＝沒對過（位值、小數點的線都印好）、1＝對過一天（只剩格子）、2＝對過兩天（空白框，自己對齊）。上次寫錯、還在睡的，再從頭印 */
+  function step(it) { var o = G.crew.team['n:' + it.id]; return !o || G.napping(o) ? 0 : Math.min(2, o.t || 0); }
+  function cols(v, known) {
     var l = [], i, a = v.a.split('.'), b = v.b.split('.'), d = Math.max((a[1] || '').length, (b[1] || '').length), n = v.op === '×' ? v.a.length + v.b.length : v.op === '÷' ? v.a.length : Math.max(a[0].length, b[0].length) + 1; for (i = n - 1; i >= 0; i--) l.push('<s><u>' + (S1[i] || '') + '</u></s>'); for (i = 0; i < d; i++) l.push('<s' + (i ? '' : ' class="dp"') + '><u>' + S2[i] + '</u></s>'); if (v.op === '÷') l.unshift('<s class="dv"></s>', '<s class="dv"></s>'); return '<i class="pvs' + (known ? ' bare' : '') + '" style="--n:' + l.length + '">' + l.join('') + '</i>';
   }
   var html0 = Paper.html; Paper.html = function (it, no) {
-    var h = html0(it, no), v = it.type === 'num' && it.calc && !it.word && V.parse(it), at, z; if (!v) return h; at = h.indexOf('<span class="work grid"'); if (at < 0) return h; z = h.slice(at).replace('</em></span>', '</em>' + cols(v, (G.crew.team['n:' + it.id] || {}).t >= 2) + '</span>').replace('class="work grid"', 'class="work grid pv' + (v.op === '÷' || v.op === '×' && v.b.length > 1 ? ' tall' : '') + '"'); return h.slice(0, at) + '<span class="calc' + (it.boxes.length > 1 ? ' two' : '') + '">' + z + '</span>';
+    var h = html0(it, no), v = it.type === 'num' && it.calc && !it.word && V.parse(it), at, z, s; if (!v) return h; at = h.indexOf('<span class="work grid"'); if (at < 0) return h; s = step(it); z = h.slice(at).replace('</em></span>', '</em>' + (s > 1 ? '<i class="pvN">這種你會了，自己對齊！</i>' : cols(v, s)) + '</span>').replace('class="work grid"', 'class="work grid pv' + (s > 1 ? ' pvO' : '') + (v.op === '÷' || v.op === '×' && v.b.length > 1 ? ' tall' : '') + '"'); return h.slice(0, at) + '<span class="calc' + (it.boxes.length > 1 ? ' two' : '') + '">' + z + '</span>';
   };
 
   /* 數學卷至少兩題直式計算（加減一題、乘除一題，照日期換），不夠才補 */

@@ -3,7 +3,7 @@
      裡面  今天寫了哪幾題（孩子第一次寫的筆跡，不是訂正以後的）→ 哪一個還不熟、錯在哪裡（2＋1 寫成 4）→ 今晚可以玩的一件小事
            → 蓋章、用手寫一句話。放進信封以後，隔天孩子一打開，由他的「人」送來（今天要考「人」的話，信封自己飛來）。
      大人看的字放在 .g1-adult 裡，不用注音；給孩子看的那一面（信封、送信）都有注音。沒有分數、排名、天數。沒有回信的日子什麼都不提。
-   存在 g1:paper 的 tell = { days: [最多 3 張 { d 哪天, kd 哪一種考卷, x 再玩一張, qs: [{ k, t, p, c 國字, w 答案, m 算式, ink 第一次的筆跡, v 錯在哪, as 寫成什麼, at 第幾個音, pk 偷看過 }] }],
+   存在 g1:paper 的 tell = { days: [最多 3 張 { d 哪天, kd 哪一種考卷, x 再玩一張, qs: [{ k, t, p, c 國字, w 答案, m 算式, ink 第一次的筆跡, v 錯在哪, as 寫成什麼, at 第幾個音, pk 偷看過, mz 隨便畫的 }], ms 寫了多久 }],
                             re: { d 哪天寫的, ink 大人的筆跡, sk 哪個章（0～2，沒蓋是 -1）, see 孩子看過了 } }
    給 app.js 用：note(紀錄, 考卷, 今天) 交卷改完記一次；btn(紀錄)、wire(畫面, 工具) 桌上的信封；mail(紀錄, 今天) 有沒有信、open(w, 工具) 送信。
    ===================================================================== */
@@ -18,9 +18,9 @@
   function word(c) { var o = root.G1P_CHARS.filter(function (x) { return x.c === c; })[0]; return o ? root.G1.stripZy(o.w) : c; }
 
   /* ---------- 記一張考卷 ---------- */
-  L.note = function (st, dr, t) {
+  L.note = function (st, dr, t, junk) {
     var a = st.tell || (st.tell = { days: [] }); if (dr.told) return; dr.told = 1;
-    a.days.push({ d: t, kd: dr.kd || 'zi', x: dr.x || 0, qs: dr.qs.map(function (q) { var o = { k: q.k, ink: q.ink, v: q.r.v }; ['t', 'p', 'c', 'w', 'm'].forEach(function (k) { if (q[k] != null) o[k] = q[k]; }); if (q.r.v !== 'ok') { o.as = q.r.as || ''; if (q.r.at != null) o.at = q.r.at; } if (q.peek) o.pk = 1; return o; }) });
+    a.days.push({ d: t, kd: dr.kd || 'zi', x: dr.x || 0, ms: Math.round(dr.ms || 0), qs: dr.qs.map(function (q) { var o = { k: q.k, ink: q.ink, v: q.r.v }; ['t', 'p', 'c', 'w', 'm'].forEach(function (k) { if (q[k] != null) o[k] = q[k]; }); if (q.r.v !== 'ok') { o.as = q.r.as || ''; if (q.r.at != null) o.at = q.r.at; } if (q.peek) o.pk = 1; if (junk && junk(q)) o.mz = q.mz = 1; return o; }) });
     a.days = a.days.slice(-3);
   };
 
@@ -28,7 +28,7 @@
   var TN = { '': '一聲', 'ˊ': '二聲', 'ˇ': '三聲', 'ˋ': '四聲' };
   function ans(q) { return q.k === 'math' ? String(q.w != null ? q.w : q.m.c) : q.k === 'zhu' ? q.w : q.c; }
   function why(q) {
-    var a, b, n = /^\d+$/.test(q.as || '') && +q.as <= 20 && q.as !== ans(q) ? q.as : ''; if (q.v === 'blank') return '沒有寫'; if (q.v === 'knot') return '看不清楚寫什麼';
+    var a, b, n = /^\d+$/.test(q.as || '') && +q.as <= 20 && q.as !== ans(q) ? q.as : ''; if (q.v === 'blank') return '沒有寫'; if (q.v === 'knot') return q.mz ? '像是隨便畫的' : '看不清楚寫什麼';
     if (q.k === 'math') return q.v === 'flip' ? '算對了，數字左右寫反' : q.t === 'cnt' ? (n ? '有 ' + q.m.c + ' 個，寫成 ' + n : '數錯了') : q.t === 'eq' && q.p < 2 ? (n ? '要寫 ' + q.w + '，寫成 ' + n : '看圖數錯了') : n ? op(q.m) + ' 寫成 ' + n : op(q.m) + ' 算錯了';
     if (q.k === 'zhu') { a = root.G1Zhu.split(q.as); b = root.G1Zhu.split(q.w); return q.v === 'tone' ? '聲調寫成' + TN[a.t] + '，要' + TN[b.t] : q.v === 'notone' ? '忘了寫聲調（' + TN[b.t] + '）' : q.v === 'extratone' ? '一聲不用寫聲調，多寫了' : q.v === 'less' ? '少寫了「' + b.s[q.at] + '」' : q.v === 'more' ? '多寫了一個音' : '「' + b.s[q.at] + '」寫成「' + (a.s[q.at] || '？') + '」'; }
     return q.v === 'few' ? '少寫一筆' : q.v === 'many' ? '多寫一筆' : q.as && q.as !== q.c ? '寫成「' + q.as + '」' : '寫成別的字';
@@ -60,11 +60,17 @@
   /* 老實說。還沒訂正的有幾格：正在訂正的看考卷；考卷不在了，看那一天有沒有寫到最後 */
   function left(st, dy) { var dr = st.draft, n = function (l, f) { return l.filter(f).length; }, d = function (x) { return x.d === dy.d; }; if (dr && dr.d === dy.d && dr.told) return n(dr.qs, function (q) { return q.r && q.r.v !== 'ok' && !q.fixed; }); return n(st.hist || [], d) >= n(st.tell.days, d) ? 0 : n(dy.qs, function (q) { return q.v !== 'ok'; }); }
   function half(st, t) { var dr = root.G1P.draft(st, t); return dr && dr.s === 'write' && dr.i ? '<p><b>新的考卷寫到一半</b>（寫好 ' + dr.i + ' 格，一共 ' + dr.qs.length + ' 格），還沒交。下面是上一張。</p>' : ''; }
+  /* 最上面一個燈，和四年級同一把尺（規則在 paper/glance.js 的 low1）。黃燈是請爸媽陪一下，沒有紅燈，不罵孩子 */
+  function lamp(dy, ok) {
+    var n = dy.qs.length, mz = dy.qs.filter(function (q) { return q.mz; }).length, bk = dy.qs.filter(function (q) { return q.v === 'blank'; }).length, G = root.Glance, y = G && G.low1(n, ok, mz, bk, dy.ms), m = G && G.mins(dy.ms), l = [], s; if (!G) return '';
+    if (m) l.push('寫了' + (/^\d/.test(m) ? ' ' : '') + m); if (mz) l.push('<b>' + mz + ' 格亂畫</b>'); if (bk) l.push(bk + ' 格空白'); l.push(n + ' 格寫對 ' + ok + ' 格'); s = y ? ['今天是不是累了？明天我坐旁邊，陪你寫第一個。', '哪一格最難？我們一起寫那一格就好。', '明天你寫一個、我寫一個，好不好？'][dy.d % 3] : '';
+    return '<div class="tlLp' + (y ? ' tlY' : '') + '"><i>' + G.lamp(y) + '</i><p>' + l.join('，') + (s ? '<span>說一句：「' + s + '」</span>' : '') + '</p></div>';
+  }
   function card(K) {
     var st = K.st(), a = st.tell, dy = a.days[a.days.length - 1], t = K.day(), no = [], bad, ok, h, b, pad, sk, re;
-    dy.qs.forEach(function (q) { if ((q.v !== 'ok' || q.pk) && no.length < 4) no.push(q); }); bad = dy.qs.filter(function (q) { return q.v !== 'ok'; })[0] || no[0]; ok = dy.qs.filter(function (q) { return q.v === 'ok'; }).length; re = a.re && !a.re.see && a.re.d === t ? a.re : null; sk = re ? re.sk : -1;
+    dy.qs.forEach(function (q) { if ((q.v !== 'ok' || q.pk) && !q.mz /* 隨便畫的不算不熟，不知道他會不會 */ && no.length < 4) no.push(q); }); bad = dy.qs.filter(function (q) { return q.v !== 'ok'; })[0] || no[0]; ok = dy.qs.filter(function (q) { return q.v === 'ok'; }).length; re = a.re && !a.re.see && a.re.d === t ? a.re : null; sk = re ? re.sk : -1;
     var ringNo = Object.keys(st.sum || {}).filter(function (k) { return st.sum[k].w === dy.d; }).filter(function (k) { return !dy.qs.some(function (q) { return q.m && !q.t && root.G1Ring.key(q.m) === k; }); }).slice(0, 2).map(function (k) { return k.replace('+', '＋').replace('-', '－'); }); // 擂台上算錯過的
-    h = '<div class="tlBg"><div class="tlCard g1-adult"><button type="button" class="tlX" aria-label="關起來">✕</button>' + half(st, t) + '<h2>' + (dy.d === t ? '今天' : date(dy.d)) + '的考卷</h2><p>寫了 ' + dy.qs.length + ' 格，' + (ok === dy.qs.length ? '第一次就全部寫對。' : '第一次就寫對 ' + ok + ' 格，' + (left(st, dy) ? '還有 ' + left(st, dy) + ' 格沒有訂正。' : '其他的已經訂正好了。')) + '下面是他第一次寫的樣子。</p><div class="tlQs">' + tiles(dy) + '</div>' +
+    h = '<div class="tlBg"><div class="tlCard g1-adult"><button type="button" class="tlX" aria-label="關起來">✕</button>' + half(st, t) + '<h2>' + (dy.d === t ? '今天' : date(dy.d)) + '的考卷</h2>' + lamp(dy, ok) + '<p>' + (ok === dy.qs.length ? '第一次就全部寫對。' : (ok ? '第一次就寫對 ' + ok + ' 格，' : '第一次都沒有寫對，') + (left(st, dy) ? '還有 ' + left(st, dy) + ' 格沒有訂正。' : ok ? '其他的都訂正好了。' : '後來都訂正好了。')) + '下面是他第一次寫的樣子。</p><div class="tlQs">' + tiles(dy) + '</div>' +
       (no.length || ringNo.length ? '<h3>還不熟</h3><ul>' + no.map(function (q) { return '<li><b>' + (q.k === 'math' ? (q.t ? '看圖數數' : '算式') : name(q)) + '</b>　' + (q.v === 'ok' ? '看了一下才寫對' : why(q)) + '</li>'; }).join('') + (ringNo.length ? '<li><b>擂台</b>　' + ringNo.join('、') + ' 算錯過</li>' : '') + '</ul><p class="tlS">這些下次會先考，不用另外叫他罰寫。</p>' : '') +
       '<h3>今晚可以玩（1 分鐘）</h3><p class="tlP">' + play(bad, dy) + '</p><h3>回一張給他</h3><p class="tlS">蓋個章，或是用手寫一句話、畫一個圖。明天他打開時，會由他寫的「人」送來。</p><div class="tlRe"><div class="tlPad"></div><div class="tlSk">' + STAMP.map(function (x, i) { return '<button type="button" data-i="' + i + '" aria-label="' + SN[i] + '">' + x + '</button>'; }).join('') + '</div></div><div class="tlB"><button type="button" class="tlRub">擦掉</button><button type="button" class="tlOk"></button></div></div></div>';
     b = el(h); $$('.tlBg').forEach(function (x) { x.remove(); }); D.body.appendChild(b); D.body.style.overflow = 'hidden';

@@ -45,7 +45,7 @@
 
   /* 今天爬哪一科的山：寫到一半的 → 剛寫完的留著（讓他看字走上去）→ 還沒寫的第一科 */
   function pickOne() {
-    var f = X.fin, t = day(), l, s, h; if (!f) return; if (!X.on) { delete X.fin; G.save(); return; } l = table(f)[t] || [ALL.filter(function (s) { return f.e[s]; })[0]]; h = G.store.draft; if (h && h.d === t && h.x && h.x.ex && f.e[h.s]) s = h.s; else if (l.indexOf(X.on.s) >= 0 && f.e[X.on.s] === X.on && X.on.days[t]) s = X.on.s; else s = l.filter(function (k) { return !f.e[k].days[t]; })[0] || l[0];
+    var f = X.fin, t = day(), l, s, h; if (!f) return; if (!X.on) { delete X.fin; G.save(); return; } l = table(f)[t] || [ALL.filter(function (s) { return f.e[s]; })[0]]; h = G.draft(); if (h && h.x && h.x.ex && f.e[h.s]) s = h.s; else if (l.indexOf(X.on.s) >= 0 && f.e[X.on.s] === X.on && X.on.days[t]) s = X.on.s; else s = l.filter(function (k) { return !f.e[k].days[t]; })[0] || l[0];
     if (f.e[s] !== X.on) E.use(f.e[s]);
   }
   G.hooks.before.unshift(pickOne); pickOne();

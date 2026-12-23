@@ -25,11 +25,14 @@
   var L = window.Lines, G = window.Game, P = Paper, $ = G.$, el = G.el, W = {}, SP = {}, now = null, news = [];
   REVIEW_BANK.cards.forEach(function (c) { if (c.type === 'write' && c.s === 'cn') W[c.c] = c; });
   /* 一個字的改錯字卡可能有兩張（哀：衷、衰），句子接在一起編號 a、b、c……；和生字卡同一句的（浪漫的藝術家）算同一個地方 */
-  REVIEW_BANK.cards.forEach(function (c) { if (!L.SPOT[c.id]) return; var k = c.id.split(':')[1], l = SP[k] = SP[k] || []; all(c).forEach(function (t, i) { l.push({ id: c.id, i: i, t: t }); }); });
+  REVIEW_BANK.cards.forEach(function (c) { if (!L.SPOT[c.id]) return; var k = c.id.split(':')[1], l = SP[k] = SP[k] || []; own1(c).forEach(function (t, i) { l.push({ id: c.id, i: i, t: t }); }); });
   function mem() { var s = G.store; s.lines = s.lines || {}; s.lines.l = s.lines.l || {}; s.lines.s = s.lines.s || {}; return s.lines; }
   function right(c) { var p = c.id.split(':'); return c.parts.map(function (x, i) { return i === c.bad ? p[1] : x; }).join(''); }
-  function all(c) { return c.type === 'write' ? [c.tx].concat(L.WRITE[c.c] || []) : L.SPOT[c.id] ? [L.FIRST[c.id] || right(c)].concat(L.SPOT[c.id]) : []; }
-  function count(c) { return !c ? 0 : c.type === 'write' ? (L.WRITE[c.c] || []).length + 1 : L.SPOT[c.id] ? L.SPOT[c.id].length + 1 : 0; }
+  function own1(c) { return [L.FIRST[c.id] || right(c)].concat(L.SPOT[c.id]); }
+  /* 改錯字自己只有兩句，隔天練一次、後天考又輪回同一句。同一個字「看注音」的句子也借來用（換成錯字以後說得通的不借，寫在 lines.js 的 L.NOT） */
+  function lend(c) { var p = c.id.split(':'); return (L.WRITE[p[1]] || []).filter(function (t) { return t.indexOf(p[2]) < 0 && L.NOT.indexOf(t) < 0; }); }
+  function all(c) { return c.type === 'write' ? [c.tx].concat(L.WRITE[c.c] || []) : L.SPOT[c.id] ? own1(c).concat(lend(c)) : []; }
+  function count(c) { return !c ? 0 : c.type === 'write' ? (L.WRITE[c.c] || []).length + 1 : L.SPOT[c.id] ? all(c).length : 0; }
   L.count = count; L.at = function (c, i) { return all(c)[i] || ''; };
   L.turn = function (st, c) { var n = count(c), a = mem().l[c.id]; if (n < 2) return 0; return a !== undefined ? (a + 1) % n : st && st.cards[c.id] ? 1 : 0; };
   L.pin = function (list, st, old) {
@@ -53,7 +56,7 @@
   /* ---------- 考完：記住這次是哪一句；寫對了就蓋章 ---------- */
   function near(a, b, c) { var i = a.indexOf(c), j = b.indexOf(c); return a === b || i > 0 && j > 0 && a[i - 1] === b[j - 1] && a[i + 1] === b[j + 1]; }
   function mark(it) { // 這一題算哪一個地方
-    var c = it.card, i, l, w; if (c.type === 'write') return String(it.ln); l = SP[c.id.split(':')[1]] || []; w = W[c.id.split(':')[1]]; for (i = 0; i < l.length && !(l[i].id === c.id && l[i].i === it.ln); i++); if (!l[i]) return '';
+    var c = it.card, i, l, w; if (c.type === 'write') return String(it.ln); l = SP[c.id.split(':')[1]] || []; w = W[c.id.split(':')[1]]; for (i = 0; i < l.length && !(l[i].id === c.id && l[i].i === it.ln); i++); if (!l[i]) { i = (L.WRITE[c.id.split(':')[1]] || []).indexOf(all(c)[it.ln]); return i < 0 ? '' : String(i + 1); /* 借來的句子：和「看注音」同一個地方 */ }
     return w && near(l[i].t, w.tx, w.c) ? '0' : String.fromCharCode(97 + i);
   }
   var rec0 = P.record; P.record = function (st, it, res, self) {

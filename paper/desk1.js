@@ -2,7 +2,7 @@
    寫完一張回到桌上（外掛，接在 one.js 後面；樣子在 desk1.css，class 都是 d1 開頭）
      桌上由上到下：① 今天的成果：剛剛的考卷縮圖和分數、今天寫對的隊員站一排　② 一顆大按鈕，只說最值得做的那一件（job()）
                    ③ 明天會發生什麼（都是本來就有的事：誰寄信、漫畫第幾集、期末考計畫）　④ 小小的「我還想玩」打開抽屜
-     大按鈕的順序：寫到一半的 → 還有人被小偷綁著 → 新的漫畫沒看 → 期末考計畫今天還有一張 → 今天收工（大家揮手、關燈，3 秒）
+     大按鈕的順序：寫到一半的 → 剛剛那張還沒救完、還沒打頭目（owe.js，救完馬上演漫畫，不能寫成「明天」）→ 還有人被小偷綁著 → 新的漫畫沒看 → 期末考計畫今天還有一張 → 今天收工（大家揮手、關燈，3 秒）
    抽屜（One.open 也是開這個）：三格「考卷」「擂台和玩法」「我的東西」，一次只開一格，一個畫面看得完。
      考卷：四科四顆大按鈕，按了國語、數學才看到有哪幾種（選單是 kinds.js 的 Kinds.into）；自然、社會只有一種，直接開始
      我的東西：先發、筆盒、名冊、瓶子、考卷夾、相簿、漫畫書、好久不見，都是原來那些按鈕，沒有另外做一份
@@ -17,7 +17,11 @@
   function due() { return window.Story ? Story.due() : ''; }
   function fin() { var E = window.Exam, X = E && E.data; return X && X.fin && X.on && window.Final && Final.on() && E.left() >= 0 ? X.fin : null; }
   function todo(f) { var l = Final.table(f)[G.today] || []; return l.filter(function (s) { return f.e[s] && !f.e[s].days[G.today]; }); }
-  function exam(f, s) { var h = G.store.draft; if (h && h.d === G.today && h.x && h.x.ex && f.e[h.s]) { Exam.use(f.e[h.s]); return Exam.go(h); } Exam.use(f.e[s]); Exam.go(); }
+  /* 還沒上山（考試還有 7 天以上）的時候：桌上那一張大考卷就是計畫今天那一張，寫了就算數 */
+  function planned() { var f = fin(), l = f && f.d > G.today && Exam.left() > 7 && !caught() ? todo(f) : []; return l.length ? [f, l[0]] : null; }
+  T.plan = function () { var p = planned(); if (p) exam(p[0], p[1]); return !!p; };
+  if (window.One) One.rule.push(function () { var p = planned(); return p ? p[1] : ''; });
+  function exam(f, s) { var h = G.draft(); if (h && h.x && h.x.ex && f.e[h.s]) { Exam.use(f.e[h.s]); return Exam.go(h); } Exam.use(f.e[s]); Exam.go(); }
 
   /* ---------- 今天寫對的隊員：剛剛那一張的排前面 ---------- */
   G.on('end', function (x) { var l = []; ((G.cur && G.cur.joined) || []).forEach(function (m) { var k = m && m.o && m.o.k; if (k && l.indexOf(k) < 0) l.push(k); }); last = { d: G.today, l: l }; });
@@ -33,13 +37,15 @@
   /* ---------- 最值得做的一件 ---------- */
   T.job = function (x) {
     var v = caught(), d = due(), f = fin(), l = f ? todo(f) : [];
-    if (x.half) return { k: 'half', t: '接著寫' + G.SUBJ[x.half.s] + '考卷', s: '寫到一半，字都還在', go: function () { G.start(x.half.s, x.half); } };
+    if (x.half) return { k: 'half', t: (G.handed(x.half) ? '看' : '接著寫') + G.SUBJ[x.half.s] + '考卷' + (G.handed(x.half) ? '幾分' : ''), s: G.handed(x.half) ? '已經交了，改到一半' : '寫到一半，字都還在', go: function () { G.start(x.half.s, x.half); } };
+    if (x.owe) return { k: 'owe', t: x.owe.need ? '去救他們' : '去打頭目！', s: (x.owe.need ? '再救 ' + x.owe.need + ' 個' : '人都救回來了') + (tv() ? '，馬上演漫畫' + Story.nth() : ''), go: function () { Owe.go(); } };
     if (v && !v.open) return { k: 'save', t: '拆小偷的信', s: '看看是誰把他帶走的', go: function () { own('[data-open]'); } };
     if (v) return { k: 'save', t: '去救他！', s: '他被綁在' + G.SUBJ[v.s] + '考卷裡，很安全，明天再去也行', go: function () { G.start(v.s); } };
-    if (d) return { k: 'comic', t: '看漫畫', s: d === 'ep' ? '第 ' + (Story.S.n + 1) + ' 集演到你了' : '你來排一集特別篇', go: function () { own('.stPv'); } };
+    if (d) return { k: 'comic', t: '看漫畫', s: d === 'ep' ? '第 ' + (Story.S.n + 1) + ' 集，看到一半換你畫' : '你來排一集特別篇', go: function () { own('.stPv'); } };
     if (l.length) return { k: 'exam', t: '再寫一張' + G.SUBJ[l[0]], s: '期末考的計畫，今天還有這一張', go: function () { exam(f, l[0]); } };
     return { k: 'off', t: '今天收工！', s: '', go: off };
   };
+  function tv() { return !!window.Story && Story.S.d !== G.today && Story.S.t < Story.EP.length; } // 今天的漫畫還沒拿到
   var held = null; // 收起來的那幾顆原來的按鈕：大按鈕按了就是按它們
   function own(q) { var b = held && ($(q, held.sc) || held.pv && held.pv.matches(q) && held.pv); if (!b) return; if (q === '[data-open]') { held.sl.classList.remove('d1On'); held.box.remove(); held.sc.classList.remove('d1'); held.sc.classList.add('d1Lt'); } b.click(); if (q === '[data-open]') more(held.sc); }
   function more(sc) { // 信拆開了：接著就是「去救他」
@@ -60,9 +66,9 @@
   T.done = function (x, sc) {
     var sl = $('.slip', sc), dk = $('.desk', sc), h = x.did[x.did.length - 1], l = ours(), j, box, b, d, win, n = room(); if (!sl || !dk) return; j = T.job(x); held = { sc: sc, sl: sl, pv: $('.stPv', sc) };
     sc.classList.add('d1'); sc.classList.remove('stHas'); sl.classList.remove('hs', 'yHas'); sl.classList.add('d1On');
-    box = el('<div class="d1B" data-job="' + j.k + '"><div class="d1Up"><button type="button" class="d1Pp" aria-label="剛剛那張考卷，打開來看"><span class="win"><span class="tin"></span></span></button><div class="d1Me"><h2>' + (l.length ? '今天有 <b>' + l.length + '</b> 個隊員站上來！' : '今天寫好 <b>' + x.did.length + '</b> 張了') + '</h2><div class="d1Rw"></div></div></div><button type="button" class="btn big wide d1Go' + (j.k === 'off' ? ' d1Of' : '') + '" data-go="job"><b>' + j.t + '</b>' + (j.s ? '<small>' + j.s + '</small>' : '') + '</button>' + next(j.k === 'comic') + '</div>'); sl.appendChild(box); held.box = box;
+    box = el('<div class="d1B" data-job="' + j.k + '"><div class="d1Up"><button type="button" class="d1Pp" aria-label="剛剛那張考卷，打開來看"><span class="win"><span class="tin"></span></span></button><div class="d1Me"><h2>' + (l.length ? '今天有 <b>' + l.length + '</b> 個隊員站上來！' : '今天寫好 <b>' + x.did.length + '</b> 張了') + '</h2><div class="d1Rw"></div></div></div><button type="button" class="btn big wide d1Go' + (j.k === 'off' ? ' d1Of' : '') + '" data-go="job"><b>' + j.t + '</b>' + (j.s ? '<small>' + j.s + '</small>' : '') + '</button>' + (j.k === 'owe' ? '<button type="button" class="d1Sk" data-go="off">今天先收工</button>' : '') + next(j.k === 'comic' || j.k === 'owe' && tv()) + '</div>'); sl.appendChild(box); held.box = box; if ($('.d1Sk', box)) $('.d1Sk', box).onclick = function () { F.snd('page'); off(); };
     d = h && window.Folder && Folder.doc(h); win = $('.win', box); if (d) { Folder.fit($('.tin', box), win.clientWidth, h, d); $('.d1Pp', box).onclick = function () { Folder.view(h); }; } else $('.d1Pp', box).remove();
-    if (h && !h.ez) { b = el('<em class="d1Sc">' + (h.now || h.score) + '<small>分</small></em>'); if ($('.d1Pp', box)) $('.d1Pp', box).appendChild(b); }
+    if (h && !h.ez) { var fs = h.now || h.score, up = fs - h.score; b = el(fs > 60 ? '<em class="d1Sc">' + fs + '<small>分</small></em>' : up > 0 ? '<em class="d1Sc lo"><small>補回</small>' + up + '<small>分！</small></em>' : '<em class="d1Sc lo no">' + fs + '<small>分</small></em>'); /* 60 分以下不釘大紅字：記得的是我救回來多少 */ if ($('.d1Pp', box)) $('.d1Pp', box).appendChild(b); }
     l.slice(0, n).forEach(function (o, i) { var e = el('<button type="button" class="d1W' + (o.kd === 'num' || o.words ? ' wd' : '') + '" aria-label="' + (o.f === 'num' ? o.n : o.ch) + '隊員">' + G.spr(o, { mood: 'happy', cls: i % 2 ? 'wave' : '' }) + '</button>'); $('.d1Rw', box).appendChild(e); e.onclick = function () { F.snd('boing'); G.card(o); }; G.anim(e, [{ transform: 'translateY(-60px)', opacity: 0 }, { transform: 'translateY(0) scale(1.12,.86)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 340, delay: 140 + 110 * i, fill: 'backwards', easing: 'ease-in' }); });
     if (l.length > n) $('.d1Rw', box).appendChild(el('<em class="d1Mo">＋' + (l.length - n) + '</em>')); $('.d1Go', box).onclick = function () { F.snd('page'); j.go(); };
     b = $('.d1Lf', box); if (b) b.onclick = function () { F.snd('page'); Exam.show(); };
@@ -91,9 +97,9 @@
   };
   var say0 = G.sayAt; G.sayAt = function (e) { // 抽屜打開了，桌上的人看不到：他們晚一點才要說的話就不說
     if (e && e.isConnected && !e.getClientRects().length && $('.scene.d1O')) return el('<i></i>'); return say0.apply(this, arguments); };
-  function half() { var h = G.store.draft; return h && h.d === G.today ? h : null; }
+  var half = G.draft;
   function papers(box) { // 四科
-    var h = half(), v = caught(); box.className = 'd1T d1A'; box.innerHTML = (h ? '<button type="button" class="btn big wide d1Hf">接著寫' + G.SUBJ[h.s] + '考卷<small>寫到一半，字都還在</small></button>' : '') + '<div class="d1Sb">' + ['cn', 'ma', 'na', 'so'].map(function (s) {
+    var h = half(), v = caught(); box.className = 'd1T d1A'; box.innerHTML = (h ? '<button type="button" class="btn big wide d1Hf">' + (G.handed(h) ? '看' + G.SUBJ[h.s] + '考卷幾分<small>已經交了，改到一半' : '接著寫' + G.SUBJ[h.s] + '考卷<small>寫到一半，字都還在') + '</small></button>' : '') + '<div class="d1Sb">' + ['cn', 'ma', 'na', 'so'].map(function (s) {
       var n = G.team().filter(function (o) { return o.s === s && G.napping(o) && !(G.gone && G.gone(o)); }).length, p = G.store.hist.filter(function (z) { return z.s === s && !z.ez; }).pop(), k = window.Kinds && Kinds.of(s); // 睡著的先說
       return '<button type="button" class="d1S s-' + s + '" data-ds="' + s + '"><b>' + G.SUBJ[s] + '</b><small>' + (v && v.s === s ? '有人被綁在這裡' : n ? n + ' 個隊員睡在這裡' : p ? G.dayName(p.d) + ' ' + (p.now || p.score) + ' 分' : '還沒寫過') + '</small>' + (k ? '<i class="kp">' + Kinds.mini[k]() + '</i>' : '') + '</button>';
     }).join('') + '</div>';
@@ -113,6 +119,7 @@
   G.on('home', function (x) {
     var f = fin(), sc = $('.scene', x.app), sl = sc && $('.slip', sc), b; if (f) { f.pl = Final.words(f); G.save(); }
     if (location.hash === '#final') { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (f && todo(f).length && f.d > G.today) { setTimeout(function () { if (G.phase === 'home') exam(f, todo(f)[0]); }, 0); return; } }
+    var p = planned(), hb = sc && $('.o1H', sc); if (p && hb && hb.getAttribute('data-s') === p[1]) { hb.onclick = function () { F.snd('page'); exam(p[0], p[1]); }; hb.appendChild(el('<span class="d1Pn">期末考計畫：今天這一張</span>')); }
     if (!f || !sl || x.did.length || sc.classList.contains('xmR') || f.d <= G.today) return; b = el(leaf('')); sl.appendChild(b); b.onclick = function () { var l = todo(f); F.snd('page'); if (l.length) exam(f, l[0]); else Exam.show(); };
   });
 })();

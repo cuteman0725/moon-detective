@@ -228,7 +228,7 @@
   function can() { return live() || G.today >= M.nx; }
   G.on('end', function () { if (G.sh && G.sh.q.some(function (q) { return q.rest && !q.fixed; })) { M.z = G.today; G.save(); } });
   function busy() { var D = root.Daily, k; if (D) for (k in D.busy) try { if (D.busy[k]()) return true; } catch (e) {} return false; } // 有人還被抓走
-  function free() { var d = G.store.draft, n = G.nick && G.nick('cap'); return !(d && d.d === G.today) && !busy() && !(n && !n.i) && (did().length > 0 || !root.Daily || !root.Daily.today()); } // 沒有寫到一半的考卷、隊長沒有舉著空白的名牌；還沒寫今天的考卷時，也沒有輪到別的開場
+  function free() { var n = G.nick && G.nick('cap'); return !G.draft() && !busy() && !(n && !n.i) && (did().length > 0 || !root.Daily || !root.Daily.today()); } // 沒有寫到一半的考卷、隊長沒有舉著空白的名牌；還沒寫今天的考卷時，也沒有輪到別的開場
   /* 今天要不要把信放在桌上（放了兩天沒人理，就隔三天再放）。回傳 'new'＝今天第一次放 */
   function post() { var L = M.ls = M.ls || { d: 0, n: 0 }, d = G.today; if (L.d === d) return 'old'; if (L.n > 1) { if (d - L.d < 4) return ''; L.n = 0; } L.d = d; L.n++; G.save(); return 'new'; }
   /* 桌上的信：捲起來的黑色紙、金色的帶子，旁邊一根蠟燭 */

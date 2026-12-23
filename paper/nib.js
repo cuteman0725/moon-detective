@@ -5,10 +5,11 @@
      亂塗     停筆 2 秒，字怪在格子裡頭暈轉圈說「我變毛線球了」。不算寫好；下一筆直接從頭寫
      橡皮擦   點一下退一筆（那一筆像麵條被吸回去），按住 0.6 秒整格擦掉（有一圈在長）。所有的 🧽、「擦掉」都一樣；第一次用教一句
      太小     國字比格子的四成還小：1.5 秒以後字怪變成縮小版、格子裡浮出七成大的框。一張最多 2 格，可以不理。重寫大了就咻地長大
-              訂正寫對、可是太小：算救回來，請他在框框裡再寫大一次（只請一次）
+              交卷時還是不到格子的三成：先當作「看不太清楚」，全部改完以後請他在大格子寫大一次，寫大了照樣滿分（一張最多 3 格，不會因此算錯）
+              訂正寫對、可是太小：算救回來，請他在框框裡再寫大一次。最多請三次，第三次格子裡有淡淡的字可以描
      下一格   在下一大題、又不在畫面裡：字怪在畫面邊緣揮手，點他才捲過去（feel.js 來叫 Nib.wave）
    app.js 來叫：Nib.busy(q, 第幾格, pad) 寫了一筆、Nib.settle(q, i, p) 停筆了（true＝這一格寫好了）、Nib.reset(q, i, p) 擦掉了、
-     Nib.leave(p) 去寫別格了、Nib.all() 交卷以前全部看一次、Nib.bad(q) 這一題還有空的、半個、亂塗的格子、Nib.here(q) 捲過去等他、Nib.small(q, i, p) 太小要不要提醒
+     Nib.leave(p) 去寫別格了、Nib.all() 交卷以前全部看一次、Nib.bad(q) 這一題還有空的、半個、亂塗的格子、Nib.here(q) 捲過去等他、Nib.small(q, i, p) 太小要不要提醒、Nib.seen(pad, 格子, 批改結果) 看不清楚的時候，老師看起來像哪個字
    pad.nbNo＝true：這一格寫了、但還不算寫好（sheet.js 的 sh.done 會看）；pad.nbV：'ok'、'half'、'mess'
    存：Game.store.nib = { rub: 教過橡皮擦了 }；考卷草稿的 x.nbS＝這一張提醒過幾次太小
    ===================================================================== */
@@ -30,17 +31,23 @@
     if (st.some(P.zig)) return true; var n = st.length, t = 0, loop = 0, big = Math.max(10, wide(st)); st.forEach(function (s) { var w = wide([s]), L = HW.len(s); t += turns(s, w); if (w > 22 && L > w * 5.5) loop += 2; else if (L > w * 2.9 && L > big * 2) loop++; });
     return loop >= 2 || (han ? t >= 3 && t >= n * 0.9 : t >= 5 && t >= n * 2);
   }
+  /* 「架」那一格寫了「召」：和「加」很像，看起來像只寫了一塊。從全部認得的字裡找，筆數一樣、又放在格子中間，就是寫完了（寫成哪個字，交卷才說） */
+  function whole(p, st, b, mid) {
+    if (st.length < 3 || !mid || Math.max(b[2] - b[0], b[3] - b[1]) < 50 || !HW.guess || !HW.prepare) return false; var pr = HW.prepare(st), e = HW.compare(pr, p.o.want);
+    return HW.guess(pr, 8).some(function (c) { var T = HW.std[c] || HW.strokesOf && HW.strokesOf(c), x; if (c === p.o.want || !T || T.length !== st.length) return false; x = HW.compare(pr, c); return x.sim > 0.9 && x.cost < 0.5 && x.s > e.s + 0.01; });
+  }
   function look(p) {
     var st = p.strokes(), n = st.length, s = std(p), k = p.o.k, r; if (!n) return ''; if (p.o.work) return 'ok';
     if (k === 'num' || k === 'dig') { r = p.check(p.o.want, { also: p.o.also }); return r.v === 'ok' ? (st.some(P.zig) ? 'mess' : 'ok') : P.mess(r, p) || r.v !== 'other' && yarn(st) ? 'mess' : 'ok'; } /* 數字先讀讀看：讀得出來、墨水也正常，就不是亂塗（八位數的筆畫小，光看轉彎會冤枉人） */
     if (yarn(st, k === 'han')) return 'mess'; if (k !== 'han' || !s) { r = p.check(p.o.want, { also: p.o.also }); return P.mess(r, p) ? 'mess' : 'ok'; }
     var T = s.length; r = p.check(p.o.want, { also: p.o.also, fast: true }); if (r.v === 'ok') return 'ok';
+    var b = HW.bbox(st), W = p.w * 100 / Math.max(p.w, p.h), H = p.h * 100 / Math.max(p.w, p.h), mid = Math.abs((b[0] + b[2]) / 2 - W / 2) < 14 && Math.abs((b[1] + b[3]) / 2 - H / 2) < 14;
     if (n < T * 0.6) { // 寫的是另一個比較簡單、可是完整的字（在格子中間、夠大）：算寫好；只寫了一邊：還沒
-      var b = HW.bbox(st), W = p.w * 100 / Math.max(p.w, p.h), H = p.h * 100 / Math.max(p.w, p.h), mid = Math.abs((b[0] + b[2]) / 2 - W / 2) < 14 && Math.abs((b[1] + b[3]) / 2 - H / 2) < 14; if (n < 3 || !mid || Math.min(b[2] - b[0], b[3] - b[1]) < 38) return 'half';
-      r = p.check(p.o.want, { also: p.o.also }); return r.v === 'ok' || r.v === 'other' ? 'ok' : 'half';
+      if (n < 3 || !mid || Math.min(b[2] - b[0], b[3] - b[1]) < 38) return whole(p, st, b, mid) ? 'ok' : 'half';
+      r = p.check(p.o.want, { also: p.o.also }); return r.v === 'ok' || r.v === 'other' || whole(p, st, b, mid) ? 'ok' : 'half';
     }
     if (r.v === 'other' || r.v === 'almost' && T - n < 3 || r.v === 'unsure' && !r.poor && T - n < 3) return 'ok';
-    r = p.check(p.o.want, { also: p.o.also }); if (r.v === 'ok' || r.v === 'other') return 'ok'; if (T - n >= 3) return 'half'; return r.far && !r.part ? 'mess' : 'ok';
+    r = p.check(p.o.want, { also: p.o.also }); if (r.v === 'ok' || r.v === 'other') return 'ok'; if (T - n >= 3) return whole(p, st, b, mid) ? 'ok' : 'half'; return r.far && !r.part ? 'mess' : 'ok';
   }
   function see(p) { if (p.empty()) { p.nbNo = false; p.nbV = ''; p.nbN = 0; return ''; } if (p.nbN !== p.count() || !p.nbV) { p.nbV = look(p); p.nbN = p.count(); } p.nbNo = p.nbV !== 'ok'; return p.nbV; }
   N.look = look; N.see = see;
@@ -157,6 +164,36 @@
     (function wait() { setTimeout(function () { if (G.phase !== 'write' || !p.el.isConnected) return; if (scrollY !== y0 && n++ < 24) { y0 = scrollY; return wait(); } p.nbA = 0; if (p.nbV === 'mess') p.nbNew = 1; c.set(p.empty() ? 'sit' : p.nbV === 'mess' ? 'nbYarn' : 'shy'); say(p.el, p.empty() ? '我在這裡！' : p.nbV === 'mess' ? '從頭寫一次就好！' : '還有嗎？', 3600); anim(c.el.firstChild, [{ transform: 'none' }, { transform: 'translateY(-14px) rotate(-8deg)' }, { transform: 'rotate(8deg)' }, { transform: 'none' }], { duration: 600 }); F.snd('squeak'); }, 110); })();
   };
 
+  /* ---------- 交卷：寫對了，可是小到看不清楚 ---------- */
+  /* 淡淡的虛線字，照著描 */
+  function ghost(h, c) { var s = HW.std && HW.std[c]; if (!s || G.$('.nbGh', h)) return; var B = HW.bbox(s), k = 72 / Math.max(B[2] - B[0], B[3] - B[1], 1), x = 50 - (B[0] + B[2]) / 2 * k, y = 50 - (B[1] + B[3]) / 2 * k; h.insertBefore(el('<svg class="nbGh" viewBox="0 0 100 100" aria-hidden="true">' + s.map(function (t) { return '<path d="' + Pad.path(t.map(function (p) { return [p[0] * k + x, p[1] * k + y]; })) + '"/>'; }).join('') + '</svg>'), h.firstChild); }
+  G.on('write', function (o) {
+    var sh = o.sh, j0 = sh.judge, n = 0; sh.judge = function (q) {
+      var r = j0.call(sh, q), l; if (r.v !== 'ok' || q.nbBig || G.phase !== 'grade') return r; l = q.pads.map(function (p, i) { return !q.it.boxes[i].isUnit && tiny(p, 0.3) ? i : -1; }).filter(function (i) { return i >= 0; });
+      if (!l.length || !q.nbWee && n >= 3) return r; if (!q.nbWee) { q.nbWee = 1; n++; } l.forEach(function (i) { r.boxes[i].wee = 1; }); r.v = 'unsure'; return r;
+    };
+  });
+  var redo = S.redo; S.redo = function (sh, q, o) {
+    var l = []; q.res.boxes.forEach(function (x, i) { if (x.wee) l.push(i); }); if (!l.length) return redo.call(S, sh, q, o); o = o || {};
+    return new Promise(function (ok) {
+      var it = q.it, pn = S.panel({ cls: 'redo' }), ps = {}, t = 0, B = pn.body, m;
+      B.innerHTML = (o.title || '') + '<h3>這' + (l.length > 1 ? '幾個字' : '個字') + '太小了，老師看不清楚</h3><div class="zTop">' + S.prompt(it, l[0]) + '<div class="many">' + l.map(function (i) { return '<div class="box big ' + (l.length > 1 ? 'mini ' : '') + it.boxes[i].k + '" data-n="' + i + '"></div>'; }).join('') + '</div></div><p class="msg" aria-live="polite">寫滿框框，分數照樣給你！</p><div class="btns"><button type="button" class="clr">擦掉</button><button type="button" class="yes">寫好了</button></div>'; m = G.$('.msg', B);
+      l.forEach(function (i) { var x = it.boxes[i], b = G.$('[data-n="' + i + '"]', B); ps[i] = Pad.make(b, { want: x.want, k: x.k, also: x.also, big: true, label: '再寫一次的格子', onStroke: function () { F.snd('write'); m.textContent = ''; } }); frame(b, true); });
+      G.$('.clr', B).onclick = function () { l.forEach(function (i) { ps[i].clear(); }); };
+      G.$('.yes', B).onclick = function () {
+        if (l.some(function (i) { return ps[i].empty(); })) { m.textContent = '先寫在格子裡喔。'; return; }
+        var no = l.filter(function (i) { return tiny(ps[i], 0.4) || ps[i].check(it.boxes[i].want, { also: it.boxes[i].also }).v !== 'ok'; }), sm = no.some(function (i) { return tiny(ps[i], 0.4); });
+        if (no.length && ++t < 3) { m.textContent = t > 1 ? '照著淡淡的字，再寫一次就好。' : sm ? '還是有點小，寫到虛線框那麼大！' : '這次看不太清楚，一筆一筆再寫一次。'; no.forEach(function (i) { ps[i].clear(); if (t > 1) ghost(ps[i].el, it.boxes[i].want); }); F.snd('squeak'); return; }
+        l.forEach(function (i) { if (no.indexOf(i) >= 0) return; q.pads[i].load(ps[i].save(true)); q.pads[i].el.classList.add('has'); }); q.nbBig = 1; pn.close(); ok(sh.judge(q)); // 還是寫不大：用他原來的字，不算錯
+      };
+    });
+  };
+  /* 看不清楚的時候，老師看起來像哪個字（和答案一樣就不說，那是在報答案） */
+  N.seen = function (p, b, r) {
+    if (b.k === 'han') { try { var pr = HW.prepare(p.strokes()), e = HW.compare(pr, b.want), z = HW.guess(pr, 8).map(function (c) { return [c, HW.compare(pr, c)]; }).filter(function (x) { return x[1]; }).sort(function (x, y) { return y[1].s - x[1].s; })[0]; return z && z[0] !== b.want && (!e || z[1].s > e.s + 0.01) ? z[0] : ''; } catch (x) { return ''; } }
+    if (b.k === 'num' || b.k === 'dig') return r && r.as && String(r.as) !== String(b.want) ? r.as : ''; return '';
+  };
+
   /* ---------- 訂正：寫對了，可是太小 → 在框框裡再寫大一次才歸隊 ---------- */
   var fix = S.fix; S.fix = function (q, res, o) {
     var o2 = Object.assign({}, o || {}), win = o2.win, big = ''; if (!win) return fix.call(S, q, res, o2);
@@ -165,11 +202,11 @@
   };
   function grow(p, pn) {
     return new Promise(function (ok) {
-      var S0 = p.S, ink0 = p.ink, b = p.el, h = G.$('h3', pn.body), m = G.$('.msg', pn.body), y = G.$('.yes', pn.body), idle = p.o.onIdle, down = p.o.onStart, t = 0, end = false; F.snd('up'); if (h) h.textContent = '寫對了！再寫大一次，他就長大'; if (m) m.textContent = '寫滿框框';
+      var S0 = p.S, ink0 = p.ink, b = p.el, h = G.$('h3', pn.body), m = G.$('.msg', pn.body), y = G.$('.yes', pn.body), idle = p.o.onIdle, down = p.o.onStart, t = 0, end = false, c = G.cur || {}, lim = c.nbG ? 2 : 3, nth = 0; F.snd('up'); if (h) h.textContent = '寫對了！再寫大一次，他就長大'; if (m) m.textContent = '寫滿框框';
       p.lock(false); p.S = []; p.ink = '#33384a'; p.draw(); frame(b, true); F.bump(b, 1.04);
       function stop(e) { var x = e.target.closest && e.target.closest('.yes'); if (!x || end) return; e.stopImmediatePropagation(); e.preventDefault(); done(); }
-      function done() { // 只請一次：寫得怎樣都放他走；寫對又變大的，才換成新的字
-        if (end) return; var r = p.empty() ? { v: '' } : p.check(p.o.want, { also: p.o.also }), good = r.v === 'ok' && wide(p.strokes()) * Math.max(p.w, p.h) / 100 > Math.min(p.w, p.h) * 0.4; end = true; clearInterval(t); pn.body.removeEventListener('click', stop, true); p.o.onIdle = idle; p.o.onStart = down; frame(b, false); if (!good) p.S = S0; p.lock(true); p.setInk('#2563c9'); if (m) m.textContent = good ? '長大了！' : '寫對了！'; if (good) { F.snd('swish'); if (!F.calm) b.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 300 }); } ok(good ? p.save() : '');
+      function done() { // 最多請三次（這張已經請到第三次過的，後面只請兩次）；寫對又變大的，才換成新的字
+        if (end) return; var r = p.empty() ? { v: '' } : p.check(p.o.want, { also: p.o.also }), good = r.v === 'ok' && wide(p.strokes()) * Math.max(p.w, p.h) / 100 > Math.min(p.w, p.h) * 0.4; if (!good && ++nth < lim) { if (m) m.textContent = nth > 1 ? '照著淡淡的字，再寫一次就好。' : r.v && r.v !== 'ok' ? '這次看不太清楚，一筆一筆再寫一次。' : '還是有點小，寫到虛線框那麼大！'; if (nth > 1) { c.nbG = 1; ghost(b, p.o.want); } p.S = []; p.draw(); F.snd('squeak'); return; } if (G.$('.nbGh', b)) G.$('.nbGh', b).remove(); end = true; clearInterval(t); pn.body.removeEventListener('click', stop, true); p.o.onIdle = idle; p.o.onStart = down; frame(b, false); if (!good) p.S = S0; p.lock(true); p.setInk('#2563c9'); if (m) m.textContent = good ? '長大了！' : '寫對了！'; if (good) { F.snd('swish'); if (!F.calm) b.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 300 }); } ok(good ? p.save() : '');
       }
       pn.body.addEventListener('click', stop, true); t = setInterval(function () { if (!b.isConnected) { clearInterval(t); end = true; ok(''); return; } var s = p.S[p.S.length - 1], n = std(p); if (s && n && p.count() >= n.length && now() - lastAt(p) > 1100) done(); }, 250);
     });

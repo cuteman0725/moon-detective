@@ -148,11 +148,18 @@ var TnWhy = window.TnWhy = (function () {
       x.no.push(o = { id: id, s: G.cur.s, c: bw.k === 'han' ? bw.want : c, k: bw.k, e: q.kd || 'knot', as: bx.v === 'other' && bx.as || '', ink: bx.v === 'blank' ? '' : q.pads[at] ? q.pads[at].save() : '', t: bw.k === 'num' || bw.k === 'dig' || !c ? plain(it.q || it.label).slice(0, 60) : '', lb: it.label || '', a: bw.k === 'zy' ? bw.want : '', un: it.unit || '', n: q.rev ? q.rev.n + 1 : 1, w: wordOf(c), y: W ? W.zy : it.zy || '' });
       if (num) { o.wa = mb.map(function (b) { return String(b.want); }); o.al = said(q, r); o.bx = mb.map(function (b) { return [b.pre || '', b.unit || (b === mb[0] ? it.unit || '' : '')]; }); if (mb.length > 1) o.ik = mb.map(function (b) { var p = q.pads[it.boxes.indexOf(b)]; return p && !p.empty() ? p.save() : ''; }); if (it.expr) o.ex = it.expr.wants[0]; }
     });
+    /* 造詞、短文也要寫在小卡上：rd = [{ k: word 造詞／text 短文, id 哪一題, c 用哪個字, w 批改說的話, ik 兩格的筆跡, t 短文的題目, n 幾題, ok 對幾題, f 訂正好了 }] */
+    x.rd = (x.rd || []).slice(-6); if (window.Read && Read.each) { var tx = {}; Read.each().forEach(function (t) {
+      if (t.k === 'word' && t.r.pts < t.max) x.rd.push({ k: 'word', id: t.key, c: t.c, w: t.r.v === 'see' ? '請你看一下這個詞' : t.r.w || '沒寫對', ik: t.pads.map(function (p) { return p.empty() ? '' : p.save(); }), see: t.r.v === 'see' ? 1 : 0 });
+      if (t.k === 'text') { var a = tx[t.t]; if (!a) x.rd.push(a = tx[t.t] = { k: 'text', id: t.key.split('-')[0] + '-', t: t.t, n: 0, ok: 0 }); a.n++; if (t.r.pts === t.max) a.ok++; }
+    }); x.rd = x.rd.filter(function (r) { return r.k !== 'text' || r.ok < r.n; }); }
     if (window.Honest) Honest.note(x.p[x.p.length - 1], sh, x); /* 花了多久、幾格亂塗、交卷幾分 */
     G.save();
   }
   (G.hooks.score = G.hooks.score || []).unshift(note); // 排最前面：分數有時候由別的外掛演（回傳 true 後面就不會被叫到）
   G.on('saved', function (x) { var t = T.days[T.days.length - 1]; if (!t || t.d !== G.today) return; t.no.forEach(function (n) { if (n.id === x.q.it.id && !n.f) { n.f = 1; t.fx++; } }); G.save(); });
+
+  G.on('rdfix', function (k) { var t = T.days[T.days.length - 1]; if (!t || t.d !== G.today) return; t.fx++; (t.rd || []).slice().reverse().some(function (r) { if (r.k === 'word' ? r.id === k && !r.f : k.indexOf(r.id) === 0) { if (r.k === 'word') r.f = 1; else r.fx = (r.fx || 0) + 1; return true; } }); G.save(); });
 
   /* ---------- 說：錯在哪裡 ---------- */
   function wrong(e, as, un) { return { few: '少一筆', many: '多一筆', knot: '筆畫亂掉了', blank: '還沒寫出來', tone: '聲調錯了' + (as ? '，寫成「' + as + '」' : ''), other: as ? '寫成<span class="tnOne">「' + as + '」</span>' : '寫成別的', unit: '單位沒寫對' + (un ? '：是「' + un + '」' : ''), noexpr: '答案對，算式沒寫對', ring: '字會寫，圈錯地方', pick: '選錯了', calc: '算錯了' }[e] || '再看一次'; }
@@ -194,6 +201,7 @@ var TnWhy = window.TnWhy = (function () {
       if (M.m && M.m.op) return { t: say(x, ['請他把' + q + '<b>用直式再算一次給你看</b>。', '你出題他動筆：' + q + '，請他<b>用直式再算一次給你看</b>。', '兩個人各用直式算一次' + q + '，再<b>比一比</b>。', '給他一張白紙，把' + q + '<b>用直式再算一次</b>，邊寫邊講給你聽。']) };
       return { t: say(x, ['問他：' + lb + '這種題目，<b>第一步要先看什麼？</b>', '請他把這一題<b>再做一次給你看</b>：' + lb, '請他當老師，把' + lb + '<b>從頭講給你聽</b>。', '請他出一題差不多的' + lb + '<b>考你</b>。']) };
     }
+    var wd = (x.rd || []).filter(function (r) { return r.k === 'word'; }).pop(); if (wd && !n) { q = '「<b>' + wd.c + '</b>」'; return { t: say(x, ['輪流說有' + q + '的詞，<b>看誰先想不出來</b>。', '你說一個有' + q + '的詞，請他用那個詞<b>說一句話</b>。', '翻課本找' + q + '，<b>比誰先找到兩個詞</b>。', '你故意說錯一個有' + q + '的詞，看他<b>抓不抓得到</b>。']) }; }
     if (nv) return { t: say(x, ['有 ' + nv + ' 題只寫了答案。請他挑一題，<b>用直式算給你看</b>。', '指一題問他：<b>「你怎麼算的？」</b>請他用直式寫給你看。', '你算一題，故意算錯，請他<b>用直式</b>找出來。', '請他挑一題，<b>用直式證明</b>給你看。']) };
     if (g && g.k !== 'num') { q = '「<b>' + g.c + '</b>」'; return { t: say(x, ['指著' + q + '前後兩張給他看，問他：<b>你怎麼記住的？</b>', '請他用' + q + '說一句話，<b>越好笑越好</b>。', '你寫一次' + q + '，請他當老師<b>幫你改</b>。', '把' + q + '前後兩張拿給家人看，請他<b>說給大家聽</b>。']) }; }
     if (x.h.length) return { t: say(x, palmDo(x.h[x.h.length - 1])) }; return null;
@@ -258,9 +266,13 @@ var TnWhy = window.TnWhy = (function () {
     var han = m.k === 'han' || m.k === 'zy', num = m.k === 'num', two = num && m.ik && !math(m).s; // 兩格都看不清楚：兩格的筆跡都放
     return '<div class="tnN' + (han ? '' : ' tnWd') + '">' + (two ? m.ik.map(function (s) { return '<i class="tnBad tnNu">' + (wide(s, '#d8432b') || '<em>空白</em>') + '</i>'; }).join('') : (!m.ink && m.as ? '' : '<i class="tnBad' + (num ? ' tnNu' : '') + '">' + ((num ? wide : ink)(m.ink, '#d8432b') || '<em>空白</em>') + '</i>')) + (han ? '<i class="tnStd' + (m.k === 'zy' ? ' tnZy' : '') + '">' + (m.k === 'zy' ? P.zyHTML(m.a) : m.c) + '</i>' : '') + '<small>' + (han ? '' : '<q>' + (m.t.length > 26 ? m.lb || m.t.slice(0, 24) + '…' : m.t) + '</q>') + '<b>' + (m.k === 'zy' ? q1(m.c) : '') + wrongOf(m) + '</b></small></div>';
   }
-  function half() { var d = G.store.draft; return d && d.d === G.today && G.SUBJ[d.s] ? G.SUBJ[d.s] : ''; }
+  /* 造詞、短文：接在「還不熟」後面 */
+  function rds(x) { return (x.rd || []).filter(function (r) { return !r.see; }).slice(-3).map(function (r) {
+    if (r.k === 'text') return '<div class="tnN tnWd"><small><q>短文「' + r.t + '」</q><b>' + r.n + ' 題對 ' + r.ok + ' 題' + (r.fx ? '，訂正好 ' + r.fx + ' 題' : '') + '</b></small></div>';
+    return '<div class="tnN tnWd">' + r.ik.map(function (s) { return '<i class="tnBad">' + (ink(s, '#d8432b') || '<em>空白</em>') + '</i>'; }).join('') + '<small><q>用「' + r.c + '」造詞</q><b>' + r.w.replace(/。$/, '') + (r.f ? '（訂正好了）' : '') + '</b></small></div>'; }).join(''); }
+  function half() { var d = G.draft(); return d && G.SUBJ[d.s] || ''; }
   /* 這一張是哪一天的；今天有寫到一半的也說清楚 */
-  function which(x, back) { var h = half(), s = ''; if (back) return ''; if (x && x.d !== G.today) s = '這是<b>' + G.dayName(x.d) + '</b>的紙條。'; if (h) s += '今天的' + h + '寫到一半，<b>還沒交卷</b>，交了才會寫在這裡。'; else if (s) s += '今天還沒有交考卷。'; return s ? '<p class="tnWh">' + s + '</p>' : ''; }
+  function which(x, back) { var h = half(), s = ''; if (back) return ''; if (x && x.d !== G.today) s = '這是<b>' + G.dayName(x.d) + '</b>的紙條。'; if (h) s += G.handed(G.draft()) ? h + '<b>交卷了</b>，還沒看完分數，看完才會寫在這裡。' : '今天的' + h + '寫到一半，<b>還沒交卷</b>，交了才會寫在這裡。'; else if (s) s += '今天還沒有交考卷。'; return s ? '<p class="tnWh">' + s + '</p>' : ''; }
   function games(x, cls) { return gameOf(x).map(function (k) { return '<button type="button" class="tnGo ' + (cls || '') + '" data-t="' + k + '">' + (k === 'palm' ? HAND(.5) : EYE) + '<span>' + (k === 'palm' ? '手心寫字' : '抓錯小老師') + '<small>1 分鐘</small></span></button>'; }).join(''); }
   function news() { try { return window.Print && Print.news ? Print.news() : null; } catch (e) { return null; } }
   function card(back, fresh) {
@@ -272,7 +284,7 @@ var TnWhy = window.TnWhy = (function () {
         + (back || !window.Trust ? '' : row('他說<br>看錯了', trust(), 'tnTw'))
         + row('這個詞<br>可以嗎', window.Mix ? Mix.ask(x.d) : '', 'tnMx') /* 造詞沒聽過的，爸媽按「可以」才補滿 */
         + row('隔一天<br>還記得', x.got.length ? gots(x.got.slice(0, 3)) + '<p class="tnMo">按一下，鉛筆重寫給你看' + (x.got.length > 3 ? '。還有 ' + (x.got.length - 3) + ' 個也是' : '') + '</p>' : '', 'tnOk' + nv)
-        + row('還不熟', no.length ? '<div class="tnNs">' + (window.Honest ? Honest.pick(no) : no.slice(0, 3)).map(function (m) { return nots(m, x.d); }).join('') + '</div>' + ((nf = no.filter(function (m) { return m.f; }).length) /* 一天寫兩張的時候，只算這一格裡的 */ ? '<p class="tnMo">' + (nf >= no.length ? '都訂正好了' : '訂正好 ' + nf + ' 個') + '，過幾天會自己再出現，不用多寫。</p>' : '') : '', 'tnNo' + nv)
+        + row('還不熟', no.length || rds(x) ? '<div class="tnNs">' + (window.Honest && no.length ? Honest.pick(no) : no.slice(0, 3)).map(function (m) { return nots(m, x.d); }).join('') + rds(x) + '</div>' + ((nf = no.filter(function (m) { return m.f; }).length) /* 一天寫兩張的時候，只算這一格裡的 */ ? '<p class="tnMo">' + (nf >= no.length ? '都訂正好了' : '訂正好 ' + nf + ' 個') + '，過幾天會自己再出現，不用多寫。</p>' : '') : '', 'tnNo' + nv)
         + row('今晚<br>一件事', td ? '<p class="tnDo">' + td.t + '</p><div class="tnGm">' + games(x) + '</div>' : '', 'tnTd')
         + row('說一句', pr ? '<p class="tnPr">「' + pr.replace(/「/g, '『').replace(/」/g, '』') + '」</p>' : '', 'tnPz' + sg)
         + row('簽章', re && (re.see || back) ? mail(re) + (re.see ? '<p class="tnMo">他收到了</p>' : '') : re ? '<div class="tnSl">' + FOLD + '<span>封好了，明天一打開<br>隊長就送到。</span><button type="button" data-t="reply">拿回來改</button></div>' : back ? '' : '<button type="button" class="tnSg" data-t="reply"><i>✎</i><span>寫一句、畫一個給他<small>明天一打開，隊長就送到</small></span></button>', 'tnSi' + sg) + '</div>';

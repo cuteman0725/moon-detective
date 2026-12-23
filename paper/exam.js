@@ -142,9 +142,11 @@
   function go(half) { if (!half) run = true; sync(); G.start(X.on.s, half || null); }
   function ez() { return !!now && now.m === 'easy'; }
   G.on('write', function (x) { document.body.classList.toggle('xmEz', ez()); if (!now) return; x.cur.x.ex = now; if (!ez()) x.cur.k = 0.75; /* 題目多幾題，改的時候快一點 */ else G.cheer('慢慢寫，5 題而已。', ['wave', 'happy']); });
+  G.hooks.write.unshift(function () { if (now) G.cur.x.ex = now; }); /* 別的外掛要先知道這一張是考前卷 */
   G.on('plan', function () { document.body.classList.remove('xmEz'); });
   /* 前一晚：不搗蛋、不打擂台（換成做小抄）、不翻面；寫錯的全部當場補好（不說「明天再來」），也不玩找碴，看一次、蓋起來再寫一次就好 */
   var flip0 = D.can.flip; D.can.flip = function () { return !now && (!flip0 || flip0()); };
+  var prank0 = D.can.prank; D.can.prank = function () { return !(G.cur && G.cur.x && G.cur.x.ex) && (!prank0 || prank0()); }; /* 考前想趕快寫：襪子、手都不要蓋住題目 */
   document.addEventListener('DOMContentLoaded', function () { // 等別的外掛都載入了再包：easy.js 排在後面
     var pick0 = G.pick; G.pick = function (bad) { return ez() || !pick0 ? bad : pick0(bad); }; G.on('end', bye);
   });
@@ -233,6 +235,7 @@
     o.push([1, '今天', done ? '寫完了' : n ? n + ' ' + U : '再問一次']); for (i = 1; i < L - 1; i++) { k = quota(e.s, r, a, L - 1 - i); r -= k; sum += k; a = Math.min(CAP[e.s], a + k); o.push([0, when(i) || wday(day() + i), k ? k + ' ' + U : '再問一次', k]); }
     k = o.slice(1).filter(function (x) { return x[3]; }).length; if (o.length > 3) o = o.slice(0, 2).concat([[0, '每天', '一小批']]); o.push([0, L === 2 ? '明天' : '前一天', '5 題']); return { o: o, sum: sum, rest: r, far: k };
   }
+  function grown(t) { return t ? '<details class="xmAd"><summary>給大人看</summary><p>' + t.replace(/^給大人：/, '') + '</p></details>' : '<span></span>'; } /* 孩子看到「一共 116 題」會緊張：收起來，大人想看再打開 */
   function elder(p) { // 給大人看的：排不完就老實說
     var e = X.on, all = wall(e, true).length, ok = split()[2].length, w = e.s === 'cn' ? '個字' : e.s === 'ma' ? '種題型' : '題', had = 0, again = 0; if (left() <= 1) return ''; e.ks.forEach(function (t) { if (e.g[t.k] || e.res[t.k] != null) had++; if (e.res[t.k] === 0) again++; }); var see = Math.min(all, had + Math.max(0, p.sum - again)); /* 練過的＋後面還會帶到的 */
     return '給大人：範圍裡有 ' + all + ' ' + w + '，' + (see < all ? '考前會練到 ' + see + ' ' + w.slice(0, 1) + '，先練最容易忘的。' : '考前每一' + w.slice(0, 1) + '都會練到。') + (ok ? '已經準備好 ' + ok + ' ' + w.slice(0, 1) + '。' : '');
@@ -243,7 +246,7 @@
     if (hl || dl) (hl || dl.p.l).forEach(function (q) { var k = keyOf(q.id); if (!ask[k]) ask[k] = Object.keys(ask).length + 1; }); /* 今天考卷裡的第幾個（自然、社會牌子上寫號碼） */
     ord = e.ks.map(function (t, i) { return [t, i, zone(t), (e.g[t.k] || {}).r || 0]; }).filter(function (a) { return !hid(a[0]); }).sort(function (a, b) { return !!ask[b[0].k] - !!ask[a[0].k] || b[3] - a[3] || a[1] - b[1]; });
     ord.forEach(function (a) { var t = a[0], z = a[2], q = ask[t.k] || 0, r = q && (m === 'easy' || !z) ? 0 : z; if (!q && !z && !(done && e.bt && e.bt.d === day() && e.bt.k.indexOf(t.k) >= 0)) { late++; return; } if (k[r]++ < cut[r]) zs[r] += tile(t, z, a[1], q, r); });
-    var how = !dl ? '' : dl.p.items.length + ' 題　約 ' + dl.min + ' 分鐘', more = done && m !== 'easy' && cnt[0] > 0, btn = half ? ['接著寫', '寫到一半，字都還在'] : done ? null : m === 'easy' ? ['寫 5 題就好', '寫完做一張小抄　約 ' + dl.min + ' 分鐘'] : ['出發！', how + (dl.a && dl.n ? '<i>（今天這一批 ' + dl.n + ' ' + U + '，前面的再問 ' + dl.a + ' ' + U + '）</i>' : '')];
+    var how = !dl ? '' : dl.p.items.length + ' 題　約 ' + dl.min + ' 分鐘', more = done && m !== 'easy' && cnt[0] > 0, btn = half ? G.handed(half) ? ['看看幾分', '已經交了，改到一半'] : ['接著寫', '寫到一半，字都還在'] : done ? null : m === 'easy' ? ['寫 5 題就好', '寫完做一張小抄　約 ' + dl.min + ' 分鐘'] : ['出發！', how + (dl.a && dl.n ? '<i>（今天這一批 ' + dl.n + ' ' + U + '，前面的再問 ' + dl.a + ' ' + U + '）</i>' : '')];
     if (btn && m === 'easy' && !half && dl.p.items.length !== 5) btn[0] = '寫 ' + dl.p.items.length + ' 題就好';
     var low = m === 'easy' ? done ? '晚安' : '今晚叫醒 ' + k[0] + ' ' + U : done ? k[0] ? '明天再一起走' : '今天這一批' : k[0] ? '今天這一批 ' + k[0] + ' ' + U : late ? '今天先不帶新的' : '全部都上山了', none = [m === 'easy' ? '都叫起來了，可以睡了！' : done ? '今天這一批都上去了！' : '上面的，換個' + (e.s === 'ma' ? '數字' : '樣子') + '再問一次！', '寫對了，就會走上來', '隔天又寫對，就站到山頂'], far = m === 'easy' ? (late || cnt[1] ? '其他的今天先睡，考完再練' : '') : pl.far ? '後面還有 ' + pl.far + ' 批' : '';
     var up = cnt[2] - (m === 'easy' ? ord.filter(function (a) { return ask[a[0].k] && a[2] === 2; }).length : 0); /* 今晚要考的先站在山腳 */
@@ -251,7 +254,7 @@
     return el('<div class="xmRoom xmP-' + spot + (e.s === 'ma' ? ' labs' : '') + (k[0] > 4 ? ' xmMany' : '') + '" data-xm="' + m + '"><div class="xmTop"><button type="button" class="xmEd" aria-label="改考試的日期和範圍">' + cal(n) + '</button><div class="xmT1"><h2>' + G.SUBJ[e.s] + '考試　' + (when(n) || wday(e.d)) + '</h2><p>' + scope(e) + '</p></div><ol class="xmWay">' + pl.o.map(function (d) { return '<li class="' + (d[0] ? 'on' : '') + '"><small>' + d[1] + '</small><b>' + d[2] + '</b></li>'; }).join('') + '</ol></div>'
       + '<div class="xmHill"><svg class="xmBg" viewBox="0 0 660 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' + BG[spot]() + '</svg>' + row(2, '準備好了' + (up ? '<b>' + up + '</b>' : '')) + row(1, '快好了') + row(0, low) + '</div>'
       + (btn ? '<button type="button" class="btn big wide xmGoB"><span>' + btn[0] + '</span><small>' + btn[1] + '</small></button>' : '<div class="xmOk"><b>' + (m === 'easy' ? '今天夠了，早點睡！' : '今天這樣就夠了！') + '</b>' + (e.card && e.card.length ? '<button type="button" class="btn big xmSee">看小抄</button>' : '') + (more ? '<button type="button" class="btn xmMore">再帶一批</button>' : '') + '</div>')
-      + '<div class="xmFt"><p>' + elder(pl) + '</p><button type="button" class="xmLk">' + (x.half && !half ? '接著寫另一張' : '寫別的考卷') + '</button></div></div>');
+      + '<div class="xmFt">' + grown(elder(pl)) + '<button type="button" class="xmLk">' + (x.half && !half ? G.handed(x.half) ? '看另一張幾分' : '接著寫另一張' : '寫別的考卷') + '</button></div></div>');
   }
   function wire(h, x) {
     var e = X.on, half = x.half && x.half.s === e.s && x.half.x && x.half.x.ex ? x.half : null, old = e.seen, mv = [], nw = {}, gb = $('.xmGoB,.xmMore', h);
@@ -345,7 +348,7 @@
       function write(x) { // 寫一次 → 把最容易忘的那一筆圈起來
         box.innerHTML = '<div class="xmPr"><span class="xmMd">' + x.c + '</span><span>' + x.z + '<br><b>' + x.w + '</b></span></div><div class="xmBx"><div class="box big han"></div></div><p class="msg">寫一次給自己</p><div class="btns xmOff"><button type="button" class="yes">圈好了</button></div>';
         var ok = false, miss = 0, m = $('.msg', box), h = $('.box', box), y = $('.btns', box), pad = Pad.make(h, { want: x.c, k: 'han', big: true, idle: 750, label: '小抄第 ' + (i + 1) + ' 格', onStroke: function () { F.snd('write'); }, onIdle: function () {
-          if (ok) return; var r = pad.check(x.c); if (r.v === 'blank') return; if (r.v !== 'ok' && !((r.v === 'almost' || r.v === 'unsure') && !r.poor && miss)) { miss++; F.snd('gulp'); F.shake(h, 6); m.textContent = r.v === 'almost' ? r.miss && r.miss.length ? '好像少一筆，再寫一次' : '好像多一筆，再寫一次' : miss > 1 ? '照著上面的寫一次' : '再看一眼，寫一次'; setTimeout(function () { if (!ok) pad.clear(); }, 520); return; }
+          if (ok) return; var r = pad.check(x.c); if (r.v === 'blank') return; if (r.v !== 'ok' && !((r.v === 'almost' || r.v === 'unsure') && !r.poor && miss)) { miss++; F.snd('gulp'); F.shake(h, 6); m.textContent = r.v === 'almost' ? r.miss && r.miss.length ? '好像少一筆，再寫一次' : '好像多一筆，再寫一次' : miss > 1 ? '照著上面的寫一次' : '再看一眼，寫一次'; pad.later(520, function () { return !ok; }); return; }
           ok = true; pad.lock(); F.snd('tick'); m.innerHTML = '哪一筆最容易忘？<b>用紅筆圈起來</b>'; y.classList.remove('xmOff'); var o = el('<div class="box big han xmRed"></div>'), red; h.parentNode.appendChild(o); red = Pad.make(o, { want: '', k: 'han', big: true, idle: 900, ink: '#e0322e', label: '圈起來的紅筆', onStroke: function () { F.snd('pencil'); } }); red.ink = '#e0322e'; $('.xmMd', box).classList.add('xmAway');
           $('.yes', y).onclick = function () { this.onclick = null; put({ ink: [pad.save()], mk: red.count() ? red.save() : '', z: x.z, w: x.w }); };
         } });
@@ -422,7 +425,7 @@
     $('.yes', p.body).onclick = function () { done(true); }; $('.no', p.body).onclick = function () { done(false); };
     if (!cn) { var l = (r.ks || []).filter(function (t) { return t.t; }); $('.xmPk2', p.body).innerHTML = l.length ? l.map(function (t, i) { return '<button type="button" data-i="' + i + '">' + t.t + '</button>'; }).join('') : '<p class="xmHint">考卷拿來和爸媽一起看，也很棒！</p>'; $$('[data-i]', p.body).forEach(function (b) { b.onclick = function () { var t = l[+b.getAttribute('data-i')], n = got.indexOf(t); F.snd('tick'); if (n < 0) got.push(t); else got.splice(n, 1); b.classList.toggle('on', n < 0); show(); }; }); return; }
     var msg = $('.msg', p.body), cp = $('.xmCp', p.body); HW.warm(); pad = Pad.make($('.box', p.body), { want: '', k: 'han', big: true, idle: 1100, label: '寫給隊長的格子', onStroke: function () { F.snd('write'); msg.textContent = '……'; }, onIdle: function () {
-      if (busy || pad.count() < 2) return; var c = read(pad.strokes(), r.ks || []); if (!c) { cp.innerHTML = G.capSvg({ mood: 'worry' }); F.snd('huh'); F.shake(pad.el, 5); msg.textContent = '隊長看不懂……寫大一點、慢一點？'; busy = true; setTimeout(function () { busy = false; pad.clear(); }, 900); return; }
+      if (busy || pad.count() < 2) return; var c = read(pad.strokes(), r.ks || []); if (!c) { cp.innerHTML = G.capSvg({ mood: 'worry' }); F.snd('huh'); F.shake(pad.el, 5); msg.textContent = '隊長看不懂……寫大一點、慢一點？'; busy = true; pad.later(900, null, function () { busy = false; }); return; }
       if (got.some(function (g) { return g.k === c.c; })) { msg.textContent = '「' + c.c + '」記下來了，還有別的嗎？'; pad.clear(); return; } busy = true; var ink = pad.save(); cp.innerHTML = G.capSvg({ mood: 'happy', cls: 'wave' }); F.snd('aha');
       msg.innerHTML = '是「<b>' + c.c + '</b>」對不對？　<button type="button" class="xmY">對！</button><button type="button" class="xmX">不是</button>';
       $('.xmY', msg).onclick = function () { got.push({ k: c.c, id: c.id, t: c.c, ink: ink }); show(); F.snd('stamp'); var a = F.at($('.xmGot', p.body)); F.burst(a[0], a[1], { n: 8, spread: 60 }); msg.textContent = '記下來了，明天先練它！還有嗎？'; pad.clear(); busy = false; }; $('.xmX', msg).onclick = function () { msg.textContent = '再寫一次給我看'; pad.clear(); busy = false; }; } });

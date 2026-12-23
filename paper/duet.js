@@ -214,7 +214,7 @@
   function ren(then) {
     var w = stage('duren', '<div class="dusheet"><h2>' + zy(T.ren) + '</h2><div class="duhost"><div class="box han dubox"></div></div><p class="dumsg"></p></div>'), bx = $('.dubox', w), msg = $('.dumsg', w), tries = 0, done = false; setTimeout(function () { say(T.ren); }, 200);
     var pad = Pad.make(bx, { want: '人', k: 'han', ink: INK, idle: 700, label: '一年級寫「人」的格子', onStroke: function () { F.snd('write'); }, onIdle: function () {
-      if (done || pad.count() < 2 && tries < 3) return; var r = judge1({ k: 'han', want: '人' }, pad); if (!r.ok && !(r.r.v === 'almost')) { tries++; F.snd('gulp'); F.shake(bx, 7); msg.innerHTML = zy(T.like); say(T.like); if (tries > 1) bx.classList.add('dutrace'), bx.setAttribute('data-c', '人'); setTimeout(function () { if (!done) pad.clear(); }, 500); return; }
+      if (done || pad.count() < 2 && tries < 3) return; var r = judge1({ k: 'han', want: '人' }, pad); if (!r.ok && !(r.r.v === 'almost')) { tries++; F.snd('gulp'); F.shake(bx, 7); msg.innerHTML = zy(T.like); say(T.like); if (tries > 1) bx.classList.add('dutrace'), bx.setAttribute('data-c', '人'); pad.later(500, function () { return !done; }); return; }
       done = true; pad.lock(); S.b.cap = { d: G.today, ink: pad.save() }; save(); alive();
     } });
     async function alive() { await calm(260); if (!bx.isConnected) return; F.snd('up'); var a = F.at(bx); F.burst(a[0], a[1], { n: 20, spread: 170 }); pad.cv.style.visibility = 'hidden'; var h = el('<span class="duborn">' + cap('b', { mood: 'happy', cls: 'cheer' }, 'kid') + '</span>'); bx.appendChild(h); msg.innerHTML = zy(T.born); say(T.born); await anim(h, [{ transform: 'scale(1,.5)' }, { transform: 'translateY(-46px) scale(.9,1.16)' }, { transform: 'scale(1.1,.9)' }, { transform: 'none' }], { duration: 560, easing: 'ease-out' }); await calm(1000, 400); if (bx.isConnected) then(); }
@@ -395,9 +395,9 @@
     say(T.find); var cells = $$('.ducell', w), talk = $('.dubb', w);
     await new Promise(function (ok) {
       var over = false, pad = Pad.make($('.dured', w), { ink: '#e8362a', lw: 6, free: true, label: '拿紅筆圈出來', onStart: function () { F.snd('write'); }, onStroke: function (me, n, st) {
-        if (over) return; var r = pad.cv.getBoundingClientRect(), b = HW.bbox([st]), x = r.left + (b[0] + b[2]) / 2, y = r.top + (b[1] + b[3]) / 2, hit = -1; cells.forEach(function (c, i) { var z = c.getBoundingClientRect(); if (x > z.left && x < z.right && y > z.top && y < z.bottom) hit = i; }); F.snd('circle'); if (hit < 0 || cells[hit].classList.contains('duyes')) { setTimeout(function () { if (!over) pad.clear(); }, 300); return; }
+        if (over) return; var r = pad.cv.getBoundingClientRect(), b = HW.bbox([st]), x = r.left + (b[0] + b[2]) / 2, y = r.top + (b[1] + b[3]) / 2, hit = -1; cells.forEach(function (c, i) { var z = c.getBoundingClientRect(); if (x > z.left && x < z.right && y > z.top && y < z.bottom) hit = i; }); F.snd('circle'); if (hit < 0 || cells[hit].classList.contains('duyes')) { pad.later(300, function () { return !over; }); return; }
         if (R.a[hit] === bad) { over = true; pad.lock(); cells[hit].classList.add('dubad'); F.snd('win'); F.burst(x, y, { n: 22, spread: 170 }); $('.duhh .ducap', w).innerHTML = cap('a', { mood: 'wow' }); talk.innerHTML = zy(T.got); say(T.got); setTimeout(ok, F.calm ? 200 : 1100); return; }
-        miss++; F.snd('huh'); F.shake(cells[hit], 7); cells[hit].classList.add('duyes'); talk.innerHTML = zy(T.nope); say(T.nope); setTimeout(function () { if (!over) pad.clear(); }, 420);
+        miss++; F.snd('huh'); F.shake(cells[hit], 7); cells[hit].classList.add('duyes'); talk.innerHTML = zy(T.nope); say(T.nope); pad.later(420, function () { return !over; });
       } }); R.pads.push(pad);
     }); if (run !== R || !w.isConnected) return; judge(bad); await mend(R, bad); if (run !== R) return; bad.h0 = ''; bad.fx = 1; if (S.draft && S.draft.c) { S.draft.c[bad.i].h = ''; S.draft.c[bad.i].i = bad.ink; save(); }
   }

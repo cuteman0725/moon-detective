@@ -59,7 +59,7 @@
   /* ---------- 正面改完：存起來 → 翻面 → 寫背面 ---------- */
   G.on('side', async function (x) {
     var me = f(), cur = G.cur, sh = G.sh; if (!me) return; $$('.combo,.bub').forEach(function (e) { e.remove(); }); if (me.side) return;
-    me.busy = true; SRS.save(G.st); cur.keep = { flip: { way: me.way, undo: me.undo, res: me.a.map(function (q) { return q.res; }), later: x.later.map(function (q) { return me.a.indexOf(q); }), got: cur.got.map(function (o) { return o.key; }), n: cur.n, healed: cur.healed, joined: cur.joined.map(function (m) { return { k: m.o.k, from: m.from, to: m.to, fresh: m.fresh }; }) } }; G.keep();
+    me.busy = true; delete cur.x.hd; /* 背面還沒交 */ SRS.save(G.st); cur.keep = { flip: { way: me.way, undo: me.undo, res: me.a.map(function (q) { return q.res; }), later: x.later.map(function (q) { return me.a.indexOf(q); }), got: cur.got.map(function (o) { return o.key; }), n: cur.n, healed: cur.healed, joined: cur.joined.map(function (m) { return { k: m.o.k, from: m.from, to: m.to, fresh: m.fresh }; }) } }; G.keep();
     cur.fast = false; me.no = G.store.flipN = (G.store.flipN || 0) + 1; G.save(); me.hasty = me.no > 2 || cur.hop; if (window.Tempo) Tempo.land(); cur.hop = false; await turnOver(); me.hasty = false; if (cur !== G.cur || !sh.el.isConnected) return true; me.busy = false; B.classList.remove('flipping'); begin(false); return true;
   });
   function begin(quiet) { // 背面可以寫了

@@ -453,15 +453,18 @@
     strokes = (strokes || []).filter(function (s) { return s && s.length; }); if (!strokes.length) return { v: 'blank', as: '' }; if (strokes.length < 3 || strokes.length > 90) return { v: strokes.length < 3 ? 'none' : 'unsure', as: '' };
     var al = x.wants.some(function (w) { return w.indexOf('(') >= 0; }) ? PAR : EXP, bare = function (w) { return w.replace(/\./g, ''); }, W = x.wants.map(bare), best = null, full = null, fg = 0, rows = [], gR = -9, gW = -9, said = null, wrong = null, eq = '';
     function low(f) { return Math.min.apply(null, f.g.map(function (o) { return o.s; })); }
+    /* 讀到的數字都沒有小數點（1446）：換回題目的數字（14.46）再算 */
+    if (!x.pt) { x.pt = {}; (x.nums || []).concat(x.wants.join(' ').match(/\d+(\.\d+)?/g) || []).forEach(function (n) { if (n.indexOf('.') > 0) x.pt[bare(n)] = n; }); }
+    function val(p) { return HW.calc(p.replace(/\d+/g, function (d) { return x.pt[d] || d; })); }
     HW.lines(strokes).forEach(function (st) {
       st = noDots(st); if (st.length < 3 || st.length > 40) return; var R = reader(st, al, 'h', 3), t = R.t.replace(/--/g, '='), mn = R.g.length ? R.g.reduce(function (a, o) { return a + o.s; }, 0) / R.g.length : 0;
       W.forEach(function (w) { if (full || w.length > st.length + 2) return; var f = R.force(w); if (!f) return; var g = f.s - R.s, m = low(f); if (g > -0.1 - 0.025 * w.length && m > 0.4) { full = w; fg = g; } gR = Math.max(gR, g / w.length); });
-      if (!full) t.split('=').forEach(function (p) { if (W.indexOf(p) >= 0) full = p; else if (HW.calc(p) === x.ans && p.length > eq.length) eq = p; });
+      if (!full) t.split('=').forEach(function (p) { if (W.indexOf(p) >= 0) full = p; else if ((HW.calc(p) === x.ans || val(p) === x.ans) && p.length > eq.length) eq = p; });
       var op = /\d[+\-×÷]\(?\d/.test(t), e = t.split('=')[0]; if (!best || (op && !best.op) || (op === best.op && mn > best.mn)) best = { t: t, op: op, mn: mn };
       if (op && mn > 0.6 && !isNaN(HW.calc(e)) && (!said || t.length > said.n)) said = { as: e, n: t.length, mn: mn }; // 讀得出一整行別的算式
       rows.push({ R: R, n: st.length });
     });
-    if (!full && eq && !(said && said.as.length > eq.length && HW.calc(said.as) !== x.ans)) full = eq; // 沒列在 wants 裡的寫法，算出來剛好是答案也算對；但是 94-14=80 切一半的 94-1 不算
+    if (!full && eq && !(said && said.as.length > eq.length && HW.calc(said.as) !== x.ans && val(said.as) !== x.ans)) full = eq; // 沒列在 wants 裡的寫法，算出來剛好是答案也算對；但是 94-14=80 切一半的 94-1 不算
     if (full) return { v: 'ok', as: full, g: fg }; if (!best) return { v: 'none', as: '' };
     // 題目的數字（還有做到一半的數字）兩兩加減乘除，去掉算對的、只列一步的
     if (x.nums) {

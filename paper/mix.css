@@ -11,4 +11,5 @@
 @media (max-width: 599px) { .mxT { padding: 10px 8px; } .mxT > div { grid-template-columns: 1fr; } .mxT h3 { font-size: 21px; } .mxT h3 small { display: block; margin: 2px 0 0; } .mxT button small { display: none; } }
 @media (min-width: 600px) { .rdW.r-see .minus { right: -34px; top: -10px; bottom: auto; } }
 .pick h4.s-na { background: #9ed3f5; } .pick h4.s-so { background: #ffd873; } /* 選考卷那一張多了自然、社會 */
-@media (min-width: 600px) { .pick .kc { flex-basis: calc(16.6% - 8px); } .q-sel .opts { margin-left: 160px; } .finger .q-sel .opts { margin-left: 180px; } } /* 國語 6 種排一行；選項一律從括號右邊開始，不會有的靠左、有的靠右 */
+@media (min-width: 600px) { .pick .kc { flex-basis: calc(16.6% - 8px); } .q-sel > .no { float: left; margin-right: 6px; } .q-sel > .txt { display: flow-root; } } /* 國語 6 種排一行；選項一律從括號右邊開始，不會有的靠左、有的靠右 */
+.mxA .mxI { flex-wrap: wrap; } .mxA .mxI i:nth-child(3) { margin-left: 12px; } /* 前兩格是考卷上寫的，後兩格是訂正寫的 */

@@ -63,3 +63,4 @@ span.rdSn.ul { text-decoration: underline wavy #5a7fb5 2px; text-underline-offse
 .rdFx .rdQq, .rdFx .rdT, .rdFx .rdEv, .rdFx .rdRe, .rdFx .rdRow, .rdFx .rdWl, .rdFx .rdPt, .rdFx .rdEx { font-family: 'PaperKai', 'BiauKai', serif; } .rdFx .rdRe p { text-align: left; }
 .rdS .rdSort .rdRow { gap: 48px; } .rdS .rdSort .box .rub { top: 17px; right: -72px; } /* 橡皮擦放在括號右邊，不然會蓋到上一格 */
 @media (max-width: 599px) { .rdS .rdSort .rdRow { gap: 38px; } .rdS .rdSort .box .rub { right: -62px; } }
+.rdFx .btns .rdAsk { background: #fff; color: var(--out); font-size: 20px; min-height: 48px; } .rdFx .btns [hidden] { display: none; }

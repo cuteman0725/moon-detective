@@ -394,6 +394,7 @@ var T = G1.T = {
   strokesN: "<b>{n}</b> 畫(ㄏㄨㄚˋ)",
   words: "語(ㄩˇ)詞(ㄘˊ)",
   sayIt: "🔊 念(ㄋㄧㄢˋ)一(ㄧˊ)念(ㄋㄧㄢˋ)",
+  goWrite: "✏️ 寫(ㄒㄧㄝˇ)一(ㄧˋ)寫(ㄒㄧㄝˇ)",
   traceTitle: "✏️ 描(ㄇㄧㄠˊ)一(ㄧˋ)描(ㄇㄧㄠˊ)，寫(ㄒㄧㄝˇ)一(ㄧˋ)寫(ㄒㄧㄝˇ)",
   pageStars: "這(ㄓㄜˋ)一(ㄧˊ)頁(ㄧㄝˋ)的(˙ㄉㄜ)星(ㄒㄧㄥ)星(˙ㄒㄧㄥ)",
   allStars: "一(ㄧ)年(ㄋㄧㄢˊ)級(ㄐㄧˊ)全(ㄑㄩㄢˊ)部(ㄅㄨˋ)的(˙ㄉㄜ)星(ㄒㄧㄥ)星(˙ㄒㄧㄥ)",
@@ -924,11 +925,12 @@ G1.charCards = function (cfg) {
       '<div class="g1-row"><span class="g1-lab">' + G1.zy(T.strokes) + "</span><span>" + G1.zy(fill(T.strokesN, { n: ch.tot })) + "</span></div>" +
       '<div class="g1-row"><span class="g1-lab">' + G1.zy(T.words) + '</span><span class="g1-chips">' +
       ch.words.map(function (w) { return '<button type="button" class="g1-chip" data-say="' + G1.esc(G1.plain(w)) + '">' + G1.zy(w) + "</button>"; }).join("") + "</span></div>" +
-      '<div class="g1-btns"><button type="button" class="g1-btn g1-org" data-say="' + G1.esc(sayAll) + '">' + G1.zy(T.sayIt) + "</button></div>" +
+      '<div class="g1-btns"><button type="button" class="g1-btn g1-org" data-say="' + G1.esc(sayAll) + '">' + G1.zy(T.sayIt) + "</button>" + (cfg.pad ? '<button type="button" class="g1-btn g1-topad">' + G1.zy(T.goWrite) + "</button>" : "") + "</div>" +
       "</div></div>" +
       (ch.tip ? '<div class="g1-tip g1-sayrow"><div>💡 ' + G1.zy(ch.tip) + "</div>" + G1.sayBtn(ch.tip) + "</div>" : "") +
       (ch.note ? '<p class="g1-adult">' + ch.note + "</p>" : "") +
       (cfg.strokeLink === false ? "" : '<p class="g1-adult">筆順資料：<a href="' + STROKE_URL + encodeURIComponent(ch.c) + '" target="_blank" rel="noopener">中華民國教育部《國字標準字體筆順學習網》</a>（按描寫板下面的「看筆順」就會播）</p>');
+    var to = card.querySelector(".g1-topad"); if (to) to.addEventListener("click", function () { var b = $(cfg.pad).querySelector(".g1-pad-box") || $(cfg.pad), bar = doc.querySelector(".bdYard") || doc.querySelector(".g1-top"), top = b.getBoundingClientRect().top + root.pageYOffset - (bar ? bar.getBoundingClientRect().bottom : 0) - 12; root.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); });   /* 描寫板在下面，按了就到 */
     if (pad) pad.setChar(ch.c);
     drawGrid();
     if (cfg.onChange) cfg.onChange(ch);

@@ -63,10 +63,10 @@
         sh.mark(q, r, { quiet: true }); q.mem = team[m.key] || null; seat(q); if (r.v === 'ok') return;
         ks = Object.keys(f.k || {}); q.badBox = ks.length ? +ks[0] : -1; if (ks.length > 1) q.fixInks = f.k; if (f.w) q.fixWork = f.w; sh.fixed(q, ks.length ? f.k[ks[0]] : ''); q.back = Math.ceil((r.max - r.pts) / 2);
       });
-      sh.first = h.score; if (h.now) { sh.now = h.now; sh.rescore(h.score, h.now, '#2563c9'); } else sh.setScore(h.score);
+      sh.first = h.score; if (h.now) { sh.now = h.now; sh.rescore(h.score, h.now, '#2563c9'); } else { sh.setScore(h.score); var re0 = sh.regain; sh.regain = function (q) { if (sh.now == null) { sh.first = h.score; sh.now = h.score; } return re0.call(sh, q); }; /* 造詞、短文的分數也在裡面 */ }
       bad.forEach(function (q) { cells(q); G.hurt(q, q.res); }); try { if (kd.done) kd.done(sh, bad.map(function (q) { return q.i; })); } catch (e) {}
-      var fx = sh.q.filter(function (q) { return q.fixed; }).length, ez = { unit: 1, tone: 1.2, few: 1.4, many: 1.6, ring: 1.8, pick: 2.5, other: 3, knot: 3.6, calc: 4, noexpr: 4.6, blank: 5 }; // 一天救三個就好；已經救過的也算
-      if (bad.length + fx > 3) bad.slice().sort(function (a, b) { return (ez[a.kd] || 4) - (ez[b.kd] || 4) || a.i - b.i; }).slice(Math.max(0, 3 - fx)).forEach(function (q) { q.rest = true; });
+      var fx = sh.q.filter(function (q) { return q.fixed; }).length, go; // 一天救三個就好；已經救過的也算。挑哪幾個和剛交卷的時候一樣（easy.js）
+      if (bad.length + fx > 3) { go = G.three(bad, Math.max(0, 3 - fx)); bad.forEach(function (q) { if (go.indexOf(q) < 0) q.rest = true; }); }
     });
   };
 })();

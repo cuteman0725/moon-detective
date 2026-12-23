@@ -2,6 +2,7 @@
    剛剛好（外掛）：錯很多的那一天，也玩得下去、玩得開心。五件事，畫面都在 easy.css：
 
      1. 今天救 3 個（G.pick）：錯 4 題以上，先救最容易救的 3 個（少一筆、單位、聲調……分數寫在 EASY），其他人蓋棉被「我們明天再來」。
+        3 個裡面選擇題最多 1 題：要動筆的（直式、寫字）先練，不然全部點一點就救完了
         救完 3 個（enough）自己選：去打頭目，或點一個睡著的「再救一個」。每一個怎麼救，還是原來的（CURE、dragon.js、trap.js、mark.js）
      2. 出題會自己調整（P.cards、G.first）：看這一科最近的分數（level）
           一張低於 60（或錯超過一半）→ 1：每一大題第一題一定是他會的，昨天寫錯的最多回來 4 個
@@ -54,8 +55,13 @@
   var WHY = { unit: '只差單位', tone: '只差聲調', few: '只少一筆', many: '只多一筆', ring: '圈錯地方', pick: '換個號碼', other: '卸掉變裝', knot: '解開打結', calc: '再算一次', noexpr: '補上算式', blank: '還沒寫' };
   function rank(q) { return (q.captive || q.cgH /* 關在籠子裡的那一個（cage.js） */ ? 0 : EASY[q.kd] || 4) + ((q.it.card && q.it.card.tot) || 8) / 40 + (q.it.expr ? 1 : 0); } // 被小偷抓走的那一個一定先救
   G.pick = function (bad) {
-    if (bad.length <= MAX || G.cur.esGo) return bad; var l = bad.slice().sort(function (a, b) { return rank(a) - rank(b); }); l.slice(MAX).forEach(function (q) { q.rest = true; });
-    return l.slice(0, MAX).sort(function (a, b) { return a.i - b.i; });
+    if (bad.length <= MAX || G.cur.esGo) return bad; var l = G.three(bad, MAX); bad.forEach(function (q) { if (l.indexOf(q) < 0) q.rest = true; });
+    return l.sort(function (a, b) { return a.i - b.i; });
+  };
+  /* 挑 n 個：容易救的先，可是選擇題最多一題（要動筆的不夠才補） */
+  G.three = function (bad, n) {
+    var l = bad.slice().sort(function (a, b) { return rank(a) - rank(b) || a.i - b.i; }), o = [], k = 0; function tap(q) { return q.it.type === 'sel' && !q.captive && !q.cgH; }
+    l.forEach(function (q) { if (o.length < n && !(tap(q) && k++)) o.push(q); }); l.forEach(function (q) { if (o.length < n && o.indexOf(q) < 0) o.push(q); }); return o;
   };
   function wait(n) { return F.wait(F.calm ? n * 0.3 : n); }
   function rests() { return G.sh ? G.sh.q.filter(function (q) { return q.rest && !q.fixed; }).sort(function (a, b) { return rank(a) - rank(b); }) : []; }
@@ -103,7 +109,7 @@
       function more(q) { if (s.gone()) return; q.rest = false; G.cur.esGo = 1; rt.innerHTML = ''; F.snd('wake'); s.off(); done(true); }
       zz.forEach(function (q, i) { var a = B.at(i), m = el('<button type="button" class="esM esBk" aria-label="再救這一個"><i>' + nap(q) + '</i></button>'); s.to(m, a[0], a[1], B.z); s.el.appendChild(m); m.onclick = function () { more(q); }; });
       setTimeout(function () { if (!s.gone()) talk(s, B, '我們明天再來，你先休息！<small>想現在救？點他一下</small>'); }, F.calm ? 60 : 420);
-      rt.innerHTML = '<button type="button" class="btn big ready" id="esGo" data-next>去打頭目！</button>'; $('#esGo').onclick = function () { rt.innerHTML = ''; s.off(); done(false); };
+      var wm = window.Read && Read.left ? Read.left() : 0; rt.innerHTML = '<button type="button" class="btn big ready" id="esGo" data-next>' + (wm ? '再 ' + wm + ' 題，打頭目！' : '去打頭目！') + '</button>'; $('#esGo').onclick = function () { rt.innerHTML = ''; s.off(); done(false); };
     });
   });
   function sweep() { $$('.esAll,.esTip').forEach(function (e) { e.remove(); }); }

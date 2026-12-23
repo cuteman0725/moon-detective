@@ -28,7 +28,7 @@
   function queue(d) { return C.list.filter(function (c) { return c.due <= d; }).sort(function (a, b) { return a.due - b.due || a.d - b.d; }); }
   function ripe(d) { return C.od === d ? null : queue(d)[0] || null; } // 那一天要打開的那一顆
   function wrote(d) { return G.store.hist.some(function (h) { return h.d === d; }); }
-  function half() { var h = G.store.draft; return !!h && h.d === now(); }
+  function half() { return !!G.draft(); }
   function n1(v) { return Math.round(v * 10) / 10; }
   /* 等一下。第二次埋以後，點一下畫面（不是按鈕）就快轉。keep＝有字要讀，減少動態的時候也照等 */
   function ms(s, n, keep) { if (F.calm && !keep) n = Math.min(n, 60); return new Promise(function (ok) { var t0 = Date.now(), t = setInterval(function () { if (!s.isConnected || Date.now() - t0 >= (s.fast ? n * 0.3 : n)) { clearInterval(t); ok(); } }, 25); }); }

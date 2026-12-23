@@ -19,7 +19,10 @@
     if (h.length > 4 && h.slice(-4).every(function (x) { return x.s === 'cn' || x.s === 'ma'; })) { r = ['na', 'so'].map(function (s) { var d = -1; h.forEach(function (x, j) { if (x.s === s) d = j; }); return [d, s]; }).sort(function (a, b) { return a[0] - b[0]; })[0][1]; if ($('.sub[data-s=' + r + ']')) return r; }
     r = l.length > 1 && l[0].s === l[1].s ? l[0].s : ''; /* 這一科連兩張了：換別科 */ if (G.back(last.s).length && last.s !== r) return last.s; q = ['cn', 'ma', 'na', 'so'].filter(function (s) { return s !== r && G.back(s).length; })[0]; return q || (last.s === 'cn' || last.s === 'ma' ? other(last.s) : 'cn');
   };
-  One.start = function () { var E = window.Exam, b = $('.o1H'); if (!b && E && E.data.on && E.left() > 0) return G.home(); /* 快考試了：回到山上，從那裡出發 */ if (b) b.click(); else G.start(One.pick()); };
+  /* 四年級首頁說「去叫醒他們」，網址會帶著 #cn、#ma……：今天還沒寫以前就推薦那一科 */
+  var ask = (/^#(cn|ma|na|so)$/.exec(location.hash) || [])[1] || ''; if (ask) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+  One.rule.push(function () { return ask && !hist().some(function (h) { return h.d === G.today; }) ? ask : ''; });
+  One.start = function () { var E = window.Exam, b = $('.o1H'); if (!b && window.Desk1 && Desk1.plan()) return; /* 期末考計畫今天那一張 */ if (!b && E && E.data.on && E.left() > 0) return G.home(); /* 快考試了：回到山上，從那裡出發 */ if (b) b.click(); else G.start(One.pick()); };
 
   /* ---------- 今天的那一張 ---------- */
   function hero(x, s) { // 把那一科的按鈕搬過來放大；裡面多一排睡著的隊員和「開始寫」

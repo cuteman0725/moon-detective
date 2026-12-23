@@ -1,10 +1,11 @@
 /* =====================================================================
    寫字考卷的「手」（G1Hand）：格子跟著他的手變小、減法自己劃掉、寫一半休息一下。樣子在 hand.css（class 都是 hd 加大寫開頭）。
      格子     四種大小 0～3：平板 500 → 360 → 250 → 190，手機照比例（最小 150）；筆的粗細跟著格子（app.js 的 padW）。
-              連續 3 格寫得清楚，就小一級，角色說「你的手變厲害了！」；糊成一團就悄悄大一級。一天最多小兩級。
+              連續 3 格寫得清楚，就小一級，角色說「你的手變厲害了！」；糊成一團就悄悄大一級。一天最多小一級（同一張縮太快，旁邊空空的，寫起來很擠）。
               看的是「看不看得清楚」，不是對不對：寫成別的字、算錯，寫得清楚也算，所以不會洩漏考卷的對錯。
               新的字先在大一級的格子寫；注音那一條和兩位數最多小一級；描紅、訂正都用大格。
-     小小的   整個字不到格子的 35%（注音 22%）：還是算對，但是沒有小紅花，字會說「再大一點」，一張考卷只說一次
+     小小的   整個字不到格子的 35%（注音 22%）：按「寫好了」的時候就請他在虛線框裡寫大一點（一格一次、一張最多三次，不說對錯）；還是小就收，算對，但是沒有小紅花
+     橡皮擦   🧽 點一下退一筆，按住全部擦掉
      減法     圖先畫出全部，自己用手指劃掉（點一個倒一個，也可以一次劃過去），再寫剩幾個。
               隔天同一題再來，先不給圖；想了 8 秒還沒寫，或是按「給我看圖」才出來
      休息     6 格以上的考卷，寫完第 4 格休息一下：點角色會打小字怪、跳舞；可以按「等一下再寫」，下次從這裡接著（state.js 的 draft）
@@ -37,7 +38,7 @@
     var h = get(st), b = big(S), m = Math.max(b[0], b[1]); if (!S.length || v === 'blank') return;
     if (v === 'knot') { h.run = 0; if (h.z) h.z--; h.up = 0; return; }
     if (v === 'few' || v === 'many' || m < (q.k === 'zhu' ? 22 : 35) || b[0] > 96 && b[1] > 96) return; // 說不準、太小、擠到邊邊：不算，也不歸零
-    if (h.d !== t) { h.d = t; h.n = 0; } if (++h.run >= 3 && h.z < 3 && h.n < 2) { h.z++; h.n++; h.run = 0; h.up = 1; }
+    if (h.d !== t) { h.d = t; h.n = 0; } if (++h.run >= 3 && h.z < 3 && h.n < 1) { h.z++; h.n++; h.run = 0; h.up = 1; }
   };
   /* 開始寫一格以前：格子變成現在的大小；剛變小的那一次，看得到它變小 */
   H.cell = async function (w, K, U, q, k) {
@@ -45,6 +46,21 @@
     function set(n) { U.pp.className = U.pp.className.replace(/\s*(stZ1|hdZ\d)/g, '') + (n ? ' stZ1 hdZ' + n : ''); } set(was); if (was >= z) { set(z); return; }
     h.up = 0; K.save(); a = U.cell.offsetWidth; await w.ms(420); set(z); b = K.st().draft && leak(T.up, K.st().draft) ? null : K.bubble(U.who, T.up); F.snd('magic'); K.anim(U.cell, [{ transform: 'scale(' + (a / U.cell.offsetWidth).toFixed(3) + ')' }, { transform: 'scale(.93)', offset: 0.7 }, { transform: 'none' }], { duration: 760, easing: 'ease-in-out' }); K.sparkle(U.cell);
     await w(Promise.all([K.say(T.up, 2400), F.wait(F.calm ? 300 : 1300)])); if (b) b.remove();
+  };
+  function mini(S, q) { var b = big(S); return Math.max(b[0], b[1]) < (q.k === 'zhu' ? 22 : 35); }
+  /* 按「寫好了」的時候：太小就擦掉，請他寫大一點。回傳 true＝還不能走 */
+  H.big = function (K, U, q, dr) {
+    var once = false; return function (pad) {
+      var b; if (once || (dr.big || 0) >= 3 || !mini(pad.strokes(), q)) return false; once = true; dr.big = (dr.big || 0) + 1; K.save(); if (!$('.hdFr', U.cell)) U.cell.appendChild(el('<i class="hdFr" aria-hidden="true"></i>'));
+      F.snd('squeak'); F.shake(U.cell, 5); pad.clear(); b = leak(T.small, dr) ? null : K.bubble(U.cell, T.small, 2600); K.say(T.small, 2600); return true;
+    };
+  };
+  /* 🧽 點一下退一筆，按住全部擦掉。get() 回傳現在的格子 */
+  H.rub = function (b, get) {
+    var t, held = false; function off() { clearTimeout(t); b.classList.remove('hdHd'); } function ready() { var p = get(); return p && !p.locked && !p.empty() ? p : null; }
+    b.onpointerdown = function () { held = false; off(); if (!ready()) return; b.classList.add('hdHd'); t = setTimeout(function () { var p = ready(); off(); held = true; if (p) { F.snd('swish'); p.clear(); } }, 600); };
+    b.onpointerup = b.onpointerleave = b.onpointercancel = off; b.oncontextmenu = function () { return false; };
+    b.onclick = function () { var p = ready(); off(); if (held) { held = false; return; } if (p) { F.snd('tick'); p.undo(); } };
   };
   H.tiny = function (q) { var S = root.Pad.unpack(q.ink); if (!S.length) return false; var b = big(S); return Math.max(b[0], b[1]) < (q.k === 'zhu' ? 22 : 35); };
   /* 交卷的時候，寫得小小的那一格：沒有小紅花，他自己說 */

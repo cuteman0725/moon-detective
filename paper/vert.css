@@ -21,3 +21,8 @@
 .vt .r { margin-top: 3px; }
 /* 多寫的那一位（借走以後沒有了） */
 .vt .ex s { color: #e5484d; opacity: .75; }
+/* 除法：拿下來的那一位、三層以上的時候矮一點 */
+.vt .dn { color: #6b6557; } .vt .dn[hidden] { display: flex; visibility: hidden; } .vt .dn.drop { animation: vtDrop .42s cubic-bezier(.3, .9, .4, 1.2) both; } @keyframes vtDrop { from { transform: translateY(-86px); opacity: .2; } }
+.vt.div.tall { font-size: 28px; --z: 34px; } .vt.div.tall .r { height: 41px; margin-top: 2px; } .vt.div.tall b { height: 38px; } .vt.div.tall .top em { height: 38px; line-height: 38px; font-size: 25px; } .vt.div.tall .fixed svg { width: 28px; height: 33px; }
+@media (max-width: 599px) { .vt.div.tall { font-size: 24px; --z: 28px; } .vt.div.tall .r { height: 34px; } .vt.div.tall b { height: 32px; } .vt.div.tall .top em { height: 32px; line-height: 32px; font-size: 21px; } .vt.div.tall .fixed svg { width: 24px; height: 28px; } }
+@media (prefers-reduced-motion: reduce) { .vt .dn.drop { animation: none; } }

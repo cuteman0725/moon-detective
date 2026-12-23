@@ -11,7 +11,7 @@
 
    不放進 sh.q（考卷的題目清單）：每一種外掛都會走過 sh.q，這些題目沒有字怪、沒有卡片。自己管格子、批改、訂正。
    存什麼
-     cur.x.rd（跟著草稿存）{ s:[{ k, id 或 c, p 每題幾分 }], w:{ '大題-小題-格子': 筆跡 }, u:{ 畫了線的句子 }, ck:[自己檢查打的勾], r:{ '大題-小題': { v, pts, max, back, b } } }
+     cur.x.rd（跟著草稿存）{ s:[{ k, id 或 c, p 每題幾分, z 以前看過（選項換順序用） }], w:{ '大題-小題-格子': 筆跡 }, u:{ 畫了線的句子 }, ck:[自己檢查打的勾], r:{ '大題-小題': { v, pts, max, back, b } } }
      Game.store.read { n 國語小考卷出過幾次、m 大考卷出過幾次、t 短文 / s 排順序 / e 造句 / w 造詞：{ id: { d 上次寫的日子, p 上次排進考卷的日子, x 上次錯了 } } }
      考卷夾那一張 doc.rd（和 cur.x.rd 一樣）；歷史紀錄多一個 rd（考了哪幾種）
    別的檔案可以用
@@ -24,15 +24,20 @@
   'use strict';
   if (!window.Game || !window.ReadData) return; var G = Game, D = ReadData, F = FX, S = Sheet, P = Paper, el = G.el, $ = G.$, $$ = G.$$, R = window.Read = {}, now = null, fresh = null, items = [], store = G.store.read = G.store.read || {};
   ['t', 's', 'e', 'w'].forEach(function (k) { store[k] = store[k] || {}; });
-  var BOOK = { text: ['t', D.TEXT], sort: ['s', D.SORT], make: ['e', D.MAKE] }, NAP = 10, SOON = 3; // NAP 同一篇隔幾天才會再出現；SOON 寫錯的隔幾天回來
+  var BOOK = { text: ['t', D.TEXT], sort: ['s', D.SORT], make: ['e', D.MAKE] }, NAP = 10, SOON = 3, LONG = 14; // NAP 同一篇隔幾天才會再出現；SOON 寫錯的隔幾天回來；LONG 短文：至少隔兩個星期（太快再看到，記得的是答案，不是讀懂）
   function find(k, id) { return BOOK[k][1].filter(function (x) { return x.id === id; })[0]; }
   function rand(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  /* 印出來的短文：以前看過的（s.z），選項換順序 */
+  function text(s) {
+    var x = find('text', s.id); if (!s.z) return x;
+    return Object.assign({}, x, { q: x.q.map(function (q, i) { var r = rand(s.z * 977 + i * 31), l = q.o.map(function (o, j) { return [r(), j]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (y) { return y[1]; }); return Object.assign({}, q, { o: l.map(function (j) { return q.o[j]; }), a: l.indexOf(q.a - 1) + 1 }); }) });
+  }
   function lines(t) { var o = []; t.b.forEach(function (b) { (b.p || b.l || []).forEach(function (x) { o.push(x); }); if (b.t) b.t.slice(1).forEach(function (r) { o.push(r.join('　')); }); }); return o; } // 短文的每一句（表格一列算一句）
 
   /* ---------- 這次考什麼 ---------- */
-  function pick(k, r, ban, today) { // 寫錯的過幾天先回來 → 沒看過的 → 很久沒看的 → 最久以前的
-    var m = store[BOOK[k][0]], l = BOOK[k][1].map(function (x) { var y = m[x.id] || {}, last = Math.max(y.d || 0, y.p || 0), ago = today - last, txt = k === 'text' ? JSON.stringify(x) : k === 'sort' ? x.s.join('') : x.m + x.e, hit = ban.split('').filter(function (c) { return txt.indexOf(c) >= 0; }).length;
-      return { x: x, v: (y.x && ago >= SOON ? 0 : !last ? 1 : ago >= NAP ? 2 : 3 + (NAP - ago) / NAP) * 10 + hit * 4 + r() * 3 }; }); // 昨天寫錯、今天一定要考的字，盡量不要印在短文裡
+  function pick(k, r, ban, today, big) { // 寫錯的過幾天先回來 → 沒看過的 → 很久沒看的 → 最久以前的。大考的短文：沒看過的一定排最前面
+    var nap = k === 'text' ? LONG : NAP, soon = k === 'text' ? LONG : SOON, m = store[BOOK[k][0]], l = BOOK[k][1].map(function (x) { var y = m[x.id] || {}, last = Math.max(y.d || 0, y.p || 0), ago = today - last, txt = k === 'text' ? JSON.stringify(x) : k === 'sort' ? x.s.join('') : x.m + x.e, hit = ban.split('').filter(function (c) { return txt.indexOf(c) >= 0; }).length;
+      return { x: x, v: (y.x && ago >= soon ? big ? 1.8 : 0 : !last ? 1 : ago >= nap ? 2 : 3 + (nap - ago) / nap * (k === 'text' ? 4 : 1)) * 10 + Math.min(hit, 2) * (k === 'text' ? 2 : 4) + r() * 3 }; }); // 昨天寫錯、今天一定要考的字，盡量不要印在短文裡
     return l.sort(function (a, b) { return a.v - b.v; })[0].x.id;
   }
   function words(n, r, ban, o, txt) { // 造詞：學過的字，寫過的先出；短文印過的、今天要考的字不出
@@ -42,10 +47,10 @@
   var MENU = [['text'], ['word3', 'make'], ['text'], ['sort', 'word2']], MORE = [['word2'], ['make'], ['sort']];
   R.deal = function (k, o) {
     fresh = null; if (o.s !== 'cn' || k !== 'quiz' && k !== 'big' && k !== 'mix' && !(k === 'sec' && Mix.rd())) return; /* 小月考從第一張就有造詞 1 題、短文 1 篇（第一次用最短的那一篇） */
-    var r = rand(o.seed ^ 0x51ed), ban = o.first.map(function (f) { var c = G.bankCard(f.id); return c && c.type === 'write' ? c.c : ''; }).join(''), want = R.force || (k === 'mix' ? ['word1', G.store.hist.length ? 'text' : 'text:t7'] : k === 'sec' ? Mix.rd() : k === 'big' ? ['text'].concat(MORE[(store.m || 0) % 3]) : MENU[(store.n || 0) % 4]), txt = '', secs = [];
+    var r = rand(o.seed ^ 0x51ed), ban = o.first.map(function (f) { var c = G.bankCard(f.id); return c && c.type === 'write' ? c.c : ''; }).join(''), want = R.force || (k === 'mix' ? ['word1', G.store.hist.length ? 'text' : 'text:t7'] : k === 'sec' ? Mix.rd() : k === 'big' ? ['text'].concat(MORE[(store.m || 0) % 3]) : MENU[(store.n || 0) % 4]), txt = '', secs = [], z;
     want.forEach(function (w) {
       var a = w.split(':'), t = a[0].replace(/\d/, ''), n = +(a[0].match(/\d/) || [3])[0], x; if (t === 'word') { x = a[1] ? a[1].split('') : words(n, r, ban, o, txt); if (x.length) secs.push({ k: t, c: x }); return; }
-      x = a[1] || pick(t, r, ban, o.today); store[BOOK[t][0]][x] = Object.assign({}, store[BOOK[t][0]][x], { p: o.today }); /* 同一張要兩篇的時候，不會拿到同一篇 */ secs.push({ k: t, id: x }); x = find(t, x); txt += JSON.stringify(t === 'text' ? [x.t, x.b, x.q] : t === 'sort' ? x.s : [x.m, x.e]);
+      x = a[1] || pick(t, r, ban, o.today, k === 'big'); z = t === 'text' && store.t[x] ? o.seed % 9973 + 1 : 0; store[BOOK[t][0]][x] = Object.assign({}, store[BOOK[t][0]][x], { p: o.today }); /* 同一張要兩篇的時候，不會拿到同一篇 */ secs.push(z ? { k: t, id: x, z: z } : { k: t, id: x }); x = find(t, x); txt += JSON.stringify(t === 'text' ? [x.t, x.b, x.q] : t === 'sort' ? x.s : [x.m, x.e]);
     });
     if (R.force || k === 'mix' || k === 'sec') R.force = null; else store[k === 'big' ? 'm' : 'n'] = (store[k === 'big' ? 'm' : 'n'] || 0) + 1;
     secs.forEach(function (s) { (s.c || [s.id]).forEach(function (i) { var b = store[s.k === 'word' ? 'w' : BOOK[s.k][0]]; b[i] = b[i] || {}; b[i].p = o.today; }); txt += (s.c || []).join(''); });
@@ -83,7 +88,7 @@
   function strong(q) { return q.replace(/不是|不對|不能|不用/, '<em>$&</em>'); }
   R.secHTML = function (s, no, si) {
     var n = count(s), h = '', x, u = s.k === 'sort' ? '格' : '題', key = function (i, b) { return si + '-' + i + '-' + b; };
-    if (s.k === 'text') { x = find('text', s.id); h = '<div class="rdT" data-k="' + x.k + '"><h3>' + x.t + '</h3>' + passage(x) + '</div>' + x.q.map(function (q, i) { return '<div class="rdQ" data-i="' + i + '">' + box('dig', key(i, 0)) + '<div class="rdB"><p><b class="no">' + (i + 1) + '.</b>' + strong(q.q) + '</p>' + opts(q) + '</div></div>'; }).join(''); }
+    if (s.k === 'text') { x = text(s); h = '<div class="rdT" data-k="' + x.k + '"><h3>' + x.t + '</h3>' + passage(x) + '</div>' + x.q.map(function (q, i) { return '<div class="rdQ" data-i="' + i + '">' + box('dig', key(i, 0)) + '<div class="rdB"><p><b class="no">' + (i + 1) + '.</b>' + strong(q.q) + '</p>' + opts(q) + '</div></div>'; }).join(''); }
     if (s.k === 'sort') { x = find('sort', s.id); h = '<div class="rdQ rdSort" data-i="0">' + x.o.map(function (a, i) { return '<div class="rdRow"><span class="rdBr">' + box('dig', key(0, i)) + '</span><span class="rdTx">' + x.s[a - 1] + '</span></div>'; }).join('') + '</div>'; }
     if (s.k === 'word') h = '<div class="rdWs">' + s.c.map(function (c, i) { return '<div class="rdQ rdW" data-i="' + i + '"><b class="no">' + (i + 1) + '.</b><b class="rdC">' + c + '</b><span class="rdPr">' + box('han', key(i, 0)) + box('han', key(i, 1)) + '</span></div>'; }).join('') + '</div>';
     if (s.k === 'make') { x = find('make', s.id); h = '<div class="rdQ rdM" data-i="0"><p class="rdPt"><b>' + x.m + '</b></p><p class="rdEx"><i>例</i>' + mark(x) + '</p><div class="rdLn" data-r="' + key(0, 0) + '"></div><div class="rdCk"><span>寫完自己檢查：</span>' + ['有用到那幾個字', '最後有句號', '念一次，很通順'].map(function (t, i) { return '<button type="button" data-c="' + i + '" aria-pressed="false"><i></i>' + t + '</button>'; }).join('') + '</div></div>'; }
@@ -118,7 +123,7 @@
   }
   function touch(sh) { if (sh.o && sh.o.onChange) sh.o.onChange(null); }
   G.on('keep', function () { items.forEach(function (t) { t.pads.forEach(function (p) { if (p.rdNew) p.rdNew(); }); }); }); // 剛寫完就關掉、切出去：最後那一格也要存到
-  function wants(t, bi) { return t.k === 'text' ? '' + find('text', t.s.id).q[t.i].a : t.k === 'sort' ? '' + find('sort', t.s.id).o[bi] : t.k === 'word' ? Mix.eg(t.s.c[t.i], list(t.s.c[t.i])[0])[bi] : ''; }
+  function wants(t, bi) { return t.k === 'text' ? '' + text(t.s).q[t.i].a : t.k === 'sort' ? '' + find('sort', t.s.id).o[bi] : t.k === 'word' ? Mix.eg(t.s.c[t.i], list(t.s.c[t.i])[0])[bi] : ''; }
   function list(c) { return D.WORD[c] && D.WORD[c].length ? D.WORD[c] : [c + c]; }
   function pad(sh, t, b, bi) {
     var key = t.key + '-' + bi, wk = t.k === 'make', p = Pad.make(b, { want: wk ? undefined : wants(t, bi), k: wk ? undefined : t.k === 'word' ? 'han' : 'dig', work: wk, lw: wk ? 3 : undefined, label: HD[t.k][0] + '第 ' + (t.i + 1) + ' 題的格子', idle: 700,
@@ -134,6 +139,10 @@
   function judgeWord(c, p) {
     if (p.every(function (x) { return x.empty(); })) return { v: 'blank', b: [0, 0], w: '空白的。' }; if (p[0].empty() || p[1].empty()) return { v: 'wrong', b: p.map(function (x) { return x.empty() ? 0 : 1; }), w: '要寫兩個字。' };
     var at = p.map(function (x) { return x.check(c).v; }), pos = [0, 1].filter(function (i) { return at[i] === 'ok'; }), soft = !pos.length && [0, 1].filter(function (i) { return at[i] === 'almost'; }), i, j, q, l, r, near = false;
+    if (!pos.length && !soft.length) { /* 「漫」寫成「慢」：說他寫成哪一個字 */
+      r = p.map(function (x) { var a = HW.check(x.strokes(), c, {}), m = a.v === 'other' && a.as && HW.compare(HW.prepare(x.strokes()), c); return { as: a.as, s: m ? m.s : 0 }; }); i = r[0].s >= r[1].s ? 0 : 1;
+      if (r[i].s > 0.68 && r[i].s - r[1 - i].s > 0.05) return { v: 'wrong', b: i ? [1, 0] : [0, 1], w: '寫成「' + r[i].as + '」了，要用「' + c + '」。' };
+    }
     if (!pos.length) return { v: 'wrong', b: soft.length ? [soft[0] ? 1 : 0, soft[0] ? 0 : 1] : [0, 0], w: soft.length ? '「' + c + '」這個字，再看清楚一點。' : '沒有看到「' + c + '」。' };
     for (i = 0; i < pos.length; i++) { q = p[1 - pos[i]]; l = list(c).filter(function (w) { return w[pos[i]] === c; }).map(function (w) { return w[1 - pos[i]]; }); for (j = 0; j < l.length; j++) { r = q.check(l[j]); if (r.v === 'ok') return { v: 'ok', b: [1, 1], t: pos[i] ? l[j] + c : c + l[j] }; if (r.v === 'almost') near = true; else if (Mix.sure(q.strokes(), l[j], r)) return { v: 'ok', b: [1, 1], t: pos[i] ? l[j] + c : c + l[j] }; else if (r.v === 'unsure' && !r.poor && HW.has(l[j])) near = true; /* 上、山、十這種筆畫少的字常常看不清楚，不能冤枉 */ } }
     if (pos.length === 2) return { v: 'wrong', b: [1, 0], w: '兩個字都寫了「' + c + '」。' };
@@ -161,6 +170,8 @@
   function wormOf(t, m) { var w = $('.rdWm', t.sec), n = items.filter(function (x) { return x.si === t.si && now.r && now.r[x.key] && now.r[x.key].pts === x.max; }).length; if (!w) return null; w.innerHTML = worm(n, m); return w; }
   R.pts = function () { return now && now.r ? Object.keys(now.r).reduce(function (a, k) { return a + now.r[k].pts; }, 0) : 0; };
   R.tally = function () { var l = now && now.r ? Object.keys(now.r).map(function (k) { return now.r[k]; }) : []; return { q: l.length, ok: l.filter(function (r) { return r.pts === r.max; }).length, bl: l.filter(function (r) { return r.v === 'blank'; }).length }; }; // 這幾大題有幾題、對幾題、空幾題（給爸媽的小卡要一起算）
+  /* 每一題一筆，給小卡用（honest.js、tonight.js）。mz＝哪幾格是亂塗：造詞寫得像一個字就不算（不一定是我會認的字） */
+  R.each = function () { return items.filter(function (t) { return now && now.r && now.r[t.key]; }).map(function (t) { var r = now.r[t.key]; return { key: t.key, k: t.k, c: t.k === 'word' ? t.s.c[t.i] : '', t: t.k === 'text' ? find('text', t.s.id).t : '', r: r, max: t.max, pads: t.pads, mz: t.pads.map(function (p, i) { return t.k !== 'make' && !p.empty() && !r.b[i] && (p.strokes().some(P.zig) || t.k !== 'word' && P.mess(p.check(wants(t, i)), p) || t.k === 'word' && p.count() < 4 && P.mess(p.check(wants(t, i)), p) && !plaus(p)); }) }; }); };
   R.sum = function (d) { var r = d && d.rd && d.rd.r; return r ? Object.keys(r).reduce(function (a, k) { return a + r[k].pts + (r[k].back || 0); }, 0) : 0; };
   R.grade = async function () {
     if (!now) return 0; var me = G.cur, today = G.today, w = function (ms) { return me.hop || F.calm ? null : F.wait(ms); }, i, t, r, last = null, e, run = 0; now.r = {};
@@ -177,11 +188,14 @@
   function keep() { var d = doc(); if (!d) return; d.rd = JSON.parse(JSON.stringify(now)); Folder.keep(G.store.hist[G.store.hist.length - 1], d); }
 
   /* ---------- 訂正：書蟲帶你回去找 ---------- */
+  /* 還要訂正哪幾題：前面已經救了 3 個就只問 1 題，救了 1、2 個問 2 題，都沒有問 3 題。沒聽過的詞先問，才拿得回分數 */
+  function todo() { if (!now || !now.r || now.done) return []; var n = G.sh ? G.sh.q.filter(function (q) { return q.fixed; }).length : 0; return items.filter(function (t) { return now.r[t.key].pts < t.max; }).sort(function (a, b) { return (now.r[b.key].v === 'see') - (now.r[a.key].v === 'see') || a.no - b.no; }).slice(0, n > 2 ? 1 : n ? 2 : 3); }
+  R.left = function () { return todo().length; }; // easy.js 的按鈕要說清楚：先餵書蟲，再打頭目
   G.on('ready', async function () {
-    if (!now || !now.r || now.done) return; now.done = 1; var me = G.cur, l = items.filter(function (t) { return now.r[t.key].pts < t.max; }).sort(function (a, b) { return (now.r[b.key].v === 'see') - (now.r[a.key].v === 'see') || a.no - b.no; }).slice(0, 3) /* 沒聽過的詞先問，才拿得回分數 */, i, t, sh = G.sh, g, h, r0; // 一次最多訂正三題
+    if (!now || !now.r || now.done) return; var me = G.cur, l = todo(), i, t, sh = G.sh, g, h, r0; now.done = 1;
     for (i = 0; i < l.length; i++) {
-      t = l[i]; G.bar('書蟲還餓著：' + (i + 1) + '／' + l.length); await G.see(t.el); if (me !== G.cur) return; g = await FIX[t.k](t); if (me !== G.cur || G.sh !== sh) return; if (!g) continue;
-      t.el.classList.add('fixed'); $$('.p-circle', t.el).forEach(function (c) { c.classList.add('soft'); }); r0 = now.r[t.key].v; g = sh.regain({ res: g === 'full' ? { max: t.max * 2, pts: 0 } : now.r[t.key], el: t.el }); /* 換了一個詞庫有的詞：分數全部拿回來 */ now.r[t.key].back = g; now.r[t.key].v = 'fixed'; h = G.store.hist[G.store.hist.length - 1]; h.now = sh.now; if (r0 === 'see' && t.k === 'word') Mix.word(t, now.r[t.key], h); wormOf(t, 'yum'); F.snd('chomp'); G.bar(sh.first + ' → ' + sh.now + ' 分', true); keep(); G.save(); await F.wait(420); if (me !== G.cur) return;
+      t = l[i]; G.bar(l.length > 1 ? '書蟲還餓著：' + (i + 1) + '／' + l.length : '餵飽書蟲，就去打頭目！'); await G.see(t.el); if (me !== G.cur) return; g = await FIX[t.k](t); if (me !== G.cur || G.sh !== sh) return; if (!g) continue;
+      t.el.classList.add('fixed'); $$('.p-circle', t.el).forEach(function (c) { c.classList.add('soft'); }); r0 = now.r[t.key].v; g = sh.regain({ res: g === 'full' ? { max: t.max * 2, pts: 0 } : now.r[t.key], el: t.el }); /* 換了一個詞庫有的詞：分數全部拿回來 */ now.r[t.key].back = g; now.r[t.key].v = 'fixed'; h = G.store.hist[G.store.hist.length - 1]; h.now = sh.now; if (r0 === 'see' && t.k === 'word') Mix.word(t, now.r[t.key], h); G.tell('rdfix', t.key); wormOf(t, 'yum'); F.snd('chomp'); G.bar(sh.first + ' → ' + sh.now + ' 分', true); keep(); G.save(); await F.wait(420); if (me !== G.cur) return;
     }
   });
   G.hooks.ready.unshift(G.hooks.ready.pop());
@@ -191,10 +205,10 @@
   function good(pn, b, ok, v) { var c = F.at(b); F.snd('up'); F.burst(c[0], c[1], { n: 14 }); setTimeout(function () { pn.close(); ok(v); }, 620); }
   var FIX = {
     text: function (t) {
-      var x = find('text', t.s.id), q = x.q[t.i], pn = S.panel({ cls: 'rdFx' }), miss = 0; return new Promise(function (ok) {
-        pn.body.innerHTML = head('答案藏在哪一句？') + '<p class="rdQq">' + strong(q.q) + '</p><div class="rdT rdHunt"><h3>' + x.t + '</h3>' + passage(x) + '</div><p class="msg" aria-live="polite">點一點那一句。</p><div class="btns"><button type="button" class="yes">找不到，給我看</button></div>'; var m = $('.msg', pn.body), done = false;
-        function found(e) { if (done) return; done = true; $$('.rdSn', pn.body).forEach(function (s) { if (q.ev.indexOf(+s.getAttribute('data-n')) >= 0) s.classList.add('hit'); else s.classList.add('dim'); }); m.textContent = e ? '找到了！' : '在這裡，再讀一次。'; if (e) { F.snd('chomp'); var c = F.at(e); F.burst(c[0], c[1], { n: 8 }); } else $('.rdSn.hit', pn.body).scrollIntoView({ block: 'center' }); var y = $('.yes', pn.body); y.textContent = '再寫一次號碼'; y.onclick = write; }
-        $$('.rdSn', pn.body).forEach(function (s) { s.onclick = function () { if (done) return; if (q.ev.indexOf(+s.getAttribute('data-n')) >= 0) return found(s); miss++; F.snd('huh'); F.shake(s, 5); s.classList.add('dim'); m.textContent = miss > 1 ? q.w : '這一句沒有說到，再找找。'; }; }); $('.yes', pn.body).onclick = function () { found(null); };
+      var x = text(t.s), q = x.q[t.i], pn = S.panel({ cls: 'rdFx' }), miss = 0; return new Promise(function (ok) {
+        pn.body.innerHTML = head('答案藏在哪一句？') + '<p class="rdQq">' + strong(q.q) + '</p><div class="rdT rdHunt"><h3>' + x.t + '</h3>' + passage(x) + '</div><p class="msg" aria-live="polite">點一點那一句。</p><div class="btns"><button type="button" class="yes rdAsk" hidden>找不到，給我看</button></div>'; var m = $('.msg', pn.body), done = false;
+        function found(e) { if (done) return; done = true; $$('.rdSn', pn.body).forEach(function (s) { if (q.ev.indexOf(+s.getAttribute('data-n')) >= 0) s.classList.add('hit'); else s.classList.add('dim'); }); m.textContent = e ? '找到了！' : '在這裡，再讀一次。'; if (e) { F.snd('chomp'); var c = F.at(e); F.burst(c[0], c[1], { n: 8 }); } else $('.rdSn.hit', pn.body).scrollIntoView({ block: 'center' }); var y = $('.yes', pn.body); y.hidden = false; y.classList.remove('rdAsk'); y.textContent = '再寫一次號碼'; y.onclick = write; }
+        $$('.rdSn', pn.body).forEach(function (s) { s.onclick = function () { if (done) return; if (q.ev.indexOf(+s.getAttribute('data-n')) >= 0) return found(s); miss++; F.snd('huh'); F.shake(s, 5); s.classList.add('dim'); m.textContent = miss > 1 ? q.w : '這一句沒有說到，再找找。'; if (miss > 1) $('.yes', pn.body).hidden = false; }; }); $('.yes', pn.body).onclick = function () { found(null); };
         function write() {
           var L = lines(x), tries = 0, wd = q.k === 'main'; pn.body.innerHTML = head('把對的號碼寫上去') + '<div class="rdEv">' + q.ev.slice(0, 4).map(function (n) { return '<span>' + L[n] + '</span>'; }).join('') + '</div><div class="rdRe"><div class="rdB"><p>' + strong(q.q) + '</p>' + opts(q) + '</div><div class="box big dig"></div></div><p class="msg" aria-live="polite">' + (wd ? q.w : '') + '</p><div class="btns"><button type="button" class="clr">擦掉</button><button type="button" class="yes">寫好了</button></div>';
           var b = $('.box', pn.body), msg = $('.msg', pn.body), p = digPad(b, q.a, msg); $('.clr', pn.body).onclick = function () { p.clear(); };

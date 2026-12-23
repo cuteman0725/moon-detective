@@ -34,9 +34,12 @@
       var bad = false; q.it.boxes.forEach(function (b, i) { if (b.isUnit) return; var r = q.res.boxes[i]; h.c++; if (r && r.v === 'blank') h.bc++; if (mess(r, q.pads[i]) && q.res.v !== 'ok') { h.sc++; bad = true; if (h.pic.length < 3 && q.pads[i]) h.pic.push([q.pads[i].save(), b.k]); } });
       if (q.res.v !== 'ok') h.bad++; if (bad) x.no.forEach(function (n) { if (n.id === q.it.id) n.sc = 1; });
     });
+    if (window.Read && Read.each) Read.each().forEach(function (t) { // 造詞、短文、排順序也算（造句請爸媽看，不算格數）
+      if (t.r.pts < t.max) h.bad++; if (t.k !== 'make') t.pads.forEach(function (p, i) { h.c++; if (p.empty()) h.bc++; else if (t.mz[i]) { h.sc++; if (h.pic.length < 3) h.pic.push([p.save(), t.k === 'word' ? 'han' : 'dig']); } });
+    });
   }
   G.on('write', function () { me = null; });
-  G.hooks.saved.unshift(function () { if (!me || !G.sh) return; me.fx++; if (me.a != null && G.sh.now > me.b) me.b = G.sh.now; }); // 排最前面：tonight.js 接著就會存
+  function one() { if (!me || !G.sh) return; me.fx++; if (me.a != null && G.sh.now > me.b) me.b = G.sh.now; } G.hooks.saved.unshift(one); G.on('rdfix', one); // 排最前面：tonight.js 接著就會存
 
   /* ---------- 說 ---------- */
   function turn(x, l) { return l[((x.d % l.length) + l.length) % l.length]; }

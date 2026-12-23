@@ -239,7 +239,7 @@ function picItems(n, withAll) {
   if (withAll) spec.push({ n: 1, op: "-", same: true, zero: false, minA: 2 });
   return G1M.makeSet(spec).map(function (q, k) { return picItem(q, ts[k % ts.length]); });
 }
-G1M.drill("picBox", function () { return picItems(6, true); }, { page: page, id: "pic", onDone: marks });
+G1M.drill("picBox", function () { return picItems(4, true); }, { page: page, id: "pic", ink: true, onDone: marks });   /* 用寫的，一題四格，所以只有 4 題 */
 
 /* ---------------- 比比看（比較型：多幾個／少幾個） ----------------
    圖：兩排一個對一個連線，多的有黃色底。單數題問「多幾」，雙數題問「少幾」；算式都是「多的 － 少的」。 */

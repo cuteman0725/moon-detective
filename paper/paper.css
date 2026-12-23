@@ -38,7 +38,7 @@
 .gc svg { position: absolute; inset: -4px -2px; width: calc(100% + 4px); height: calc(100% + 8px); overflow: visible; pointer-events: none; }
 .fixRow, .ansRow { margin-top: 6px; gap: 10px; } .q-gai { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; } .q-gai .row { flex: 1 1 auto; } .q-gai .fixRow { flex: 0 0 auto; margin: 0 14px 0 auto; }
 .lab { font-size: 21px; } .lab.tiny { font-size: 16px; color: #8a8372; }
-.txt { font-size: 25px; } .txt b { font-weight: 700; } .txt .qimg svg { max-width: 100%; height: auto; } .txt table { border-collapse: collapse; margin: 6px 0; } .txt td, .txt th { border: 1px solid #8f8876; padding: 2px 12px; font-weight: 400; } .txt .q2 { font-size: 30px; }
+.txt { font-size: 25px; } .txt b { font-weight: 700; } .txt .qimg svg { width: min(470px, 100%); max-width: 100%; height: auto; } .txt table { border-collapse: collapse; margin: 6px 0; } .txt td, .txt th { border: 1px solid #8f8876; padding: 2px 12px; font-weight: 400; } .txt .q2 { font-size: 30px; }
 .bank { color: #5b5648; margin-left: 8px; white-space: nowrap; }
 .par { float: left; margin-right: 6px; font-size: 40px; line-height: 70px; display: flex; align-items: center; }
 .opts { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 4px; } .op b { margin-right: 4px; font-weight: 400; }

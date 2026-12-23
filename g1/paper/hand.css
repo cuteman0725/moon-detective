@@ -7,6 +7,12 @@
 .hdPic { display: inline-flex; align-items: center; gap: 6px; min-height: 60px; padding: 2px 22px; border: 4px solid var(--out); border-radius: 30px; background: #fff3cf; color: var(--out); font-size: 28px; font-weight: 800; line-height: 1.5; white-space: nowrap; box-shadow: 0 4px 0 rgba(42, 27, 61, .25); }
 /* 擂台 */
 .rthings.hdMin { row-gap: 6px; } .rthings .hdTip { font-size: 23px; } .cnt .hdTip { font-size: 32px; padding: 2px 20px; } .tp.hdX { opacity: .4; }
+/* 太小了：寫到虛線框那麼大 */
+.hdFr { position: absolute; inset: 14%; border: 5px dashed #ffb21f; border-radius: 16px; pointer-events: none; animation: hdFr .5s ease-out; } .zhCol .hdFr { inset: 8% 12%; } @keyframes hdFr { from { transform: scale(.4); opacity: 0; } }
+/* 橡皮擦：點一下退一筆，按住全部擦掉（按住的時候慢慢填滿） */
+.tool.rub { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .tool.hdHd { animation: hdHd .6s linear forwards; } @keyframes hdHd { from { box-shadow: 0 5px 0 var(--out), inset 0 0 0 0 #ffd23e; } to { box-shadow: 0 5px 0 var(--out), inset 0 -72px 0 0 #ffd23e; } }
+/* 改考卷：快一點 */
+.hdFf { position: fixed; right: 18px; bottom: 18px; z-index: 5; } .hdFf.on { background: #ffd23e; }
 /* 休息 */
 .hdRest { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-bottom: 26px; } .hdYard { position: relative; flex: 1 1 auto; min-height: 300px; width: 100%; max-width: 760px; margin: 0 auto; } .hdMe { position: absolute; left: 6%; bottom: 8%; height: min(340px, 40vh); padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; } .hdMe > svg { display: block; height: 100%; width: auto; overflow: visible; } .hdFo { position: absolute; right: 9%; bottom: 9%; width: min(200px, 32vw); } .hdFo > svg { display: block; width: 100%; overflow: visible; }
 .hdFg { position: absolute; left: 24%; bottom: 3%; font-size: 64px; line-height: 1; font-style: normal; visibility: hidden; pointer-events: none; } .hdFg.on { visibility: visible; animation: hdFg .8s ease-in-out infinite; } @keyframes hdFg { 50% { transform: translateY(14px) scale(.92); } }

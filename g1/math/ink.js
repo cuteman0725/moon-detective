@@ -2,7 +2,8 @@
    數學的「題目」用手寫：一格一格把數字寫出來，不用按鍵盤（G1Ink）。樣子在 ink.css（class 都是 ik 加大寫開頭）。
    用法：G1M.drill／G1M.fill 的設定加 ink: true，並在頁面 math.js 下面載入這個檔案。亮起來的格子要寫什麼，就寫在下面的大格子裡：
      ・停筆 1 秒多（像 1 的等久一點，可能是 10）自己飛進亮著的格子，或是按「寫好了」；不說對錯，全部寫完按「好了」才改。
-     ・飛進去的是他自己寫的字；寫對的會長出手腳站起來，寫錯的照原來的規則換成正確的數。點格子可以重寫。
+     ・飛進去的是他自己寫的字；寫對的會長出手腳站起來，寫錯的換成正確的數，角落留著他寫的那個（劃掉）。點格子可以重寫。
+     ・🧽 點一下退一筆，按住全部擦掉。
      ・亂畫、看不懂不會填進去，請他再寫一次；同一格三次都看不懂，下面多一排數字鍵可以按。加號、減號還是按按鈕。
    辨認用四年級的批改引擎（../../handwriting，由 buddy.js 一起載入）；標準和「寫字考卷」一樣（numOk 是從 paper/app.js 抄來的，那邊改了這裡也要改）。
    引擎載不到就用原來的鍵盤。不存任何東西。
@@ -35,12 +36,14 @@
     function el(h) { var d = D.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
     function build() {
       if (dead) return; clearTimeout(late); if (pad) pad.off(); pad = null; host.onclick = null; if (mode === 'op') { keys = G1M.keypad(host, { max: opt.max, onOp: opt.onOp }); keys.setMode('op'); return; }
-      host.innerHTML = '<div class="ikW"><button type="button" class="ikB ikR" aria-label="擦掉">🧽</button><div class="ikP"></div><button type="button" class="g1-btn g1-org ikB ikO" disabled>' + G1.zy(T.done) + '</button></div><div class="ikM">✏️ ' + G1.zy(T.how) + '</div><div class="ikK"></div>';
+      host.innerHTML = '<div class="ikW"><button type="button" class="ikB ikR" aria-label="退一筆，按住全部擦掉">🧽</button><div class="ikP"></div><button type="button" class="g1-btn g1-org ikB ikO" disabled>' + G1.zy(T.done) + '</button></div><div class="ikM">✏️ ' + G1.zy(T.how) + '</div><div class="ikK"></div>';
       box = host.querySelector('.ikP'); msg = host.querySelector('.ikM'); ok = host.querySelector('.ikO');
       pad = root.Pad.make(box, { want: opt.first().join('|'), ink: '#23262f', lw: 2 + box.offsetWidth * 0.032, idle: 1100, label: '寫數字的格子',
-        onDown: function (me, cur) { clearTimeout(late); if (stale) { stale = false; me.S = [cur]; me.draw(); /* 看不懂的那次擦掉，只留剛落下的這一筆 */ } }, onStroke: function () { ok.disabled = false; msg.innerHTML = '✏️ ' + G1.zy(T.how); }, onIdle: function () { var n = K.read(pad.strokes(), opt.first(), opt.max); if (n === '' || n === 'flip') return; /* 還沒寫完或看不懂：等他按「寫好了」 */ late = setTimeout(go, n === 1 ? 1000 : 100); } });
-      host.querySelector('.ikR').onclick = function () { clearTimeout(late); pad.clear(); ok.disabled = true; }; ok.onclick = go; if (fails > 2) more(); setTimeout(function () { if (!msg.isConnected) return; var tb = D.querySelector('.g1-tabs'), yd = D.querySelector('.bdYard') || D.querySelector('.g1-top'), low = tb && tb.getBoundingClientRect().top > innerHeight / 2 ? tb.getBoundingClientRect().top : innerHeight, d = msg.getBoundingClientRect().bottom + 10 - low; if (d > 0 || (yd && box.getBoundingClientRect().top < yd.getBoundingClientRect().bottom + 6)) scrollBy(0, d); /* 上面也不要被草地蓋住 */ }, 60); /* 整個大格子都要看得到，不要被下面的分頁蓋住 */
+        onDown: function (me, cur) { clearTimeout(late); if (stale) { stale = false; me.S = [cur]; me.draw(); /* 看不懂的那次擦掉，只留剛落下的這一筆 */ } }, onStroke: function () { ok.disabled = false; msg.innerHTML = '✏️ ' + G1.zy(T.how); }, onIdle: function (me) { if (dead || !pad || me !== pad || pad.empty()) return; /* 已經飛進去的那一格 */ var n = K.read(pad.strokes(), opt.first(), opt.max); if (n === '' || n === 'flip') return; /* 還沒寫完或看不懂：等他按「寫好了」 */ late = setTimeout(go, n === 1 ? 1000 : 100); } });
+      rub(host.querySelector('.ikR')); ok.onclick = go; if (fails > 2) more(); setTimeout(function () { if (!msg.isConnected) return; var tb = D.querySelector('.g1-tabs'), yd = D.querySelector('.bdYard') || D.querySelector('.g1-top'), low = tb && tb.getBoundingClientRect().top > innerHeight / 2 ? tb.getBoundingClientRect().top : innerHeight, d = msg.getBoundingClientRect().bottom + 10 - low; if (d > 0 || (yd && box.getBoundingClientRect().top < yd.getBoundingClientRect().bottom + 6)) scrollBy(0, d); /* 上面也不要被草地蓋住 */ }, 60); /* 整個大格子都要看得到，不要被下面的分頁蓋住 */
     }
+    function rub(b) { var t, held = false; function off() { clearTimeout(t); b.classList.remove('ikH'); } b.onpointerdown = function () { held = false; off(); b.classList.add('ikH'); t = setTimeout(function () { off(); held = true; wipe(true); }, 600); }; b.onpointerup = b.onpointerleave = b.onpointercancel = off; b.oncontextmenu = function () { return false; }; b.onclick = function () { off(); if (held) held = false; else wipe(stale); }; }
+    function wipe(all) { clearTimeout(late); if (!pad || pad.locked) return; if (all) { stale = false; pad.clear(); } else if (!pad.empty()) pad.undo(); ok.disabled = pad.empty(); }
     function more() { keys = G1M.keypad(host.querySelector('.ikK'), { max: opt.max, onPick: function (n) { fails = 0; clearTimeout(late); opt.onPick(n, ''); if (dead || mode !== 'num') return; if (opt.full && opt.full()) { mode = 'full'; host.innerHTML = ''; } else build(); } }); }
     function go() {
       clearTimeout(late); if (dead || !pad || pad.empty() || pad.locked) return; var n = K.read(pad.strokes(), opt.first(), opt.max), ink;
@@ -53,5 +56,7 @@
   /* 格子裡放他寫的；站起來 */
   K.show = function (box, ink) { box.innerHTML = root.Pad.svg(ink, { width: 9, pad: 8, color: '#23262f' }); box.classList.add('ikI'); };
   K.stand = function (box, ink) { if (!root.Crew) return; box.innerHTML = root.Crew.svg(ink, { dig: true, lv: 1, mood: 'happy', cls: 'cheer', col: '#3fa7f5' }); box.classList.add('ikU'); };
+  /* 寫錯的：格子換成正確的數，角落留著他寫的 */
+  K.was = function (box, ink) { box.insertAdjacentHTML('beforeend', '<i class="ikX" aria-hidden="true">' + root.Pad.svg(ink, { width: 12, pad: 8, color: '#8a5a00' }) + '</i>'); };
   root.G1Ink = K;
 })(window);

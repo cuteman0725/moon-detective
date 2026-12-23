@@ -14,3 +14,7 @@
 /* 再寫一次 */
 .trP .cmp { display: flex; justify-content: center; gap: 22px; } .trP .trW { width: 150px; height: 150px; position: relative; background: #fff; border: 3px solid var(--out); border-radius: 10px; margin: 0 auto; } .trP .trW.zy { width: 110px; }
 .trH { border: 2.5px solid var(--out); border-radius: 14px; background: #fff; font: inherit; font-size: 16px; min-height: 44px; padding: 4px 14px; margin-left: 10px; cursor: pointer; }
+/* 放在按鈕那一排：不壓到格子 */
+.trB.trI { position: relative; left: auto; bottom: auto; transform: none; min-height: 48px; margin: 4px; } .trB.trI:active { transform: translateY(2px); }
+.vtAsk .btns { display: flex; flex-wrap: wrap; justify-content: center; max-width: 300px; }
+@media (max-width: 599px) { .btns:has(> .trB.trI) { display: flex; flex-wrap: nowrap; justify-content: center; align-items: stretch; gap: 4px; max-width: none; } .trB.trI { white-space: normal; width: 96px; flex: none; padding: 2px 8px; margin: 0 2px; } } /* 手機：分兩行字，和「退一筆」「寫好了」排同一行，不用往下捲 */

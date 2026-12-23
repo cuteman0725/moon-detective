@@ -150,7 +150,7 @@
   Z.quiet = function (U, c) { [U.eye, U.next].forEach(function (b) { var s = $('span', b); if (s && s.textContent.indexOf(c) >= 0) s.style.display = 'none'; }); };
   Z.exam = async function (w, U, q, dr, K, slide) {
     var u = setCol(U, q); K.say(T.ask); await w(slide);
-    q.ink = root.Pad.pack(shift(root.Pad.unpack(await w(K.solo(w, u, q.w, { alone: T.alone, peek: function () { q.peek = 1; K.save(); say2(K, q.c); } })))), true);
+    q.ink = root.Pad.pack(shift(root.Pad.unpack(await w(K.solo(w, u, q.w, { alone: T.alone, big: root.G1Hand.big(K, u, q, dr), peek: function () { q.peek = 1; K.save(); say2(K, q.c); } })))), true);
   };
 
   /* ---------- 交卷 ---------- */

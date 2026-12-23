@@ -4,6 +4,7 @@
      p.strokes()     拿去批改的筆畫（0~100 的座標，長邊是 100）
      p.check('戶')   批改這一格（看 HW.check）
      p.clear() p.undo() p.lock(true) p.empty() p.count()
+     p.later(700)    等一下再擦掉；他等不及先寫了，就馬上擦掉舊的、留住新的
      p.save()        存成短短的字串（一個字大約 100 個字元），p.load(字串) 再畫回來
      Pad.svg(字串或筆畫, { size, color, width, cls })  把孩子的筆跡變成 SVG（可以放大、上色、做動畫）
    手掌誤觸：看到觸控筆以後，手指碰到就不理（手掌比筆尖先碰到的那一下也會拿掉）；兩個地方同時碰，只認先碰到的；可是先碰到的那個沒有動、後來的比較小或比較上面，先碰到的就是手掌，換成後來的這個；用手指寫時，比平常大很多的一片（手掌）不算。
@@ -38,7 +39,7 @@
       if (me.locked || cur && !swap(e) || (e.button || 0) > 0) return;
       if (e.pointerType === 'touch' && now() - penAt < 8000 || palm(e)) return; // 用筆的時候，手掌碰到不算
       e.preventDefault(); id = e.pointerId; seen = now(); hand = [e.clientX, e.clientY, Math.max(e.width || 0, e.height || 0)]; try { cv.setPointerCapture(id); } catch (x) {}
-      clearTimeout(timer); rc = null; cur = [at(e)]; cur.touch = e.pointerType === 'touch'; if (!me.S.length && !o.ink && !o.pen && root.Pens) { me.pen = root.Pens.cur(); if (me.pen === 'p') me.pen = ''; } if (!me.S.length && o.onStart) o.onStart(me); if (me.penReady) me.penReady(); /* 下筆以前先拍一張（feel.js） */ me.S.push(cur); me.dot(cur[0]); if (me.penDown) me.penDown(cur); if (me.pen) root.Pens.down(me, cur);
+      clearTimeout(timer); if (me.lt) me.lt[1](true); rc = null; cur = [at(e)]; cur.touch = e.pointerType === 'touch'; if (!me.S.length && !o.ink && !o.pen && root.Pens) { me.pen = root.Pens.cur(); if (me.pen === 'p') me.pen = ''; } if (!me.S.length && o.onStart) o.onStart(me); if (me.penReady) me.penReady(); /* 下筆以前先拍一張（feel.js） */ me.S.push(cur); me.dot(cur[0]); if (me.penDown) me.penDown(cur); if (me.pen) root.Pens.down(me, cur);
       if (o.onDown) o.onDown(me, cur);
     });
     cv.addEventListener('pointermove', function (e) {
@@ -78,6 +79,8 @@
   };
   P.draw = function () { var me = this; me.g.clearRect(0, 0, me.w, me.h); me.S.forEach(function (s) { s.w = 0; if (s.length < 2) return me.dot(s[0]); for (var i = 1; i < s.length; i++) me.seg(s, i); }); };
   P.clear = function () { this.S = []; this.draw(); if (this.o.onClear) this.o.onClear(this); };
+  /* 等一下再擦掉（先讓他看一眼剛剛寫的）。等的時候又動筆了：馬上擦掉舊的，新寫的留著。ok() 不成立就不擦；then(true)＝是他自己又動筆 */
+  P.later = function (ms, ok, then) { var me = this; clearTimeout((me.lt || [])[0]); function go(pen) { if (!me.lt) return; clearTimeout(me.lt[0]); me.lt = null; if (ok && !ok()) return; if (!me.locked) me.clear(); if (then) then(pen); } me.lt = [setTimeout(function () { go(false); }, ms), go]; };
   P.undo = function () { this.S.pop(); this.draw(); if (!this.S.length && this.o.onClear) this.o.onClear(this); };
   P.lock = function (on) { this.locked = on !== false; this.cv.style.cursor = this.locked ? 'default' : 'crosshair'; this.cv.style.touchAction = this.locked ? 'auto' : 'none'; };
   P.setInk = function (c) { this.ink = c; this.draw(); };

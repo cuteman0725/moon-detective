@@ -110,20 +110,20 @@
         if (!seen) $('.no', pn.body).onclick = show;
         $('.yes', pn.body).onclick = function () {
           if (p[0].locked) return; var v = judge(c, p); if (v.v === 'blank') { msg.textContent = '兩格都要寫喔。'; return; }
-          if (v.v === 'ok') { done(); r.cp = seen ? 1 : 0; msg.textContent = seen ? '寫對了！' : '有這個詞！分數全部拿回來。'; return good(pn, $('.rdBig', pn.body), ok, seen ? true : 'full'); }
-          if (v.v === 'see' && !seen) { done(); msg.textContent = '先拿一半的分數。爸媽說可以，就補滿。'; F.snd('up'); return setTimeout(function () { pn.close(); ok(true); }, F.calm ? 900 : 1900); }
+          if (v.v === 'ok') { done(); r.cp = seen && !r.own ? 1 : 0; msg.textContent = seen ? '寫對了！' : '有這個詞！分數全部拿回來。'; return good(pn, $('.rdBig', pn.body), ok, seen ? true : 'full'); }
+          if (v.v === 'see' && !seen) { r.own = t.pads.concat(p).map(function (x) { return x.save(); }); F.snd('huh'); return show(true); } /* 亂寫兩個字也會走到這裡：不能直接給分。他寫的先留給爸媽看，分數要自己寫對一個詞才拿一半 */
           F.snd('bad'); msg.textContent = v.v === 'see' ? '照剛剛看到的詞寫寫看。' : v.w; if (++n > 1 && !seen) msg.textContent = '可以按「想不到，給我看」。';
         };
         function done() { p.forEach(function (x, i) { x.lock(true); x.setInk('#2563c9'); reink(t, i, x.save(true)); }); }
       }
-      function show() { pn.body.innerHTML = head('「' + c + '」可以這樣用') + '<div class="rdWl">' + list.slice(0, 3).map(function (w) { return '<b>' + w + '</b>'; }).join('') + '</div><div class="btns"><button type="button" class="yes">蓋起來，自己寫一個</button></div>'; $('.yes', pn.body).onclick = function () { write(true); }; }
+      function show(own) { pn.body.innerHTML = head('「' + c + '」可以這樣用') + (own === true ? '<p class="rdQq">這個詞我也沒聽過，留給爸媽看。<br>先挑一個記起來。</p>' : '') + '<div class="rdWl">' + list.slice(0, 3).map(function (w) { return '<b>' + w + '</b>'; }).join('') + '</div><div class="btns"><button type="button" class="yes">蓋起來，自己寫一個</button></div>'; $('.yes', pn.body).onclick = function () { write(true); }; }
     });
   };
   function ink(l) { return '<span class="mxI">' + l.map(function (k) { return '<i>' + Pad.svg(k, { box: [100, 100], width: 6, color: '#33384a' }) + '</i>'; }).join('') + '</span>'; }
   /* 記下來：剛批改完（拿到 0 分）記一次，訂正以後再更新 */
   M.word = function (t, r, h) {
     if (!h) return; h.wi = h.wi || G.today + '-' + G.store.hist.length; var k = h.wi + '/' + t.key, got = (r.pts || 0) + (r.back || 0), a = store.ask.filter(function (x) { return x.k === k; })[0]; store.ask = store.ask.filter(function (x) { return x !== a; });
-    if (got < t.max && !r.cp) store.ask.push({ k: k, d: G.today, c: t.s.c[t.i], ink: t.pads.map(function (p) { return p.save(); }), m: t.max, g: got }); store.ask = store.ask.slice(-12); G.save();
+    if (got < t.max && !r.cp) store.ask.push({ k: k, d: G.today, c: t.s.c[t.i], ink: r.own /* 兩次寫的都留著 */ || t.pads.map(function (p) { return p.save(); }), m: t.max, g: got }); store.ask = store.ask.slice(-12); G.save();
   };
   var said = null; // 剛剛按了哪一個：小卡重畫的時候還看得到那一句
   M.ask = function (d) { // 小卡上的一格

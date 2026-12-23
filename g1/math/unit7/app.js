@@ -199,7 +199,7 @@ function picItems(n) {
   var ts = G1.pick(JOIN, n);
   return G1M.makeSet([{ n: n, zero: false, minSum: 3 }]).map(function (q, k) { return picItem(q, ts[k % ts.length]); });
 }
-G1M.drill("picBox", function () { return picItems(6); }, { page: page, id: "pic", onDone: marks });
+G1M.drill("picBox", function () { return picItems(4); }, { page: page, id: "pic", ink: true, onDone: marks });   /* 用寫的，一題三格，所以只有 4 題 */
 
 /* ---------------- 0 的加法練習 ----------------
    6 題都有 0：單數題看圖（兩個盤子，有一盤是空的）自己寫整個算式，雙數題只填答案。 */

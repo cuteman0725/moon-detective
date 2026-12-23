@@ -10,3 +10,4 @@
 /* 小卡：他說老師看錯 */
 .owTr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0; } .owTr > i { flex: none; } .owTr span { font-size: 17px; } .owTr span b { font-size: 21px; } .owTr em { font-style: normal; font-weight: 700; color: #2f7a4f; font-size: 17px; }
 .owTr u { display: flex; gap: 10px; text-decoration: none; } .owTr button { min-height: 46px; padding: 6px 16px; border: 2.5px solid #4f9a78; border-radius: 12px; background: #fff; color: #23262f; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.stTop .owTv { color: var(--lamp); }

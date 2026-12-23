@@ -93,7 +93,7 @@ footer{text-align:center;color:#888;font-size:14px;margin-top:30px}
 /* 新增科目：在這個陣列加一筆就好（href 留空 = 即將推出） */
 var SUBJECTS = [
   { name: "自然", icon: "🔬", color: "#4d96ff", bg: "#e6f0ff", href: "../nature/", desc: "月相、水生家族、物質變化，還有聲光實驗室！", count: 9 },
-  { name: "社會", icon: "🗺️", color: "#2a9d8f", bg: "#d8f3dc", href: "../social/", desc: "地圖、五大地形、氣候、家鄉的人口，還有多元文化（飲食、服飾、語言）和節慶禮俗！期末的探究與實作，換你當家鄉故事導覽員！", count: 9 },
+  { name: "社會", icon: "🗺️", color: "#2a9d8f", bg: "#d8f3dc", href: "../social/", desc: "地圖、地形、氣候、人口，還有各族群的文化和節慶！", count: 9 },
   { name: "數學", icon: "🔢", color: "#ff9f1c", bg: "#fff1d6", href: "../math/", desc: "一億以內的大數、乘法和除法直式、量角器和旋轉角、公里、三角形，還有小數、四則計算、分數和統計圖！", count: 10 },
   { name: "國語", icon: "📖", color: "#ff6b9a", bg: "#ffe6ef", href: "../chinese/", desc: "南一版：第 1～12 課 (含第八課「四季的頭髮」完整版 🍃、第九課「阿白觀察記」🐦、第十課「老鼠嫁女兒」🐭、第十一課「豆粥婆婆」🥣、第十二課「戴斗笠的地藏」⛩️)，練習生字、語詞、句型和修辭，還有改錯字練習，以及語文天地三・四（遊記、安排段落、讀故事和說故事）🌳！", count: 14 },
   { name: "英語", icon: "🔤", color: "#9b5de5", bg: "#f3e8ff", href: "../english/", desc: "康軒 Wonder World 3：Unit 1 The Big Wind（天氣）、Unit 2 Going Back Home（時間）、Unit 3 Be Honest（文具）、Unit 4 Earthquake Drill（位置），單字、句型、Magic e 發音、課本韻文、聽力和拼字遊戲，還有 Review 1 期中複習、Review 2 複習和 Let's Write 寫作、Halloween 萬聖節！", count: 7 }
@@ -124,7 +124,8 @@ document.getElementById("subjects").innerHTML = SUBJECTS.map(function (s) {
   }
 })();
 /* 字怪考卷：今天的事直接寫在卡片上（只讀 paper/ 的紀錄 paperV1，不寫）
-   寫到一半 → 接著寫　剛剛沒打贏 → 再打一次　今天寫過了 → 再寫一張　有隊員睡著了 → 去叫醒他們　字怪要回來報仇、第一次玩 → 開打
+   交了、還沒改完 → 看幾分　寫到一半 → 接著寫　還有人關在考卷上（hist 的 lk，見 paper/owe.js）→ 去救他們　今天寫過了 → 再寫一張　有期末考計畫 → 今天那一張
+   有隊員睡著了 → 去叫醒他們（網址帶著 #cn，進去就是有他們的那一張）　字怪要回來報仇、第一次玩 → 開打。埋在時光膠囊裡的不算睡著
    睡著的只露出注音：國字就是考卷的答案，不能先給他看到 */
 (function () {
   var s = document.getElementById("paperSub"), go = document.getElementById("paperGo"), z = document.getElementById("paperZ"); if (!s || !window.SRS) return;
@@ -135,13 +136,18 @@ document.getElementById("subjects").innerHTML = SUBJECTS.map(function (s) {
     var p = JSON.parse(localStorage.getItem("paperV1") || "{}"), st = SRS.load(), d = SRS.dayNum(), hist = p.hist || [], last = hist.filter(function (h) { return h.d === d; }).pop(), team = (p.crew || {}).team || {}, by = {};
     var rev = ((p.mon || {}).rev || []).filter(function (r) { return r.d < d; }).length;
     (window.REVIEW_BANK ? REVIEW_BANK.cards : []).forEach(function (c) { if (c.type === "write" && c.zy) by[c.id] = c.zy; });
-    var nap = Object.keys(team).map(function (k) { return team[k]; }).filter(function (o) { var r = o && st.cards[o.id]; return r && r.due <= d && o.last !== d; }), beds = nap.filter(function (o) { return by[o.id]; });
+    var cap = (p.capsule || {}).list || [], link = document.getElementById("paperLink"), N = { cn: "國語", ma: "數學", na: "自然", so: "社會" }, e = p.exam || {}, f = e.on && e.fin, pl = f && f.pl && f.d > d ? (f.pl[d] || []).filter(function (x) { return ((f.log || {})[d] || []).indexOf(x[0]) < 0; }) : [],
+      own = hist.filter(function (h) { return h.d === d && h.lk !== undefined && h.pk; }).pop(),
+      nap = Object.keys(team).map(function (k) { return team[k]; }).filter(function (o) { var r = o && st.cards[o.id]; return r && r.due <= d && o.last !== d && !cap.some(function (b) { return b.id === o.id || b.tk === o.k; }); }).sort(function (a, b) { return b.last - a.last || b.lv - a.lv; }) /* 順序和考卷桌上一樣，看到的才會是同一個 */, beds = nap.filter(function (o) { return by[o.id]; });
+    if (p.draft && p.draft.x && p.draft.x.hd && d - p.draft.d < 8) { s.textContent = "考卷已經交了，還沒看到分數！"; go.textContent = "看幾分 ✍️"; return; }
     if (p.draft && p.draft.d === d) { s.textContent = "考卷寫到一半，字怪還抱著字不放！"; go.textContent = "接著寫 ✍️"; return; }
+    if (own) { var w = own.s === "cn" ? "字" : "答案", need = Math.min(own.lk, 3 - Object.keys(((p.papers || {})[own.pk] || {}).fix || {}).length); /* 救滿 3 個就好 */ s.textContent = need > 0 ? N[own.s] + "考卷上，還有 " + own.lk + " 個" + w + "在等你。" : "人都救回來了，就差去打頭目！"; go.textContent = need > 0 ? "去救他們 ✍️" : "去打頭目 ✍️"; return; }
     if (last && last.lz) { s.textContent = "上一張他沒有走，還在等你！"; go.textContent = "再打一次 ✍️"; return; }
     if (last) { s.textContent = "今天考了 " + (last.now || last.score) + " 分，字怪都在瓶子裡了。"; go.textContent = "再寫一張 ✍️"; return; }
+    if (pl.length) { s.textContent = "期末考計畫，今天寫" + N[pl[0][0]] + "。"; go.textContent = "開始寫 ✍️"; link.href = "../paper/#final"; return; }
     if (nap.length) {
       s.textContent = (nap.length < 5 ? nap.length + " 個" : "") + "隊員睡著了，寫對就會醒來！"; go.textContent = "去叫醒他們 ✍️";
-      var n = innerWidth < 600 ? 3 : 4, /* 有很多個的時候不寫數字，免得看了就累 */ l = beds.slice(0, n); if (!l.length) return;
+      var n = innerWidth < 600 ? 3 : 4, /* 有很多個的時候不寫數字，免得看了就累 */ l = beds.slice(0, n), by1 = {}; nap.forEach(function (o) { by1[o.s] = (by1[o.s] || 0) + 1; }); link.href = "../paper/#" + (l.length ? "cn" : Object.keys(by1).sort(function (a, b) { return by1[b] - by1[a]; })[0]); /* 說要去叫醒誰，進去就是那一科 */ if (!l.length) return;
       z.innerHTML = l.map(function (o, i) { return bed(by[o.id], ["#9fd8ff", "#ffb3c7", "#c6e59a", "#d9c6ff"][i]); }).join(""); z.hidden = false;
     } else if (rev) s.textContent = (rev > 5 ? "好幾" : rev + " ") + "隻字怪貼著 OK 繃，回來找你了！";
     else if (hist.length) s.textContent = "新的考卷到了，今天換誰來搗蛋？";

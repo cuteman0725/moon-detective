@@ -105,7 +105,7 @@
     $('.tmGo', e).onclick = function () { if (this.disabled) return; this.disabled = true; F.snd('page'); if (lz && window.Owe && Owe.now()) return Owe.go(); T.again = true; G.start(o); };
     if (!F.calm) { var n = $('.tmN', e), z = $('.tmHero', e); setTimeout(function () { F.snd('stamp'); F.bump(n, 1.3); }, 120); /* 分數直接寫好，和標題一樣，不慢慢數 */ if (z) G.anim(z, [{ transform: 'translateY(50px) scale(.3)' }, { transform: 'translateY(-14px) scale(1.12)', offset: 0.7 }, { transform: 'none' }], { duration: 380, delay: 90, fill: 'backwards', easing: 'ease-out' }); }
   };
-  G.on('end', function () { var b = $('.tmBy'), ok = $('#ok'); if (b && ok && /漫畫/.test(ok.textContent)) b.innerHTML = '看漫畫<small>今天收工</small>'; }); // 有新的一集（story.js 改了那顆按鈕的字）
+  G.on('end', function () { var b = $('.tmBy'), ok = $('#ok'); if (b && ok && /漫畫/.test(ok.textContent)) { b.classList.add('two'); b.innerHTML = '<b>看漫畫</b><small>看到一半，換你畫</small>'; } }); // 有新的一集（story.js 改了那顆按鈕的字）
   /* 接著寫的那一張：一打開就能寫，不用先把考卷弄好 */
   G.on('write', function () { T.show(false); T.last(false); if (T.again && G.cur) { G.cur.again = true; T.again = false; } }); G.on('home', function () { T.again = false; T.show(false); T.last(false); $$('.tmHit').forEach(function (e) { e.remove(); }); T.aim = false; });
   function $$(s, e) { return G.$$(s, e); }

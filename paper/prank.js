@@ -330,7 +330,7 @@
 
   /* ---------- 接上去 ---------- */
   G.on('write', function (x) {
-    var r = rec(), M = { b: G.boss(G.today), k: kind(), s: G.cur.seed }, q = quiet; quiet = false; now = null; if (dark) dark.off(); off = G.cur.kind === 'big' || !!G.$('.bigcv'); if (off) { note('o'); note('m'); return; } if (KEEP[M.k]) KEEP[M.k](M); if (q || begun()) note('o'); if (r.o) { if (LIT[M.k]) LIT[M.k](M); } else open(M);
+    var r = rec(), M = { b: G.boss(G.today), k: kind(), s: G.cur.seed }, q = quiet; quiet = false; now = null; if (dark) dark.off(); off = G.cur.kind === 'big' || !!G.$('.bigcv') || !!(G.cur.x && G.cur.x.ex); /* 考前卷也不搗蛋 */ if (off) { note('o'); note('m'); return; } if (KEEP[M.k]) KEEP[M.k](M); if (q || begun()) note('o'); if (r.o) { if (LIT[M.k]) LIT[M.k](M); } else open(M);
   });
   G.on('wrote', function (x) {
     if (off) return; if (dark && dark.check) dark.check(true); var sh = G.sh, s = sh.paper.secs, n = s.filter(lampOn).length, d = sh.q.filter(sh.done).length, k = sh.q.length; /* 只有一大題的考卷：寫到一半的時候 */ if ((s.length > 1 ? n >= Math.min(2, s.length - 1) && n < s.length : d >= k / 2 && d < k) && !rec().m) mid({ b: G.boss(G.today), k: kind() });
