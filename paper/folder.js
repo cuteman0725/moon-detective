@@ -52,7 +52,8 @@
     var pp = P.thaw(d.p), kd = window.Kinds && Kinds.still ? Kinds.still(h, d, pp) : { sheet: {} }; /* 標題、大題、樣子都照當天那一種考卷（kinds.js） */
     var sh = S.make(host, pp, Object.assign({}, kd.sheet, { sub: '第 ' + h.no + ' 張　' + K.day(h.d), zoom: false, still: { ink: ink, rt: d.rt, work: work, wr: d.wr, pick: d.pick, col: col } }));
     sh.q.forEach(function (q) {
-      var i = q.i, r = d.res[i], b = q.el.querySelector('.box[data-b="' + K.where(d, i) + '"]') || q.el.querySelector('.box'); /* 生字簿以前一個字存兩格 */
+      var i = q.i, r = d.res[i], b = q.el.querySelector('.box[data-b="' + K.where(d, i) + '"]')
+ || q.el.querySelector('.box') || q.el; /* 生字簿以前一個字存兩格 */ /* 生字簿一題有兩格，考卷夾只畫一格；錯在第二格就圈看得到的那一格，不然隔天的首頁會整片空白 */
       if (live.indexOf(i) >= 0) { b.insertAdjacentHTML('beforeend', K.mark(0)); q.el.classList.add('live'); q.bx = b; return; } if (d.woke[i]) { b.insertAdjacentHTML('beforeend', K.mark(1)); q.el.classList.add('woke'); q.bx = b; return; }
       sh.mark(q, r, { quiet: true }); if (d.fix[i]) { q.el.classList.add('fixed'); q.bx = b; $$('.p-circle,.p-half', q.el).forEach(function (c) { c.classList.add('soft'); }); b.insertAdjacentHTML('beforeend', S.pen('tick', { style: 'right:-14px;bottom:-12px;width:40px;height:40px' })); }
     });

@@ -8,6 +8,7 @@
    第一次只問，不提示；寫錯才說「借走 1」「進 1」是怎麼來的。
      Vert.parse(it)            → { op, a, b, ans, rem } 或 null（不是單純的計算題）
      Vert.steps(v, 寫成的答案)  → [{ ask, sub, want, hint, at:[列, 欄], wide }]
+     Vert.shown(q)             這一題旁邊有沒有真的列出算式（亂寫一兩個數字不算）
      Vert.on = function (時機, x)      別的外掛要跟著演（dragon.js）：'start' 直式畫好了、'good' 補好一格（x.s 哪一步、x.ink 筆跡）、'again' 全部補好
    進位＝小數字從這一位跳到前一位頭上；借位＝從前一位切一塊「10」過來，前一位劃掉、寫剩多少（和紙上的寫法一樣）。
    寫錯第一次時，也會演一次「後面進來的」「被借走的」當提示。每個動作不到半秒。
@@ -26,6 +27,15 @@
       dot = (a + b).indexOf('.') >= 0, w = it.boxes.map(function (x) { return x.want; }); if (dot && (op === '×' || op === '÷')) return null;
     if (op === '×') { if (b.length > 2 || a.length < b.length) return null; } else if (op === '÷') { if (b.length > 2 || w.length !== 2) return null; } else if (w.length !== 1) return null;
     return { op: op, a: a, b: b, ans: w[0], rem: w[1] };
+  };
+  /* 有沒有真的列：筆畫夠多（至少兩行、把題目的數字抄一次的量），或認得出題目裡的數字。字很醜也算，所以先看有沒有寫夠多 */
+  V.shown = function (q) {
+    var w = q && q.work, st = w ? w.strokes().filter(function (s) { return s.length; }) : [], n = st.length, nums, need, H, y, rows, ok, HW = root.HW; if (n < 3) return false; if (q._shown && q._shown[0] === n) return q._shown[1];
+    nums = plain(q.it.q).match(/\d+(?:\.\d+)?/g) || []; need = nums.slice(0, 2).join('').replace(/\./g, '').length + 1; // 兩個數字各抄一次，再加一條線
+    y = st.map(function (s) { var b = HW.bbox([s]); return { h: b[3] - b[1], y: (b[1] + b[3]) / 2 }; }); H = y.map(function (o) { return o.h; }).sort(function (a, b) { return b - a; })[Math.floor(n * 0.3)] || 1; y = y.map(function (o) { return o.y; }).sort(function (a, b) { return a - b; });
+    rows = y.reduce(function (r, v, i) { return r + (i && v - y[i - 1] > H * 0.55 ? 1 : 0); }, 1); ok = rows > 1 && n >= Math.min(need, 9);
+    if (!ok) ok = HW.lines(st).some(function (l) { return nums.some(function (z) { return z.length > 1 && HW.check(l, z, { fast: true }).v === 'ok'; }); });
+    q._shown = [n, ok]; return ok;
   };
   /* 對齊小數點：[整數和小數接在一起的字串, 小數幾位]，後面補 0 */
   function al(x, d) { var p = x.split('.'), f = p[1] || ''; while (f.length < d) f += '0'; return p[0] + f; }

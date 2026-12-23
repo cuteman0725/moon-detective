@@ -257,5 +257,5 @@
   }
   G.on('lost', async function (x) { var p = helper(), me = G.cur, t = x.q.fat; if (!p || !me || me.aid || !t || !t.el.isConnected) return; me.aid = 1; $$('.bub').forEach(function (b) { b.remove(); }); await dash(p, t.el, me.fast ? 0.6 : 1); if (t.el.isConnected) Mon.mood(t.el, 'scared'); });
   G.on('king', async function (x) { var p = helper(true), me = G.cur; if (!p || !me || me.aid) return; me.aid = 1; await dash(p, x.king, 1); });
-  window.Teach = {  play: teach, grad: grad, data: C, rows: null }; // rows：現在這張紙條（自動檢查用）
+  window.Teach = { /* 同一枝紅筆（duel.js 也在用） */ read: read, penAt: penAt, penOff: penOff, play: teach, grad: grad, data: C, rows: null }; // rows：現在這張紙條（自動檢查用）
 })();

@@ -1,0 +1,5 @@
+/* 隊長的名牌（nick.js）。class 一律 nk 開頭 */
+.nickP .stage, .nickP .nBox, .nickP .btns { -webkit-user-select: none; user-select: none; } /* 掛上去的那一瞬間，不要把字選成藍色的 */
+.nkAsk .wk.capt .ntag { animation: nkUp 1.1s ease-in-out infinite alternate; } @keyframes nkUp { from { transform: translateY(-2px) rotate(-4deg) scale(1.12); } to { transform: translateY(-6px) rotate(5deg) scale(1.2); } } /* 空白的牌子舉高一點、大一點 */
+.tm .ntag, .foot .ntag, .buds .ntag, .fans .ntag, .seat .ntag, .picks .ntag { display: none; } /* 很小的時候不畫，免得擋住字 */
+@media (prefers-reduced-motion: reduce) { .nkAsk .wk.capt .ntag { animation: none; } }

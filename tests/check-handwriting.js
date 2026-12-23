@@ -5,7 +5,7 @@
    2. 寫對的字不能被判錯
    3. 寫成別的生字、亂畫，不能過
    4. 數字、注音也一樣
-   5. 孩子常寫的數字寫法（7 左邊有勾、9 分兩筆…）、好幾位的數字都認得
+   5. 孩子常寫的數字寫法（7 左邊有勾、9 分兩筆…）、好幾位的數字都認得，兩個數字黏在一起、疊到一點也認得
    6. 四年級的字：寫成形近字表裡沒有的字也不能過，說得出寫成哪一個；只寫了一塊，說得出少了哪幾筆
    有問題會列出來，並且用非 0 結束。 */
 var fs = require('fs'), path = require('path'), vm = require('vm');
@@ -74,9 +74,15 @@ var WAYS = [
 function draw(way) { return way[2].split('|').map(function (s) { return s.split(' ').map(function (q) { return q.split(',').map(Number); }); }); }
 WAYS.forEach(function (way) { var l = []; for (i = 0; i < 40; i++) l.push([way[0], 0.4 + (i % 3) * 0.2]); rate('數字 ' + way[0] + '（' + way[1] + '）寫對卻不過', l, function (x) { return HW.check(kid(draw(way), x[1]), x[0]).v !== 'ok'; }, 4); });
 var many = []; for (i = 0; i < 300; i++) { var num = ''; while (num.length < 2 + i % 3) num += WAYS[Math.floor(rnd() * WAYS.length)][0]; many.push([num]); }
-function row(num) { var x = 0, out = []; num.split('').forEach(function (d) { var l = WAYS.filter(function (y) { return y[0] === d; }), st = kid(draw(l[Math.floor(rnd() * l.length)]), 0.5), b = HW.bbox(st); st.forEach(function (s) { out.push(s.map(function (p) { return [x + p[0] - b[0], p[1]]; })); }); x += b[2] - b[0] + 8 + rnd() * 18; }); return out; }
+function row(num, gap) { var x = 0, out = []; num.split('').forEach(function (d) { var l = WAYS.filter(function (y) { return y[0] === d; }), st = kid(draw(l[Math.floor(rnd() * l.length)]), 0.5), b = HW.bbox(st); st.forEach(function (s) { out.push(s.map(function (p) { return [x + p[0] - b[0], p[1]]; })); }); x += b[2] - b[0] + (gap == null ? 8 + rnd() * 18 : gap + g() * 3); }); return out; } // gap：兩個數字中間空多少（字高是 100），負的是疊在一起
 rate('好幾位的數字寫對卻不過', many, function (x) { return HW.check(row(x[0]), x[0]).v !== 'ok'; }, 15);
 rate('好幾位的數字錯一位卻過了', many, function (x) { var j = Math.floor(rnd() * x[0].length), e = x[0].slice(0, j) + (+x[0][j] + 1 + Math.floor(rnd() * 8)) % 10 + x[0].slice(j + 1); return HW.check(row(x[0]), e).v === 'ok'; }, 6);
+
+/* 直式的格子小，孩子常常寫得黏在一起（793 的 7 碰到 9）：寫對的不能算錯，寫錯的也不能混過去 */
+[[5, '很近', 3], [0, '碰到', 6], [-6, '疊到一點', 9]].forEach(function (w) {
+  rate('好幾位的數字' + w[1] + '，寫對卻不過', many, function (x) { return HW.check(row(x[0], w[0]), x[0]).v !== 'ok'; }, w[2]);
+  rate('好幾位的數字' + w[1] + '，錯一位卻過了', many, function (x) { var j = Math.floor(rnd() * x[0].length), e = x[0].slice(0, j) + (+x[0][j] + 1 + Math.floor(rnd() * 8)) % 10 + x[0].slice(j + 1); return HW.check(row(x[0], w[0]), e).v === 'ok'; }, 3);
+});
 
 // 6. 四年級的字（字形用 hw-data.js，標準筆順用 strokes/）
 var ctx4 = vm.createContext({ console: console, Math: Math }), std4 = {}; ctx4.window = ctx4; // hw-data.js 直接用 HW，要和瀏覽器一樣

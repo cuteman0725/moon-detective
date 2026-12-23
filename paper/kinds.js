@@ -9,7 +9,7 @@
              紅筆是孩子的；老師不拿筆，用蓋章（stamp）：大拇指＝改對了、眼睛＝圈對了、放大鏡＝再找找、星星＝救回來
      listen  頭目拿大聲公念，寫好一題自動念下一題。大聲公一直都在，可以重念。按「給我注音」「給我選項」不扣分，這一題算「看過提示」（每日複習只當作再確認一次）
              這台平板沒有中文聲音、聲音關著：不會輪到聽寫卷。寫到一半才沒聲音：注音大大印在格子旁邊，一直留著（x.nov）
-     book    生字簿：一行一個字，描一次（把睡著的字一筆一筆叫醒），蓋起來自己寫一次。每日複習裡已經很熟的（盒子 4 以上）不用描，直接挑戰
+     book    生字簿：一行一個字，描一次（把睡著的字一筆一筆叫醒），蓋起來自己寫一次。每日複習裡已經很熟的（盒子 4 以上）、寫過而且從來沒錯過的，不用描，直接挑戰
              自己寫的時候，頭目會從蓋板旁邊偷看，筆一碰到就縮回去；寫好了，描的和自己寫的伸手擊掌（只看有沒有寫，不說對錯）
              寫對的字，交卷以後和上次的筆跡疊在一起看，說一句算出來的話（tell）
      col     方格紙，每題都要寫直式（沒寫少 3 分）；答案錯、有寫直式只扣 10 分；橫橫的一筆會自動變成用尺畫的線
@@ -133,7 +133,7 @@
   function pickBook(o, n) {
     var C = o.st.cards, w = o.first.filter(function (x) { return x.as === 'zi'; }), id = w.map(function (x) { return x.id; }), all = Object.keys(C).filter(function (i) { var c = G.bankCard(i); return c && c.type === 'write' && c.s === 'cn' && id.indexOf(i) < 0; }), hot, weak;
     hot = all.filter(function (i) { return C[i].b >= 4 && C[i].due <= o.today; }).sort(function (a, b) { return C[a].due - C[b].due || C[a].last - C[b].last; }).slice(0, 2);
-    weak = all.filter(function (i) { return hot.indexOf(i) < 0; }).sort(function (a, b) { var x = C[a], y = C[b]; return (x.due > o.today) - (y.due > o.today) || x.b - y.b || (y.wrong || 0) - (x.wrong || 0) || x.last - y.last; }).slice(0, 14);
+    weak = all.filter(function (i) { return hot.indexOf(i) < 0; }).sort(function (a, b) { var x = C[a], y = C[b]; return (x.due > o.today) - (y.due > o.today) || x.b - y.b || (y.ng || 0) - (x.ng || 0) || x.last - y.last; }).slice(0, 14);
     function as(i) { return { id: i, as: 'zi' }; } var k = Math.max(0, n - w.length - hot.length); if (w.length > n - 1) hot = [];
     return w.concat(weak.slice(0, k).map(as), hot.map(as), weak.slice(k).map(as), o.first.filter(function (x) { return x.as !== 'zi'; }));
   }
@@ -159,7 +159,7 @@
       pl = plan(k, o.s, o); pp = lay(k, o, pl, seed); seed = pp.seed;
       list = pp.secs.map(function (s) { return { t: s.type, w: s.word, p: s.pts, i: s.items.map(function (x) { return [x.id, x.pts]; }) }; });
       if (k === 'col') pp.secs.forEach(function (s, i) { if (s.type === 'num' && !s.word) list[i].c = !i && s.items.every(function (x) { return fits(x, 'v'); }) ? 'v' : !!s.items[0].calc; });
-      if (k === 'book' && list[0].t === 'zi') list[0].i = mix(list[0].i, function (x) { var c = C[x[0]]; return c && c.b >= 4 && !o.first.some(function (f) { return f.id === x[0]; }); });
+      if (k === 'book' && list[0].t === 'zi') list[0].i = mix(list[0].i, function (x) { var c = C[x[0]]; return c && (c.b >= 4 || c.ok > 0 && !c.ng) && !o.first.some(function (f) { return f.id === x[0]; }); });
     }
     var n = name(k), sj = P.SUBJ[o.s];
     return { k: k, seed: seed, list: list, half: h, title: k === 'big' ? sj + n : n, paper: rebuild(o.s, k, list, seed), sheet: Object.assign({ cls: 'k-' + k }, SHEET[k] ? SHEET[k](sj, n) : {}) };
@@ -203,7 +203,7 @@
     if (k === 'listen' && r.v === 'ok' && x.hint && x.hint[q.i]) r.self = true;
     if (k === 'book' && q.nap) { if (bad) r.pts = Math.max(0, r.max - 10); if (r.v === 'ok' && x.pk && x.pk[q.i]) r.self = true; } // 描的有描的分，自己寫的那一格最多扣 10 分
     if (k === 'col' && it.type === 'num' && !it.word && it.calc && (bad || r.v === 'ok' || r.v === 'part')) { // 有寫直式、答案錯：扣 10 分（兩格的，一格扣 5 分）。沒寫直式：扣 3 分。整題空的就沒有分
-      w = q.work && q.work.count() > 2; n = r.boxes.filter(function (b) { return b.v !== 'ok'; }).length; r.pts = r.v === 'blank' && !w ? 0 : Math.max(0, r.max - (r.v === 'ok' ? 0 : Math.round(10 * n / r.boxes.length)) - (w ? 0 : 3)); r.bare = !w;
+      w = Vert.shown(q); n = r.boxes.filter(function (b) { return b.v !== 'ok'; }).length; r.pts = r.v === 'blank' && !w ? 0 : Math.max(0, r.max - (r.v === 'ok' ? 0 : Math.round(10 * n / r.boxes.length)) - (w ? 0 : 3)); r.bare = !w;
     }
     else if (it.type === 'num' && (bad || r.v === 'part')) { // 其他算的題目：算式、每一格答案、單位各算各的，錯一樣最多扣 10 分。沒寫答案、也沒有對的算式，就沒有分
       p = P.parts(it); w = !!(r.x && r.x.ok); n = r.boxes.filter(function (b, i) { return !it.boxes[i].isUnit; }); n = n.filter(function (b) { return b.v !== 'ok'; }).length / n.length || 1;

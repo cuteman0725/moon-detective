@@ -36,7 +36,7 @@
   };
 
   /* ---------- 紅筆：只圈那一位 ---------- */
-  function wrote(q) { return !!(q.work && !q.it.expr && q.work.count() > 2); }
+  function wrote(q) { return !!(q.work && !q.it.expr && V.shown(q)); }
   function mark(q, r) {
     if (r.v === 'unsure' || r.v === 'almost') return; if (wrote(q) && !G.$('.dgHas', q.el)) q.work.el.insertAdjacentHTML('beforeend', '<b class="gain dgHas">有算式</b>'); if (r.v !== 'wrong') return;
     var f = D.info(q, r), p = q.pads[0], b = p && p.el, k, h = ''; if (!f) return; if (f.dot) { b.insertAdjacentHTML('beforeend', '<b class="gain dgN" style="left:50%">小數點放錯位置了</b>'); return; }

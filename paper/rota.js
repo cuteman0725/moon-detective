@@ -11,5 +11,7 @@
   // 收尾前的大場面，一張考卷只出一種：數學一定是擂台；國語這一科一張合體密碼、一張擂台輪流；自然、社會是合體密碼。一開始寫就說定（中間重新整理也不會變）
   D.can.code = function () { var c = G.cur, s = c && c.s; return !!c && s !== 'ma' && (s !== 'cn' || !(G.store.hist.filter(function (h) { return h.s === 'cn'; }).length % 2)); };
   D.can.punch = function () { var c = G.cur, s = c && c.s; return s === 'ma' || s === 'cn' && !D.can.code(); };
+  ['code', 'punch', 'pen', 'photo', 'nick'].forEach(function (k) { var f = D.can[k]; D.can[k] = function (tm) { return !(window.Story && Story.fresh && Story.fresh()) && f.call(D, tm); }; }); /* 有新的一集漫畫的那張考卷，漫畫就是收尾；擂台、密碼、打完的獎勵先休息，寫第二張或漫畫演完了照舊輪流 */
   G.on('write', function () { D.turn('fin'); });
+  /* 綽號一天最多問一個（今天已經問過的、隊長剛寫過名牌的，都算） */ var nick0 = D.can.nick; D.can.nick = function () { var a = G.store.crewbook.ask; return !Object.keys(a).some(function (k) { return a[k] === G.today; }) && nick0(); };
 })();

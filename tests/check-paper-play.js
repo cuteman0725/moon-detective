@@ -5,6 +5,7 @@
      1. 走得到最後，沒有程式錯誤、沒有超出畫面、沒有連到外面
      2. 寫對的都有分數；寫錯的、亂畫的沒有過
      3. 紀錄有存到每日複習，也只寫自己該寫的鍵
+     4. 連載漫畫每一集（兩種選擇、有沒有要寫的字）都排得出來，畫面上沒有 undefined
    有問題會列出來，並且用非 0 結束。 */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -60,6 +61,20 @@ function writeAll(o) {
   return l.length;
 }
 
+/* 在頁面裡面跑：假裝每一集都看過、選了 a 或 b，把四格排出來看看。回傳有問題的地方（空字串＝都好） */
+function comics() {
+  if (!window.Story) return '找不到漫畫（window.Story）';
+  const S = Story.S, keep = S.ep, bad = [], ink = Pad.pack([[[20, 20], [80, 80]], [[80, 20], [20, 80]], [[50, 10], [50, 90]]]), team = Object.keys(Game.crew.team), q = { id: 'x', c: '載', k: 'han', zy: 'ㄗㄞˋ', pk: 'big' };
+  ['a', 'b'].forEach(c => [q, null].forEach(w => {
+    S.ep = Story.EP.map((E, i) => ({ d: Game.today - Story.EP.length + i, h: team[i % team.length], m: team[(i + 1) % team.length], w: 'fix', c: c, i: E.act.k === 'draw' && c === 'a' ? ink : '', co: 0, q: w, s: w ? ink : '', sr: w ? 'ok' : '', r: [{ id: 'x', c: '載', zy: 'ㄗㄞˋ', i0: ink, i1: ink }] }));
+    S.ep.forEach((e, n) => {
+      let h = ''; try { h = Story.script(n).map(l => Story.cell(l[0], e, l[1])).join('') + Story.last(n, e); } catch (x) { bad.push('第 ' + (n + 1) + ' 集選 ' + c + ' 出錯：' + x.message); return; }
+      const m = /undefined|NaN|\[object|>null</.exec(h); if (m || h.length < 9000) bad.push('第 ' + (n + 1) + ' 集選 ' + c + (w ? '' : '（沒有要寫的字）') + (m ? ' 出現 ' + m[0] : ' 幾乎是空的'));
+    });
+  }));
+  S.ep = keep; return bad.slice(0, 5).join('、');
+}
+
 async function run(browser, base, name, width, subj) {
   const bad = why => { const s = name + '：' + why; if (problems.indexOf(s) < 0) { problems.push(s); console.log('  ✗ ' + s); } };
   const ctx = await browser.newContext({ viewport: { width, height: width < 600 ? 780 : 1106 }, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }), page = await ctx.newPage(); page.setDefaultTimeout(9000);
@@ -89,6 +104,7 @@ async function run(browser, base, name, width, subj) {
   }
   if (!end) { bad('交卷以後 75 秒內走不到最後（走過 ' + Object.keys(been).join('→') + '）'); if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-' + subj + '.png' }); }
   await page.waitForTimeout(800); await wide('成績');
+  const co = await page.evaluate(comics); if (co) bad('漫畫：' + co);
   // 紀錄
   first = await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('paperV1') || '{}'), h = (p.hist || []).slice(-1)[0], r = JSON.parse(localStorage.getItem('studyReviewV1') || '{}'); return { h, cards: Object.keys(r.cards || {}).length, ones: Object.keys(r.cards || {}).filter(k => r.cards[k].b === 1).length, keys: Object.keys(localStorage) }; });
   if (!first.h) bad('沒有存到這張考卷的成績'); else if (first.h.score >= 100) bad('故意寫錯一題、亂畫一題，卻得 ' + first.h.score + ' 分'); else if (first.h.score < 55) bad('只錯兩題，卻只有 ' + first.h.score + ' 分（寫對的被判錯了？）');

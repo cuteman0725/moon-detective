@@ -288,9 +288,9 @@
     function grp(i, k) { // 從 i 開始拿 k 筆
       var key = i + ',' + k; if (cache[key]) return cache[key];
       var idx = ord.slice(i, i + k).sort(function (a, b) { return a - b; }), st = idx.map(function (x) { return strokes[x]; }), b = HW.bbox(st), sc = symScores(st, alpha, 7);
-      if (alpha.indexOf('÷') >= 0) signs(idx, sc);
+      if (alpha.indexOf('÷') >= 0) signs(idx, sc); if (dir === 'h' && k > 1) Object.keys(sc).forEach(function (c) { sc[c] -= loose(idx, c, sc[c]); });
       // 和其他筆畫重疊太多（或別的細筆畫落在這一組中間），表示切錯了
-      var pen = 0, cut = idx.some(function (x) { for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0 && (X(x, j) || nine(x, j) || nine(j, x))) return true; return false; }) ? 0.45 : 0, wd = b[ax + 2] - b[ax]; for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0) {
+      var pen = 0, cut = idx.some(function (x) { for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0 && (X(x, j) || tail(x) === j || tail(j) === x)) return true; return false; }) ? 0.45 : 0, wd = b[ax + 2] - b[ax]; for (var j = 0; j < n; j++) if (idx.indexOf(j) < 0) {
         var wj = B[j][ax + 2] - B[j][ax], ov = Math.min(b[ax + 2], B[j][ax + 2]) - Math.max(b[ax], B[j][ax]), sm = Math.min(wd, wj);
         if (sm > cross * 0.12) { if (ov > 0) pen = Math.max(pen, ov / sm); }
         else { var thin = wd < wj ? b : B[j], fat = wd < wj ? B[j] : b, c0 = (thin[ax] + thin[ax + 2]) / 2, fw = fat[ax + 2] - fat[ax]; if (fw > cross * 0.12 && c0 > fat[ax] + fw * 0.15 && c0 < fat[ax + 2] - fw * 0.10) pen = 1; }
@@ -307,6 +307,19 @@
       if (dir !== 'h') return false; var a = B[i], b = B[j], aw = a[2] - a[0], ah = a[3] - a[1], bw = b[2] - b[0], bh = b[3] - b[1], s = strokes[i], e = s[s.length - 1], z = Math.max(aw, ah, 1);
       if (bh < cross * 0.6 || bw > bh * 0.45 || ah > bh * 0.72 || ah < bh * 0.25 || aw < ah * 0.5 || a[3] > b[3] - bh * 0.25 || a[1] > b[1] + bh * 0.3) return false;
       return Math.sqrt((s[0][0] - e[0]) * (s[0][0] - e[0]) + (s[0][1] - e[1]) * (s[0][1] - e[1])) < z * 0.5 && HW.len(s) > z * 2 && Math.abs((b[0] + b[2]) / 2 - a[2]) < aw * 0.35;
+    }
+    // 拿掉那條直線，剩下的還是一個完整的 c：那條直線是另一個數字 1，不是 c 的一筆（91 不是 9、61 不是 6）
+    var less = {}, bare = {}; function loose(idx, c, s) {
+      if (!/[0-9]/.test(c)) return 0; return idx.some(function (x) {
+        var b = B[x], h = b[3] - b[1], w = b[2] - b[0], key, a; if (h < cross * 0.55 || w > h * 0.42 || HW.len(strokes[x]) > h * 1.4) return false; a = idx.filter(function (y) { return y !== x; }); if (a.some(function (y) { return tail(y) === x; })) return false;
+        key = a.join(); if (!bare[key]) bare[key] = HW.prepare(a.map(function (y) { return strokes[y]; })); a = key; key += '=' + c; if (less[key] === undefined) less[key] = HW.compare(bare[a], c).s; return less[key] > 0.72 && less[key] >= s - 0.01;
+      }) ? 0.35 : 0;
+    }
+    // 圈圈的尾巴只有一條：下一筆就是的話就是它，不然找最近的（91 有兩條直線，另一條是 1）；下面還有一個圈的是 8，沒有尾巴
+    var tails = []; function tail(i) {
+      if (tails[i] !== undefined) return tails[i]; var a = B[i], best = -1, d = 1e9, j, e; if (i < 0 || i >= n) return -1;
+      for (j = 0; j < n; j++) if (j !== i && B[j][2] - B[j][0] > (a[2] - a[0]) * 0.6 && B[j][3] > a[3] + (a[3] - a[1]) * 0.4 && B[j][1] > a[1] + (a[3] - a[1]) * 0.4 && Math.abs(B[j][0] + B[j][2] - a[0] - a[2]) / 2 < (a[2] - a[0]) * 0.4) return (tails[i] = -1);
+      if (i + 1 < n && nine(i, i + 1)) best = i + 1; else for (j = 0; j < n; j++) if (j !== i && nine(i, j)) { e = Math.abs((B[j][0] + B[j][2]) / 2 - a[2]); if (e < d) { d = e; best = j; } } return (tails[i] = best);
     }
     function signs(idx, sc) {
       if (idx.length === 2 && X(idx[0], idx[1])) { // 兩筆在中間交叉：一橫一直是 ＋，兩條斜線是 ×
@@ -355,13 +368,28 @@
       var W = want.split ? want.split('') : want, m = W.length, tb = []; for (i = 0; i <= n; i++) { tb.push([]); for (k = 0; k <= m; k++) tb[i].push(null); } tb[0][0] = { s: 0, g: [] };
       for (i = 1; i <= n; i++) for (q = 1; q <= m; q++) for (k = 1; k <= Math.min(maxPer, i); k++) {
         var p2 = tb[i - k][q - 1]; if (!p2) continue; var G2 = grp(i - k, k), c2 = W[q - 1], s0 = G2.sc[c2];
-        if (s0 === undefined) { if (alpha.indexOf(c2) < 0) continue; s0 = HW.compare(HW.prepare(G2.st), c2).s; G2.sc[c2] = s0; }
+        if (s0 === undefined) { if (alpha.indexOf(c2) < 0) continue; s0 = HW.compare(HW.prepare(G2.st), c2).s; if (dir === 'h' && k > 1) s0 -= loose(ord.slice(i - k, i).sort(function (a, b) { return a - b; }), c2, s0); G2.sc[c2] = s0; }
         var v2 = p2.s + (s0 + shape(c2, G2.b, G2.st) - G2.pen - BASE) * Math.pow(k, 0.7);
         if (!tb[i][q] || v2 > tb[i][q].s) tb[i][q] = { s: v2, g: p2.g.concat([{ c: c2, s: s0 + shape(c2, G2.b, G2.st), b: G2.b, k: k }]) };
       }
       return tb[n][m];
     }
-    return { t: r.t, s: r.s, g: r.g, want: want ? force(want) : null, force: force };
+    /* 照寫的先後切：孩子都是寫完一個數字才寫下一個。切開以後，每一段最像的剛好是答案的那個數字、一個比一個靠右，就是寫對了；靠得再近、黏在一起也沒關係 */
+    function steps(want) {
+      var m = want.length, memo = {};
+      function part(i, k) { var key = i + ',' + k, st, b, sc, top = -9; if (memo[key]) return memo[key]; st = strokes.slice(i, i + k); b = HW.bbox(st); sc = symScores(st, alpha, 5); Object.keys(sc).forEach(function (c) { sc[c] += shape(c, b, st) - (k > 1 ? loose(st.map(function (_, z) { return i + z; }), c, sc[c]) : 0); top = Math.max(top, sc[c]); }); return (memo[key] = { b: b, sc: sc, top: top }); }
+      function go(i, q, pb) {
+        if (q === m) return i === n; if (n - i < m - q) return false;
+        for (var k = 1; k <= Math.min(maxPer, n - i); k++) {
+          var p = part(i, k), b = p.b, s = p.sc[want[q]]; if (s === undefined || s < 0.72 || s < p.top - 0.02 || tail(i + k - 1) === i + k) continue;
+          if (pb && !((b[0] + b[2]) / 2 > pb[0] + (pb[2] - pb[0]) * 0.78 && (pb[0] + pb[2]) / 2 < b[0] + (b[2] - b[0]) * 0.22)) continue;
+          if (go(i + k, q + 1, b)) return true;
+        }
+        return false;
+      }
+      return go(0, 0, null);
+    }
+    return { t: r.t, s: r.s, g: r.g, want: want ? force(want) : null, force: force, steps: steps };
   }
   HW._reader = reader;
   // 小數點：很小的一點，先拿出來
@@ -385,6 +413,7 @@
       if (f && gap > -0.03 && fmin > 0.50 && dotOk) out.v = 'ok';
       else if (out.min > 0.55 && r.g.length && (gap < -0.06 || !dotOk)) out.v = 'other';
       else out.v = 'unsure';
+      if (out.v !== 'ok' && dotOk && !ops && r.steps(wn)) { out.v = 'ok'; out.gap = 0; }
     }
     return out;
   };
@@ -510,9 +539,10 @@
           'other'  看起來是別的（as：看成什麼）
           'unsure' 看不清楚，請孩子自己核對，不要直接當成錯
                    （poor：不太像這個字，多半是亂畫；far：差太多，一定是塗鴉）
-                   （'almost' 又有 part：只寫了一塊，miss 是少掉的那一段；這時候 poor 也是 true，要算錯，只是說得出少了哪裡）
+                   （'almost' 又有 sure：很確定少了，不是連筆，miss 是少掉的那幾筆。考卷上可以直接算錯；描寫的時候提醒他補上就好
+                     　又有 part：少了連續兩筆以上，只寫了一塊；這時候 poor 也是 true，一定要算錯）
      want 給陣列＝這些都算對 */
-  /* 只寫了一塊：孩子寫的剛好是正確的字少掉連續的一段（「架」只寫了「加」、「塑」忘了「土」）。回傳少了哪幾筆（從 0 開始），不是就回傳 null */
+  /* 只寫了一塊：孩子寫的剛好是正確的字少掉連續的一段（「架」只寫了「加」、「塑」忘了「土」）。回傳 { d 拿掉那一段以後像了多少（越大越確定）, miss 少了哪幾筆（從 0 開始）}，不是就回傳 null */
   function lost(pr, want, s0) {
     var S = STD[want], N = S ? S.length : 0, n = pr.p.length, best = null, L, a, k, f, m, s; if (N < 4 || n < 2 || n >= N) return null;
     for (L = Math.max(1, N - n - 1); L <= Math.min(N - 2, N - n + 1); L++) for (a = 0; a + L <= N; a++) {
@@ -553,7 +583,7 @@
     }
     if (std && !opt.fast && (r.v === 'ok' || r.v === 'almost' || r.v === 'unsure')) { // 寫的比標準的筆數少：是連筆，還是真的少了
       var gone = lost(pr, want, e.s), few = gone && gone.miss.length;
-      if (gone && gone.d > (few > 1 ? 0.025 : 0.012)) { r.v = 'almost'; r.miss = gone.miss; r.extra = []; r.poor = r.sure = true; r.part = few > 1; delete r.far; } // 很確定：直接算錯，說得出少了哪幾筆
+      if (gone && gone.d > (few > 1 ? 0.025 : 0.012)) { r.v = 'almost'; r.miss = gone.miss; r.extra = []; r.sure = true; r.poor = r.part = few > 1; delete r.far; } // 很確定少了：說得出少了哪幾筆
       else if (gone && gone.d > 0.002 && r.v !== 'unsure') { r.v = 'almost'; r.miss = gone.miss; r.extra = []; } // 可能少了：問孩子
       else if (gone && gone.d < -0.004 && r.v === 'almost' && !r.extra.length) { r.v = 'ok'; r.miss = []; } // 拿掉哪一筆都更不像：每一筆都在，只是連在一起寫
     }

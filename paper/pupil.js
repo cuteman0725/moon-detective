@@ -148,5 +148,6 @@
     function fine() { return turn(FINE).some(function (id) { for (var t = 0; t < 8; t++) { var x = get(id); if (x && x.it.boxes[0].want.length < 6 && x.q.length < 16) { out.push(row(x, x.it.boxes[0].want, null)); return true; } } return false; }); }
     if (bad && !wrong()) return null; if (bad > 1 && !unit()) wrong(); while (out.length < 3) if (!fine()) return null; return out;
   }
+  /* 頭目考大人的考卷（duel.js）也用同樣的寫法和錯法 */ M.hanInk = hanInk; M.numInk = numInk; M.badHan = badHan; M.slip = slip;
   root.Pupil = M;
 })(window);
