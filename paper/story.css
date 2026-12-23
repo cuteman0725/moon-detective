@@ -113,3 +113,5 @@
 
 /* 遺忘之王客串：眼睛會發光（顏色是 master.css 的 --g） */
 .stKing { --g: #b78cff; }
+
+@media (max-width: 599px) { .stHas .cast:has(.env):has(.pupil) .who.env { display: none; } .stHas .cast:has(.env):has(.pupil) .who { flex-basis: 88px; } } /* 手機放不下頭目和信封兩個：留頭目，信用下面的大按鈕拆 */

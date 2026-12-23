@@ -354,5 +354,5 @@
     leave(); var sl = $('.slip', x.app), sb = sl && $('.subs', sl), rw = sl && $('.kdRw', sl), rp, z, h; if (!sb || !G.store.hist.length) return; rp = !x.did.length && ripe()[0]; z = rp && rp.h[rp.h.length - 1]; h = '<button type="button" class="cjGo1' + (rp ? ' cjNw' : '') + '"><b>我來出題</b><small>' + (rp ? G.dayName(z[0]).replace(' ', '\u00a0') + ' ' + z[1] + '\u00a0分，<wbr>現在呢？' : x.did.length ? '想玩再玩' : '今天的<wbr>自己出') + '</small></button>';
     [sb, rw].forEach(function (w) { if (!w) return; var e = el(h); w.classList.add('cjFour'); w.appendChild(e); e.onclick = function () { if (ripe().length) shelf(); else open('cn'); }; });
   });
-  window.Maker = { open: open, run: run, guest: guest, beat: beat, list: function () { return M.list; }, st: function () { return K; }, ripe: ripe };
+  window.Maker = { open: open, run: run, guest: guest, beat: beat, list: function () { return M.list; }, st: function () { return K; }, ripe: ripe, shelf: shelf };
 })();

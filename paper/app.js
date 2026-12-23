@@ -37,7 +37,13 @@
             到了那天小芽發光：挖出來，不看答案寫對才打得開，變成刻著自己筆跡的記得石。還埋著的字哪裡都不能露出來，要寫出國字以前先問 Game.buried(隊員、鍵或文字)
      漫畫   （story.js）每天寫完考卷看下一集四格漫畫《考卷下面的祕密》，一季 14 集。主角是隊長和今天考卷上的隊員；第四格空白，孩子自己畫東西、選門、寫咒語，
             明天那一集真的用到。收尾最上面「今天的漫畫」或右下「看第幾集」→ 看完才接晚上的事。首頁右上角是漫畫書，可以翻回去看、再演一次
+     考試   （exam.js）首頁便條紙「要考試了嗎？」→ 選科目、日期、範圍 → 首頁變成一座山（還沒練、快好了、準備好了，一天一小批），考卷只考範圍裡的、最容易忘的先考；
+            前一天只有 5 題＋寫一張小抄（代替擂台），當天全隊加油、不能寫，考完選表情、把錯的字寫給隊長、放煙火。沒設考試就只有那張便條紙
      晚上   （night.js）按「回桌上」→ 關燈，小偷抓走一個隊員、掉了線索，孩子圈一圈猜是誰 → 隔天拆信揭曉 → 在考卷上寫對，劃斷繩子救他回來 → 7 塊照片拼成大魔王，大決戰
+     給爸媽 （tonight.js）收尾下面那條的「隊員名冊」換成一張紙條，首頁左上角也有：爸媽看隔一天還記得哪幾個字、今晚可以做的一件事，一起玩手心寫字、抓錯小老師；孩子自己按進來先看「隔一天還記得」；
+            爸媽手寫回一張，隔天一打開由隊長送來；孩子也可以寫一張給爸媽。考試範圍、聲音、清掉紀錄（按住 3 秒、當天可以還原）、印一張真的考卷也在裡面
+     紙考卷 （print.js）入口在「給爸媽」那一頁下面和「換個玩法」的櫃子裡：頭目把考卷塞進印表機，印成真的 A4，用鉛筆寫，大人照答案頁改。寫完回來，把紙蓋著，
+            隊長從那一張抽 5 題在平板上再寫一次，平板自己改，走平常的決戰和訂正（沒有自己按「對」的地方，也沒有抄在本子上）。抽考寫對的隊員有紙帽、紙盾，合體巨人射紙飛機
    隔很久還記得（evolve.js）：首頁先看到今天誰快忘記、寫對會長出什麼；升到 Lv.3、5、6 有進化畫面；改錯字和選字的對手是戴假鬍子的冒牌字；名冊用月亮記「最久隔幾天還記得」。
      每天的考卷種類不一樣（聽寫、抓錯字、生字簿、小考、大考；直式、應用題、小考）：出題、樣子、寫的時候的玩法都在 kinds.js
    我來出題（maker.js）：首頁第四格點開，自己當出題老師：桌上的紙片拖到白紙上 → 教務處釘 2 題該複習的 → 桌上的 +10、+5 全部貼完剛好 100 分
@@ -53,7 +59,13 @@
    應用題（mark.js）：手指在題目上畫螢光筆，數字會跳出彈珠、畫到問句隊長會戴眼鏡念一次、關鍵詞收進寶盒；答對時畫過的字連成閃電打頭目，
           答錯時用孩子自己畫的說明漏了什麼，再看線段圖一步一步想。計算題算錯，訂正排直式只重算錯的那一位（vert.js）。
 
+   換個玩法（modes.js，首頁第四格）：一個櫃子，四盒隨時可以玩的（我來出題、兩個人玩、考大人、印一張）。有事在等的那一盒會先說。
+   兩個人玩（duet.js，在「換個玩法」的櫃子裡）：四年級＋一年級、和大人、和隊長，一人一格，寫好筆就滑到對面。可以坐同一邊，也可以坐對面（上半張轉 180 度）。
+     字打護甲、數字打肚子，少一個人就打不倒頭目；寫錯了兩個人一人一筆描好、擊掌；最後疊成巨人一起出拳、拍合照貼進相簿。不顯示誰對得多、誰比較快。
+
    存了什麼（都在 Sheet.store 的 paperV1 裡，不動 st.cards）
+     duet                 兩個人玩：{ n 玩過幾次, m 上次玩哪一種, seat 怎麼坐, draft 寫到一半的那張 }。四年級寫的照平常記進每日複習；
+                          一年級的隊長、字和筆跡在 duet.b（格式在 duet.js 開頭）。相簿裡 du: 1 的是兩個人的合照
      hist、ink、draft     和基本版一樣。draft 多一個 f＝出題時指定要先出的卡（還原同一張考卷要用）
      draft.flip           正面已經改完、背面寫到一半（看 flip.js 開頭）。正面的結果當下就記進每日複習；hist 要整張交完才有
      crew.cap             隊長：{ d 哪天, ink 寫的「小」 }。等級看寫過幾張考卷（capLv）
@@ -77,11 +89,14 @@
      capsule              時光膠囊：還在土裡的 list、記得石 rocks、哪天埋過 d、開過 od、今天可以選的字 cd（欄位看 capsule.js 最上面）
      spot                 找碴偵探：一次就點中幾次、最近錯在哪一種地方、哪張卡下次要放小放大鏡（格式在 spot.js 開頭）
      evo.full             拿過的完全體：{ 0 火焰、1 海浪、2 雷電、3 星星: 哪天最近拿到 }。哪一天是哪一種照日期輪流，不抽獎
+     print                印出來的考卷：印到第幾張、還沒改的那幾張（題目和改到哪裡）、誰有紙盔甲（欄位看 print.js 開頭）
      prank                { s 這張考卷的 seed, o 開場弄好了, m 中途伸過手了 }（prank.js）
      story                漫畫看到第幾集、每一集的主角、選了什麼、自己畫的那一格、封面（欄位寫在 story.js 最上面）
      easy                 用過提示才寫對、明天要再考的卡（easy.js）。draft.x.es＝這張用了幾次提示
      star                 貼星星的紀錄（內容看 star.js 開頭）
      master               黑色考卷：打贏幾次、學會的奧義、高手紀錄、打到一半的（內容看 master.js 開頭）
+     exam                 考試：on 現在這一次（科目、哪天、範圍、每個字走到哪一層、小抄、家人寫的加油）、wrong 學校考卷上錯的、rest 考完放假那天、past 以前考過的（格式看 exam.js 開頭）
+     tonight              給爸媽的紙條：最近 7 天每天學會的、還不熟的、爸媽回的那一張（格式寫在 tonight.js 開頭）
      guess                射箭：好箭累積幾枝（弓會升級）、每張考卷平均離靶心幾步、自己抓到幾次錯（欄位看 guess.js 最上面）
    字怪的長相在 mon.js（部首＝顏色和特徵、筆畫＝大小），動作在 mon.css。
    ===================================================================== */
@@ -145,9 +160,15 @@
   /* 平板的「上一頁」（瀏覽器按鈕、從邊邊滑）：回到首頁，不要整個離開 */
   var skip = false; function deep() { if (!(history.state && history.state.inn)) history.pushState({ inn: 1 }, ''); }
   function shut() { $$('.pnBg').forEach(function (x) { x.parentNode.removeChild(x); }); document.documentElement.classList.remove('noScroll'); document.body.classList.remove('noScroll'); }
-  window.addEventListener('popstate', function () { if (skip) { skip = false; return; } if (phase === 'grade') { deep(); return; } shut(); home(); });
+  window.addEventListener('popstate', function () { if (skip) { skip = false; return; } if (phase === 'grade' || stay()) { deep(); return; } shut(); home(); });
   $('#snd').onclick = function () { this.textContent = F.mute(!F.mute()) ? '🔇' : '🔊'; }; $('#snd').textContent = F.mute() ? '🔇' : '🔊';
-  $('.bar .home').onclick = function (e) { if (phase === 'home' && !$('.book,.away')) return; e.preventDefault(); if (phase !== 'grade') home(); };
+  $('.bar .home').onclick = function (e) { if (phase === 'home' && !$('.book,.away')) return; e.preventDefault(); if (phase !== 'grade' && !stay()) home(); };
+  /* 還有字沒救就要走：先問一次（走了，今天就不會再訂正，漫畫也看不到；那幾題明天的考卷會再考） */
+  function stay() {
+    if (phase !== 'fix' || !sh || $('.stayP')) return false; var n = todo().length, p; if (!n) return false; F.snd('huh');
+    p = Sheet.panel({ cls: 'stayP', html: '<div class="stayC">' + capSvg({ mood: 'worry', cls: 'still' }) + '</div><h3>還有 ' + n + ' 個' + (cur.s === 'cn' ? '字' : '答案') + '在等你！</h3><p>' + (window.Story && Story.fresh() ? '救完，就看得到今天的漫畫。' : '現在救，記得最牢。') + '</p><div class="btns"><button type="button" class="no">明天再救</button><button type="button" class="yes">去救他們</button></div>' });
+    $('.yes', p.body).onclick = function () { p.close(); var b = $('#fix'); if (b) b.click(); }; $('.no', p.body).onclick = function () { p.close(); shut(); home(); }; return true;
+  }
   function bar(t, back) { $('.bar .ttl').textContent = t; $('.bar .home').textContent = back ? '← 首頁' : '← 四年級'; }
   function foot(h) { var f = $('.foot'); if (f) f.remove(); if (h) { f = el('<div class="foot">' + h + '</div>'); document.body.appendChild(f); } return f; }
   function clean() { foot(); $$('.combo,.bub,.nosy,.finale').forEach(function (x) { x.remove(); }); if (helloPad) { helloPad.off(); helloPad = null; } if (sh) { sh.off(); sh = null; } cells = []; app.innerHTML = ''; scrollTo(0, 0); }
@@ -213,7 +234,7 @@
   var lookAt = 0; document.addEventListener('pointermove', look, { passive: true }); document.addEventListener('pointerdown', look, { passive: true });
   function look(e) {
     var t = Date.now(); if (t - lookAt < 110 && e.type === 'pointermove') return; lookAt = t; var l = phase === 'home' ? $$('.cast .who,.wk').map(function (x) { return { el: x }; }) : cells;
-    l.forEach(function (c) { var r = c.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; var x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * 0.45, d = Math.sqrt(x * x + y * y) || 1, k = Math.min(1, d / 60) * 4.5; c.el.style.setProperty('--lx', (x / d * k).toFixed(1) + 'px'); c.el.style.setProperty('--ly', (y / d * k).toFixed(1) + 'px'); });
+    var g = l.map(function (c) { return c.el.getBoundingClientRect(); }); /* 先全部量完再改，不然每一隻都要重新排版 */ l.forEach(function (c, i) { var r = g[i]; if (r.bottom < 0 || r.top > innerHeight) return; var x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * 0.45, d = Math.sqrt(x * x + y * y) || 1, k = Math.min(1, d / 60) * 4.5, a = x / d * k, b = y / d * k; if (Math.abs(a - (c.lx || 0)) + Math.abs(b - (c.ly || 0)) < 1.2) return; /* 眼睛幾乎沒動就不用重畫 */ c.lx = a; c.ly = b; c.el.style.setProperty('--lx', a.toFixed(1) + 'px'); c.el.style.setProperty('--ly', b.toFixed(1) + 'px'); });
   }
   /* 字怪說話：泡泡夾在畫面裡面，不會被切掉 */
   function bubble(at, txt, cls) {

@@ -109,6 +109,7 @@
     var T = '<g transform="translate(' + n(g.ex) + ' ' + n(top - 3) + ')' + (o.dig ? ' scale(.8)' : '') + '">'; if (lv >= 6) h += T + C.CROWN + '</g>'; else if (o.hat) h += T + '<g class="hat">' + hat() + '</g></g>'; else if (lv >= 4) h += T + helmet() + '</g>';
     if (lv === 5) h += '<g class="zap" transform="translate(' + n(-hw - 14) + ' ' + n(-hh * 0.86) + ') scale(.8)">' + p(BOLT, '#ffd23e', INK, 3) + '</g><g class="zap z2" transform="translate(' + n(hw + 17) + ' ' + n(-hh * 0.95) + ') scale(.62) rotate(18)">' + p(BOLT, '#ffd23e', INK, 3.4) + '</g>';
     if (o.board) h += C.board();
+    if (C.more) h += C.more(o, g, sy, top) || ''; /* 多穿一件（紙盔甲，print.js）：要知道頭和手在哪裡，只能在這裡加 */
     // 哪裡怪怪的
     if (hu === 'few' || hu === 'calc' || hu === 'pick') { var X = -hw - 15; h += '<g class="crutch">' + p('M' + n(X - 7) + ' ' + n(sy - 4) + 'L' + n(X + 8) + ' ' + n(sy - 4) + 'M' + n(X) + ' ' + n(sy - 4) + 'L' + n(X) + ' 17', 0, INK, 8) + p('M' + n(X - 7) + ' ' + n(sy - 4) + 'L' + n(X + 8) + ' ' + n(sy - 4) + 'M' + n(X) + ' ' + n(sy - 4) + 'L' + n(X) + ' 17', 0, '#d79a5b', 3.6) + '</g>'; }
     if (hu === 'calc' || hu === 'pick') h += '<g transform="translate(' + n(g.ex + g.R * 2.5) + ' ' + n(g.ey - 10) + ') rotate(20)"><rect x="-10" y="-4.5" width="20" height="9" rx="4.5" fill="#ffdcb0" stroke="' + INK + '" stroke-width="2.4"/></g>';

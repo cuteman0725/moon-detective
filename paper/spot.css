@@ -53,3 +53,7 @@
   .pn .spQ { font-size: 21px; } .spCh { font-size: 22px; padding: 6px 7px; margin: 0 2px; } .spA { font-size: 22px; } .dg .vt { --z: 46px; font-size: 36px; } .dg .vt .r { height: 52px; } .dg .vt b { height: 48px; } .pn .spM { font-size: 18px; } .spX { left: -13px; top: -15px; width: 29px; height: 29px; }
   .spTwo { gap: 10px; } .spSg { font-size: 22px; padding: 6px 9px; } .spSg b { font-size: 28px; } .spSg .h { width: 27px; height: 27px; } .spC p.spSy { font-size: 17px; } .wr .spWb.big.han { width: 164px; height: 164px; } .spTw .stage .talk { font-size: 15.5px; padding: 5px 8px; } .spTs .spMe2 { margin-right: -12px; } .spTm i { height: 52px; } .spMo .zyBig .zy { transform: scale(2.4); } .zyP { gap: 11px; } .zyD .zyBig .zy { transform: scale(1.18); } .zyP .spW { font-size: 25px; gap: 2px; } .slots { width: 64px; min-height: 148px; } .slots i { font-size: 42px; }
 }
+
+/* 又寫錯：旁邊留著剛剛寫的字，開始寫就變淡 */
+.spWas { margin: 0; width: 112px; align-self: center; text-align: center; transition: opacity .25s; } .spWas i { display: block; height: 112px; border: 2px dashed #c9bfae; border-radius: 10px; background: #fff; font-style: normal; overflow: hidden; } .spWas i svg { display: block; width: 100%; height: 100%; } .spWas figcaption { font-size: 15px; color: #6b6475; margin-top: 4px; } .spWas.off { opacity: .25; }
+@media (max-width: 599px) { .spWas { width: 78px; } .spWas i { height: 78px; } .spWas figcaption { font-size: 13px; } }

@@ -25,13 +25,14 @@
     el.appendChild(cv); me.g = cv.getContext('2d'); me.fit();
     var cur = null, id = null, timer = null;
     function far(p) { return !o.over && (p[0] < me.w * -0.06 || p[0] > me.w * 1.06 || p[1] < me.h * -0.06 || p[1] > me.h * 1.06); } // 手滑出格子：外面那一段不算（over: true 的例外，像拜師的打勾可以畫到外面）
-    function at(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * me.w, (e.clientY - r.top) / r.height * me.h, now()]; }
+    var rc = null, rt = 0; function rect() { var t = now(); if (!rc || t - rt > 200) { rc = cv.getBoundingClientRect(); rt = t; } return rc; } /* 寫一筆的時候格子不會動：每 0.2 秒量一次就好，慢的平板才跟得上 */
+    function at(e) { var r = rect(); if (o.turn) return [(r.right - e.clientX) / r.width * me.w, (r.bottom - e.clientY) / r.height * me.h, now()]; /* 坐對面的那一半轉了 180 度 */ return [(e.clientX - r.left) / r.width * me.w, (e.clientY - r.top) / r.height * me.h, now()]; }
     cv.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'pen' && !me.locked) { if (now() - penAt > 8000) live.forEach(function (p) { p.palmOff(); }); penAt = now(); } // 手掌常常比筆尖先碰到：剛剛那一下拿掉
       if (me.locked || cur || (e.button || 0) > 0) return;
       if (e.pointerType === 'touch' && now() - penAt < 8000 || palm(e)) return; // 用筆的時候，手掌碰到不算
       e.preventDefault(); id = e.pointerId; try { cv.setPointerCapture(id); } catch (x) {}
-      clearTimeout(timer); cur = [at(e)]; cur.touch = e.pointerType === 'touch'; if (!me.S.length && !o.ink && !o.pen && root.Pens) { me.pen = root.Pens.cur(); if (me.pen === 'p') me.pen = ''; } if (!me.S.length && o.onStart) o.onStart(me); me.S.push(cur); me.dot(cur[0]); if (me.pen) root.Pens.down(me, cur);
+      clearTimeout(timer); rc = null; cur = [at(e)]; cur.touch = e.pointerType === 'touch'; if (!me.S.length && !o.ink && !o.pen && root.Pens) { me.pen = root.Pens.cur(); if (me.pen === 'p') me.pen = ''; } if (!me.S.length && o.onStart) o.onStart(me); me.S.push(cur); me.dot(cur[0]); if (me.pen) root.Pens.down(me, cur);
       if (o.onDown) o.onDown(me, cur);
     });
     cv.addEventListener('pointermove', function (e) {

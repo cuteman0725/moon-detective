@@ -1,0 +1,60 @@
+/* 印一張：印表機、真的印在 A4 上的樣子、回來抽考 5 題（怎麼玩寫在 print.js） */
+#prA4 { display: none; }
+#prA4.prMeasure { display: block; position: absolute; left: -9999px; top: 0; width: 718px; visibility: hidden; }
+
+/* ---------- A4 上的樣子（考卷的字一律黑色，黑白印也清楚） ---------- */
+.prPage { font-family: 'PaperKai', 'BiauKai', 'DFKai-SB', 'Kaiti TC', serif; color: #000; background: #fff; width: 718px; min-height: 1024px; display: flex; flex-direction: column; font-size: 21px; line-height: 1.5; text-align: left; letter-spacing: 0; position: relative; }
+.prPage * { box-sizing: border-box; } .prPage i { font-style: normal; } .prPage u { text-decoration: none; }
+.prHd { display: flex; align-items: stretch; gap: 16px; border-bottom: 4px double #000; padding-bottom: 8px; }
+.prTt { flex: 1; } .prTt h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; letter-spacing: 6px; text-align: center; font-weight: 700; } .prTt p { margin: 0; font-size: 20px; text-align: center; } .prTt u { display: inline-block; width: 190px; border-bottom: 1.5px solid #000; margin-right: 26px; } .prTt s { display: inline-block; width: 46px; border-bottom: 1.5px solid #000; }
+.prSc { width: 124px; border: 2px solid #000; text-align: center; font-size: 17px; } .prSc span { display: block; border-bottom: 1.5px solid #000; }
+.prSec { margin-top: 10px; } .prSec h2 { font-size: 22px; line-height: 1.35; margin: 0 0 6px; font-weight: 700; } .prSec h2 small { font-size: 17.5px; font-weight: 400; }
+.prIt { display: flex; flex-wrap: wrap; gap: 8px 6px; } .prS-zi .prIt, .prS-yin .prIt { flex-direction: row-reverse; justify-content: space-around; gap: 8px 0; }
+.prQ { position: relative; break-inside: avoid; } .prNo { font-weight: 400; font-size: 17px; }
+.prV { display: flex; flex-direction: column; align-items: center; width: calc(100% / var(--c, 8)); min-width: 84px; padding: 0; } .prV .prNo { line-height: 1.2; } .prCh { font-size: 25px; line-height: 29px; } .prC { display: flex; align-items: center; } .prS-yin .prV { width: 122px; }
+.prB { display: inline-block; flex: none; width: 56px; height: 56px; border: 1.6px solid #000; background: #fff; position: relative; vertical-align: middle; } /* 乘上放大倍數，印出來 12～18 公釐，和生字簿的格子差不多 */
+.prB:before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed #aaa; } .prB:after { content: ''; position: absolute; top: 50%; left: 0; right: 0; border-top: 1px dashed #aaa; }
+.prB.prZ { width: 60px; height: 78px; margin-left: 4px; } /* 注音格：寬 1.3 公分以上，聲調寫得下 */ .prZ:before, .prZ:after { display: none; } .prHot { border: 1.6px solid #000; padding: 1px 3px; border-radius: 4px; font-size: 30px; line-height: 38px; }
+.prPage .prV .zy { width: 26px; margin-left: 2px; color: #000; } .prPage .prV .zy i { font-size: 17px; line-height: 18px; } .prPage .prV .zy em { font-size: 21px; line-height: 16px; margin-bottom: 6px; margin-left: -3px; } .prPage .prV .zy .zl { line-height: 10px; height: 10px; }
+.prH { width: 100%; display: flex; align-items: center; gap: 6px; } .prT { font-size: 21px; line-height: 1.55; flex: 1; } .prT .prB { margin: 0 4px; } .prT b { font-weight: 700; } .prT svg { max-width: 100%; max-height: 112px; } .prT .opts { display: none; } .prT table { border-collapse: collapse; } .prT td, .prT th { border: 1px solid #000; padding: 1px 10px; font-weight: 400; }
+.prGai { width: calc(50% - 3px); padding-right: 16px; } .prGai .prT { letter-spacing: 1px; font-size: 22px; }
+.prS-sel .prH { align-items: flex-start; } .prPar { font-size: 22px; white-space: nowrap; } .prOp { display: flex; flex-wrap: wrap; gap: 0 26px; } .prBs { display: flex; flex: none; } .prBs .prB + .prB { border-left: 0; }
+.prBank { border: 1.6px solid #000; padding: 5px 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 26px; margin-bottom: 6px; }
+.prN { width: calc(50% - 3px); border: 1.2px solid #888; padding: 6px 10px 8px; display: flex; flex-direction: column; } .prN > div:first-child { display: flex; gap: 6px; align-items: baseline; } .prWk { flex: 1; min-height: 112px; position: relative; } .prFlat .prWk { min-height: 26px; } .prAn { font-size: 21px; } .prAn u { display: inline-block; width: 120px; border-bottom: 1.6px solid #000; margin: 0 6px; } .prAn small { font-size: 15px; }
+.prW { width: 100%; } .prW .prWk { min-height: 50px; } .prWk em { font-style: normal; font-size: 17px; } .prW .prAn { padding-left: 40%; }
+.prFt { margin-top: auto; padding-top: 10px; display: flex; align-items: flex-end; gap: 14px; } .prFt p { flex: 1; margin: 0; font-size: 15px; line-height: 1.45; } .prFt p b { font-size: 19px; border: 1.6px solid #000; padding: 0 8px; } .prFt q { quotes: none; border: 1.6px solid #000; border-radius: 14px; padding: 5px 13px; font-size: 16px; line-height: 1.4; margin-bottom: 34px; position: relative; } .prFt q:after { content: ''; position: absolute; right: -9px; top: 50%; width: 12px; height: 12px; background: #fff; border: solid #000; border-width: 1.6px 1.6px 0 0; transform: rotate(45deg); }
+.prFt > i { width: 100px; flex: none; margin-bottom: -2px; } .prFt i svg { display: block; width: 100%; }
+.prKey { padding-top: 6px; font-size: 19px; } .prKey h1 { font-size: 30px; margin: 0; border-bottom: 4px double #000; } .prKey h1 small { font-size: 19px; font-weight: 400; } .prKey > p { margin: 6px 0; } .prKey h2 { font-size: 21px; margin: 12px 0 2px; } .prKey ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 30px; } .prKey ol span { font-size: 16px; } .prLong { flex-direction: column; } .prHow { margin-top: 24px; border: 1.6px solid #000; padding: 10px 18px 12px; } .prHow h2 { margin: 0; } .prHow p { margin: 3px 0; }
+
+@page { size: A4 portrait; margin: 10mm; }
+@media print {
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; } html:before, body:before, body:after { display: none !important; }
+  body > *:not(#prA4) { display: none !important; } #prA4 { display: block !important; position: static !important; visibility: visible !important; }
+  .prPage { width: 190mm; min-height: 270mm; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .prPage:last-child { break-after: auto; }
+}
+
+/* ---------- 印表機房 ---------- */
+.prRoom { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 4px; }
+.prSay { text-align: center; color: #fff; } .prSay b { display: block; font: 700 34px/1.25 var(--kai); color: var(--lamp); } .prSay span { font-size: 18px; font-weight: 700; } .prSay u { text-decoration: none; color: var(--go); }
+.prStage { position: relative; width: min(100%, 520px); padding: 196px 0 100px; margin-top: -8px; display: flex; flex-direction: column; align-items: center; } .prBoss { position: absolute; top: 68px; left: 50%; margin-left: -75px; width: 150px; z-index: 1; } .prBoss > svg { display: block; width: 100%; } .prHold { position: absolute; left: 50%; bottom: -14px; width: 56px; margin-left: -28px; }
+.prMach { width: 78%; position: relative; z-index: 2; } .prMach svg { display: block; width: 100%; } .chew .prMach { animation: prChew .13s linear infinite alternate; } @keyframes prChew { from { transform: translate(-3px, 1px) rotate(-.8deg); } to { transform: translate(3px, -2px) rotate(.8deg); } }
+.prSlot { position: relative; z-index: 3; width: 66%; height: 0; overflow: hidden; margin-top: -15%; display: flex; align-items: flex-end; background: #fff; box-shadow: 0 8px 0 rgba(0, 0, 0, .3); } .prSlot:before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: linear-gradient(rgba(42, 27, 61, .5), transparent); z-index: 2; } .prOut { position: absolute; left: 0; bottom: 0; width: 718px; transform-origin: 0 100%; } .prOut .prPage { padding: 16px 20px; } .prOut .prKey { display: none; }
+.prSubs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 520px); transition: opacity .2s; } .prSubs.off { display: none; } .done .prStage { padding: 24px 0 26px; transition: padding .25s; } .prSubs .sub { min-height: 70px; display: flex; align-items: center; justify-content: center; } .prSubs .sub b { font-size: 32px; }
+.prDo { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; } .prDo .big { font-size: 26px; min-width: 190px; min-height: 66px; } .prDo p { flex-basis: 100%; text-align: center; margin: 4px 0 0; color: #cfc3f2; font-size: 16px; font-weight: 600; } .prDo label { vertical-align: middle; display: inline-flex; align-items: center; min-height: 44px; margin-left: 8px; gap: 6px; } .prDo input { width: 22px; height: 22px; }
+.prDo button:disabled { opacity: .35; }
+
+/* ---------- 挑哪一張、把紙蓋起來 ---------- */
+.prPick .pn { text-align: center; } .prLk { background: none; border: 0; font: 700 17px system-ui, 'PingFang TC', sans-serif; color: #6b6557; text-decoration: underline; min-height: 44px; padding: 0 12px; } .prRows { display: grid; gap: 12px; margin: 6px 0; } .prRow { display: flex; align-items: center; gap: 16px; font: inherit; color: inherit; background: #fff; border: 3px solid var(--out); border-radius: 16px; padding: 8px 16px; box-shadow: 0 5px 0 var(--out); cursor: pointer; text-align: left; } .prRow i, .prSet i { position: relative; width: 56px; flex: none; font-style: normal; } .prRow em, .prSet em { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 0) rotate(-4deg); font: 900 17px/1 system-ui, sans-serif; background: var(--go); border: 2.5px solid var(--out); border-radius: 7px; padding: 3px 6px; } .prRow b { flex: 1; font: 700 27px/1.2 var(--kai); } .prRow small { display: block; font: 600 16px/1.3 system-ui, 'PingFang TC', sans-serif; color: #6b6557; } .prRow span { font-weight: 900; font-size: 19px; background: var(--go); border: 2.5px solid var(--out); border-radius: 12px; padding: 7px 12px; }
+.prSet { display: flex; justify-content: center; align-items: flex-end; gap: 22px; } .prSet i { width: 96px; }
+
+.giant .prGH { position: absolute; z-index: 5; } .prGH svg { display: block; width: 100%; overflow: visible; }
+
+@media (max-width: 560px) {
+  .prSay b { font-size: 28px; } .prStage { width: 290px; padding: 176px 0 62px; } .done .prStage { padding: 24px 0 26px; } .prBoss { width: 120px; margin-left: -60px; } .prDo .big { font-size: 21px; min-width: 150px; min-height: 58px; }
+  .prRow { padding: 8px 10px; gap: 10px; } .prRow b { font-size: 23px; } .prRow span { font-size: 16px; padding: 6px 8px; }
+}
+@media (min-width: 960px) and (max-height: 859px) { /* 平板橫拿 */
+  .prRoom { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1.4fr; max-width: 1080px; column-gap: 40px; } .prRoom .prStage { grid-column: 1; grid-row: 1 / 3; margin-top: 0; padding-top: 150px; justify-self: center; align-self: start; width: 420px; } .prRoom .prSlot { width: 60%; } .prRoom.done .prStage { padding-top: 0; } .prRoom.done .prMach svg { width: 88%; margin: 0 auto; } .prRoom .prSay { grid-column: 2; grid-row: 1; align-self: end; } .prRoom .prSubs, .prRoom .prDo { grid-column: 2; grid-row: 2; align-self: start; justify-self: center; } .prRoom .prDo { flex-wrap: wrap; }
+}
+.prW .prT svg { width: 420px; height: auto; max-height: 120px; } /* 應用題的附圖：字要看得清楚 */
+.prCp { width: 104px; } .prCp svg { display: block; width: 100%; } .prMo { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 6px; } .prPick .prLk { font-size: 16px; }

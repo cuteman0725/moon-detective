@@ -413,7 +413,7 @@
     var it = q.it, h = $('h3', body), m = $('.msg', body), t0 = h && h.textContent, n = 0; $$('.box.big', body).forEach(function (b) {
       var k = b.getAttribute('data-n'), x = it.boxes[k == null ? Math.max(0, q.badBox || 0) : +k], e; if (!x || b.classList.contains('given') || x.k !== 'han' && x.k !== 'zy' || x.k === 'han' && !P.STD[x.want]) return; e = el('<i class="spMo">' + (x.k === 'zy' ? '<span class="bigKai zyBig">' + P.zyHTML(x.want) + '</span>' : TS + real(x.want, x.want === a.han ? a.hi : []) + '</svg>') + '</i>'); b.insertBefore(e, b.firstChild); n++;
       function off() { if (!e) return; gone(e); e = null; if (!--n && h) h.textContent = t0; } b.addEventListener('pointerdown', off, true); (a.off = a.off || []).push(off);
-    }); if (!n) return; if (h) h.textContent = (a.say || '看好他的樣子').replace(/。$/, ''); if (m) m.textContent = '看好就寫，一寫就蓋起來。';
+    }); if (!n) return; var big = $$('.box.big', body), w; if (a.was && big.length === 1) { w = el('<figure class="spWas"><i>' + a.was + '</i><figcaption>你剛剛寫的</figcaption></figure>'); big[0].insertAdjacentElement('afterend', w); (a.off = a.off || []).push(function () { w.classList.add('off'); }); big[0].addEventListener('pointerdown', function () { w.classList.add('off'); }, true); } if (h) h.textContent = (a.say || '看好他的樣子').replace(/。$/, ''); if (m) m.textContent = '看好就寫，一寫就蓋起來。';
   }
   var fix = S.fix; S.fix = function (q, res, o) {
     var rr = res || q.res, o2 = Object.assign({}, o || {}), old = o2.onStep, stroke = o2.onStroke, miss = o2.onMiss, win = o2.win, first = true, bad = 0, a = null, b0, r0, p; now.no++; now.after = null; now.own = false;
@@ -424,7 +424,7 @@
     o2.onStep = function (k, body) {
       if (old) old.apply(null, arguments); var i = Math.max(0, q.badBox || 0), bx = q.it.boxes[i], hz = bx && (bx.k === 'han' || bx.k === 'zy') && !q.it.expr;
       if (k === 'again') { a = now.after; now.after = null; if (a && hz && !a.quick) open(body, q, a); else if (a && a.say && !hz) { var h = $('h3', body); if (h) h.textContent = a.say.replace(/。$/, ''); } return; }
-      if (k !== 'look') return; tidy(); if (!first) { if (!hz) return; now.after = { say: '差一點點，看好再寫', han: bx.want, hi: (arguments[2] || {}).miss || [] }; press($('.yes', body)); say($('.stage', body.parentNode), '差一點點！<br>再看一次我的樣子。'); return; } /* 又寫錯：直接把樣子放進格子，不用按「看懂了」 */
+      if (k !== 'look') return; tidy(); if (!first) { if (!hz) return; now.after = { say: '差一點點，看好再寫', han: bx.want, hi: (arguments[2] || {}).miss || [], was: ($('.cmp .cb:not(.std)', body) || {}).innerHTML || '' }; press($('.yes', body)); say($('.stage', body.parentNode), '差一點點！<br>再看一次我的樣子。'); return; } /* 又寫錯：直接把樣子放進格子，不用按「看懂了」 */
       first = false; if (V && V.parse(q.it)) return; try { begin(q, rr, body); } catch (e) { root.setTimeout(function () { throw e; }); }
     }; return fix.call(S, q, res, o2);
   };

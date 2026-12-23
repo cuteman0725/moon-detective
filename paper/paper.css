@@ -109,3 +109,5 @@
 
 /* 少了同一個字：語詞一個一個分開，不要從中間斷行 */
 .lsW { display: inline-block; white-space: nowrap; font-weight: 400; }
+
+@media (max-width: 560px) { .gc:after { content: ''; position: absolute; inset: -8px 0; } }

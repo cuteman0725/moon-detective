@@ -128,7 +128,7 @@
     z.in.appendChild(G.el('<i class="gzG" style="left:' + l * 100 + '%;width:' + w * 100 + '%"></i>')); z.in.appendChild(G.el('<i class="gzM" style="left:' + to * 100 + '%">✏️</i>')); F.snd('huh'); G.anim(a, [0, 14, -14, 12, -12, 8, -6, 0].map(function (d) { return { transform: 'translateX(-50%) rotate(' + d + 'deg)' }; }), { duration: 620 });
     var h = '<i>' + G.capSvg({ mood: 'worry' }) + '</i><span>你射在 <b>' + say(z.o.val(z.p)) + '</b>，寫的是 <b class="w">' + say(v) + '</b>。<br>要不要再看一次？</span>', zoom = q.zb && q.zb.isConnected && q.zb.closest('.pn,.pnBg'), s = G.el('<div class="gzSay" role="status">' + h + '</div>'), row = G.$('.ansRow', q.el);
     if (zoom) { var bx = (q.zb.closest('.pn') || zoom).getBoundingClientRect(); s.classList.add('fix'); s.style.bottom = Math.max(8, innerHeight - bx.top + 8) + 'px'; document.body.appendChild(s); } else { s.classList.add(q.it.boxes.length > 1 || innerWidth < 600 ? 'ov' : 'side'); row.appendChild(s); }
-    s.onclick = function () { s.remove(); }; setTimeout(function () { s.remove(); }, 7000);
+    function off() { s.remove(); q.el.removeEventListener('pointerdown', off, true); } s.onclick = off; setTimeout(function () { if (s.isConnected) q.el.addEventListener('pointerdown', off, true); }, 600); setTimeout(off, 7000);
   }
 
   U.pick = function (sh, kind) { // 每一大題的第 1 題才挑（兩欄的版面才不會空一格）；應用題挑第一題
