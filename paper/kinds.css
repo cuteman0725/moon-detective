@@ -118,3 +118,6 @@
 @media (max-width: 600px) { .kdCert .cs { font-size: 16px; white-space: nowrap; } .kdCert .cs b { font-size: 30px; } }
 /* 頭目跑到角落講話的時候，考卷上的那一個先不見（不要同時有兩個） */
 body:has(> .nosy) .head > .host { visibility: hidden; }
+/* 描到一半：臉和帽子變淡，看得到下面的筆畫；停下來還沒醒，把還沒描到的筆畫標成紅色 */
+.kdTr.has:not(.kdUp) .kdF { opacity: .2; } .kdTr.has.kdDn .kdF, .kdTr.has.kdMs:not(.kdUp) .kdF { opacity: 0; }
+.kdTr.kdMs canvas { opacity: .22; } .kdTr.kdMs .kdG path.on { fill: #ffe6b3; } .kdTr.kdMs .kdG path:not(.on) { fill: #ef4b3c; animation: kdMs .5s ease-in-out 4 alternate; } @keyframes kdMs { to { fill: #ff8a7d; } }

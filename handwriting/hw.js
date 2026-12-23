@@ -154,6 +154,7 @@
     return { cost: sum / Math.max(0.2, tl), raw: sum, miss: miss, extra: extra, worst: worst, nu: U.length };
   }
   HW.match = function (a, b) { return match(pts(a), pts(b)); };
+  HW.pair = match; // 已經用 HW.prepare 算好的筆畫
   /* 兩個很像的字二選一：孩子的每一筆，比較像 a 字的那一筆還是 b 字的那一筆，差多少全部加起來（兩個字一樣的筆畫會互相抵消，只剩不一樣的地方）。
      回傳 >0 比較像 a，<0 比較像 b */
   HW.versus = function (prep, a, b) {
@@ -509,7 +510,18 @@
           'other'  看起來是別的（as：看成什麼）
           'unsure' 看不清楚，請孩子自己核對，不要直接當成錯
                    （poor：不太像這個字，多半是亂畫；far：差太多，一定是塗鴉）
+                   （'almost' 又有 part：只寫了一塊，miss 是少掉的那一段；這時候 poor 也是 true，要算錯，只是說得出少了哪裡）
      want 給陣列＝這些都算對 */
+  /* 只寫了一塊：孩子寫的剛好是正確的字少掉連續的一段（「架」只寫了「加」、「塑」忘了「土」）。回傳少了哪幾筆（從 0 開始），不是就回傳 null */
+  function lost(pr, want, s0) {
+    var S = STD[want], N = S ? S.length : 0, n = pr.p.length, best = null, L, a, k, f, m, s; if (N < 4 || n < 2 || n >= N) return null;
+    for (L = Math.max(1, N - n - 1); L <= Math.min(N - 2, N - n + 1); L++) for (a = 0; a + L <= N; a++) {
+      k = normalizeOf(S.filter(function (x, i) { return i < a || i >= a + L; })); f = HW.dot(pr.f, k.f); if (f < 0.86) continue;
+      m = HW.pair(pr.p, k.p).cost; s = f - 0.16 * Math.min(1.6, m); if (m < 0.6 && (!best || s > best.s)) best = { s: s, a: a, L: L };
+    }
+    if (!best) return null; var o = []; for (a = 0; a < best.L; a++) o.push(best.a + a); return { d: best.s - s0, miss: o };
+  }
+  function normalizeOf(st) { return HW.prepare(st); }
   HW.check = function (strokes, want, opt) {
     opt = opt || {}; strokes = (strokes || []).filter(function (s) { return s && s.length; });
     if (!strokes.length) return { v: 'blank' };
@@ -529,8 +541,21 @@
     });
     var gap = o ? e.s - o.s : 0.1, std = STD[want] && HW.tpl(want)[0].std, r = { as: want, gap: gap, sim: e.sim, cost: e.cost, miss: [], extra: [] };
     r = judge(); if (r.v !== 'ok' && r.v !== 'other' && !opt.fast) { // 不像正確答案：看看是不是寫成別的字（同音字、別的生字……）
-      var g = null; HW.guess(pr, 14).forEach(function (c) { if (c === want || cand.indexOf(c) >= 0) return; var x = HW.compare(pr, c); x.s2 = x.s + (HW.same(want).indexOf(c) >= 0 ? 0.03 : 0) + (COMMON.indexOf(c) >= 0 ? 0.02 : 0); if (!g || x.s2 > g.s2) g = x; });
+      var g = null; HW.guess(pr, 18).forEach(function (c) { if (c === want || cand.indexOf(c) >= 0) return; var x = HW.compare(pr, c); x.s2 = x.s + (HW.same(want).indexOf(c) >= 0 ? 0.03 : 0) + (COMMON.indexOf(c) >= 0 ? 0.02 : 0); if (!g || x.s2 > g.s2) g = x; });
       if (g && e.s - g.s < -0.06 && g.sim > 0.87 && g.cost < 0.62) { r.v = 'other'; r.as = g.ch; r.gap = e.s - g.s; delete r.poor; delete r.far; r.miss = []; r.extra = []; }
+    }
+    /* 形近字表不一定齊：不太像正確答案（分數低）卻算對的，和已經判成別的字的，都從全部認得的字裡再找一次更像的 */
+    if (!opt.fast && (r.v === 'other' || r.v === 'ok' && e.s < 0.885)) {
+      var y = null, z = r.v === 'ok' ? e : HW.compare(pr, r.as); HW.guess(pr, 18).forEach(function (c) { if (c === want || c === r.as) return; var x = HW.compare(pr, c); if (!y || x.s > y.s) y = x; });
+      var up = y && y.sim > 0.87 && y.cost < 0.62 ? y.s - z.s : 0;
+      if (r.v === 'other') { if (up > (twin && r.as === twin.ch ? 0.03 : 0.012)) r.as = y.ch; }
+      else if (up > 0.065) { r.v = 'other'; r.as = y.ch; r.gap = -up; } else if (up > 0.045) { r.v = 'unsure'; r.gap = -up; }
+    }
+    if (std && !opt.fast && (r.v === 'ok' || r.v === 'almost' || r.v === 'unsure')) { // 寫的比標準的筆數少：是連筆，還是真的少了
+      var gone = lost(pr, want, e.s), few = gone && gone.miss.length;
+      if (gone && gone.d > (few > 1 ? 0.025 : 0.012)) { r.v = 'almost'; r.miss = gone.miss; r.extra = []; r.poor = r.sure = true; r.part = few > 1; delete r.far; } // 很確定：直接算錯，說得出少了哪幾筆
+      else if (gone && gone.d > 0.002 && r.v !== 'unsure') { r.v = 'almost'; r.miss = gone.miss; r.extra = []; } // 可能少了：問孩子
+      else if (gone && gone.d < -0.004 && r.v === 'almost' && !r.extra.length) { r.v = 'ok'; r.miss = []; } // 拿掉哪一筆都更不像：每一筆都在，只是連在一起寫
     }
     return r;
     function judge() {
@@ -542,7 +567,7 @@
     if (std) {
       var m = HW.match(HW.normalize(strokes), HW.normalize(STD[want])), T = STD[want].length;
       if (m.miss.length + m.extra.length > 0 && m.miss.length + m.extra.length <= Math.max(2, T * 0.25) && gap > -0.03 && e.sim > 0.84) { r.v = 'almost'; r.miss = m.miss; r.extra = m.extra; return r; }
-      if (m.miss.length + m.extra.length > Math.max(2, T * 0.3)) { r.v = 'unsure'; return r; }
+      if (m.miss.length + m.extra.length > Math.max(2, T * 0.25)) { r.v = 'unsure'; return r; }
     }
     if ((gap >= 0.004 || gap > -0.03 && clear) && e.sim > 0.86 && e.cost < 0.68) r.v = 'ok'; else r.v = 'unsure';
     return r;

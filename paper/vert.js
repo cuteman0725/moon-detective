@@ -81,6 +81,7 @@
     });
     return '<div class="vt" style="--w:' + w + '">' + h + '</div>';
   }
+  V.draw = draw; /* 找碴（spot.js）要先把整個直式排出來，讓孩子自己找哪一位怪怪的 */
   function drawDiv(v, o) {
     var w = v.a.length, h = '', q = v.ans, off = w - q.length; function row(end, t, cl, k) { var s = ''; for (var x = 0; x < w; x++) { var j = x - (end - t.length + 1); s += '<b class="' + (j >= 0 && j < t.length ? cl : '') + '" data-k="' + (j >= 0 && j < t.length ? k + '-' + j : '') + '">' + (j >= 0 && j < t.length && cl !== 'no' ? t[j] : '') + '</b>'; } return s; }
     h += '<div class="r q"><em></em>' + v.a.split('').map(function (z, x) { var n = x - off, L = o.lines[n]; return '<b class="' + (n < 0 ? '' : L && (L.done || L.qok) ? 'ok' : 'no') + '" data-k="q' + n + '">' + (L && (L.done || L.qok) ? L.t : '') + '</b>'; }).join('') + '</div><div class="r top"><em>' + v.b + '</em>' + v.a.split('').map(function (z) { return '<b>' + z + '</b>'; }).join('') + '</div>';

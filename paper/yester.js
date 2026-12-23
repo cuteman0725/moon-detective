@@ -25,7 +25,7 @@
 
   /* 今天要叫醒誰：最近那一天的考卷裡，紅圈最多的那一張 */
   function sleepers(d) { // 最多 3 個；應用題寫很久，算兩個
-    var left = 3 - Object.keys(d.woke).length, all = d.p.secs.reduce(function (a, s) { return a.concat(s.items); }, []), o = [], n = 0; K.open(d).forEach(function (i) { var w = all[i].expr ? 2 : 1; if (o.length < left && (!o.length || n + w <= 3)) { o.push(i); n += w; } }); return o;
+    var left = 3 - Object.keys(d.woke).length, all = d.p.secs.reduce(function (a, s) { return a.concat(s.items); }, []), o = [], n = 0; K.open(d).forEach(function (i) { if (G.buried && G.buried(all[i].boxes[0].k === 'han' ? String(all[i].boxes[0].want) : all[i].id)) return; /* 埋進土裡的字，挖出來那天再考 */ var w = all[i].expr ? 2 : 1; if (o.length < left && (!o.length || n + w <= 3)) { o.push(i); n += w; } }); return o;
   }
   function pend(x) {
     if (x.did.length || x.half || x.first || away === G.today) return null; var l = store.hist.filter(function (h) { return h.d < G.today; }), D = l.length ? l[l.length - 1].d : 0, b = null;

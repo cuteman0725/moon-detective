@@ -19,7 +19,7 @@
      grade  交卷決戰：先發先登場。寫對的字站起來，用自己等級的招式把字怪打進瓶子，跑到畫面下面排隊（squad）。
             今天叫醒的隊員第一個衝出去；旁邊的分數條一題一題往上爬，超過「上次的你」那一刻才有反應（yester.js）。
             寫錯的字也會站起來，可是少一隻手、被戴上假鬍子……（kindOf 決定哪裡怪怪的），請孩子幫忙
-     fix    去救他們：看清楚哪裡不對 → 蓋起來自己寫（寫一筆，板子上的他就長一筆）→ 補好以後由他親手打扁字怪。
+     fix    去救他們：先當偵探，自己找出「我寫的」和「正確的」差在哪裡（spot.js，每種錯玩法不一樣）→ 蓋起來自己寫（寫一筆，板子上的他就長一筆）→ 補好以後由他親手打扁字怪。
             每一種錯，補的方法和打法都不一樣（CURE）
      teach  隔天一來，打輸的頭目拿著自己寫的爛考卷來求教（teach.js、pupil.js）：孩子拿紅筆圈錯、打勾、寫正確的給他看，他照著孩子的筆跡抄。
             教四次就畢業（20、45、70、100 分），以後決戰會跑出來幫忙打一下。不想教可以直接選科目考試
@@ -29,6 +29,8 @@
             五種場地一場換一個，最後一拳是大絕招。沒有倒數、不會輸、可以不打。收尾前的大場面一張考卷只出一種：數學一定是擂台，國語和合體密碼輪流（rota.js）
      end    全員到齊：排成合體巨人打飛字怪頭目（最後一擊用他今天搞鬼的東西；滿分是金色的，再多一個流星）→ 升到 Lv.3 的隊員請孩子親手寫綽號
             （出招時用那個筆跡喊）→ 自己按快門拍團體照、貼進相簿 → 頭目留下一封明天的信、明天誰會醒來升級
+     膠囊   （capsule.js）每天第一張寫完、按「回桌上」以後，隊長抱著空膠囊站在土盆旁邊：選一個今天寫對的字，猜過幾天還會不會寫，拖進洞裡（3、7、14、30 天）。
+            到了那天小芽發光：挖出來，不看答案寫對才打得開，變成刻著自己筆跡的記得石。還埋著的字哪裡都不能露出來，要寫出國字以前先問 Game.buried(隊員、鍵或文字)
      晚上   （night.js）按「回桌上」→ 關燈，小偷抓走一個隊員、掉了線索，孩子圈一圈猜是誰 → 隔天拆信揭曉 → 在考卷上寫對，劃斷繩子救他回來 → 7 塊照片拼成大魔王，大決戰
    隔很久還記得（evolve.js）：首頁先看到今天誰快忘記、寫對會長出什麼；升到 Lv.3、5、6 有進化畫面；改錯字和選字的對手是戴假鬍子的冒牌字；名冊用月亮記「最久隔幾天還記得」。
      每天的考卷種類不一樣（聽寫、抓錯字、生字簿、小考、大考；直式、應用題、小考）：出題、樣子、寫的時候的玩法都在 kinds.js
@@ -63,6 +65,8 @@
      trap                 數學陷阱：want 通緝中的是哪一隻、m 每一隻害過幾次、剩幾顆愛心、關起來沒有（格式寫在 trap.js 開頭）
      （dragon.js 沒有多存資料：對過幾天看 crew.team[key].t）
      mark                 看題目的螢光筆：{ n 畫過幾題, draft 寫到一半畫了哪些字, box 關鍵詞寶盒 }（格式寫在 mark.js 開頭）
+     capsule              時光膠囊：還在土裡的 list、記得石 rocks、哪天埋過 d、開過 od、今天可以選的字 cd（欄位看 capsule.js 最上面）
+     spot                 找碴偵探：一次就點中幾次、最近錯在哪一種地方、哪張卡下次要放小放大鏡（格式在 spot.js 開頭）
      evo.full             拿過的完全體：{ 0 火焰、1 海浪、2 雷電、3 星星: 哪天最近拿到 }。哪一天是哪一種照日期輪流，不抽獎
      prank                { s 這張考卷的 seed, o 開場弄好了, m 中途伸過手了 }（prank.js）
      star                 貼星星的紀錄（內容看 star.js 開頭）
@@ -146,12 +150,12 @@
   function capSvg(o) { return Crew.svg(crew.cap ? crew.cap.ink : '', Object.assign({ lv: capLv(), cap: true, col: '#f0532d', seed: 7, nick: tagOf('cap'), hold: window.Pens ? Pens.cur() : '' }, o)); }
   function tagOf(k) { return Game.nick ? Game.nick(k) : null; } // 手寫的名牌（crewbook.js）
   function starters() { return Game.starters ? Game.starters() : []; }
-  function spr(o, x) { return Crew.svg(o.ink, Object.assign({ lv: o.lv, col: Mon.color(o), dig: o.kd === 'num' || o.kd === 'dig', words: o.words, hat: o.w && o.lv < 6, board: o.w, patch: o.hurt === today, nick: tagOf(o.k), seed: o.d + o.k.length * 7 + (o.ch || '').charCodeAt(0) % 30 }, x)); }
-  function napping(o) { if (o.wk === today) return false; var r = st.cards[o.id]; return !!(r && r.due <= today && o.last !== today) || bag.rev.some(function (x) { return x.id === o.id && x.d < today; }); }
+  function spr(o, x) { return Crew.svg(o.ink, Object.assign({ lv: o.lv, col: Mon.color(o), dig: o.kd === 'num' || o.kd === 'dig', words: o.words, hat: o.w && o.lv < 6, board: o.w, patch: o.hurt === today, nick: tagOf(o.k), seed: o.d + o.k.length * 7 + (o.ch || '').charCodeAt(0) % 30, who: o.k /* 膠囊要知道是誰，才畫得出他抱的石頭、他的披風 */ }, x)); }
+  function napping(o) { if (Game.buried && Game.buried(o)) return true; /* 還埋在土裡的字，到哪裡都只露注音 */ if (o.wk === today) return false; var r = st.cards[o.id]; return !!(r && r.due <= today && o.last !== today) || bag.rev.some(function (x) { return x.id === o.id && x.d < today; }); }
   /* 棉被上的名牌：只寫注音或「？」，今天要考的字不能先給看 */
   function tag(o) { var c = SRS_CARD(o.id); return o.f === 'num' ? o.ch || '？' : c && c.type === 'write' ? c.zy : '？'; }
   function nap(o, x) { var c = SRS_CARD(o.id); return Crew.nap(tag(o), Object.assign({ col: o.f === 'num' || c && c.type === 'write' ? Mon.color(o) : '#7a69e0', patch: bag.rev.some(function (r) { return r.id === o.id; }), seed: o.k.length * 3 + o.d }, x)); }
-  function word(o) { var c = SRS_CARD(o.id), w = c && c.type === 'write' ? c.tx && c.tx.length < 8 ? c.tx : (c.w || [])[0] : o.f !== 'num' && Mon.info((o.ch || '')[0] || '').w[0]; return w || o.ch || o.n; }
+  function word(o) { var c = SRS_CARD(o.id), w = c && c.type === 'write' ? c.tx && c.tx.length < 8 ? c.tx : (c.w || [])[0] : o.f !== 'num' && Mon.info((o.ch || '')[0] || '').w[0]; if (w && Game.buried && Game.buried(w)) w = ''; /* 別的隊員的語詞裡，也不要念出還埋著的字 */ return w || o.ch || o.n; }
   function speak(t) { try { if (F.mute() || !window.speechSynthesis) return; var u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
   /* 寫對了：入隊或升級。first＝交卷時就寫對（不是訂正的） */
   function recruit(q, ink, first) {
@@ -255,8 +259,8 @@
   }
   /* 桌上的隊員：每個人站一個位子，會換位子、跳、揮手、兩個人擊掌 */
   function desk(naps, up, small, hi) {
-    var fl = $('.floor', app), W = fl.offsetWidth, room = small ? 5 : W < 620 ? 6 : 7, slots, seat = Game.seat && Game.seat(), l = [{ cap: true }].concat(seat ? [{ nap: true, seat: seat }] : [], naps.map(function (o) { return { o: o, nap: true }; }), up.slice(0, Math.max(2, room - 1 - naps.length - (seat ? 1 : 0))).map(function (o) { return { o: o }; })), n = Math.max(l.length, small ? 4 : 6);
-    l.forEach(function (x, i) { var wide = x.o && !x.nap && (x.o.kd === 'num' || x.o.words); x.e = el('<button type="button" class="wk' + (x.cap ? ' capt' : x.nap ? ' nap' : wide ? ' wide' : '') + '" aria-label="' + (x.cap ? '隊長小' : x.seat ? x.seat.label : x.nap ? '睡著的隊員' : (x.o.ch && x.o.f !== 'num' ? x.o.ch : x.o.n) + '隊員') + '"></button>'); if (x.o) x.e.setAttribute('data-k', x.o.k); fl.appendChild(x.e); draw(x); x.s = x.cap ? Math.floor(n / 2) : -1; });
+    var fl = $('.floor', app), W = fl.offsetWidth, pt = small && document.body.classList.contains('cpOn') ? 1 : 0, room = small ? 5 - pt : W < 480 ? 5 : W < 620 ? 6 : 7 /* 右邊讓給土盆，少站一個人 */, slots, seat = Game.seat && Game.seat(), l = [{ cap: true }].concat(seat ? [{ nap: true, seat: seat }] : [], naps.map(function (o) { return { o: o, nap: true }; }), up.slice(0, Math.max(2 - pt, room - 1 - naps.length - (seat ? 1 : 0))).map(function (o) { return { o: o }; })), n = Math.max(l.length, small ? 4 : W < 480 ? 5 : 6), stay = !!(Game.capStay && Game.capStay()); /* 隊長抱著空膠囊，站在土盆旁邊不走開 */
+    l.forEach(function (x, i) { var wide = x.o && !x.nap && (x.o.kd === 'num' || x.o.words); x.e = el('<button type="button" class="wk' + (x.cap ? ' capt' : x.nap ? ' nap' : wide ? ' wide' : '') + '" aria-label="' + (x.cap ? '隊長小' : x.seat ? x.seat.label : x.nap ? '睡著的隊員' : (x.o.ch && x.o.f !== 'num' ? x.o.ch : x.o.n) + '隊員') + '"></button>'); if (x.o) x.e.setAttribute('data-k', x.o.k); fl.appendChild(x.e); draw(x); x.s = x.cap ? stay ? n - 1 /* 站到最右邊的土盆旁 */ : Math.floor(n / 2) : -1; });
     slots = Array.apply(null, Array(n)).map(function (z, i) { return i; }); l.forEach(function (x) { if (x.s < 0) x.s = slots.filter(function (i) { return !l.some(function (y) { return y.s === i; }); })[0]; });
     function pos(s) { return (W * (s + 0.5) / n).toFixed(0); }
     function draw(x, mood, cls) { var m = mood || 'idle'; x.e.innerHTML = x.cap ? capSvg({ mood: m, cls: cls }) : x.seat ? x.seat.html : x.nap ? nap(x.o) : spr(x.o, { mood: m, cls: cls }); }
@@ -269,7 +273,7 @@
     setTimeout(function () { if (l[0].e.isConnected && !$('.pnBg')) { draw(l[0], 'happy', 'wave'); l[0].busy = Date.now() + 2200; if (hi) sayAt(l[0].e, seat && seat.hi || hi, 2400); setTimeout(function () { if (l[0].e.isConnected) draw(l[0]); }, 2200); } }, F.calm ? 400 : 520 + l.length * 40);
     if (F.calm) return; var turn = 0;
     (function live() {
-      if (!fl.isConnected) return; setTimeout(live, 620 + Math.random() * 500); if (document.hidden || $('.pnBg')) return; var a = l.filter(function (x) { return !x.nap && !(x.busy > Date.now()); }); if (!a.length) return; var x = a[Math.floor(Math.random() * a.length)], k = turn++ % 5, near;
+      if (!fl.isConnected) return; setTimeout(live, 620 + Math.random() * 500); if (document.hidden || $('.pnBg')) return; var a = l.filter(function (x) { return !x.nap && !(x.cap && stay) /* 抱著空膠囊的隊長站著等，不走開 */ && !(x.busy > Date.now()); }); if (!a.length) return; var x = a[Math.floor(Math.random() * a.length)], k = turn++ % 5, near;
       if (k === 1 || k === 3) { // 走到空的位子；滿了就和旁邊的人換位子
         var free = slots.filter(function (i) { return Math.abs(i - x.s) < 4 && !l.some(function (y) { return y.s === i; }); }), to = free[Math.floor(Math.random() * free.length)], y = free.length ? null : a.filter(function (z) { return Math.abs(z.s - x.s) === 1; })[0]; if (y) to = y.s;
         if (to != null) { if (y) walk(y, x.s); walk(x, to); return; }

@@ -1,0 +1,13 @@
+/* 老師也會看錯（trust.js） */
+.trB { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); z-index: 6; min-height: 38px; padding: 4px 15px; border: 3px solid var(--out); border-radius: 20px; background: #fff; color: #23262f; font: inherit; font-size: 17px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 3px 0 var(--out); cursor: pointer; }
+.trB::after { content: ''; position: absolute; inset: -9px -6px -5px; } /* 看起來小小的，但是好按 */
+.trB:active { transform: translateX(-50%) translateY(2px); box-shadow: 0 1px 0 var(--out); }
+.trP { z-index: 95; }
+.trF { width: 84px; }
+.trP .msg { font-size: 19px; margin: 4px 0; color: #23262f; min-height: 1.4em; }
+.trN { display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 700; letter-spacing: 1px; }
+.trK { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 430px; margin: 12px auto 4px; }
+.trK button { min-height: 52px; border: 3px solid var(--out); border-radius: 12px; background: #fff; font: inherit; font-size: 25px; font-weight: 700; cursor: pointer; }
+.trK button:active { background: #ffe9a8; }
+.trS { border: 0; background: none; font: inherit; font-size: 17px; color: #6b6557; text-decoration: underline; min-height: 44px; padding: 4px 16px; cursor: pointer; }
+@media (max-width: 560px) { .trN { font-size: 40px; } .trF { width: 62px; } }

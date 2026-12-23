@@ -22,7 +22,7 @@
   /* 隊長考你：名冊裡最久沒寫的國字（醒著的先考，睡著的留給考卷）；名冊還沒有舊隊員，就從每日複習寫過的字裡找 */
   function ask(sh) {
     var st = G.st, d = G.today, on = sh.q.map(function (q) { return q.it.id; }), own = {}, l; G.team().forEach(function (o) { own[o.id] = o; });
-    l = REVIEW_BANK.cards.filter(function (c) { var r = st.cards[c.id]; return c.type === 'write' && r && r.last < d && on.indexOf(c.id) < 0 && SRS.unitOn(st, c.u, c.later); }).map(function (c) { var o = own[c.id], r = st.cards[c.id]; return { c: c, o: o, last: Math.max(r.last, o ? o.last : 0), k: (o ? 0 : 2) + (r.due <= d ? 1 : 0) }; }).filter(function (z) { return z.last < d; }).sort(function (a, b) { return a.k - b.k || a.last - b.last; });
+    l = REVIEW_BANK.cards.filter(function (c) { var r = st.cards[c.id]; return c.type === 'write' && r && r.last < d && on.indexOf(c.id) < 0 && SRS.unitOn(st, c.u, c.later) && !(Paper.skip && Paper.skip(c)) /* 還埋著的字，隊長也不考 */; }).map(function (c) { var o = own[c.id], r = st.cards[c.id]; return { c: c, o: o, last: Math.max(r.last, o ? o.last : 0), k: (o ? 0 : 2) + (r.due <= d ? 1 : 0) }; }).filter(function (z) { return z.last < d; }).sort(function (a, b) { return a.k - b.k || a.last - b.last; });
     for (var i = 0; i < l.length; i++) { var it = Paper.item(l[i].c, 'zi'); if (!it || it.boxes.length !== 1) continue; Paper.loadStd([it.c]); var m = Mon.of(it, 0), o = l[i].o; return [{ it: it, m: m, mem: o || { k: m.key, id: it.id, s: 'cn', ch: it.c, n: it.c, f: m.f, col: m.col, kd: 'han', d: d, lv: Math.min(6, st.cards[it.id].b) }, own: !!o, gap: d - l[i].last, quiz: true }]; } return [];
   }
   /* 隊長考的字寫對了 */

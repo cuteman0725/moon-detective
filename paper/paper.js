@@ -164,13 +164,13 @@
   P.why = function (it, res) {
     var i, r, b; for (i = 0; i < res.boxes.length; i++) if (res.boxes[i].v !== 'ok') { r = res.boxes[i]; b = it.boxes[i]; break; }
     if (res.v === 'blank') return '這一題還沒寫。';
-    if (res.typo) return '語詞選對了！可是「' + b.want + '」' + (r.as ? '看起來寫成「' + r.as + '」了。' : '寫得不太對，再看清楚一次。');
+    if (res.typo) return '語詞選對了！可是「' + b.want + '」' + (r.v === 'almost' && r.miss && r.miss.length ? '少了 ' + r.miss.length + ' 筆。' : r.as ? '看起來寫成「' + r.as + '」了。' : '寫得不太對，再看清楚一次。');
     var bl = res.boxes.filter(function (x, n) { return x.v === 'blank' && !it.boxes[n].isUnit; }).length; if (bl) return '還有 ' + bl + ' 格沒有寫完。';
     var X = res.x; if (X && X.v === 'ok' && res.v === 'wrong') return '算式列對了！可是<b>算的時候算錯了</b>，再用直式算一次。';
     if (X && X.v === 'step' && res.v === 'wrong') return '這一步列得對！可是<b>還沒有算完</b>，再看一次題目問什麼。';
     if (res.v === 'part' && res.noExpr) return '答案算對了，可是' + (X.v === 'blank' ? '<b>沒有寫算式</b>。考卷的應用題，算式也有分數喔。' : X.v === 'none' ? '老師<b>沒有看到算式</b>。要有數字，也要有 ＋ － × ÷。' : X.v === 'step' ? '算式<b>只列了一步</b>，另外一步也要寫出來。' : /\./.test(it.expr.show) || !X.as ? '<b>算式不太對</b>，再對對看題目的數字和 ＋ － × ÷。' : '算式看起來寫成「' + P.pretty(X.as) + '」，再對對看題目。') + (res.unitOk ? '' : '單位也要寫：「' + it.unit + '」。');
     if (res.v === 'part') return res.noUnit ? '答案算對了，可是忘了寫單位「' + it.unit + '」。' : '答案算對了，單位再看一次：「' + it.unit + '」。';
-    if (!r) return ''; if (r.v === 'almost') return r.miss && r.miss.length ? '很接近了！好像少了一筆。' : '很接近了！好像多了一筆。';
+    if (!r) return ''; if (r.part) return r.miss.length < 3 ? '很接近了！少了 <b>' + r.miss.length + ' 筆</b>。' : '好像只寫了一塊，還少 <b>' + r.miss.length + ' 筆</b>。'; if (r.sure) return '很接近了！少了<b>一筆</b>。'; if (r.v === 'almost') return r.miss && r.miss.length ? '很接近了！好像少了一筆。' : '很接近了！好像多了一筆。';
     if (r.v === 'other' && r.as) return b.k === 'han' ? '看起來寫成「' + r.as + '」了，應該是「' + b.want + '」。' : b.k === 'zy' ? '看起來寫成「' + r.as + '」，正確的是「' + b.want + '」。' : b.k === 'dig' ? '你寫的是 ' + r.as + '，答案是 ' + b.want + '。' : '你寫的是 ' + r.as + '，再算一次看看。';
     if (r.v === 'unsure') return '老師看不太清楚這個' + (b.k === 'zy' ? '注音' : b.k === 'han' ? '字' : '數字') + '。'; return '再看一次正確的寫法。';
   };

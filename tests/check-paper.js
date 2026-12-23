@@ -1,8 +1,8 @@
-/* 「寫考卷」（paper/）出題和批改的檢查。不用安裝任何東西，大約 30 秒：
+/* 「寫考卷」（paper/）出題和批改的檢查。不用安裝任何東西，大約 1 分鐘：
      node tests/check-paper.js
    1. 每一科用不同的進度、不同的種子出很多張考卷：題數夠、總分 100、沒有 undefined、選項不重複、
       要考的字沒有印在同一張考卷的別的地方
-   2. 要寫的每個國字都有字形和筆順檔
+   2. 題庫裡每一張卡要寫的國字，都有字形和筆順檔（沒抽到的卡也看）
    3. 寫對的字會判對，空白、亂畫、寫成別的字不會過
    有問題會列出來，並且用非 0 結束。 */
 var fs = require('fs'), path = require('path'), vm = require('vm');
@@ -50,7 +50,9 @@ var han = {}, papers = 0, wants = [];
     }
   });
 });
-console.log('出了 ' + papers + ' 張考卷，要寫的國字有 ' + Object.keys(han).length + ' 個');
+var seen = Object.keys(han).length;
+BANK.cards.forEach(function (c) { [undefined, 'fill'].forEach(function (w) { var it = P.item(c, w); if (it) it.boxes.forEach(function (b) { if (b.k === 'han' && !han[b.want]) han[b.want] = c.id; }); }); }); // 沒抽到的卡也要檢查
+console.log('出了 ' + papers + ' 張考卷，考到的國字有 ' + seen + ' 個；整個題庫要寫的國字有 ' + Object.keys(han).length + ' 個');
 
 /* 字形、筆順檔；寫對要過，寫錯、亂畫不能過 */
 var chars = Object.keys(han), std = {}, no = 0, leak = 0, mess = 0;

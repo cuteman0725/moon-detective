@@ -6,6 +6,7 @@
    3. 寫成別的生字、亂畫，不能過
    4. 數字、注音也一樣
    5. 孩子常寫的數字寫法（7 左邊有勾、9 分兩筆…）、好幾位的數字都認得
+   6. 四年級的字：寫成形近字表裡沒有的字也不能過，說得出寫成哪一個；只寫了一塊，說得出少了哪幾筆
    有問題會列出來，並且用非 0 結束。 */
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var DIR = path.join(__dirname, '..', 'handwriting'), problems = [];
@@ -76,6 +77,23 @@ var many = []; for (i = 0; i < 300; i++) { var num = ''; while (num.length < 2 +
 function row(num) { var x = 0, out = []; num.split('').forEach(function (d) { var l = WAYS.filter(function (y) { return y[0] === d; }), st = kid(draw(l[Math.floor(rnd() * l.length)]), 0.5), b = HW.bbox(st); st.forEach(function (s) { out.push(s.map(function (p) { return [x + p[0] - b[0], p[1]]; })); }); x += b[2] - b[0] + 8 + rnd() * 18; }); return out; }
 rate('好幾位的數字寫對卻不過', many, function (x) { return HW.check(row(x[0]), x[0]).v !== 'ok'; }, 15);
 rate('好幾位的數字錯一位卻過了', many, function (x) { var j = Math.floor(rnd() * x[0].length), e = x[0].slice(0, j) + (+x[0][j] + 1 + Math.floor(rnd() * 8)) % 10 + x[0].slice(j + 1); return HW.check(row(x[0]), e).v === 'ok'; }, 6);
+
+// 6. 四年級的字（字形用 hw-data.js，標準筆順用 strokes/）
+var ctx4 = vm.createContext({ console: console, Math: Math }), std4 = {}; ctx4.window = ctx4; // hw-data.js 直接用 HW，要和瀏覽器一樣
+['hw.js', 'hw-data.js'].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(DIR, f), 'utf8'), ctx4, { filename: f }); });
+var H4 = ctx4.HW, SWAP = ['褐被', '縫絕', '縫給', '轎蜻', '俯彷', '龐寵', '穫稜', '續締', '捐掘', '傍傅', '丈大', '丈太', '嫩漱', '塑朔', '墨黑', '架駕', '既即', '載戴'], PART = '架塑褐振碎嫁載轎墨龐穫縫'.split('');
+SWAP.map(function (x) { return x[0]; }).concat(PART).forEach(function (c) { if (std4[c]) return; H4.addStd(c, JSON.parse(fs.readFileSync(path.join(DIR, 'strokes', c + '.json'), 'utf8')).medians); std4[c] = H4.std[c]; });
+var swap = [], right4 = [], part = []; SWAP.forEach(function (x) { for (k = 0; k < 6; k++) swap.push([x[1], x[0]]); }); Object.keys(std4).forEach(function (c) { for (k = 0; k < 4; k++) right4.push([c, c, 0.3 + k * 0.2]); PART.indexOf(c) >= 0 && [0, 1].forEach(function (e) { for (k = 0; k < 3; k++) part.push([c, e ? '少了後面' : '少了前面']); }); });
+function some(x) { var s = std4[x[0]], n = Math.round(s.length * 0.4); return kid(x[1] === '少了後面' ? s.slice(0, s.length - n) : s.slice(n), 0.4); }
+rate('四年級寫對卻不過', right4, function (x) { return H4.check(kid(std4[x[0]], x[2]), x[1]).v !== 'ok'; }, 2);
+rate('四年級寫成別的字卻過了', swap, function (x) { return passed(H4.check(kid(H4.strokesOf(x[0]), 0.4), x[1])); }, 0);
+rate('四年級說錯寫成哪個字', swap, function (x) { var r = H4.check(kid(H4.strokesOf(x[0]), 0.4), x[1]); return r.v === 'other' && r.as !== x[0]; }, 3);
+rate('只寫了一塊卻過了', part, function (x) { var r = H4.check(some(x), x[0]); return passed(r) && !r.poor; }, 0);
+rate('只寫了一塊，說不出少了什麼', part, function (x) { var r = H4.check(some(x), x[0]); return !r.part && r.v !== 'other'; }, 4);
+var less = []; Object.keys(std4).forEach(function (c) { var n = std4[c].length; if (n > 5) for (k = 0; k < 5; k++) less.push([c, Math.floor(rnd() * n)]); });
+function gone(x) { return H4.check(kid(std4[x[0]].filter(function (s, i) { return i !== x[1]; }), 0.4), x[0]); }
+rate('少了一筆卻過了', less, function (x) { return gone(x).v === 'ok'; }, Math.ceil(less.length * 0.04));
+rate('少了一筆，說錯是哪一筆', less, function (x) { var r = gone(x); return r.v === 'almost' && r.miss.join() !== String(x[1]); }, Math.ceil(less.length * 0.05));
 
 if (problems.length) { console.log('\n有 ' + problems.length + ' 個問題：'); problems.forEach(function (p) { console.log('  ✗ ' + p); }); process.exit(1); }
 console.log('✓ 手寫批改檢查通過（' + chars.length + ' 個生字）');

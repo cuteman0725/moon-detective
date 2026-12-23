@@ -92,7 +92,7 @@
   function flat(st, w) { var x = box(st); return x.h < x.w * 0.45 || w === '9' && x.h < x.w * 1.2 && x.L < Math.max(x.h, x.w) * 1.85; }
   U.read = function (st, want) {
     var r = HW.check(st, want), as = String(r.as || ''), i, k, d = [], num = /^[\d.]+$/.test(want), junk = num && (mess(st, want.replace('.', '').length) || want.length === 1 && flat(st, want)); if (r.v === 'ok') return junk ? { v: 'poor', as: '' } : { v: 'ok' };
-    if (!num) return { v: r.v === 'other' ? 'no' : r.v === 'almost' ? 'almost' : r.poor ? 'poor' : 'huh', as: as };
+    if (!num) return { v: r.v === 'other' ? 'no' : r.v === 'almost' ? 'almost' : r.poor ? 'poor' : 'huh', as: as, few: !!r.part };
     if (/^\d+$/.test(want) && !junk) { /* 亂畫的不要放水 */
       if (as.replace('01', '9') === want) return { v: 'ok' }; // 9 分兩筆寫：先圈圈、再一豎
       if (as.length === want.length && want.split('').every(function (c, j) { return c === as[j] || c === '1'; })) for (k = -0.3; k <= 0.31; k += 0.6) if (HW.check(tilt(st, k), want).v === 'ok') return { v: 'ok' }; // 1 寫得斜斜的，扶正再看一次
@@ -150,7 +150,7 @@
   function words(sh) {
     var D = data(), st = G.st, N = 6, paper = {}, A = [], C = [], E = [], all = [], out = [], big; function pack(c, w, x) { return Object.assign({ c: c.c, zy: c.zy, w: w, tot: c.tot || 9, bs: c.bs }, x); }
     sh.q.forEach(function (q) { var c = q.it.card, w; if (!c || c.type !== 'write' || !c.zy || paper[c.c]) return; paper[c.c] = 1; w = (c.w || []).filter(function (z) { return z !== q.it.text && z.length < 5; })[0]; if (w) (q.fixed ? A : E).push(pack(c, w, {})); }); // E：今天寫對的字，前幾天的字不夠才拿來換語詞
-    C = REVIEW_BANK.cards.filter(function (c) { var r = st.cards[c.id]; return c.type === 'write' && c.s === 'cn' && c.zy && c.w && c.w.length && !paper[c.c] && r && r.last < G.today && SRS.unitOn(st, c.u, c.later) && HW.has(c.c); }).sort(function (a, b) { return (D.no[b.c] ? 1 : 0) - (D.no[a.c] ? 1 : 0) || (D.last.indexOf(a.c) >= 0) - (D.last.indexOf(b.c) >= 0) || (st.cards[a.id].b || 0) - (st.cards[b.id].b || 0) || st.cards[b.id].last - st.cards[a.id].last; }).slice(0, N).map(function (c) { return pack(c, c.w[(G.today + c.tot) % c.w.length], {}); });
+    C = REVIEW_BANK.cards.filter(function (c) { var r = st.cards[c.id]; return c.type === 'write' && c.s === 'cn' && c.zy && c.w && c.w.length && !paper[c.c] && r && r.last < G.today && SRS.unitOn(st, c.u, c.later) && HW.has(c.c) && !(G.buried && G.buried(c.c)) /* 還埋著的字不在擂台上出 */; }).sort(function (a, b) { return (D.no[b.c] ? 1 : 0) - (D.no[a.c] ? 1 : 0) || (D.last.indexOf(a.c) >= 0) - (D.last.indexOf(b.c) >= 0) || (st.cards[a.id].b || 0) - (st.cards[b.id].b || 0) || st.cards[b.id].last - st.cards[a.id].last; }).slice(0, N).map(function (c) { return pack(c, c.w[(G.today + c.tot) % c.w.length], {}); });
     all = A.slice(0, 3).concat(C, E.sort(function (a, b) { return b.tot - a.tot; })).slice(0, N); if (all.length < 3) return [];
     big = all.slice().sort(function (a, b) { return b.tot - a.tot; })[0]; all.splice(all.indexOf(big), 1);
     function han(z) { return { q: z.c, show: z.w.replace(z.c, '<b>（' + z.zy + '）</b>'), want: z.c, k: 'han', full: z.w.replace(z.c, '<em>' + z.c + '</em>'), fill: function (x) { return z.w.replace(z.c, x); }, hint: '要寫「' + z.zy + '」，<br>' + (z.bs ? '部首「' + z.bs + '」，' : '一共 ') + z.tot + ' 畫', key: '' }; }
@@ -204,11 +204,14 @@
       }
       function show(h) { Q.innerHTML = '<span>' + h + '</span>'; if (ma) snug(Q); }
       function snug(e) { e.style.fontSize = ''; var a = e.firstChild, w = e.clientWidth, z = parseFloat(getComputedStyle(e).fontSize); if (w && a.offsetWidth > w) e.style.fontSize = Math.max(26, Math.floor(z * w / a.offsetWidth) - 1) + 'px'; }
+      /* 國字、注音的筆畫還不夠：他可能停下來想下一筆，多等一下，不要擦掉 */
+      function half(r) { var n = q.k === 'han' ? (HW.strokesOf(q.want) || '').length - (r.v === 'no' ? 1 : 0) : q.k === 'zy' ? q.want.split('').reduce(function (a, c) { return a + (HW.SYM[c] ? HW.SYM[c][0].split('|').length : 1); }, 0) : 0; return pad.count() < n; }
       /* 停筆就看：對了馬上打；還不對先等一下，可能還沒寫完（寫到一半等最久） */
       function look(n) {
-        if (busy || !alive() || pad.empty()) return; clearTimeout(late); var r = U.read(pad.strokes(), q.want); if (r.v === 'ok' || q.copy && (r.v === 'almost' || r.v === 'huh' || huh > 1)) return hit();
+        if (busy || !alive() || pad.empty()) return; clearTimeout(late); var r = U.read(pad.strokes(), q.want); if (r.v === 'ok' || q.copy && !r.few && (r.v === 'almost' || r.v === 'huh' || huh > 1)) return hit();
+        if (n < 2 && half(r)) { if (n) { tip.textContent = '寫完了嗎？慢慢來，接著寫！'; G.anim(tip, [{ transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 220 }); } late = setTimeout(function () { look(n + 1); }, n ? 4500 : 2200); return; }
         if (!n) { late = setTimeout(function () { look(1); }, { no: q.k === 'num' ? 500 : 800, few: 900, part: 1900 }[r.v] || 750); return; }
-        if (r.v === 'no' || r.v === 'few' || r.v === 'part') return miss(r.as); huh++; wipe(); F.snd('huh'); if (huh > 2 && !q.copy) return miss(''); if (r.v === 'almost') { tip.textContent = '好像差一筆，再寫一次'; G.anim(tip, [{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 220 }); return; }
+        if (r.v === 'no' || r.v === 'few' || r.v === 'part') return miss(r.as); huh++; wipe(); F.snd('huh'); if (huh > 2 && !q.copy) return miss(''); if (r.v === 'almost') { tip.textContent = r.few ? '好像只寫了一塊，再寫一次' : '好像差一筆，再寫一次'; G.anim(tip, [{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 220 }); return; }
         var A = tgt() === 'pal' && pal.on ? pal.I : I; if (A === I) Mon.mood(I, 'chomp'); G.anim(A, [{ transform: 'none' }, { transform: 'scale(1.35,.72) rotate(-13deg)' }, { transform: 'scale(.8,1.22) rotate(12deg)' }, { transform: 'scale(1.3,.76) rotate(-9deg)' }, { transform: 'none' }], { duration: 620 }); say(r.v === 'poor' ? '這什麼？我看不懂！' : '太潦草了，我看不出來！', A, 1500); tip.textContent = '再寫一次，寫大一點'; setTimeout(function () { if (alive() && hits < N) mood(); }, 900);
       }
       function mood() { Mon.mood(I, hits > N * 0.65 ? 'scared' : hits > N * 0.35 ? 'angry' : 'smirk'); }

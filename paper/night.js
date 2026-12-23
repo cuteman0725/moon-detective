@@ -31,7 +31,7 @@
 
   /* ---------- 今天晚上抓誰、小偷是誰 ---------- */
   function plan() {
-    if (N.v || !G.cur || !G.sh || G.today === N.lastDay) return; var t = G.today, st = G.st, l = G.sh.q.filter(function (q) { return q.mem && G.crew.team[q.mem.k]; }); if (!l.length) return;
+    if (N.v || !G.cur || !G.sh || G.today === N.lastDay) return; var t = G.today, st = G.st, l = G.sh.q.filter(function (q) { return q.mem && G.crew.team[q.mem.k] && q.mem.wk !== t && !(G.buried && G.buried(q.mem)) /* 埋在土裡的、今天剛挖出來的，小偷抓不到 */; }); if (!l.length) return;
     function score(q) { var o = q.mem, r = st.cards[q.it.id]; return (o.hurt === t && q.fixed ? 8 : 0) + (r && r.due <= t + 1 ? 4 : 0) + (q.it.type === 'zi' ? 1.5 : 0) + (o.kd === 'dig' ? -3 : 0) + (o.k === N.lastK ? -60 : N.crew.indexOf(o.k) >= 0 ? -30 : 0) - q.i * 0.01; }
     l.sort(function (a, b) { return score(b) - score(a); }); var q = l[0], c = G.bankCard(q.it.id), i = G.BOSS.length, k = G.turn(t + 1); while (k === N.last || k === G.turn(t)) k = (k + 1) % i;
     N.v = { k: q.mem.k, id: q.it.id, s: G.cur.s, as: q.it.type, w: !!q.it.word, d: t, t: step() === 6 ? -1 : k, tag: q.it.type === 'yin' ? q.it.c : q.it.type === 'zi' && c ? c.zy : q.it.type === 'num' ? '數' : '？' }; // 考注音的，名牌寫國字；考國字的，名牌寫注音：都不會洩題
@@ -82,7 +82,7 @@
   var QUILT = ['#e8793f', '#4a8cf0', '#4bb58a', '#b06fd8', '#e8a62e', '#e0607f'];
   function quilt(i) { var c = QUILT[i % 6]; return '<svg class="qlt" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M5 57C-2 26 14 8 50 8C86 8 102 26 95 57Z" fill="' + c + '" stroke="#2a1b3d" stroke-width="5"/><path d="M13 25Q50 6 87 25" fill="none" stroke="#fff" stroke-width="7" opacity=".85"/><path d="M34 40l8 8M42 40l-8 8M62 42l8 8M70 42l-8 8" stroke="#fff" stroke-width="3.6" opacity=".6"/></svg>'; }
   function sleepers(n, prop) {
-    var v = N.v, l = [], o; function add(x) { if (x && x.k !== v.k && l.indexOf(x) < 0 && l.length < n) l.push(x); } if (G.cur) (G.cur.joined || []).forEach(function (m) { if (!m.o.words) add(m.o); }); G.team().sort(function (a, b) { return b.last - a.last; }).forEach(add); o = member(v); l = [null].concat(l); l.splice(Math.max(1, l.length - 1), 0, o);
+    var v = N.v, l = [], o; function add(x) { if (x && x.k !== v.k && !(G.buried && G.buried(x)) /* 睡在土裡的不在床上 */ && l.indexOf(x) < 0 && l.length < n) l.push(x); } if (G.cur) (G.cur.joined || []).forEach(function (m) { if (!m.o.words) add(m.o); }); G.team().sort(function (a, b) { return b.last - a.last; }).forEach(add); o = member(v); l = [null].concat(l); l.splice(Math.max(1, l.length - 1), 0, o);
     return l.map(function (m, i) { var wide = m && (m.kd === 'num' || m.words); return '<span class="nsl' + (m === o ? ' vic' : '') + (wide ? ' wide' : '') + '" style="--i:' + i + '"><i>' + (m ? G.spr(m, { mood: 'sleep', still: true }) : G.capSvg({ mood: 'sleep', still: true })) + '</i>' + quilt(i) + '<em class="zz">z</em></span>' + (m === o ? prop : ''); }).join('');
   }
   async function play() {

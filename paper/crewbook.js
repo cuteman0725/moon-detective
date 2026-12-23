@@ -168,12 +168,12 @@
     if (th === 5) return '<div class="xBoss k' + s.k + '" style="--b:' + s.b + '%">' + Mon.svg(G.boss(d), 'chomp', { crown: true, band: 1, still: true }) + '</div>'; return '';
   }
   function one(a) { // 照片裡的一個人
-    var o = a.k ? member(a.k) : null; if (a.k && !o) return ''; var x = { mood: a.m, cls: a.w, still: a.still, nick: a.n === undefined && a.k ? B.nick[a.k] : a.n };
+    var o = a.k ? member(a.k) : null; if (a.k && !o) return ''; if (o && G.buried && G.buried(o)) return G.nap(o); /* 相片裡，還埋著的字先蓋著被子 */ var x = { mood: a.m, cls: a.w, still: a.still, nick: a.n === undefined && a.k ? B.nick[a.k] : a.n };
     if (!o) return Crew.svg(a.i || capInk(), Object.assign(x, { lv: a.l, cap: true, col: '#f0532d', seed: 7, hold: a.p || '' })); return Crew.svg(a.i || o.ink, Object.assign(x, { lv: a.l, col: Mon.color(o), dig: o.kd === 'num' || o.kd === 'dig', words: o.words, hat: o.w && a.l < 6, seed: a.x * 3 }));
   }
   function place(a) { return 'left:' + a.x.toFixed(1) + '%;bottom:' + a.y.toFixed(1) + '%;height:' + a.h.toFixed(1) + '%;'; }
   function hill(keys) { // 後面那一排：沒出動的隊員
-    var l = (keys || []).map(member).filter(Boolean); return l.map(function (o, i) { return '<span class="far" style="left:' + (50 + (i - (l.length - 1) / 2) * Math.min(12, 88 / l.length)).toFixed(1) + '%;bottom:' + (61 + (i % 2) * 2.5) + '%;height:' + (o.kd === 'num' || o.words ? 7.5 : 11) + '%">' + G.spr(o, { still: true, mood: ['happy', 'idle', 'sleep', 'happy', 'wow'][i % 5], nick: null }) + '</span>'; }).join('');
+    var l = (keys || []).map(member).filter(function (o) { return o && !(G.buried && G.buried(o)); }); /* 還埋著的字不要站在相片後面 */ return l.map(function (o, i) { return '<span class="far" style="left:' + (50 + (i - (l.length - 1) / 2) * Math.min(12, 88 / l.length)).toFixed(1) + '%;bottom:' + (61 + (i % 2) * 2.5) + '%;height:' + (o.kd === 'num' || o.words ? 7.5 : 11) + '%">' + G.spr(o, { still: true, mood: ['happy', 'idle', 'sleep', 'happy', 'wow'][i % 5], nick: null }) + '</span>'; }).join('');
   }
   /* 一張拍好的照片 */
   function pic(r, o) {

@@ -209,6 +209,7 @@
     if (gone >= 0 && r.v !== 'almost') return { v: 'few', miss: [gone] };
     if (r.v === 'ok') return { v: 'ok', sure: true };
     if (r.v === 'other') return { v: 'other', as: r.as };
+    if (r.part || r.sure) return { v: 'few', miss: r.miss }; // 只寫了一塊、很確定少一筆：說得出少了哪幾筆
     if (r.poor || r.v === 'blank' || S.length < n * 0.45) return { v: 'knot' };
     if (r.v === 'almost') {
       if (r.miss && r.miss.length && S.length < n) return { v: 'few', miss: r.miss };

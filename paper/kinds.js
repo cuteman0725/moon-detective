@@ -318,7 +318,7 @@
     var b = $('.kdBk', q.el), e = $('.kdTr', b), me = q.pads[0], T = q.nap = { go: !!q.it.go, on: false, m: null, lit: [], own: [], miss: 0, peeps: 0, el: e, bk: b, x: x }, t = x.tr[q.i], p, was = me.o.onDown, wst = me.o.onStroke, wcl = me.o.onClear; if (Array.isArray(t)) t = { k: t[0], on: !!t[0] }; // 以前的存法
     T.save = function () { if (!T.pad) return; x.tr[q.i] = { k: T.pad.save(true), l: T.lit.slice(), on: T.on }; if (G.phase === 'write') G.keep(); };
     if (!T.go) {
-      p = T.pad = Pad.make(e, { want: q.it.c, k: 'han', label: '描的格子', big: true, idle: 500, onDown: function () { clearTimeout(T.t); e.classList.add('kdDn'); }, onStroke: function () { e.classList.add('has'); F.snd('write'); clearTimeout(T.t); T.t = setTimeout(function () { e.classList.remove('kdDn'); }, 260); feed(sh, q, true); }, onIdle: function () { late(q); T.save(); }, onClear: function () { e.classList.remove('has'); T.was = { lit: T.lit, own: T.own, on: T.on }; T.lit = T.lit.map(function () { return 0; }); T.own = []; T.on = false; T.miss = 0; both(q); pose(q); T.save(); } });
+      p = T.pad = Pad.make(e, { want: q.it.c, k: 'han', label: '描的格子', big: true, idle: 500, onDown: function () { clearTimeout(T.t); clearTimeout(T.lk); e.classList.remove('kdMs'); e.classList.add('kdDn'); }, onStroke: function () { e.classList.add('has'); F.snd('write'); clearTimeout(T.t); T.t = setTimeout(function () { e.classList.remove('kdDn'); }, 260); feed(sh, q, true); }, onIdle: function () { late(q); T.save(); lack(q); }, onClear: function () { e.classList.remove('has'); T.was = { lit: T.lit, own: T.own, on: T.on }; T.lit = T.lit.map(function () { return 0; }); T.own = []; T.on = false; T.miss = 0; both(q); pose(q); T.save(); } });
       sh.rub(e, p, q); $('.rub', e).addEventListener('click', function () { if (p.empty() || !T.was) return; Object.assign(T, T.was); T.was = null; both(q); pose(q); T.save(); }); // 按 ↩ 拿回來
       if (t && t.k) { p.load(t.k); e.classList.add('has'); T.own = p.S.map(function () { return 1; }); T.lit = t.l || []; T.on = !!t.on; }
     }
@@ -361,8 +361,15 @@
     if (out) p.draw(); if (n && live) F.combo(T.lit.filter(Boolean).length - 1); if (T.lit.indexOf(0) < 0) awake(q, live); else pose(q, live);
   }
   function late(q) { var T = q.nap; if (T.on || !T.m || T.pad.count() < T.m.length * 0.8 || HW.check(T.pad.strokes(), q.it.c).v !== 'ok') return; awake(q, true); } // 整個字都描對了，只是有一兩筆沒有對準
+  /* 停下來了還沒醒：還沒描到的那幾筆變成紅色，其他的先淡掉，筆一碰到就恢復。now＝按了「去叫醒他」，馬上標出來 */
+  function lack(q, now) {
+    var T = q && q.nap; if (!T || T.go || T.on || !T.m || !T.pad) return; clearTimeout(T.lk); T.lk = setTimeout(function () {
+      var l = T.lit.filter(function (x) { return !x; }).length; if (T.on || !l || !T.el.isConnected || T.el.classList.contains('kdDn') || T.pad.empty() || !now && l > Math.max(3, T.m.length * 0.34)) return;
+      T.el.classList.add('kdMs'); F.snd('huh'); G.sayAt(T.el, '紅色的還沒描到', 1500);
+    }, now ? 420 : 1100);
+  }
   function awake(q, live) {
-    var T = q.nap; T.on = true; T.lit = (T.m || [1]).map(function () { return 1; }); T.el.classList.remove('kdDn'); pose(q); T.save(); both(q, live); if (T.done) T.done();
+    var T = q.nap; T.on = true; clearTimeout(T.lk); T.el.classList.remove('kdMs'); T.lit = (T.m || [1]).map(function () { return 1; }); T.el.classList.remove('kdDn'); pose(q); T.save(); both(q, live); if (T.done) T.done();
     if (live) { F.snd('wake'); G.anim(T.el, [{ transform: 'none' }, { transform: 'scale(1.06,.9)' }, { transform: 'translateY(-12px) scale(.95,1.08)' }, { transform: 'scale(1.05,.94)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
   }
   /* 沒有描到他：那一筆淡掉。寫反了就告訴他從哪裡開始 */
@@ -451,7 +458,7 @@
   G.on('hand', function (o) {
     if (kind() !== 'book' || !o.p) return; var l = naps(G.sh), n = G.sh.q.filter(function (q) { return q.pads.every(function (p) { return p.empty(); }); }).length, b = o.p.body, no = $('.no', b), yes = $('.yes', b), me = G.cur; if (!l.length) return;
     $('h3', b).textContent = '還有 ' + l.length + ' 個字沒叫醒'; $('p', b).innerHTML = '每個字描一次，他們都醒了才能交卷。' + (n ? '<br>還有 ' + n + ' 格沒有自己寫喔。' : ''); yes.style.display = 'none'; no.textContent = '去叫醒他'; no.classList.add('kdNo');
-    setTimeout(function () { no.onclick = function () { o.p.close(); if (G.cur !== me) return; cover(l[0], false, true); l[0].el.scrollIntoView({ block: 'center', behavior: F.calm ? 'auto' : 'smooth' }); }; }, 0);
+    setTimeout(function () { no.onclick = function () { o.p.close(); if (G.cur !== me) return; cover(l[0], false, true); l[0].el.scrollIntoView({ block: 'center', behavior: F.calm ? 'auto' : 'smooth' }); lack(l[0].nap ? l[0] : null, true); }; }, 0);
   });
   G.on('zoom', function (o) { // 手機放大寫的板子
     var k = kind(), q = o.q, z = o.box.closest('.pnBg'), pr = $('.pr', z), sh = G.sh, x = G.cur.x, h, b; if (!z) return; if (k === 'book') z.classList.add('kdBz'); if (q.nap) cover(q, true);
