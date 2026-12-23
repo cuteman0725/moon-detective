@@ -106,7 +106,7 @@
      ================================================================= */
   function clean1(it) { /* 給考生寫的題目：算式、單位先印好，只要寫答案 */
     var o = Object.assign({}, it); delete o.expr; if (it.type === 'zi') { o.boxes = it.text.split('').filter(function (c) { return c === it.c; }).map(function (c) { return { k: 'han', want: c }; }); return o.boxes.length === 1 ? o : null; }
-    if (it.type === 'gai' || it.type === 'tian') return o; if (it.type === 'fill') return it.boxes.length < 4 ? o : null;
+    if (it.type === 'gai' || it.type === 'tian' || it.type === 'lost') return o; if (it.type === 'fill') return it.boxes.length < 4 ? o : null;
     if (it.type === 'num') { var b = it.boxes.filter(function (x) { return !x.isUnit; }); if (b.length !== 1 || /<svg|<img|<table/.test(it.q) || P.plain(it.q).length > 56) return null; o.boxes = [Object.assign({}, b[0], { unit: b[0].unit || it.unit || '' })]; delete o.unit; o.word = false; return o; } return null;
   }
   function printed(it) { return P.plain(it.type === 'zi' ? it.text.split(it.c).join('') : it.type === 'gai' ? it.parts.filter(function (x, i) { return i !== it.bad; }).join('') : (it.q || '') + (it.type === 'tian' ? '' : (it.opts || []).join(''))); }
@@ -128,7 +128,7 @@
     if (D.inv || !G.crew.cap || D.q.length >= OPEN) return false; var l = days(), at = D.last || 0;
     return (at ? G.today - at >= 4 && l.filter(function (d) { return d > at; }).length >= 2 : l.length >= 3) && pool().length >= N;
   }
-  function name(it) { var t = P.plain(it.q || '').replace(/&nbsp;|\s/g, ''); return it.type === 'num' ? t.slice(0, 9) + (t.length > 9 ? '…' : '') : it.type === 'zi' ? it.text : it.type === 'gai' ? '改錯字' : it.type === 'fill' ? '填空' : '選字'; }
+  function name(it) { var t = P.plain(it.q || '').replace(/&nbsp;|\s/g, ''); return it.type === 'num' ? t.slice(0, 9) + (t.length > 9 ? '…' : '') : it.type === 'zi' ? it.text : it.type === 'gai' ? '改錯字' : it.type === 'fill' ? '填空' : it.type === 'lost' ? '同一個字' : '選字'; }
   function pick() {
     C = null; var l = pool(), on = [], rl = rules(), rule = rl[0], b = D.inv ? D.inv.b : null, done = false; if (l.length < N) return Folder.page();
     var r = room('duP', '換我出考卷', desk('happy', b) + '<div class="duPk">' + l.map(function (x, i) { var num = x.it.type === 'num'; return '<button type="button" class="duTl" data-i="' + i + '" aria-label="' + x.it.ans + '"><i>' + inks(x.ink, num, '#23262f') + '</i><small>' + name(x.it) + '</small>' + (x.hard ? '<em>我也錯過</em>' : '') + '</button>'; }).join('') + '</div>'
@@ -259,7 +259,7 @@
         if (end) return; var v = pd.check(String(want)); if (v.v === 'ok') return good(pd.save(true), pd.w / pd.h); bad++; if (bad > 2) return good(''); F.snd('huh'); F.shake(bx, 5); say(ok + ' 個 ' + PT + ' 分，<br>再加名字 ' + FREE + ' 分……', 'wow'); setTimeout(function () { if (!end) pd.clear(); }, 700); } });
       async function good(ink, rt) { if (end) return; end = true; pd.lock(true); var s = $('.score', sh.el); if (ink) { F.fly(el('<div class="duFly" style="width:120px">' + Pad.svg(ink, { color: RED, width: 6 }) + '</div>'), bx, s, { ms: 340, arc: 60, scale: 0.7 }); await wait(330); if (!r.isConnected) return; s.innerHTML = Pad.svg(ink, { color: RED, width: 4, box: [100, 100 / rt], cls: 'duSi' }); } else await wait(sh.setScore(want)); F.snd('stamp'); F.bump(s, 1.3); c.sc = want; save(); lit(); }
       function lit() { $('.duSc', t).classList.add('ok'); $$('[data-s]', t).forEach(function (b, i) { b.disabled = false; anim(b, [{ transform: 'none' }, { transform: 'translateY(-10px)' }, { transform: 'none' }], { duration: 260, delay: i * 60 }); }); say((c.sc === 100 ? '一百分！<br>' : c.sc >= 70 ? '差一點點！<br>' : '他也會忘字！<br>') + '<b>蓋一個評語給他。</b>', 'happy', 'cheer'); }
-      $$('[data-s]', t).forEach(function (b) { b.onclick = async function () { if (put1) return; put1 = true; c.stp = +b.getAttribute('data-s'); c.st = 'teach'; save(); t.classList.add('bye'); var e = el('<div class="duOn">' + stampHTML(c.stp) + '</div>'); sh.el.appendChild(e); F.snd('swish'); await anim(e, [{ transform: 'rotate(-12deg) scale(3)', opacity: 0 }, { transform: 'rotate(-12deg) scale(.92)', opacity: 1 }, { transform: 'rotate(-12deg)' }], { duration: 240, easing: 'ease-in' }); F.snd('stamp'); F.snd('big'); F.shake(sh.el, 7); await wait(750); if (r.isConnected) lesson(); }; });
+      $$('[data-s]', t).forEach(function (b) { b.onclick = async function () { if (put1) return; put1 = true; c.stp = +b.getAttribute('data-s'); c.st = 'teach'; save(); t.classList.add('bye'); var e = el('<div class="duOn">' + stampHTML(c.stp) + '</div>'); sh.el.appendChild(e); F.snd('swish'); await anim(e, [{ transform: 'rotate(-12deg) scale(3)', opacity: 0 }, { transform: 'rotate(-12deg) scale(.92)', opacity: 1 }, { transform: 'rotate(-12deg)' }], { duration: 240, easing: 'ease-in' }); F.snd('stamp'); F.snd('big'); F.shake(sh.el, 7); await wait(750); if (window.Maker && r.isConnected) await Maker.beat(c); /* 「考倒了！」的大場面（maker.js），演完再進「教他」 */ if (r.isConnected) lesson(); }; });
     }
   }
 
@@ -333,5 +333,5 @@
     D.inv = { d: G.today, b: loser() }; delete D.wt; G.save();
   });
   G.on('home', function (x) { var f = $('.fd i', x.app), e = $('.floor .duSt', x.app); if (f && (D.inv || D.q.length)) f.insertAdjacentHTML('beforeend', '<span class="duCn">' + env() + '</span>'); if (e) e.parentNode.classList.add('duWk'); });
-  G.duel = { open: pick, resume: resume, data: D, pool: pool, due: due, where: where, hand: scrawl };
+  G.duel = { open: pick, resume: resume, data: D, pool: pool, due: due, where: where, hand: scrawl, clean: clean1, from: function (l) { make(l, rules()[0], loser()); cover(); } /* 「我來出題」挑好的 3 題直接拿來考人，l＝[{ it 題目（先過 clean）, ink 老師的字, hard }]，跳過出題那一步 */ };
 })();

@@ -199,6 +199,7 @@
   /* 這一題給幾分：錯一格不要扣太多；看過提示的，只當作再確認一次 */
   function fair(q, r) {
     var k = kind(), it = q.it, x = G.cur.x || {}, bad = r.v === 'wrong' || r.v === 'blank', p, n, w;
+    if (k === 'mine') { if (it.type === 'num' && !it.expr && r.v === 'wrong' && r.boxes.length > 1) r.pts = Math.floor(r.max * r.boxes.filter(function (b) { return b.v === 'ok'; }).length / r.boxes.length); return; } /* 分數是孩子自己配的，錯了就照他配的扣（有兩格答案的，對一格給一半） */
     if (k === 'gai' && it.type === 'gai' && bad && q.pick !== null && q.pick === it.bad) { r.pts = Math.floor(r.max / 2); r.hit = true; } // 圈對了，字寫錯：一半
     if (k === 'listen' && r.v === 'ok' && x.hint && x.hint[q.i]) r.self = true;
     if (k === 'book' && q.nap) { if (bad) r.pts = Math.max(0, r.max - 10); if (r.v === 'ok' && x.pk && x.pk[q.i]) r.self = true; } // 描的有描的分，自己寫的那一格最多扣 10 分
@@ -577,5 +578,5 @@
     });
     $('.kdPi', menu.body).innerHTML = h; $$('.kc', menu.body).forEach(function (b) { b.onclick = function () { var s = b.getAttribute('data-ps'), k = b.getAttribute('data-k'); if (b.disabled) return; if (half && half.s === s && (half.k || 'quiz') === k) return G.start(s, half); pick(s, k); G.start(s); }; });
   }
-  window.Kinds = { info: INFO, of: kindOf, more: more, pick: pick, label: label, still: still, hear: hear, can: function () { return can; } };
+  window.Kinds = { info: INFO, mini: MINI /* maker.js 要加一種「自己出的考卷」的小圖 */, of: kindOf, more: more, pick: pick, label: label, still: still, hear: hear, can: function () { return can; } };
 })();

@@ -137,7 +137,7 @@
   };
   P.SEC = {
     zi: ['看注音寫國字', '看旁邊的注音，把國字寫在格子裡。'], yin: ['寫注音', '幫紅色的字寫上注音，不要忘了聲調。'], gai: ['改錯字', '圈出錯字，再把正確的字寫在格子裡。'],
-    tian: ['選字填寫', '選出正確的字，寫在格子裡。'], sel: ['選選看', '把正確的號碼寫在括號裡。'], fill: ['填充題', '從框框裡選出正確的語詞，寫在格子裡。'], num: ['算算看', '算出答案，寫在格子裡。'], word: ['應用題', '算式、答案、單位都要寫。']
+    tian: ['選字填寫', '選出正確的字，寫在格子裡。'], sel: ['選選看', '把正確的號碼寫在括號裡。'], fill: ['填充題', '從框框裡選出正確的語詞，寫在格子裡。'], lost: ['少了同一個字', '每一題的語詞都少了同一個字。沒有注音，想想看是誰，寫在格子裡。'], num: ['算算看', '算出答案，寫在格子裡。'], word: ['應用題', '算式、答案、單位都要寫。']
   };
   P.NO = '一二三四五六七八九十'.split('');
 
@@ -217,6 +217,7 @@
     if (it.type === 'yin') { var done = false; it.text.split('').forEach(function (c) { if (c === it.c && !done) { done = true; h += '<span class="cell"><span class="ch hot">' + c + '</span>' + box(0) + '</span>'; } else h += '<span class="ch">' + c + '</span>'; }); return '<span class="no">' + no + '</span><span class="col">' + h + '</span>'; }
     if (it.type === 'gai') return '<span class="no">' + no + '</span><span class="row">' + it.parts.map(function (c, i) { return '<button type="button" class="ch gc" data-g="' + i + '">' + c + '</button>'; }).join('') + '</span><span class="row fixRow"><span class="lab">正確的字</span>' + box(0) + '</span>';
     if (it.type === 'tian') return '<span class="no">' + no + '</span><span class="txt">' + it.q.replace(/<span class="blank">＿+<\/span>|＿+/, box(0)) + '<span class="bank">（' + it.opts.join('・') + '）</span></span>';
+    if (it.type === 'lost') return '<span class="no">' + no + '</span><span class="txt">' + it.q + '</span><span class="row ansRow"><span class="lab">答：</span>' + box(0) + '</span>';
     if (it.type === 'fill') return '<span class="no">' + no + '</span><span class="txt">' + it.q + '</span><span class="row ansRow"><span class="lab">答：</span>' + it.boxes.map(function (b, i) { return box(i); }).join('') + '</span>';
     if (it.type === 'sel') return '<span class="par">（' + box(0) + '）</span><span class="no">' + no + '</span><span class="txt">' + it.q + '<span class="opts">' + it.opts.map(function (o, i) { return '<span class="op"><b>' + '①②③④'[i] + '</b>' + o + '</span>'; }).join('') + '</span></span>';
     return '<span class="no">' + no + '</span><span class="txt">' + it.q + '</span>' + (it.word || it.calc ? '<span class="work' + (it.word ? '' : ' grid') + '" data-work="1"><em>' + (it.word ? '算式' : '直式寫在這裡') + '</em></span>' : '') + '<span class="row ansRow"><span class="lab">答：</span>' + it.boxes.map(function (b, i) { return b.isUnit ? box(i) : (b.pre ? '<span class="lab">' + b.pre + '</span>' : '') + box(i) + (b.unit ? '<span class="lab">' + b.unit + '</span>' : ''); }).join('') + (it.unit ? '<span class="lab tiny">（單位）</span>' : '') + '</span>';

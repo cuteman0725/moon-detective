@@ -106,3 +106,6 @@
 @media (max-width: 560px) { .q .ansRow { gap: 12px 14px; } }
 
 .sec.v .cell .minus { bottom: auto; top: calc(100% + 2px); line-height: 1.05; } .sec.v .cell .minus em { display: block; margin: 0; } /* 補回的分數寫在扣分下面，不要蓋到題目的字 */
+
+/* 少了同一個字：語詞一個一個分開，不要從中間斷行 */
+.lsW { display: inline-block; white-space: nowrap; font-weight: 400; }

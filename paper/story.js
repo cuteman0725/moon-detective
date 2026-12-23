@@ -321,7 +321,7 @@
     if (/^bad\d$/.test(w)) { var z = badOf(+w[3]); return z ? Crew.svg(z.i, { lv: 1, mood: m, cls: cls, col: '#8d86a3' }) : boss([0, 3, 6][+w[3]], m); }
     if (w === 'door') return door((x.p && x.p !== e ? x.p : e).c === 'b' ? '#e0935a' : '#5b7cf0', 'z', true); if (w === 'lift') return lift((x.p && x.p !== e ? x.p : e).c !== 'b');
     if (w === 'pick') { var a = EP[x.at].act, v = a[x.p.c]; return !v ? '' : a.it && !/^bad/.test(v[1]) ? a.it : /^b/.test(v[1]) ? who(v[1], 'happy', e, x) : v[1] || dot('happy'); }
-    if (w === 'guest') { var g = e.gu; return g.ink ? Crew.svg(g.ink, { lv: 1, mood: g.bad ? 'dizzy' : 'happy', col: '#e8793f' }) : /^\d$/.test(g.who) ? boss(+g.who, 'smirk') : dot('wow'); }
+    if (w === 'guest') { var g = e.gu; if (g.who === 'king') return window.Master ? Master.svg({ off: 4, cls: 'stKing' }) : dot('wow'); return g.ink ? Crew.svg(g.ink, { lv: 1, mood: g.bad ? 'dizzy' : 'happy', col: '#e8793f' }) : /^\d$/.test(g.who) ? boss(+g.who, 'smirk') : dot('wow'); }
     if (w === 'vic') return e.nt ? Crew.nap(e.nt.tag, { col: '#7a69e0' }) : ''; if (w === 'grab') return window.Thief ? Thief.hand(true) : ''; if (w === 'shade2') return e.nt && e.nt.t >= 0 ? boss(e.nt.t, 'smirk') : '';
     if (w.slice(0, 3) === 'big') return svg('0 0 100 100', '<text x="50" y="86" font-size="96" text-anchor="middle" font-family="PaperKai,BiauKai,serif" font-weight="700" fill="#fff" stroke="' + INK + '" stroke-width="12" paint-order="stroke" stroke-linejoin="round">' + w.slice(3) + '</text>');
     if (w === 'eyes' || w === 'peek') return svg('0 0 120 60', c(34, 30, 20, '#fff', 4) + c(86, 30, 20, '#fff', 4) + '<g class="stPeep">' + c(38, 32, 8, INK) + c(82, 32, 8, INK) + '</g>', 'stBlink');
@@ -373,7 +373,7 @@
   function rowT(n, e, live) {
     var l = [], v = S.ep[n - 1], g = S.guest, gap = v && G.today - (S.vd || v.d); if (live && !e.gu) { var gi = g.findIndex(function (x) { return !G.buried || !(x.id && G.buried(x.id) || x.ch && G.buried(x.ch)); }); if (gi >= 0) { e.gu = g.splice(gi, 1)[0]; G.save(); } }
     if (live && v && v.c && gap > 1) l.push(cell({ b: 'vio', n: '上次……', a: [[EP[n - 1].act.k === 'draw' ? 'item' : 'pick', 22, 4, 84, 'happy', { w: 34, it: 1 }], ['ink', 42, 12, 44, '', { z: 4 }]], s: [[95, 26, EP[n - 1].was]] }, Object.assign({}, e, { q: v.q, s: v.s }), { p: v, at: n - 1 }, 'stNar stNl stIn'));
-    if (e.gu) { var gw = /^\d$/.test(e.gu.who) ? (G.bossAt(+e.gu.who) || {}).n || '頭目' : esc(e.gu.who), gd = e.d - e.gu.d; l.push(cell({ b: 'hole', n: (gd === 1 ? '昨天' : gd > 0 ? '上次' : '今天') + '來考試的' + gw + '，也掉進洞裡了', a: [['guest', 26, 3, 72, 'wow', { c: 'stInD' }]], s: [[70, 34, esc(e.gu.say) || '咦？這裡是哪裡？']] }, e, {}, 'stNar stNl stIn')); } return l;
+    if (e.gu) { var kg = e.gu.who === 'king' /* 遺忘之王（master.js） */, gw = kg ? '遺忘之王' : /^\d$/.test(e.gu.who) ? (G.bossAt(+e.gu.who) || {}).n || '頭目' : esc(e.gu.who), gd = e.d - e.gu.d; l.push(cell({ b: 'hole', n: (gd === 1 ? '昨天' : gd > 0 ? '上次' : '今天') + (kg ? '來挑戰的' : '來考試的') + gw + '，也掉進洞裡了', a: [['guest', 26, 3, 72, 'wow', { c: 'stInD' }]], s: [[70, 34, esc(e.gu.say) || '咦？這裡是哪裡？']] }, e, {}, 'stNar stNl stIn')); } return l;
   }
   /* 下面窄窄的那一排：小偷來的那天晚上（只露出影子和手，明天考卷上才揭曉是誰） */
   function rowB(e, cls) { return e.nt ? cell({ b: 'night', n: '那天晚上……', a: [['shade2', 86, -4, 98, '', { sh: 1, c: 'stInR' }], ['vic', 60, 6, 62, '', { z: 3 }], ['grab', 72, 4, 56, '', { z: 4, c: 'stInR' }]], s: [[26, 34, '借我看，你是怎麼寫完的……', 'sm']] }, e, {}, 'stNar ' + (cls || '')) : ''; }

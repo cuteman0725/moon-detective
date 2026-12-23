@@ -26,7 +26,7 @@
     { id: 'r', n: '彩虹筆', need: 76, say: '寫到哪裡，顏色跑到哪裡。' },
     { id: 'f', n: '火焰筆', need: 104, say: '寫越快，火越大。' },
     { id: 'g', n: '黃金筆', need: 136, say: '寫過一百三十六個字的人才有。' }
-  ], BY = {}; LIST.forEach(function (p) { BY[p.id] = p; }); N.get = function (id) { return BY[id]; };
+  ], BY = {}; LIST.forEach(function (p) { BY[p.id] = p; }); N.get = function (id) { return BY[id]; }; N.add = function (p) { LIST.push(p); BY[p.id] = p; }; /* 別的外掛送的筆（遺忘之王，master.js） */
   N.count = function () { return Object.keys(store().ok).length; };
   N.open = function (id) { return N.count() >= BY[id].need; };
   N.next = function () { var n = N.count(), l = LIST.filter(function (p) { return p.need > n; })[0]; return l ? { p: l, left: l.need - n } : null; };

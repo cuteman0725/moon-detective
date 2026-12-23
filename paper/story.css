@@ -110,3 +110,6 @@
 @media (max-width: 599px) { .stHas .pin1 .win { width: 38px; height: 44px; } .stHas .pin1 .hun { top: 11px; } .stHas .pin1 .hun svg { height: 23px; } }
 @media (min-width: 900px) and (max-height: 859px) { .scene.stHas .pin1, .scene.stHas .pin1.n1 { top: 98px; } .scene.stHas .pin1.n1 { right: calc(49% - 2px); } }
 @media (prefers-reduced-motion: reduce) { .stP *, .stPv *, .stEnd * { animation: none !important; } }
+
+/* 遺忘之王客串：眼睛會發光（顏色是 master.css 的 --g） */
+.stKing { --g: #b78cff; }
