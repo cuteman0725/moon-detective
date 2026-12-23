@@ -93,11 +93,11 @@
   function at(me, p) { var r = me.cv.getBoundingClientRect(); return [r.left + p[0] * r.width / me.w, r.top + p[1] * r.height / me.h]; }
   function crumbs(me, p, n) { if (F.calm || !p) return; var a = at(me, p); F.burst(a[0], a[1], { n: n, size: 5, spread: 26, up: 6, ms: 460, colors: ['#8f8a94', '#c9b3b0', '#f0a9a0'] }); }
   /* 這幾筆從最後一筆的尾巴往回收 */
-  function pull(me, l, ms) {
+  function pull(me, l, ms, noodle) {
     if (F.calm || !me.cv.isConnected || !l.length) return; var keep = me.S, len = l.map(function (s) { return s.length; }), sum = len.reduce(function (a, b) { return a + b; }, 0), t0 = performance.now(), next = 0; loose(me);
     function step(t) {
       if (me.S !== keep && me.S.length || !me.cv.isConnected) { me.wipe = 0; me.draw(); return; } var k = clamp((t - t0) / ms, 0, 1), left = Math.ceil(sum * (1 - k * k * (3 - 2 * k))), i, m; me.wipe = 0; me.g.clearRect(0, 0, me.w, me.h); me.S.forEach(function (s) { one(me, s); });
-      if (!left) return; for (i = 0; i < l.length && left > 0; i++) { m = Math.min(len[i], left); left -= m; if (m < len[i] || left <= 0) { if (t > next) { next = t + 55; crumbs(me, l[i][m - 1], 2); } } if (m > 1) { var part = l[i].slice(0, m); one(me, part); } }
+      if (!left) return; for (i = 0; i < l.length && left > 0; i++) { m = Math.min(len[i], left); left -= m; if (m < len[i] || left <= 0) { if (t > next) { next = t + 55; crumbs(me, l[i][m - 1], 2); } } if (m > 1) { var part = l[i].slice(0, m); if (noodle) part = part.map(function (p, j) { var w = Math.sin(j * 0.9 - k * 16) * me.lw * 1.7 * Math.min(1, k * 4) * Math.min(1, (m - j) / 5); return [p[0] + w, p[1] + w * 0.8]; }); /* 退一筆像吸麵條 */ one(me, part); } }
       me.wipe = requestAnimationFrame(step);
     }
     me.wipe = requestAnimationFrame(step); F.noise(0, Math.min(0.34, ms / 1000), 900, 0.7, 0.24); F.noise(0.07, Math.min(0.2, ms / 1000), 1300, 0.7, 0.16);
@@ -105,7 +105,7 @@
   var clear0 = P.clear, undo0 = P.undo;
   P.clear = function () { var me = this, l = me.S; clear0.call(me); if (now() - rubAt > 60 || !l.length) return; pull(me, l, Math.min(330, 150 + l.length * 22)); if (me.q && G.sh && me.q.pads) { clearTimeout(litT); litT = setTimeout(function () { if (me.empty()) light(me.q, me.q.pads.indexOf(me), false); }, 420); } };
   D.addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('.rub'); if (b) $$(':scope > .peek', b.parentNode).forEach(function (x) { x.remove(); }); }, true); // 要擦了，眼睛先閉上
-  P.undo = function (slow) { var s = this.S[this.S.length - 1]; undo0.call(this); if (s && (slow || now() - rubAt < 60)) pull(this, [s], slow ? 170 : 150); };
+  P.undo = function (slow) { var s = this.S[this.S.length - 1]; undo0.call(this); if (s && (slow || now() - rubAt < 60)) pull(this, [s], slow ? 330 : 150, slow); };
 
   /* ---------- 寫好一格：字自己動一下（不管寫對寫錯都一樣，跟對錯沒有關係） ---------- */
   var MOVE = [
@@ -115,8 +115,8 @@
     [{ transform: 'none' }, { transform: 'rotate(8deg) scale(1.03)', offset: 0.35 }, { transform: 'rotate(8deg) scale(1.03)', offset: 0.62 }, { transform: 'none' }], // 歪頭看你
     [{ transform: 'none' }, { transform: 'translateX(-4%) scale(.97,1.05)', offset: 0.25 }, { transform: 'translateX(4%) scale(.97,1.05)', offset: 0.55 }, { transform: 'none' }] // 踮腳左右看
   ], nth = 0, SC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
-  function wake(boxes) {
-    var m = MOVE[nth++ % MOVE.length]; boxes.forEach(function (b) { if (!b || !b.isConnected) return; $$(':scope > canvas.pad, :scope > .peek', b).forEach(function (e) { e.style.transformOrigin = '50% 88%'; if (!F.calm) e.animate(m, { duration: 460, easing: 'cubic-bezier(.3,.1,.3,1)' }); }); });
+  G.stretch = function (boxes) { /* 字動一下，等他開始寫下一格才動 */ var m = MOVE[nth++ % MOVE.length]; boxes.forEach(function (b) { if (!b || !b.isConnected) return; $$(':scope > canvas.pad, :scope > .peek', b).forEach(function (e) { e.style.transformOrigin = '50% 88%'; if (!F.calm) e.animate(m, { duration: 460, easing: 'cubic-bezier(.3,.1,.3,1)' }); }); }); };
+  function wake() {
     var n = Math.min(SC.length - 1, G.sh ? done().length - 1 : 0), f = 392 * Math.pow(2, SC[Math.max(0, n)] / 12); F.tone(f, 0.03, 0.2, 'triangle', 0.05); F.tone(f * 2, 0.06, 0.16, 'sine', 0.022); if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
   }
   function all() { return G.sh ? G.sh.part || G.sh.q : []; }
@@ -129,12 +129,12 @@
     var l = [], at = 0; all().forEach(function (x) { x.pads.forEach(function (p, n) { if (x === q && n === i) at = l.length; l.push([x, p]); }); }); l = l.slice(at).concat(l.slice(0, at)); return l.filter(function (x) { return x[1].empty() && !x[1].locked || x[1].empty() && G.sh.zoom; })[0];
   }
   function light(q, i, go) {
-    dark(); if (!G.sh || G.sh.locked || G.phase !== 'write' || D.querySelector('.pnBg, .prk, .bigcv, .penBg')) return; var n = q ? nextOf(q, i) : all().length ? nextOf(all()[0], 0) : null; if (!n || !n[1].el.getClientRects().length) return; lit = n[1].el; lit.classList.add('flNext'); if (go) reach(n[0].el, lit);
+    dark(); if (!G.sh || G.sh.locked || G.phase !== 'write' || D.querySelector('.pnBg, .prk, .bigcv, .penBg')) return; var n = q ? nextOf(q, i) : all().length ? nextOf(all()[0], 0) : null; if (!n || !n[1].el.getClientRects().length) return; lit = n[1].el; lit.classList.add('flNext'); if (go) reach(n[0].el, lit, q && q.sec !== n[0].sec ? n : null);
   }
   function idle() { return !Object.keys(down).length && now() - busyAt > 200 && now() - wheelAt > 2500; }
-  function reach(qe, b) { // 看得到、手也順就不要動；要捲也只捲一點點
-    if (!idle()) return; var h = G.$('.foot'), bot = innerHeight - (h ? h.offsetHeight : 90) - 46, r = b.getBoundingClientRect(), t = qe.getBoundingClientRect(), top = Math.min(r.top, Math.max(t.top, r.top - 160)); if (top > 84 && r.bottom < bot) return;
-    var to = clamp(scrollY + r.top + r.height / 2 - innerHeight * 0.42, 0, D.documentElement.scrollHeight - innerHeight), from = scrollY, t0 = performance.now(), ms = F.calm ? 1 : clamp(Math.abs(to - from) * 0.9, 260, 520); if (Math.abs(to - from) < 8) return; cancelAnimationFrame(roll);
+  function reach(qe, b, far) { // 看得到、手也順就不要動；要捲也只捲一點點。far＝下一大題，不要自己跳過去，字怪在邊邊揮手（nib.js）
+    if (!far && !idle()) return; var h = G.$('.foot'), bot = innerHeight - (h ? h.offsetHeight : 90) - 46, r = b.getBoundingClientRect(), t = qe.getBoundingClientRect(), top = Math.min(r.top, Math.max(t.top, r.top - 160)); if (top > 84 && r.bottom < bot) return; if (far && window.Nib) return Nib.wave(far, function () { wheelAt = busyAt = 0; down = {}; reach(qe, b); });
+    var to = clamp(scrollY + r.top + r.height / 2 - innerHeight * (r.top > 84 ? 0.62 : 0.42) /* 往下只捲到剛好，剛寫的字還看得到 */, 0, D.documentElement.scrollHeight - innerHeight), from = scrollY, t0 = performance.now(), ms = F.calm ? 1 : clamp(Math.abs(to - from) * 2.6, 600, 1300) /* 慢慢捲 */; if (Math.abs(to - from) < 8) return; cancelAnimationFrame(roll);
     (function f(t) { if (!roll && t !== t0) return; var k = clamp((t - t0) / ms, 0, 1); scrollTo(0, from + (to - from) * (1 - Math.pow(1 - k, 3))); roll = k < 1 ? requestAnimationFrame(f) : 0; })(t0);
   }
   function halt() { if (roll) cancelAnimationFrame(roll); roll = 0; }
@@ -147,7 +147,7 @@
     var c = G.cur, n = 0; if (!c || c.flRest || !G.sh || G.sh.locked) return; G.sh.q.forEach(function (q) { q.pads.forEach(function (p) { if (!p.empty()) n++; }); }); if (n < 6 || G.sh.blank().length < 2) return; c.flRest = 1;
     setTimeout(function () { var f = D.querySelector('.fcap'); if (G.cur !== c || G.phase !== 'write' || !f || !G.cheer) return; G.cheer('甩一甩手，再寫！', ['wave', 'happy']); if (!F.calm) F.shake(f, 7); }, 1300);
   });
-  G.on('wrote', function (x) { wake([x.p.el, x.q.zb]); if (x.q.zb) { $$('.zoomer .go').forEach(function (b) { b.classList.add('flGo'); }); return; } clearTimeout(litT); litT = setTimeout(function () { light(x.q, x.i, true); }, x.p.o.k === 'num' ? 1900 : x.p.o.k === 'zy' ? 1300 : 420); }); /* 答案常常要算一位寫一位、注音常常停下來想聲調：多等一下再帶去下一格 */
+  G.on('wrote', function (x) { wake(); var wee = window.Nib && Nib.small(x.q, x.i, x.p); /* 太小要提醒的，先不捲 */ if (x.q.zb) { $$('.zoomer .go').forEach(function (b) { b.classList.add('flGo'); }); return; } clearTimeout(litT); litT = setTimeout(function () { light(x.q, x.i, !wee); if (wee) litT = setTimeout(function () { light(x.q, x.i, true); }, 4600); }, x.p.o.k === 'num' ? 1900 : x.p.o.k === 'zy' ? 1300 : 720); }); /* 停筆 1.5 秒以後才亮下一格 */ /* 答案常常要算一位寫一位、注音常常停下來想聲調：多等一下再帶去下一格 */
   G.on('write', function () { nth = 0; dark(); (function wait(n) { litT = setTimeout(function () { if (G.phase !== 'write') return; if (D.querySelector('.prk, .bigcv, .pnBg')) return n < 200 ? wait(n + 1) : null; if (!lit) light(null, 0, false); }, 500); })(0); });
   function wr(on) { D.documentElement.classList.toggle('flW', on); } G.on('write', function () { wr(true); }); G.on('grade', function () { wr(false); dark(); }); G.on('home', function () { wr(false); dark(); });
 

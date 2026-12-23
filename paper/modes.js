@@ -22,7 +22,8 @@
     PENCIL = art('30 120', '<path d="M5 14h20v76l-10 24l-10 -24z" fill="#ffc83d" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round"/><path d="M5 14q0 -10 10 -10t10 10v8H5z" fill="#ff8fa3" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round"/><path d="M11 104l4 10l4 -10z" fill="#2a1b3d"/>');
 
   var BOX = [
-    { k: 'slash', n: '一筆一招', s: '寫一筆，打他一下', c: '#8fd8ff', can: function () { return !!window.Slash && window.Slash.ready(); }, open: function () { window.Slash.open(); }, pic: function () { return window.Slash.pic(); }, news: function () { return window.Slash.due() ? { t: '他戴著睡帽來了！', sm: '他戴著<wbr>睡帽來了' } : null; } }, /* 國語手寫擂台（slash.js） */
+    { k: 'punch', n: '數學擂台', get s() { return window.Ring.line('ma'); }, c: '#ffd23e', zz: function () { return window.Ring.zz('ma'); }, can: function () { return !!window.Ring && window.Punch.ready(); }, open: function () { window.Punch.open(); }, pic: function () { return window.Punch.pic(); } }, /* 數學擂台也能從首頁打；一天三場，打滿了頭目在睡覺 */
+    { k: 'slash', n: '國語擂台', get s() { return window.Ring.line('cn'); }, c: '#8fd8ff', zz: function () { return window.Ring.zz('cn'); }, can: function () { return !!window.Slash && window.Slash.ready(); }, open: function () { window.Slash.open(); }, pic: function () { return window.Slash.pic(); }, news: function () { return window.Slash.due() && !window.Ring.zz('cn') ? { t: '他戴著睡帽來了！', sm: '他戴著<wbr>睡帽來了' } : null; } }, /* 國語手寫擂台（slash.js） */
     { k: 'maker', n: '我來出題', s: '你當老師，貼一張考卷', c: '#ffb3cf', can: function () { return !!window.Maker; }, open: function () { window.Maker.open('cn'); }, pic: function () { return '<i class="mdA">' + SHEET + '</i><i class="mdB">' + cap({ mood: 'happy', cls: 'cheer' }) + '</i>'; },
       news: function () { var o = window.Maker.ripe()[0], z = o && o.h[o.h.length - 1]; return o ? { t: G.dayName(z[0]) + '考 ' + z[1] + ' 分，現在呢？', sm: G.dayName(z[0]).replace(' ', '\u00a0') + '\u00a0' + z[1] + '\u00a0分，<wbr>現在呢？', go: window.Maker.shelf } : null; } },
     { k: 'duet', n: '兩個人玩', s: '找人一起，合體打頭目', c: '#ffb27a', can: function () { return !!window.Duet; }, open: function () { window.Duet.open(); }, pic: function () { return '<i class="mdC">' + mon(5, 'scared') + '</i><i class="mdL">' + cap({ mood: 'fierce', cls: 'cheer' }) + '</i><i class="mdR">' + cap({ mood: 'happy', cls: 'cheer', col: '#2478d8' }) + '</i>'; },
@@ -36,7 +37,7 @@
   function ready() { return BOX.filter(function (b) { try { return b.can(); } catch (e) { return false; } }); }
   function news(b) { try { return b.news ? b.news() : null; } catch (e) { return null; } }
   function today() { // 今天格子上放哪一盒：有等著的先說，沒有就照順序輪
-    var l = ready(), w = null; ASK.some(function (a) { var b = l.filter(function (x) { return x.k === a[0]; })[0], n = b && news(b); if (n && (!a[1] || n.half)) w = { b: b, n: n }; return !!w; }); return w || (l.length ? { b: l[G.today % l.length], n: null } : null);
+    var l = ready(), w = null; ASK.some(function (a) { var b = l.filter(function (x) { return x.k === a[0]; })[0], n = b && news(b); if (n && (!a[1] || n.half)) w = { b: b, n: n }; return !!w; }); l = l.filter(function (b) { return !(b.zz && b.zz()); }); /* 睡著的不推薦 */ return w || (l.length ? { b: l[G.today % l.length], n: null } : null);
   }
 
   /* ---------- 櫃子 ---------- */

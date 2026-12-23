@@ -123,12 +123,12 @@
     await board();
 
     async function one(m, n) {
-      var lv = R.level(st, m), s0 = rec(st, m).s, want = String(m.c), e = hash(key(m)) % THING.length, tries = 0, muddle = 0, r, up = false, first = true, all = false;
+      var min = m.op === '-' && m.b > 0, old = min && root.G1Hand.seen(st, m, t), lv = old ? 2 : R.level(st, m), s0 = rec(st, m).s, want = String(m.c), e = hash(key(m)) % THING.length, tries = 0, muddle = 0, r, up = false, first = true, all = false;
       function pic(l, num) { // 0 清楚、1 淡淡的、2 收在箱子裡
-        th.className = 'rthings l' + l; th.innerHTML = l === 2 ? BOX : m.op === '+' ? group(m.a, e, 0, 'g1') + group(m.b, e, 0, 'g2') : group(m.a, e, m.b); if (num) $$('.rth:not(.x)', th).forEach(function (x, i) { x.setAttribute('data-n', i + 1); });
-        var c = 0; th.onclick = function () { if (l) return pic(0), F.snd('pop'), F.bump(th, 1.1); var L = $$('.rth:not(.x)', th), x; if (num) { num = 0; L.forEach(function (y) { y.removeAttribute('data-n'); }); } if (!L.length) return K.say(T.none); if (c >= L.length) { c = 0; L.forEach(function (y) { y.removeAttribute('data-n'); }); } x = L[c++]; x.setAttribute('data-n', c); F.bump(x, 1.3); F.snd('pop'); if (!F.mute()) G1.say(G1M.numSay(c), { rate: 1 }); };
+        th.className = 'rthings l' + l; th.innerHTML = l === 2 ? BOX : m.op === '+' ? group(m.a, e, 0, 'g1') + group(m.b, e, 0, 'g2') : group(m.a, e, num ? m.b : 0); if (min) { /* 減法自己劃掉；隔天再來的先不給圖 */ th.classList.add('hdMin'); if (l === 2) th.appendChild(el('<span class="hdTip">' + G1.zy(root.G1Hand.T.pic) + '</span>')); else if (!l && !num) return root.G1Hand.cross(th, { item: '.rth', n: m.b, K: K, busy: function () { return !!$('canvas', cell) && pp.classList.contains('hdInk'); } }).then(tap); } tap(); function tap() { if (num) $$('.rth:not(.x)', th).forEach(function (x, i) { x.setAttribute('data-n', i + 1); });
+        var c = 0; th.onclick = function () { if (l) return pic(0), F.snd('pop'), F.bump(th, 1.1); var L = $$('.rth:not(.x)', th), x; if (num) { num = 0; L.forEach(function (y) { y.removeAttribute('data-n'); }); } if (!L.length) return K.say(T.none); if (c >= L.length) { c = 0; L.forEach(function (y) { y.removeAttribute('data-n'); }); } x = L[c++]; x.setAttribute('data-n', c); F.bump(x, 1.3); F.snd('pop'); if (!F.mute()) G1.say(G1M.numSay(c), { rate: 1 }); }; }
       }
-      card.className = 'rcard' + (s0 > 3 ? ' gold' : ''); card.innerHTML = eq(m) + slots(s0); pic(lv); K.anim(card, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 260 }); if (n) F.snd('page');
+      card.className = 'rcard' + (s0 > 3 ? ' gold' : ''); card.innerHTML = eq(m) + slots(s0); pic(lv); if (old) setTimeout(function () { if (w.on() && th.classList.contains('l2') && !pp.classList.contains('hdInk') && n === G.i) { pic(0); F.snd('pop'); F.bump(th, 1.1); } }, 8000); K.anim(card, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 260 }); if (n) F.snd('page');
       if (n) K.say(G1M.askEq(m)); else busy.then(function () { if (first && w.on()) K.say(G1M.askEq(m)); }, function () {});
       for (;;) {
         r = await w(write(want)); first = false;
@@ -143,13 +143,13 @@
       await w(busy).catch(function (x) { throw x; }); await punch(n, r.ink, m, up, s0);
     }
     function clean() { $$('canvas', cell).forEach(function (c) { c.remove(); }); }
-    /* 寫一格：不搶拍。停筆以後拳頭握緊 2 秒才看，還在寫就重新等 */
+    /* 寫一格：不搶拍。寫好自己按「出拳！」；忘了按，拳頭會慢慢握緊，過 5 秒自己打。還在寫就重新等 */
     function write(want) {
       return new Promise(function (res) {
         var pad, fist; clean(); rub.classList.remove('off');
-        function end(r) { fist.end(); pad.lock(); rub.classList.add('off'); r.ink = pad.save(true); res(r); }
-        pad = K.newPad(cell, want, { idle: 300, onDown: function () { fist.off(); }, onStroke: function () { F.snd('write'); }, onIdle: function (p) { if (!p.locked) fist.on(); }, onClear: function () { fist.hide(); } });
-        fist = root.G1Step.fist($('.rq', s), glove(1), function () { if (w.on() && !pad.locked && !pad.empty()) end(K.judge(pad.strokes(), want)); });
+        function end(r) { fist.end(); pp.classList.remove('hdInk'); pad.lock(); rub.classList.add('off'); r.ink = pad.save(true); res(r); }
+        pad = K.newPad(cell, want, { idle: 300, onDown: function () { fist.off(); pp.classList.add('hdInk'); }, onStroke: function () { F.snd('write'); }, onIdle: function (p) { if (!p.locked) fist.on(); }, onClear: function () { fist.hide(); pp.classList.remove('hdInk'); } });
+        fist = root.G1Step.fist(pan, glove(1), function () { if (w.on() && !pad.locked && !pad.empty()) end(K.judge(pad.strokes(), want)); });
         rub.onclick = function () { if (pad.locked) return; F.snd('swish'); pad.clear(); };
       });
     }
@@ -192,7 +192,7 @@
     async function count(m, e) {
       var h = '', i, box, L, got = 0, idle, fin; function grp(n, g) { var o = '<span class="cg ' + g + '">'; for (i = 0; i < n; i++) o += '<button type="button" class="tp">' + thing(e) + '</button>'; return o + '</span>'; }
       h = m.op === '+' ? (m.a ? grp(m.a, 'g1') : '') + (m.b ? grp(m.b, 'g2') : '') : grp(m.a, 'g1'); box = el('<div class="cnt">' + eq(m, '<u></u>') + '<div class="cf">' + h + '</div></div>'); clean(); pan.appendChild(box); F.snd('pop'); L = $$('.tp', box); K.anim(box, [{ transform: 'scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200 });
-      if (m.op === '-' && m.b) { await nap(420); Mon.mood(rf, 'chomp'); for (i = m.a - 1; i >= m.c; i--) { L[i].classList.add('gone'); L[i].disabled = true; F.snd('chomp'); await w.ms(170); } Mon.mood(rf, 'chew'); L = L.slice(0, m.c); }
+      if (m.op === '-' && m.b) { /* 不是小字怪吃掉，自己劃掉；6 秒沒有動就幫他劃一個 */ i = el('<span class="hdTip"></span>'); box.appendChild(i); await w(root.G1Hand.cross($('.cf', box), { item: '.tp', n: m.b, K: K, auto: 6000, tip: i })); i.remove(); L = L.filter(function (b) { if (b.classList.contains('hdX')) b.disabled = true; return !b.disabled; }); }
       if (!L.length) { fin = el('<button type="button" class="tp plate">' + PLATE + '</button>'); $('.cf', box).appendChild(fin); L = [fin]; }
       K.say(m.c ? T.count : T.none, 2000); fin = el('<i class="fing2">👆</i>'); box.appendChild(fin);
       function point() { clearTimeout(idle); fin.classList.remove('on'); idle = setTimeout(function () { var x = L.filter(function (b) { return !b.hasAttribute('data-n'); })[0]; if (!x || !box.isConnected) return; var r = x.getBoundingClientRect(), o = box.getBoundingClientRect(); fin.style.left = r.left - o.left + r.width * 0.5 + 'px'; fin.style.top = r.top - o.top + r.height * 0.62 + 'px'; fin.classList.add('on'); }, got ? 2600 : 700); }

@@ -296,7 +296,7 @@ function wordItems(kinds) {
 }
 G1M.drill("wordBox", function () {
   return wordItems(["take", "take", "cmp", "part", "add", Math.random() < 0.5 ? "zero" : "same"]);
-}, { page: page, id: "word", intro: WORD_INTRO, autoSay: true, onDone: marks });
+}, { page: page, id: "word", ink: true, intro: WORD_INTRO, autoSay: true, onDone: marks });
 
 /* ---------------- 遊戲：戳氣球（這個單元才有） ----------------
    畫面：a 個氣球。題目說「戳破 b 個」→ 用手指戳破 b 個（戳到數量夠了就不能再戳）→ 出現「a － b ＝ □」，填還剩下幾個。

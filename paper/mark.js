@@ -361,7 +361,7 @@
   }
   /* 接到訂正（Sheet.fix 的應用題）：看錯在哪裡那一步換成上面兩種 */
   var fix = S.fix; S.fix = function (q, res, o) {
-    if (!able(q.it)) return fix.call(S, q, res, o); var r = res || q.res, o2 = Object.assign({}, o || {}), old = o2.onStep, miss = o2.onMiss, n = 0, was = null, st = {}; if (!r || !r.x) return fix.call(S, q, res, o);
+    if (!able(q.it) || (res || q.res || {}).copy /* 只是抄錯，不用重算 */) return fix.call(S, q, res, o); var r = res || q.res, o2 = Object.assign({}, o || {}), old = o2.onStep, miss = o2.onMiss, n = 0, was = null, st = {}; if (!r || !r.x) return fix.call(S, q, res, o);
     o2.onMiss = function (x) { was = x; return miss ? miss.apply(null, arguments) : null; };
     o2.onStep = function (k, body) {
       if (old) old.apply(null, arguments); if (k !== 'look') { dye(q, G.$('.pr.txt', body)); if (st.left && k === 'again' && G.$('.work', body)) G.$('.work', body).insertAdjacentHTML('beforebegin', '<p class="mkEx mkLeft">算到這裡：' + st.left + '</p>'); st.left = ''; return; }

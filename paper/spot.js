@@ -402,7 +402,7 @@
   }
   function begin(q, res, body) {
     var it = q.it, i = q.badBox == null || q.badBox < 0 ? 0 : q.badBox, b = it.boxes[i], r = res.boxes[i] || {}, kd = q.kd || '', o = { s: q.s || G.cur && G.cur.s, id: it.id }, bad = res.boxes.filter(function (x, n) { return x.v !== 'ok' && !it.boxes[n].isUnit; }).length, ink, A;
-    if (it.expr && res.x) { if (res.x.ok === false) return nums(body, it, o); if (kd === 'unit' || !bad) return unit(body, it, res, o); var m = /^(\d+)([＋－×÷])(\d+)＝/.exec(String(it.expr.show).replace(/\s/g, '')), v = m && V.parse({ type: 'num', q: m[1] + m[2] + m[3] + '＝？', boxes: [{ want: it.boxes[0].want }] }); return v ? digits(body, v, r.as, o) : null; }
+    if (res.copy) return null; /* 算對了，只是抄錯：直接重抄 */ if (it.expr && res.x) { if (res.x.ok === false) return nums(body, it, o); if (kd === 'unit' || !bad) return unit(body, it, res, o); var m = /^(\d+)([＋－×÷])(\d+)＝/.exec(String(it.expr.show).replace(/\s/g, '')), v = m && V.parse({ type: 'num', q: m[1] + m[2] + m[3] + '＝？', boxes: [{ want: it.boxes[0].want }] }); return v ? digits(body, v, r.as, o) : null; }
     if (res.v === 'part' && res.ring) return ring(body, it, o); if (b.k === 'dig') return choose(body, it, r, o); if (b.k === 'num') return null; ink = q.pads[i] ? q.pads[i].save(true) : '';
     if (b.k === 'zy') { if (r.v === 'other' && r.as && /[ㄅ-ㄩ]/.test(r.as) && r.as !== b.want) return baseOf(r.as) === baseOf(b.want) ? tone(body, it, b, r.as, Object.assign(o, { tag: 'tone' })) : zhuyin(body, it, b, r.as, Object.assign(o, { tag: 'zy' })) || zyAny(body, it, b, o); return zyAny(body, it, b, o); }
     if (b.k !== 'han' || !P.STD[b.want]) return null; A = ink && r.v !== 'blank' ? look(ink, b.want, r) : null; o.han = b.want;
@@ -449,7 +449,7 @@
   /* ---------- 考卷：上次的地方、隊長的提醒 ---------- */
   G.on('write', function (x) {
     now = fresh(); var ls = []; x.sh.q.forEach(function (q) { var d = D.at[q.it.id], c; if (!d || d >= G.today || !q.pads[0]) return; c = q.it.expr ? q.el.querySelector('.ansRow') || q.el : q.pads[0].el; q.lens = el('<i class="spX' + (q.it.expr ? ' row' : '') + '" aria-label="上次的地方，看一眼">' + badge(0) + '</i>'); c.style.position = 'relative'; c.appendChild(q.lens); ls.push(q.lens); });
-    function tell(t, ms, at) { setTimeout(function () { var c = $('.fcap'); if (c && G.phase === 'write') { F.snd('squeak'); G.sayAt(c, t, ms); } }, at); }
+    function tell(t, ms, at) { setTimeout(function () { var c = $('.fcap'); if (G.cur !== x.cur) return; if (G.phase === 'write' && $('.prk,.cgCur,.bigcv')) return tell(t, ms, 600); /* 頭目在搗蛋的時候先不說，才不會蓋住要做什麼 */ if (c && G.phase === 'write') { F.snd('squeak'); G.sayAt(c, t, ms); } }, at); }
     if (ls.length && !D.lens) { D.lens = G.today; G.save(); tell('有<i class="spIn">' + badge(0) + '</i>的那一格，<br>上次在這裡找過碴。', 3800, 900); setTimeout(function () { ls.forEach(function (l) { wag(l); }); }, 1000); return; } /* 第一次看到放大鏡記號 */
     var h = X.habit(x.cur.s); if (!h || x.half || D.said[x.cur.s] === G.today) return; if (!D.log.some(function (l) { return l[0] < G.today && l[2] === h.k; })) return; D.said[x.cur.s] = G.today; G.save(); tell(h.t, 3600, 700);
   });

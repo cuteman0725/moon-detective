@@ -162,8 +162,8 @@
   Z.win = async function (w, K, pc, q, foe, k) {
     var b = $('.bx', pc), fo = $('.fo', b), m = $('.zhMan', b), col = K.col(q.c), st1; pc.classList.add('now'); F.snd('wake'); $('.ink', b).style.visibility = 'hidden'; await w(wear(K, m, q, col)); F.snd('stamp'); root.Mon.mood(fo, 'scared'); say2(K, q.c);
     m.classList.add('zhMid'); $('.zhB', m).innerHTML = root.Crew.svg(body(q.c), { mood: 'fierce', col: col }); await w(K.anim(m, [{ transform: 'translateX(-30%)' }, { transform: 'translateY(-8%) scale(.95,1.08)' }, { transform: 'none' }], { duration: 280, easing: 'ease-out' }));
-    await K.hit(w, m, fo, foe, { lv: 1, seed: K.hash(q.c), run: k }); await w.ms(240); st1 = el('<div class="flw">' + K.flower() + '</div>'); b.appendChild(st1); K.anim(st1, [{ transform: 'rotate(-30deg) scale(2.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220 }); F.snd('stamp');
-    $('.zhB', m).innerHTML = root.Crew.svg(body(q.c), { mood: 'happy', col: col }); await w.ms(420); pc.classList.remove('now');
+    await K.hit(w, m, fo, foe, { lv: 1, seed: K.hash(q.c), run: k }); await w.ms(240); if (!root.G1Hand.tiny(q)) { /* 寫得太小的沒有小紅花 */ st1 = el('<div class="flw">' + K.flower() + '</div>'); b.appendChild(st1); K.anim(st1, [{ transform: 'rotate(-30deg) scale(2.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220 }); F.snd('stamp'); }
+    $('.zhB', m).innerHTML = root.Crew.svg(body(q.c), { mood: 'happy', col: col }); if (!st1) await root.G1Hand.small(w, K, b); await w.ms(420); pc.classList.remove('now');
   };
   /* 寫錯：帽子歪掉、滑下來，蓋住半邊臉 */
   Z.hurt = function (K, pc, q) { var b = $('.bx', pc), m; $$('.zhMan', b).forEach(function (x) { x.remove(); }); m = el(man(q.c, { mood: 'worry', hat: q.ink, col: '#c9c2d6', cls: 'zhBad zhMid' })); $('.ink', b).style.visibility = 'hidden'; b.appendChild(m); pc.classList.add('hurt'); K.anim($('.zhHat', m), [{ transform: 'none' }, { transform: 'rotate(-14deg)', offset: 0.2 }, { transform: 'rotate(18deg)', offset: 0.45 }, { transform: 'translate(46%,74%) rotate(48deg)' }], { duration: 760, easing: 'ease-in' }); return m; };

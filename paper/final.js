@@ -5,7 +5,7 @@
      月曆  每天一格，寫那天做什麼（國語 8 字、數學 1 張）。做完蓋章；沒做的日子就空著，不補、不歸零、也不會排到後面去
      怎麼排 照日期算出來的，不看有沒有做完，所以永遠不會「越欠越多」：
             考前 8 天以前：一天 1 科（星期六 2 科），國語、數學多一點（ROUND）
-            考前 7 天：國語模擬卷、考前 6 天：數學模擬卷（12～14 題，練過的和還沒練的都有）
+            考前 7 天：國語模擬卷、考前 6 天：數學模擬卷（12～14 題，練過的和還沒練的都有）。考前 5 天社會、考前 4 天自然（22 題左右）
             考前 5～2 天：一天 2 科　前一天：只有一科 5 題，不打分數，做小抄（exam.js 原來的）　當天、考完：exam.js 原來的
      今天有兩科的：寫完第一科就算今天夠了，想寫第二科自己按
    怎麼接在 exam.js 上：每一科都是一份和 X.on 一樣的紀錄，X.on 指到今天那一科，所以山、出題、升一層全部用原來的。
@@ -28,11 +28,11 @@
     var o = {}, r = ROUND.filter(function (s) { return f.s.indexOf(s) >= 0; }), i = 0, t, n, k, l; function next() { return r[i++ % r.length]; }
     for (t = f.at; t < f.d; t++) {
       n = f.d - t; if (n === 1) { o[t] = [f.s.indexOf('cn') >= 0 ? 'cn' : f.s.indexOf('ma') >= 0 ? 'ma' : f.s[0]]; continue; }
-      if (n === 7 && f.s.indexOf('cn') >= 0) { o[t] = ['cn']; continue; } if (n === 6 && f.s.indexOf('ma') >= 0) { o[t] = ['ma']; continue; }
+      if (n === 7 && f.s.indexOf('cn') >= 0) { o[t] = ['cn']; continue; } if (n === 6 && f.s.indexOf('ma') >= 0) { o[t] = ['ma']; continue; } if (n === 5 && f.s.indexOf('so') >= 0) { o[t] = ['so']; continue; } if (n === 4 && f.s.indexOf('na') >= 0) { o[t] = ['na']; continue; }
       l = [next()]; if (n < 7 || wd(t) === 6) for (k = 0; k < 3 && l.length < 2; k++) { var s = next(); if (l.indexOf(s) < 0) l.push(s); } o[t] = l;
     } return o;
   }
-  function mockOn(f, t, s) { var n = f.d - t; return n === 7 && s === 'cn' || n === 6 && s === 'ma'; }
+  function mockOn(f, t, s) { var n = f.d - t; return n === 7 && s === 'cn' || n === 6 && s === 'ma' || n === 5 && s === 'so' || n === 4 && s === 'na'; }
   function daysOf(f, s, from) { var T = table(f), n = 0, t; for (t = from; t < f.d - 1; t++) if (T[t] && T[t].indexOf(s) >= 0) n++; return n; }
   function fresh(e) { return e.ks.filter(function (t) { return !e.g[t.k] && e.res[t.k] == null; }).length; } // 還沒練過的
   /* 月曆上的字：國語寫幾個字，其他寫一張 */
@@ -108,5 +108,5 @@
   function tab(p) { var b = el('<button type="button" class="fnGo"><b>期末考</b><span>四科一起，最遠一個月後</span><i>›</i></button>'); $('h3', p.body).insertAdjacentElement('afterend', b); b.onclick = function () { F.snd('page'); p.close(); setup(); }; }
 
   setTimeout(E.sync, 0); /* exam.js 比這個檔先載入，那時候還不知道是期末考 */
-  window.Final = { on: function () { return !!fin(); }, mock: function () { var f = fin(); return !!f && mockOn(f, day(), X.on.s) && !X.on.days[day()]; }, prac: function () { return Math.max(1, daysOf(fin(), X.on.s, day())); }, plan: plan, dress: dress, tab: tab, bye: bye, setup: setup, calendar: calendar, table: table, put: put };
+  window.Final = { on: function () { return !!fin(); }, mock: function () { var f = fin(); return !!f && mockOn(f, day(), X.on.s) && !X.on.days[day()]; }, prac: function () { return Math.max(1, daysOf(fin(), X.on.s, day())); }, plan: plan, dress: dress, tab: tab, bye: bye, setup: setup, calendar: calendar, table: table, put: put, words: words /* 小日曆要用 */ };
 })();

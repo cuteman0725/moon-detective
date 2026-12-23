@@ -135,7 +135,7 @@ var TnWhy = window.TnWhy = (function () {
   function said(q, r) { var o = []; q.it.boxes.forEach(function (b, i) { if (b.isUnit) return; var z = r.boxes[i] || {}; o.push(z.v === 'ok' ? String(b.want) : z.v === 'blank' ? '' : z.v === 'other' && sane(z.as, b.want) ? String(z.as) : null); }); return o; }
   function noVert(q) { try { return !!(q.it.type === 'num' && !q.it.word && q.it.calc && q.work && q.res.v !== 'blank' && window.Vert && Vert.parse(q.it) && !Vert.shown(q)); } catch (e) { return false; } }
   function note() {
-    var sh = G.sh, h = G.store.hist[G.store.hist.length - 1], x; if (!sh || !h) return; x = day(); x.p.push({ n: G.SUBJ[h.s] + '考卷', s: h.s, q: sh.q.length, ok: sh.q.filter(function (q) { return q.res.v === 'ok'; }).length, bl: sh.q.filter(function (q) { return q.res.v === 'blank'; }).length, nv: sh.q.filter(noVert).length });
+    var sh = G.sh, h = G.store.hist[G.store.hist.length - 1], x, rt = window.Read && Read.tally ? Read.tally() : { q: 0, ok: 0, bl: 0 }; if (!sh || !h) return; x = day(); x.p.push({ n: G.SUBJ[h.s] + '考卷', s: h.s, q: sh.q.length + rt.q, ok: sh.q.filter(function (q) { return q.res.v === 'ok'; }).length + rt.ok, bl: sh.q.filter(function (q) { return q.res.v === 'blank'; }).length + rt.bl, nv: sh.q.filter(noVert).length });
     sh.q.forEach(function (q) {
       var it = q.it, r = q.res, b0 = it.boxes[0], id = it.id, c = b0.k === 'han' ? b0.want : b0.k === 'zy' ? it.c || (q.m && q.m.ch) || '' : '', rec = G.st.cards[id], old;
       if (b0.k === 'han' && c.length === 1 && x.h.indexOf(c) < 0) x.h.push(c);
@@ -269,6 +269,8 @@ var TnWhy = window.TnWhy = (function () {
       t = date(x.d); td = todo(x); pr = praise(x); re = x.re; no = list(x); nv = x.got.length && no.length ? ' tnDuo' : ''; hd = window.Honest ? Honest.head(x, pr) : ''; if (hd) pr = ''; /* 燈號和「說一句」放最上面 */ sg = pr && (re || !back) ? ' tnDuo' : ''; // 平板橫拿：兩格都有才並排，只有一格就整列
       h = which(x, back) + hd + '<p class="tnSum">' + x.p.slice(-2).map(function (p) { return '<span>' + p.n + (window.Honest ? Honest.more(x, p) : '') + '：' + p.q + ' 題，<b>' + p.ok + '</b> 題第一次就寫對' + (p.bl ? '，<b class="tnNv">' + p.bl + ' 題沒寫</b>' : '') + (p.nv ? '，<b class="tnNv">' + p.nv + ' 題沒寫直式</b>' : '') + '</span>'; }).join('') + '</p><div class="tnRs">'
         + row('孩子<br>寫給你', kr ? mail(kr) : '', 'tnKr')
+        + (back || !window.Trust ? '' : row('他說<br>看錯了', trust(), 'tnTw'))
+        + row('這個詞<br>可以嗎', window.Mix ? Mix.ask(x.d) : '', 'tnMx') /* 造詞沒聽過的，爸媽按「可以」才補滿 */
         + row('隔一天<br>還記得', x.got.length ? gots(x.got.slice(0, 3)) + '<p class="tnMo">按一下，鉛筆重寫給你看' + (x.got.length > 3 ? '。還有 ' + (x.got.length - 3) + ' 個也是' : '') + '</p>' : '', 'tnOk' + nv)
         + row('還不熟', no.length ? '<div class="tnNs">' + (window.Honest ? Honest.pick(no) : no.slice(0, 3)).map(function (m) { return nots(m, x.d); }).join('') + '</div>' + ((nf = no.filter(function (m) { return m.f; }).length) /* 一天寫兩張的時候，只算這一格裡的 */ ? '<p class="tnMo">' + (nf >= no.length ? '都訂正好了' : '訂正好 ' + nf + ' 個') + '，過幾天會自己再出現，不用多寫。</p>' : '') : '', 'tnNo' + nv)
         + row('今晚<br>一件事', td ? '<p class="tnDo">' + td.t + '</p><div class="tnGm">' + games(x) + '</div>' : '', 'tnTd')
@@ -277,12 +279,18 @@ var TnWhy = window.TnWhy = (function () {
     }
     if (window.Print && !back) h += '<button type="button" class="tnPt" data-t="print">' + PRT + (pn ? '<span>紙考卷寫完了？<small>隊長抽考 5 題，平板幫忙改</small></span>' : '<span>印一張真的考卷<small>用鉛筆寫在紙上，考試前、週末用</small></span>') + '</button>';
     e = layer('tnCd', '<div class="tnBk"><header><h2>給爸媽</h2><span>' + (t ? t[0] + ' 月 ' + t[1] + ' 日　星期' + t[2] : '') + '</span><button type="button" class="tnX" aria-label="關掉">✕</button></header>' + h + '<footer>' + (n > 1 ? '<button type="button" data-t="old"' + (back < n - 1 ? '' : ' disabled') + '>← 前一張</button><span class="tnDt">' + T.days.map(function (z, i) { return '<i class="' + (i === n - 1 - back ? 'on' : '') + '"></i>'; }).join('') + '</span><button type="button" data-t="new"' + (back ? '' : ' disabled') + '>後一張 →</button>' : '') + '<button type="button" class="tnSet" data-t="set">大人設定</button></footer></div>');
-    if (kr && !kr.see) { kr.see = G.today; G.save(); } W = $('.tnBk', e); F.snd('page'); G.anim(W, fresh ? [{ transform: 'perspective(900px) rotateX(-80deg) scale(.8)', opacity: 0 }, { transform: 'perspective(900px) rotateX(12deg)', opacity: 1, offset: 0.7 }, { transform: 'none' }] : [{ transform: 'translateY(14px)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: fresh ? 460 : 180, easing: 'ease-out' });
+    if (window.Mix) Mix.tap(e, function () { var y = e.scrollTop; card(back); open.scrollTop = y; }); if (kr && !kr.see) { kr.see = G.today; G.save(); } W = $('.tnBk', e); F.snd('page'); G.anim(W, fresh ? [{ transform: 'perspective(900px) rotateX(-80deg) scale(.8)', opacity: 0 }, { transform: 'perspective(900px) rotateX(12deg)', opacity: 1, offset: 0.7 }, { transform: 'none' }] : [{ transform: 'translateY(14px)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: fresh ? 460 : 180, easing: 'ease-out' });
     if (fresh) $$('.tnNew', e).forEach(function (b, i) { draw($$('path', b), 500 + i * 260, 420); });
     $('.tnX', e).onclick = shut; e.onclick = function (v) { if (v.target === e) shut(); }; $$('[data-g]', e).forEach(function (b, i) { b.onclick = function () { again(x.got[i], x.d, function () { card(back); }); }; });
+    $$('[data-tw]', e).forEach(function (b) { b.onclick = function () { Trust.judge(G.store.trustLog[+b.getAttribute('data-i')], +b.getAttribute('data-tw')); card(back); }; });
     $$('[data-t]', e).forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-t'); if (k === 'old') card(back + 1); else if (k === 'new') card(back - 1); else if (k === 'palm') palm(x, function () { card(back); }); else if (k === 'math') catchIt(x, function () { card(back); }); else if (k === 'reply') reply(x); else if (k === 'print') paper(); else setting(back); }; });
   }
   function paper() { shut(); Print.open(); }
+  /* 「我寫對了啦！」平板兩次都看不清楚，先相信他的那幾格：爸媽看筆跡決定（trust.js 的 trustLog） */
+  function trust() {
+    var L = G.store.trustLog || [], l = L.filter(function (r) { return !r.v || r.vd === G.today; }).slice(-3); if (!l.length) return '';
+    return '<p class="tnMo">他說老師看錯 ' + l.length + ' 次。平板看不清楚，先算他對，請你看一眼：</p>' + l.map(function (r) { var n = r.k === 'num', f = n ? wide : ink, c = '<i class="tnBad' + (n ? ' tnNu' : '') + '">', i = L.indexOf(r); return '<div class="owTr">' + c + f(r.a) + '</i>' + c + f(r.b) + '</i><span>應該寫 <b>' + (r.k === 'zy' ? P.zyHTML(r.w) : r.w) + '</b></span>' + (r.v ? '<em>' + (r.v === 1 ? '記好了，他寫對了' : '好，下次會再出現') + '</em>' : '<u><button type="button" data-tw="1" data-i="' + i + '">他寫對了</button><button type="button" data-tw="2" data-i="' + i + '">這題再陪他' + (n ? '算' : '寫') + '</button></u>') + '</div>'; }).join('');
+  }
 
   /* ---------- 孩子自己按進來：先看自己記住了什麼，不熟的收在「給大人看」後面 ---------- */
   function kid() {

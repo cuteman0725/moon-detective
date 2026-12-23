@@ -70,8 +70,12 @@
   /* 剪影：不是那個字的形狀（不能洩題），只看得到會長出什麼裝備 */
   var BLOB = [[[30, 8], [70, 8]], [[14, 24], [86, 24]], [[7, 42], [93, 42]], [[8, 60], [92, 60]], [[15, 78], [85, 78]], [[30, 92], [70, 92]]];
   function blob(id) { var n = [].reduce.call(id, function (a, c) { return a + c.charCodeAt(0); }, 0), w = [1, 0.72, 0.86][n % 3], t = [0, 0, 1][n % 3]; return BLOB.map(function (s, i) { var k = t ? 0.6 + i * 0.09 : w; return s.map(function (p) { return [50 + (p[0] - 50) * k, p[1]]; }); }); } // 三種身材，才不會每個都一樣
+  /* 臉上的字一樣的題目（好幾張卡都是「萬」）算同一個：最近一次寫到牠是哪一天。4 天前才寫過，就不能說 10 天沒見；5 天以上才算好久 */
+  var TAG = {}; function tag(c) { if (!TAG[c.id]) { var it = null, m = null; try { it = Paper.item(c, c.type === 'num' ? 'num' : 'zi'); m = it && Mon.of(it, 0); } catch (e) {} TAG[c.id] = c.s + (m && (m.belly || m.ch) || c.id); } return TAG[c.id]; }
+  function met(z) { var t = tag(z.c), l = G.today - z.gap; REVIEW_BANK.cards.forEach(function (c) { var r = G.st.cards[c.id]; if (r && r.last > l && c.type === z.c.type && c.s === z.c.s && tag(c) === t) l = r.last; }); if (z.o && z.o.last > l) l = z.o.last; return G.today - l; }
+  function long(l) { var own = []; return l.filter(function (z) { z.gap = met(z); var t = tag(z.c); if (z.gap < 5 || own.indexOf(t) >= 0) return false; own.push(t); return true; }); }
   G.on('home', function (x) {
-    if (x.did.length || x.half || x.first && !Object.keys(G.st.cards).length) return; var cn = soon('cn'), ma = soon('ma'), n = x.small ? 2 : 3, l = (ma.length ? cn.slice(0, n - 1).concat(ma) : cn).slice(0, n), slip = $('.slip', x.app), at = $('.slip .story', x.app); if (!l.length || !at) return;
+    if (x.did.length || x.half || x.first && !Object.keys(G.st.cards).length) return; var cn = long(soon('cn')), ma = long(soon('ma')), n = x.small ? 2 : 3, l = (ma.length ? cn.slice(0, n - 1).concat(ma) : cn).slice(0, n), slip = $('.slip', x.app), at = $('.slip .story', x.app); if (!l.length || !at) return;
     var ev = l.every(function (z) { return z.evo; });
     var box = el('<div class="soon"><h3>好久不見！<b>寫對就' + (ev ? '進化' : '有新裝備') + '</b></h3><div class="soonRow">' + l.map(function (z, i) {
       var it = !z.o && Paper.item(z.c, z.c.type === 'num' ? 'num' : 'zi'), m = z.o || Object.assign({ id: z.id, k: z.id, d: 0 }, it ? Mon.of(it, 0) : { f: 'star' }); m = Object.assign({}, m, { id: z.id });

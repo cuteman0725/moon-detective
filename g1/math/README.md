@@ -9,6 +9,7 @@
 | 檔案 | 做什麼 |
 |---|---|
 | `math.js`、`math.css` | 數學共用元件（全域物件 `G1M`）。每個數學單元都引用，順序是 `g1.css → math.css`、`g1.js → math.js → app.js`。 |
+| `ink.js`、`ink.css` | 用手寫填數字（`G1Ink`）：`G1M.fill`、`G1M.drill` 的設定加 `ink: true` 就會用，第七、八單元的「題目」在用。頁面要在 `math.js` 下面載入；辨認數字的標準和寫字考卷一樣，載不到就用鍵盤。 |
 | `index.html` | 數學目錄。讀 `../pages.js` 的 `G1_PAGES.math.pages`，寫法和國語目錄一樣。 |
 | `unit7/` | 第 7 單元「10 以內的加法」──**範本單元**（`index.html` 放版面和固定文字，`app.js` 放資料和遊戲）。 |
 | `unit8/` | 第 8 單元「10 以內的減法」──範本單元（多了比較型、符號自己選、戳氣球）。 |

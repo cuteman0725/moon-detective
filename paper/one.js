@@ -33,7 +33,7 @@
   /* 漫畫：寫完才看得到的那一集，先說一句。上次那集還沒看的話，按了就演 */
   function tease() {
     var p = now.pv, t = p && $('.stPt b', p), k = p && $('.stPt small', p), nw = p && p.classList.contains('stNew'), b; if (!t) return null;
-    b = el('<button type="button" data-go="tease" class="o1T' + (nw ? ' o1N' : '') + '"><i>' + (nw ? '▶' : '🔒') + '</i><span>' + (nw ? '上次的漫畫還沒看：' : '寫完這張，就演' + (/第/.test(k.textContent) ? k.textContent.replace(/^.*・\s*/, '') : '特別篇') + '：') + '<b>' + t.innerHTML + '</b></span></button>');
+    b = el('<button type="button" data-go="tease" class="o1T' + (nw ? ' o1N' : '') + '"><i>' + (nw ? '▶' : '🔒') + '</i><span>' + (nw ? '上次的漫畫還沒看：' : '寫完、救完這張，就演' /* 要救完才演 */ + (/第/.test(k.textContent) ? k.textContent.replace(/^.*・\s*/, '') : '特別篇') + '：') + '<b>' + t.innerHTML + '</b></span></button>');
     b.onclick = function () { if (nw) return p.onclick(); F.snd('squeak'); G.anim($('i', b), [{ transform: 'none' }, { transform: 'rotate(-16deg)' }, { transform: 'rotate(14deg)' }, { transform: 'none' }], { duration: 300 }); }; return b;
   }
 
@@ -62,10 +62,10 @@
   One.open = function () {
     var n = now, sc; if (!n || !n.sc.isConnected) return; sc = n.sc; F.snd('page'); back1(); if (n.box) n.box.remove(); $$('.o1O', sc).forEach(function (e) { e.remove(); }); n.dr.remove(); sc.classList.remove('o1', 'o1F'); sc.removeAttribute('data-o1');
     if (n.pv) sc.insertBefore(n.pv, n.pv0 && n.pv0.parentNode === sc ? n.pv0 : sc.firstChild); if (n.st) sc.classList.add('stHas'); if (n.so) { n.sl.insertBefore(n.so, n.so0 && n.so0.parentNode === n.sl ? n.so0 : null); n.sl.classList.add('hs'); } if (n.y) n.y.remove();
-    sc.classList.add('o1P'); now = null; if (!F.calm) $$('.shelf,.plank,.subs', sc).forEach(function (e, i) { G.anim(e, [{ transform: 'translateY(' + (e.classList.contains('subs') ? 26 : -40) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: i * 50, fill: 'backwards', easing: 'cubic-bezier(.2,1.3,.4,1)' }); });
+    sc.classList.add('o1P'); now = null; if (window.Desk1) return Desk1.open(sc); /* 三格抽屜 */ if (!F.calm) $$('.shelf,.plank,.subs', sc).forEach(function (e, i) { G.anim(e, [{ transform: 'translateY(' + (e.classList.contains('subs') ? 26 : -40) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: i * 50, fill: 'backwards', easing: 'cubic-bezier(.2,1.3,.4,1)' }); });
   };
   /* 今天寫過了：四科收成一顆「再寫一張」 */
-  function done(x, sc, sb) {
+  function done(x, sc, sb) { if (window.Desk1 && sb && !$('.yOne', sc)) return Desk1.done(x, sc); /* 寫完一張也是一次一件事（desk1.js） */
     if (!sb || x.half || $('.yOne', sc)) return; var b = el('<button type="button" class="btn big wide o1M" data-go="more">再寫一張</button>'); sb.classList.add('o1Hd'); sb.parentNode.insertBefore(b, sb);
     b.onclick = function () { F.snd('page'); b.remove(); sb.classList.remove('o1Hd'); G.anim(sb, [{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' }); };
   }

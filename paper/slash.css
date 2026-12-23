@@ -44,7 +44,6 @@
 @media (max-width: 600px) and (max-height: 700px) { .zsBout { --bz: 226px; } }
 /* 平板橫拿：左邊台子、右邊紙 */
 @media (min-width: 900px) and (max-height: 860px) { .zsBout { flex-direction: row; --bz: min(430px, 100vh - 230px); } .zsDesk { width: 500px; border-top: 0; border-left: 5px solid var(--out); display: flex; flex-direction: column; justify-content: center; height: auto !important; } .zsMid { margin-left: 0; } .zsRub, .zsOk { left: auto; } .zsMid { width: 100%; } .zsRub { right: -10px; top: -56px; } .zsOk { right: 0; bottom: -64px; } .zsEnd { width: 100%; } .zsNum { font-size: 27px; } .zsGo { gap: 10px; } .zsGo .btn { padding: 8px 14px; font-size: 18px; } }
-/* 換個玩法的櫃子：第五盒放最上面一整排 */
-.mdLs > [data-k="slash"] { grid-column: 1 / -1; } .zsPicA { left: 38%; bottom: 0; width: 24%; } .zsPicB { left: 27%; bottom: 22%; width: 46%; rotate: -16deg; }
-@media (min-width: 900px) and (max-height: 860px) { .mdLs:has([data-k="slash"]) { grid-template-columns: repeat(5, 1fr); } .mdLs > [data-k="slash"] { grid-column: auto; } .zsPicA { left: 25%; width: 50%; } .zsPicB { left: 6%; width: 88%; } }
-@media (max-width: 599px) { .zsPicA { left: 36%; width: 28%; } }
+/* 換個玩法的櫃子（現在有六盒，兩盒一排，不用再佔一整排） */
+.zsPicA { left: 25%; bottom: 0; width: 50%; } .zsPicB { left: 6%; bottom: 22%; width: 88%; rotate: -16deg; }
+@media (min-width: 900px) and (max-height: 860px) { .mdLs:has([data-k="slash"]) { grid-template-columns: repeat(3, 1fr); } }

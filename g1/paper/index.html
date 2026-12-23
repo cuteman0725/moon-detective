@@ -9,7 +9,7 @@
 <!-- 寫字考卷：孩子自己寫的字，寫對了會長出手腳站起來，把小字怪打飛。
      流程在 app.js，外觀在 style.css，生字在 data.js（從 lesson1～6 抄來的）。
      兩種考卷在 kinds.js，數字擂台在 ring.js，三格小漫畫在 comic.js，
-     寫注音（戴帽子）在 zhu.js，大題牌子、拉近拉遠、格子大小在 steps.js，給大人看的在 tell.js（各有自己的 .css，檔案開頭寫了怎麼玩、存了什麼）。
+     寫注音（戴帽子）在 zhu.js，大題牌子、拉近拉遠在 steps.js，格子大小、減法自己劃掉、寫一半休息在 hand.js，給大人看的在 tell.js（各有自己的 .css，檔案開頭寫了怎麼玩、存了什麼）。
      角色、招式、聲音、格子用四年級「字怪考卷」的檔案（../../paper/），批改用 ../../handwriting/，都不要複製過來。 -->
 <link rel="stylesheet" href="../g1.css">
 <link rel="stylesheet" href="../../paper/crew.css">
@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="steps.css">
 <link rel="stylesheet" href="zhu.css">
 <link rel="stylesheet" href="tell.css">
+<link rel="stylesheet" href="hand.css">
 </head>
 <body class="g1 gp">
 <div id="sky" aria-hidden="true">
@@ -48,6 +49,7 @@
 <script src="steps.js"></script>
 <script src="zhu.js"></script>
 <script src="tell.js"></script>
+<script src="hand.js"></script>
 <script src="app.js"></script>
 <script>/* 桌上和寫完那一頁才會重新打開，正在寫就不動 */ window.NEWDAY_KEYS = ['g1:paper']; window.NEWDAY_BUSY = function (nd) { var p = document.documentElement.getAttribute('data-phase'); return p !== 'home' && !(nd && p === 'end'); };</script>
 <script src="../../review/newday.js"></script>

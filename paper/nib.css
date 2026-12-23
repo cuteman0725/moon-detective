@@ -1,0 +1,31 @@
+/* 寫字的分寸（nib.js） */
+/* 寫的時候，字怪縮在格子外面的角落；寫好了就跳出去，格子上面什麼都沒有，先看自己寫的字 */
+[data-phase=write] .cm.shy { transform: translate(-50%, -50%) translate(calc(var(--dx) - 11px), calc(var(--dy) - 11px)) scale(var(--k)); }
+[data-phase=write] .cm.hug { transform: translate(-50%, -50%) translate(calc(var(--dx) - 20px), calc(var(--dy) - 26px)) scale(.02); opacity: 0; transition: transform .2s ease-in, opacity .2s; }
+[data-phase=write] .lit .box.nbOk { box-shadow: none; }
+/* 亂塗：字怪纏在毛線裡，在格子裡轉圈圈 */
+.cm.nbYarn { transform: translate(-50%, -50%) scale(.62); } .cm.nbYarn svg { transform-origin: 50% 55%; animation: nbSpin .9s 2 cubic-bezier(.3,.1,.4,1); } @keyframes nbSpin { to { transform: rotate(360deg); } }
+/* 貼在格子外面的話 */
+.nbSay { position: absolute; left: 6px; bottom: calc(100% + 13px); z-index: 9; pointer-events: none; display: flex; align-items: center; gap: 7px; background: #fff; border: 3px solid var(--out, #2a1b3d); border-radius: 14px; padding: 5px 12px; color: #2a1b3d; font: 800 18px/1.3 system-ui, 'PingFang TC', 'Noto Sans TC', sans-serif; letter-spacing: 0; white-space: nowrap; writing-mode: horizontal-tb; transform-origin: 20px 100%; }
+.nbSay:after { content: ''; position: absolute; left: 16px; bottom: -9px; width: 11px; height: 11px; background: #fff; border: solid var(--out, #2a1b3d); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.nbSay.nbDn { bottom: auto; top: calc(100% + 13px); } .nbSay.nbDn:after { bottom: auto; top: -9px; transform: rotate(225deg); } .nbSay.nbL, .nbSay.nbR { left: auto; right: calc(100% + 14px); bottom: auto; top: 50%; transform: translateY(-50%); transform-origin: 100% 50%; } .nbSay.nbR { right: auto; left: calc(100% + 14px); transform-origin: 0 50%; } .nbSay.nbL:after, .nbSay.nbR:after { bottom: auto; top: calc(50% - 7px); left: auto; right: -9px; transform: rotate(-45deg); } .nbSay.nbR:after { right: auto; left: -9px; transform: rotate(135deg); }
+.nbMini { display: block; width: 24px; flex: none; transform-origin: 50% 90%; } .nbMini svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* 七成大的框 */
+.nbFr { position: absolute; left: 15%; top: 15%; width: 70%; height: 70%; box-sizing: border-box; border: 3px dashed #f0b23c; border-radius: 10px; pointer-events: none; z-index: 1; animation: nbIn .3s; } @keyframes nbIn { from { opacity: 0; transform: scale(.4); } }
+/* 橡皮擦：按住的時候有一圈在長 */
+.nbRing { position: fixed; width: 74px; height: 74px; z-index: 9500; pointer-events: none; transform: rotate(-90deg); } .nbRing circle { fill: none; stroke: #ff8a1f; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 100 100; animation: nbGrow .43s linear both; } @keyframes nbGrow { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.rub, .clr, .pkRub, .zsRub, .durub { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.pnBg .btns .clr, .vtAsk .clr { font-size: 0; line-height: 1.2; } .pnBg .btns .clr:before, .vtAsk .clr:before { content: '退一筆'; display: block; font-size: 18px; } .pnBg .btns .clr:after, .vtAsk .clr:after { content: '按住全擦'; display: block; font-size: 13px; font-weight: 600; opacity: .72; }
+.nbTip { position: fixed; z-index: 9400; pointer-events: none; background: #2a1b3d; color: #fff; border-radius: 12px; padding: 9px 15px; font: 700 18px/1.35 system-ui, 'PingFang TC', 'Noto Sans TC', sans-serif; white-space: nowrap; animation: nbIn .2s; } .nbTip b { color: #ffd23e; }
+.box .rub.nbHi { right: -46px; top: 0; height: 44px; align-items: center; } .slip .box.big.has .rub { opacity: 1; pointer-events: auto; }
+/* 下一大題在下面：字怪在邊邊揮手 */
+.nbWave { position: fixed; z-index: 19; min-height: 52px; display: flex; align-items: center; gap: 8px; padding: 4px 16px 4px 10px; background: #fff6cf; border: 3px solid var(--out, #2a1b3d); border-radius: 26px; box-shadow: 0 4px 0 var(--out, #2a1b3d); color: #2a1b3d; font: 800 18px/1.2 system-ui, 'PingFang TC', 'Noto Sans TC', sans-serif; cursor: pointer; } .nbWave i { display: block; width: 40px; transform-origin: 50% 90%; } .nbWave svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* 安靜考：不說話 */
+[data-quiet] .sheet .nbSay, [data-quiet] .zoomer .nbSay, [data-quiet] .sheet .nbFr { display: none; }
+.nbWave.nbTi b { font-size: 0; } .nbWave.nbTi b:after { content: '▼'; font-size: 20px; } .nbWave.nbTi.nbUp b:after { content: '▲'; }
+/* 交卷視窗：大的是「再試一格」，小的才是「就這樣交」 */
+.nbHand .btns { align-items: center; } .nbHand .btns .no { background: var(--go, #ffc93c); font-size: 23px; min-height: 60px; padding: 10px 30px; } .nbHand .btns .yes { background: #fff; font-size: 16px; min-height: 44px; padding: 6px 14px; box-shadow: 0 3px 0 var(--out, #2a1b3d); }
+/* 分數不高：還可以救 */
+.nbCan { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; pointer-events: none; color: #2a1b3d; font: 800 15px/1.2 system-ui, 'PingFang TC', 'Noto Sans TC', sans-serif; } .nbCan b { color: #2563c9; font-size: 18px; } .scoreBox:has(.nbCan) .score svg { transform: scale(.78); transform-origin: 50% 0; }
+@media (max-width: 599px) { .sheet.k-gai .t-gai .box.han { width: 102px; height: 102px; } .nbSay { font-size: 16px; padding: 4px 10px; } .nbHand .btns .no { padding: 10px 22px; } }
+@media (prefers-reduced-motion: reduce) { .cm.nbYarn svg, .nbFr, .nbTip { animation: none; } }

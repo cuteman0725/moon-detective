@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#2a9d8f">
 <title>一年級學習樂園 🌱</title>
 <link rel="stylesheet" href="g1.css">
+<link rel="stylesheet" href="buddy.css">
 <link rel="stylesheet" href="../paper/crew.css">
 <link rel="stylesheet" href="paper/banner.css">
 </head>
@@ -27,6 +28,7 @@
   </div>
 </main>
 <script src="g1.js"></script>
+<script src="buddy.js"></script>
 <script src="pages.js"></script>
 <!-- 最上面那張「寫字考卷」的大牌子：孩子自己寫的字站在草地上 -->
 <script src="../handwriting/hw.js"></script>
@@ -109,14 +111,14 @@
     G1.store.set("today", { d: today, items: list });
   }
   if (!list.length) return;
-  var left = 0, html = '<section class="g1-card" id="todayCard"><h2>' + G1.zy(T.title) + '</h2><ul class="g1-sub">';
-  list.forEach(function (it) {
-    var o = byId[it.id], p = o.p; if (!o.today) left++;
-    html += '<li><a href="' + p.href + '"><span>' + p.icon + '</span><span>' + G1.zy(p.lesson + "　" + p.title) +
-      '<br><small class="g1-why">' + G1.zy(o.today ? T.played : T[it.why] || T.again) + '</small></span><span class="g1-go">' + (o.today ? "✅" : "➜") + "</span></a></li>";
+  /* 畫成三關，每一關站著他自己寫的字（buddy.js 的 G1Buddy.fill），字只留課名 */
+  var left = 0, html = '<section class="g1-card" id="todayCard"><h2>' + G1.zy(T.title) + '</h2><ul class="bdLvs">';
+  list.forEach(function (it, i) {
+    var o = byId[it.id], p = o.p, nm = p.focus ? "加(ㄐㄧㄚ)強(ㄑㄧㄤˊ)練(ㄌㄧㄢˋ)習(ㄒㄧˊ)" : p.title; if (!o.today) left++;
+    html += '<li style="display:contents"><a class="bdLv' + (o.today ? " bdOk" : "") + '" href="' + p.href + '"><div class="bdSc"><i data-bd-who="' + i + '" data-bd-cls="' + (o.today ? "cheer" : "") + '"></i><u>' + (o.today ? "✓" : i + 1) + "</u><b>" + (p.focus ? (o.si ? "🔢" : "📖") : p.icon) + "</b></div><span>" + G1.zy(nm) + "</span></a></li>";
   });
   html += "</ul>" + (left ? "" : "<p>" + G1.zy("🎉 " + T.done) + "</p>") + "</section>";
-  document.getElementById("today").innerHTML = html;
+  document.getElementById("today").innerHTML = html; if (window.G1Buddy) G1Buddy.fill();
 })();
 </script>
 <script src="../review/newday.js"></script>

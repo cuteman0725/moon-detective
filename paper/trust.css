@@ -11,3 +11,6 @@
 .trK button:active { background: #ffe9a8; }
 .trS { border: 0; background: none; font: inherit; font-size: 17px; color: #6b6557; text-decoration: underline; min-height: 44px; padding: 4px 16px; cursor: pointer; }
 @media (max-width: 560px) { .trN { font-size: 40px; } .trF { width: 62px; } }
+/* 再寫一次 */
+.trP .cmp { display: flex; justify-content: center; gap: 22px; } .trP .trW { width: 150px; height: 150px; position: relative; background: #fff; border: 3px solid var(--out); border-radius: 10px; margin: 0 auto; } .trP .trW.zy { width: 110px; }
+.trH { border: 2.5px solid var(--out); border-radius: 14px; background: #fff; font: inherit; font-size: 16px; min-height: 44px; padding: 4px 14px; margin-left: 10px; cursor: pointer; }

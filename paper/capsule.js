@@ -2,7 +2,7 @@
    時光膠囊：今天把一個字封起來，過幾天自己挖出來，看還會不會寫。
      首頁的土盆    在隊員那一排的右邊。埋一顆長一株小芽，越接近那一天越大；點一下才說「再睡 2 天」，沒有常駐的倒數
      埋（10 秒）   每天第一張考卷寫完、回到桌上，隊長抱著空膠囊站在土盆旁邊，想埋就點他（不點也沒關係，不催）
-                   → 選一個今天寫對的字（直接用考卷上的筆跡）→ 可以替它畫一張小圖（一鍵跳過）→ 猜還會不會 → 把膠囊拖進洞裡放手，土自動蓋上、隊長拍一下
+                   → 選一個今天寫對的字（直接用考卷上的筆跡）→ 可以替它畫一張小圖（第二顆開始才有，一鍵跳過）→ 猜還會不會 → 膠囊自己跳進洞裡，土自動蓋上、隊長拍一下
      到了那一天    小芽最大、發光、一直搖，紙條上寫「3 天前你埋了一個字，今天可以挖了！」→ 點一下就挖出來 → 寫對才打得開 → 變成刻著自己筆跡的記得石
      寫不出來      「差一點點」看一次筆順再寫，然後再睡 3 天，不會不見
    隔幾天打開：第一次 3 天（每日複習已經記得很牢的字可以久一點）；開過一次，下一次就能埋 7、14、30 天。
@@ -208,7 +208,7 @@
     x = l[i]; way.remove(); no.remove(); b = $('.cpP[data-i="' + i + '"]', row); sp = $('span', b); fl = el('<div style="height:' + sp.offsetHeight + 'px">' + sp.innerHTML + '</div>'); $$('.cpP', row).forEach(function (z) { z.classList.add(z === b ? 'cpGone' : 'cpOut'); z.disabled = true; }); pc.innerHTML = cap(x.gap, { cls: 'half' });
     await F.fly(fl, sp, pc, { ms: F.calm ? 10 : 320, arc: 100, scale: 0.3, spin: 360 }); if (!s.isConnected) return; F.snd('cork'); pc.innerHTML = cap(x.gap, { face: 'wow' }); G.anim(pc.firstChild, [{ transform: 'scale(1.2,.76)' }, { transform: 'scale(.92,1.1)' }, { transform: 'none' }], { duration: 240 }); row.remove(); await ms(s, 160); if (!s.isConnected) return;
     rec = { id: x.id, k: x.k, c: x.c, zy: x.zy, tx: x.tx, tk: x.tk, t: x.t, ink: x.ink }; if (x.it) rec.it = x.it; g = twin(x); if (g) rec.duo = g; if (x.k === 'zi') rec.hot = hotOf(x); g = C.rocks[x.id];
-    if (x.k === 'zi' && rec.hot.length && !(g && g.pc)) { // 上次畫過圖的就不用再畫，打開的時候一樣拿它當提示
+    if (C.n && x.k === 'zi' && rec.hot.length && !(g && g.pc)) { // 第一顆先不畫，少一步；上次畫過圖的就不用再畫，打開的時候一樣拿它當提示
       g = await doodle(s, rec); if (g == null) return; if (g) rec.art = g; }
     // 猜一猜。猜好就先存起來，後面的埋土沒演完也不會不見
     s.classList.remove('cpPick'); title(s, x.gap + ' 天後的你，還會' + (x.k === 'num' ? '算' : '寫') + '嗎？', '猜一猜'); pc.innerHTML = cap(x.gap, { face: 'wow' });
@@ -216,22 +216,11 @@
     g = await wait(s, function (end) { $$('button', gs).forEach(function (z) { z.onclick = function () { F.snd('pop'); end(+z.getAttribute('data-g')); }; }); }); if (g == null) return;
     rec.d = now(); rec.due = rec.d + x.gap; rec.g = g; C.list.push(rec); C.d = rec.d; C.n = (C.n || 0) + 1; C.cd = null; wake(rec); byK = null; G.save();
     pc.innerHTML = cap(x.gap, { face: 'wow' }) + '<span class="cpK k' + g + '">' + (g ? '會！' : '不太確定') + '</span>'; F.snd('stamp'); gs.remove();
-    // 自己拖進洞裡，放手
-    title(s, '把膠囊拖進洞裡', '放手就埋好了'); s.style.setProperty('--dep', 1); s.classList.add('cpUp'); thud(700); dirt(s); if (!await drop(s)) return; F.snd('swish'); await ms(s, 190); if (!s.isConnected) return; thud(260, 1); F.shake($('.cpSoil', s), 9); pc.innerHTML = cap(x.gap); title(s, '晚安，' + x.gap + ' 天後見！', '');
+    // 猜完就自己跳進洞裡
+    title(s, '埋起來！', ''); s.style.setProperty('--dep', 1); s.classList.add('cpUp'); thud(700); dirt(s); await ms(s, 460); if (!s.isConnected) return; s.classList.remove('cpUp'); s.classList.add('cpIn'); F.snd('swish'); await ms(s, 190); if (!s.isConnected) return; thud(260, 1); F.shake($('.cpSoil', s), 9); pc.innerHTML = cap(x.gap); title(s, '晚安，' + x.gap + ' 天後見！', '');
     await cover(s, x.gap); if (!s.isConnected) return; F.snd('hug'); hug = false; fresh = 'new'; if (G.phase === 'home') G.home(); await ms(s, 1000, true); shutS(s);
   }
   function wake(r) { var cs = chars(r); G.bag.rev = G.bag.rev.filter(function (v) { return v.id !== r.id && !(cs.length && cs.indexOf(ansOf(G.bankCard(v.id)) || '　') >= 0); }); } // 明天本來要再考的，改成挖出來的那天考
-  /* 拖進洞裡：放在洞的附近就算；沒對準會彈回來。點一下也會自己跳進去 */
-  function drop(s) {
-    return wait(s, function (end) {
-      var pc = $('.cpC', s), b = el('<button type="button" class="cpGrab" data-next aria-label="把膠囊拖進洞裡"></button>'), ar = el('<i class="cpAr"><svg viewBox="0 0 40 60" aria-hidden="true"><path d="M20 6V46M6 34L20 50L34 34" fill="none" stroke="' + INK + '" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6V46M6 34L20 50L34 34" fill="none" stroke="#ffd23e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'), p = null, mv = 0, off = false; pc.appendChild(b); $('.cpAct', s).appendChild(ar);
-      function go() { if (off) return; off = true; b.remove(); ar.remove(); pc.classList.remove('cpHold'); s.classList.remove('cpUp'); s.classList.add('cpIn'); pc.style.translate = ''; end(true); }
-      b.addEventListener('pointerdown', function (e) { p = [e.clientX, e.clientY]; mv = 0; try { b.setPointerCapture(e.pointerId); } catch (x) {} F.snd('squeak'); pc.classList.add('cpHold'); e.preventDefault(); });
-      b.addEventListener('pointermove', function (e) { if (!p || off) return; var x = e.clientX - p[0], y = e.clientY - p[1]; mv = Math.max(mv, Math.abs(x) + Math.abs(y)); pc.style.translate = x + 'px ' + y + 'px'; });
-      function up() { if (!p || off) return; p = null; if (mv < 9) return; /* 只是點一下：下面的 click 會接手 */ var a = F.at(pc), h = $('.cpHo', s).getBoundingClientRect(); if (Math.abs(a[0] - h.left - h.width / 2) < h.width * 1.15 && a[1] > h.top - h.height * 0.9) return go(); /* 放歪一點也掉得進去 */ pc.classList.remove('cpHold'); pc.style.translate = ''; F.snd('boing'); title(s, '再下去一點', '放到洞裡，再放手'); }
-      b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('click', function () { if (mv < 9) go(); });
-    });
-  }
   /* 替它畫一張小圖：放大的那一塊亮著，直接在上面加幾筆。→ 圖的字串｜'' 沒畫｜null 離開了 */
   function doodle(s, rec) {
     title(s, '這裡像什麼？', '加上眼睛、腳都可以，忘記的時候它會提醒你'); s.classList.add('cpDraw');

@@ -2,10 +2,10 @@
    像學校那樣考（quiet.js）。全部用 qz 開頭
      body[data-quiet] 只在安靜考、還沒交卷的時候有：把字怪、隊員、說話的泡泡都藏起來
    ===================================================================== */
-.qzTop { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 6px 0 -4px; min-height: 48px; }
-.qzSw { margin-left: auto; display: inline-flex; align-items: center; gap: 9px; font: 700 18px system-ui, 'PingFang TC', 'Noto Sans TC', sans-serif; color: #5b5648; background: none; border: 0; min-height: 46px; padding: 0 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.qzSw i { position: relative; flex: none; width: 48px; height: 27px; border-radius: 14px; background: #d8d1bf; border: 2px solid #8d8570; transition: background .15s; } .qzSw i:after { content: ''; position: absolute; left: 2px; top: 2px; width: 19px; height: 19px; border-radius: 50%; background: #fff; border: 1.5px solid #8d8570; transition: transform .15s; }
-.qzSw[aria-checked=true] { color: #23262f; } .qzSw[aria-checked=true] i { background: #7cb342; } .qzSw[aria-checked=true] i:after { transform: translateX(20px); }
+.qzTop { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 -6px; min-height: 44px; }
+.qzSw { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font: 600 15.5px system-ui, 'PingFang TC', 'Noto Sans TC', sans-serif; color: #5b5648; background: none; border: 0; min-height: 46px; padding: 0 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qzSw i { position: relative; flex: none; width: 38px; height: 22px; border-radius: 12px; background: #d8d1bf; border: 2px solid #8d8570; transition: background .15s; } .qzSw i:after { content: ''; position: absolute; left: 1.5px; top: 1.5px; width: 15px; height: 15px; border-radius: 50%; background: #fff; border: 1.5px solid #8d8570; transition: transform .15s; }
+.qzSw[aria-checked=true] { color: #23262f; } .qzSw[aria-checked=true] i { background: #7cb342; } .qzSw[aria-checked=true] i:after { transform: translateX(16px); }
 .qzAsk { margin: 2px auto 14px; text-align: left; font-size: 21px; } .qzAsk small { display: block; font-weight: 400; font-size: 16px; }
 .qzNm { display: flex; align-items: flex-end; gap: 8px; font-size: 23px; } .qzNm b { font-weight: 700; padding-bottom: 3px; } .qzBx { position: relative; display: block; width: 190px; height: 58px; border-bottom: 2px solid #5c5647; touch-action: none; } .qzBx > svg { display: block; }
 .qzCk { display: none; } [data-quiet] .qzCk { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; font: 700 18px system-ui, 'PingFang TC', 'Noto Sans TC', sans-serif; color: #fff; white-space: nowrap; } .qzCk svg { width: 32px; height: 32px; }
@@ -13,7 +13,7 @@
 .qzGo { position: fixed; left: 0; right: 0; top: 34%; z-index: 60; text-align: center; font: 900 min(64px, 11vw)/1.2 var(--kai); color: #ffd23e; -webkit-text-stroke: 9px var(--out); paint-order: stroke fill; pointer-events: none; animation: qzGo 1.05s ease-out both; }
 @keyframes qzGo { 0% { transform: translateX(-60vw) rotate(-8deg); } 22% { transform: rotate(-4deg) scale(1.12); } 75% { transform: rotate(-4deg); opacity: 1; } 100% { transform: translateX(70vw) rotate(-2deg); opacity: 0; } }
 .qzOut .sheet .cm { animation: qzPop .5s cubic-bezier(.2,1.6,.4,1) both; } @keyframes qzPop { from { transform: translateY(40px) scale(.1); } }
-@media (max-width: 599px) { .qzTop { gap: 6px; } .qzSw { font-size: 16.5px; gap: 6px; } .qzSw i { width: 42px; } .qzSw[aria-checked=true] i:after { transform: translateX(15px); } .qzAsk { font-size: 19px; } .qzNm { font-size: 20px; gap: 5px; } .qzBx { width: 108px; height: 50px; } .qzMin { font-size: 16px; } }
+@media (max-width: 599px) { .qzTop { gap: 6px; } .qzSw { font-size: 15px; gap: 6px; } .qzAsk { font-size: 19px; } .qzNm { font-size: 20px; gap: 5px; } .qzBx { width: 108px; height: 50px; } .qzMin { font-size: 16px; } }
 .qzSw, .qzNm b { white-space: nowrap; } .qzAsk small { white-space: normal; }
 /* 藏起來 */
 [data-quiet] .sheet .cm, [data-quiet] .nosy, [data-quiet] .peek, [data-quiet] .bub, [data-quiet] .buds, [data-quiet] .fcap, [data-quiet] .rdWm, [data-quiet] .foot .trk, [data-quiet] .sheet .note, [data-quiet] .sheet .impo, [data-quiet] .sheet .bt, [data-quiet] .sheet .head h1 small, [data-quiet] .sheet .wbtn, [data-quiet] .sheet .host, [data-quiet] .sheet .gz, [data-quiet] .sheet .paw, [data-quiet] .sheet .pvs, [data-quiet] .mkTray, [data-quiet] .sheet .mkBox, [data-quiet] .cgPin, [data-quiet] .cgBar, [data-quiet] .cgCur, [data-quiet] .esTip, [data-quiet] .spcFi, [data-quiet] .spcPu, [data-quiet] .spcK, [data-quiet] .spcPk, [data-quiet] .spcCr, [data-quiet] .spX, [data-quiet] .zoomer .cm { display: none !important; }
@@ -21,7 +21,8 @@
 [data-quiet] .sheet .box, [data-quiet] .zoomer .box { animation: none !important; }
 [data-quiet] .sheet .flNext { box-shadow: none !important; background-color: #fff !important; outline: 0 !important; border-color: #5c5647 !important; }
 [data-quiet] .sheet .cgQ > .no, [data-quiet] .sheet .pawed { background: none !important; border-color: transparent !important; box-shadow: none !important; color: inherit !important; outline: 0 !important; }
-[data-quiet] .sheet .work.grid { background: #fff !important; }
+[data-quiet] .sheet .work.grid { background: #fff !important; } [data-quiet] .sheet .gq2 { display: block; } /* 射箭的尺藏起來了，就不用留它的位子（不然長的算式會把計算框撐出紙外） */
+.qzTop:has(.qzNm) ~ .sec:not(.sec ~ .sec) .fin { left: calc(50% - 34px); } /* 「寫完了」的章不要蓋到姓名 */
 [data-quiet] #hand { font-size: 0 !important; } [data-quiet] #hand:before { content: '交卷'; font-size: 21px; } [data-quiet] #hand { min-width: 110px; } [data-quiet] .foot { justify-content: space-between; }
 body:not([data-phase=write]) .qzSw:not(.qzAsk) { display: none; } body:not([data-phase=write]) .qzTop:not(:has(.qzNm)) { display: none; }
 [data-quiet] .sheet .box.hugged { box-shadow: none; border-color: #5c5647; border-radius: 2px; } [data-quiet] .sheet .box:before, [data-quiet] .sheet .box:after, [data-quiet] .sheet .fin, [data-quiet] .sheet .stk, [data-quiet] .sheet .stStk, [data-quiet] #left small { display: none !important; }

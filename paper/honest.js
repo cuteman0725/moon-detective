@@ -82,5 +82,7 @@
     return new Promise(function () { var t = setInterval(function () { if ($('.tnBg') || $('.pnBg') || $('.prBg')) return; clearInterval(t); location.replace('../#grown'); }, 250); }); // 只換一頁裡的東西（前一張、設定）的時候，中間沒有空檔
   }); }
 
-  window.Honest = { note: note, head: head, more: more, say: say, todo: todo, left: left, full: full, pick: pick, math: math, again: again };
+  /* 回來接著救（owe.js）：訂正要記在那一張上，不是記在新的一張 */
+  function back(h) { var T = window.Tonight, x = T && T.data.days[T.data.days.length - 1]; me = x && x.d === h.d && x.p.filter(function (p) { return p.s === h.s && p.hn && p.hn.a === h.score; }).pop(); me = me ? me.hn : null; }
+  window.Honest = { back: back, note: note, head: head, more: more, say: say, todo: todo, left: left, full: full, pick: pick, math: math, again: again };
 })();

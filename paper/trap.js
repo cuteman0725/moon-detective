@@ -149,7 +149,7 @@
 
   /* ---------- 認人：一題 ---------- */
   T.who = function (q) {
-    var it = q.it, r = q.res, b = r && r.boxes; if (!it || it.type !== 'num' || !r || r.v === 'ok' || r.v === 'blank') return; var i = it.boxes.findIndex(function (x, n) { return !x.isUnit && b[n].v !== 'ok'; });
+    var it = q.it, r = q.res, b = r && r.boxes; if (!it || it.type !== 'num' || !r || r.v === 'ok' || r.v === 'blank' || r.copy /* 自己抄錯的，沒有人在搞鬼 */) return; var i = it.boxes.findIndex(function (x, n) { return !x.isUnit && b[n].v !== 'ok'; });
     if (i < 0) { if (!it.unit || r.unitOk !== false) return; var u = it.boxes.map(function (x, n) { return x.isUnit && b[n].v !== 'blank' ? b[n].as || '' : ''; }).join(''); return got('unit', r.noUnit ? '答案後面的「<b>' + it.unit + '</b>」<br>被牠叼走了！' : '題目問的是幾「<b>' + it.unit + '</b>」。<br>' + (u ? '牠換成別的了。' : '牠把單位弄亂了。'), { a: it.boxes[0].want, b: '', chip: it.unit }); }
     if (b[i].v === 'blank') return; var as = b[i].as, ans = it.boxes[i].want, v = V && V.parse(it), l = T.nodes(it), last = l[l.length - 1], w, x; if (b[i].v !== 'other' || !/^\d+(\.\d+)?$/.test(as || '')) return null; // 看不出寫了什麼數字，就不要猜
     if (v) return T.calc(v.op, v.a, v.b, v.ans, v.op === '÷' ? (b[0].v === 'ok' ? v.ans : b[0].as || '') : as, v.rem, v.op === '÷' ? (b[1].v === 'ok' ? v.rem : /^\d+$/.test(b[1].as || '') ? b[1].as : '') : undefined);
@@ -177,7 +177,7 @@
   function rec(k) { return D.m[k] = D.m[k] || { n: 0, ds: [], hp: 3, lock: 0, esc: 0, ex: null }; }
   function often(k) { var t = D.m[k]; return t ? t.ds.filter(function (d) { return G.today - d < 21; }).length * 10 + t.n + (k === D.want ? 5 : 0) : 0; }
   function pick() { D.want = KEYS.filter(function (k) { return D.m[k] && D.m[k].n && !D.m[k].lock; }).sort(function (a, b) { return often(b) - often(a); })[0] || ''; return D.want; }
-  T.data = D; T.rec = rec; T.hearts = hearts;
+  T.data = D; T.rec = rec; T.hearts = hearts; T.sync = function () { if (G.cur && G.cur.tp && G.sh) paint(); }; /* 擂台上扣的愛心，考卷上那張通緝單馬上跟著變（punch.js 叫的） */
   /* 愛心：考卷和擂台一起算，同一隻一天最多扣兩顆 */
   T.left = function (k) { var t = rec(k); return t.lock ? 0 : Math.max(0, Math.min(t.hp, 2 - (t.hd === G.today ? t.hn : 0))); };
   T.hit = function (k) { var t = rec(k); if (!T.left(k)) return false; if (t.hd !== G.today) { t.hd = G.today; t.hn = 0; } t.hn++; t.hp--; G.save(); return true; };
@@ -210,13 +210,14 @@
   function now(o) { var tp = G.cur.tp, m = Object.keys(tp.met); return poster(m.length ? '' : D.want, Object.assign({ got: m, pin: tp.pin, no: !m.length && !D.want ? tp.bl : '', at: !m.length && D.want ? tp.at : '' }, o)); }
   function paint(o) { var w = G.sh && $('.wbtn', G.sh.el); if (w) w.innerHTML = now(o); return w; }
   /* 看得到考卷上那張海報就在那裡演；捲走了，右上角補一張 */
-  function board() { var w = G.sh && $('.wbtn', G.sh.el), r = w && w.getBoundingClientRect(), e; if (w && r.top > 56 && r.bottom < innerHeight) return w; G.$$('.tpHit').forEach(function (z) { z.remove(); }); e = el('<div class="tpHit">' + (w ? w.innerHTML : '') + '</div>'); document.body.insertBefore(e, document.body.firstChild); return e; } /* 放在最前面，連擊的數字才會讓開（trap.css） */
+  function board() { var w = G.sh && $('.wbtn', G.sh.el), r = w && w.getBoundingClientRect(), e; if (w && r.top > 56 && r.bottom < innerHeight) return w; G.$$('.tpHit').forEach(function (z) { z.remove(); }); e = el('<div class="tpHit">' + (w ? w.innerHTML : now()) + '</div>'); document.body.insertBefore(e, document.body.firstChild); return e; } /* 放在最前面，連擊的數字才會讓開（trap.css） */
   function drop(e, ms) { if (!e.classList.contains('tpHit')) return; setTimeout(function () { if (e.isConnected) G.anim(e, [{ opacity: 1 }, { opacity: 0, transform: 'translateX(60px)' }], { duration: 180 }).then(function () { e.remove(); }); }, ms); }
   function slam(e) { return G.anim(e, [{ transform: 'rotate(-14deg) scale(3)', opacity: 0 }, { transform: 'rotate(-14deg) scale(.9)', opacity: 1 }, { transform: 'rotate(-14deg)' }], { duration: 190, easing: 'ease-in' }).then(function () { F.snd('stamp'); }); }
 
   /* ---------- 寫考卷：通緝令和腳印（一開始就畫好，寫的時候不會動） ---------- */
+  T.ready = function () { return !!(D.want && T.left(D.want) && G.sh && G.sh.q.some(function (q) { return T.lurk(q.it).indexOf(D.want) >= 0; })); }; /* 有腳印可以找，才輪得到牠 */
   G.on('write', function (x) {
-    if (x.cur.s !== 'ma') return; if (!D.want || !D.m[D.want] || D.m[D.want].lock) pick(); var k = D.want, c = x.cur, h = $('.head', x.sh.el), l, p;
+    if (x.cur.s !== 'ma') return; if (window.Daily && Daily.turn('paper') !== 'trap') { if (!D.want || !D.m[D.want] || D.m[D.want].lock) pick(); x.cur.tp = { met: {}, pin: {}, f: [], bl: '', at: '擂台見！', bi: 999 }; return; } /* 今天不是找腳印，考卷上就沒有通緝令（算錯了，批改的時候照樣揪出來） */ if (!D.want || !D.m[D.want] || D.m[D.want].lock) pick(); var k = D.want, c = x.cur, h = $('.head', x.sh.el), l, p;
     var rest = k && !T.left(k); /* 同一天寫第二張，愛心已經少兩顆：今天不放腳印，也不說會少愛心 */ c.tp = { met: {}, pin: {}, f: [], bl: '', at: rest ? '明天再抓！' : '擂台見！' };
     if (k && !rest) x.sh.q.map(function (q) { return [q, T.lurk(q.it).indexOf(k) < 0 ? 9 : (c.f || []).some(function (f) { return f.id === q.it.id && f.tr === k; }) ? 0 : 1]; }).filter(function (z) { return z[1] < 9; }).sort(function (a, b) { return a[1] - b[1] || a[0].i - b[0].i; }).slice(0, 1).forEach(function (z) {
       var q = z[0], n = $('.no', q.el), e = el('<button type="button" class="paw" aria-label="' + KIND[k].n + '的腳印">' + T.paw(k) + '</button>'); q.paw = k; c.tp.at = '找腳印！'; n.classList.add('pawed'); n.appendChild(e); e.onclick = function () { if (G.phase !== 'write') return; F.snd('squeak'); G.sayAt(e, KIND[k].n + '躲在這一題！<br>' + { borrow: '借了以後，前一位要變小', carry: '進位的數，記得加', times: '九九想清楚再寫', dot: '小數點先對齊', unit: '答案後面要寫單位', half: '算完了，再看一次題目問什麼', copy: '數字和符號，再對一次題目' }[k], 2400); };

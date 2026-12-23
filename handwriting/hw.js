@@ -422,7 +422,7 @@
   /* 切成一行一行（同一行裡隔很遠的再切開）→ [[筆畫…], …] */
   HW.lines = function (strokes) {
     var L = strokes.filter(function (s) { return s.length; }).map(function (s) { var b = HW.bbox([s]); return { s: s, b: b, h: b[3] - b[1], w: b[2] - b[0], y: (b[1] + b[3]) / 2 }; }), hs = L.map(function (o) { return o.h; }).sort(function (a, b) { return b - a; }); if (!L.length) return [];
-    var H = Math.max(hs[Math.floor(hs.length * 0.3)], hs[0] * 0.35, 1), rows = []; L = L.filter(function (o) { return !(o.w > H * 2.6 && o.h < H * 0.5); }); // 直式的橫線不算
+    var H = Math.max(hs[Math.floor(hs.length * 0.3)], hs[0] * 0.35, (hs[2] || 0) * 0.7 /* 5÷5=1：高的只有三筆 */, 1), rows = []; L = L.filter(function (o) { return !(o.w > H * 2.6 && o.h < H * 0.5); }); // 直式的橫線不算
     L.filter(function (o) { return o.h > H * 0.5; }).sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { var r = rows[rows.length - 1]; if (r && o.y - r.y < H * 0.62) { r.l.push(o); r.y = r.l.reduce(function (a, x) { return a + x.y; }, 0) / r.l.length; } else rows.push({ y: o.y, l: [o] }); });
     if (!rows.length) return [L.map(function (o) { return o.s; })];
     L.filter(function (o) { return o.h <= H * 0.5; }).forEach(function (o) {
@@ -446,19 +446,33 @@
     function sum() { var v = mul(), o; while (!bad && (t[i] === '+' || t[i] === '-')) { o = t[i++]; var w = mul(); v = o === '+' ? v + w : v - w; } return v; }
     if (!/[+\-×÷]/.test(t)) return NaN; var r = sum(); return bad || i < t.length ? NaN : Math.round(r * 1e6) / 1e6;
   };
-  /* 批改算式。x：{ wants: ['38×3-38', …] 這樣寫都算對（不含小數點也行）, nums: 題目裡的數字, ans: 答案 }
-     回傳 { v:'blank'｜'ok'｜'other' 看起來是別的算式（as）｜'none' 沒有看到算式（只有數字、亂畫）｜'unsure' 有列式，但看不太清楚, as } */
+  /* 批改算式。x：{ wants: ['38×3-38', …] 這樣寫都算對（不含小數點也行）, part: 只列了其中一步的寫法, nums: 題目裡的數字, ans: 答案 }
+     回傳 { v:'blank'｜'ok'｜'other' 看起來是別的算式（as）｜'none' 沒有看到算式（只有數字、亂畫）｜'unsure' 有列式，但看不太清楚（like：有多像對的，越接近 0 越像）, as, at：as 的小數點是準的, g：有多像 }
+     字寫得開，一行會被切成好幾段，讀到的可能只有半截（54+）。所以不是只看讀到什麼：再拿題目的數字兩兩加減乘除去比，像對的還是像別的 */
   HW.checkExpr = function (strokes, x) {
     strokes = (strokes || []).filter(function (s) { return s && s.length; }); if (!strokes.length) return { v: 'blank', as: '' }; if (strokes.length < 3 || strokes.length > 90) return { v: strokes.length < 3 ? 'none' : 'unsure', as: '' };
-    var al = x.wants.some(function (w) { return w.indexOf('(') >= 0; }) ? PAR : EXP, W = x.wants.map(function (w) { return w.replace(/\./g, ''); }), best = null, full = null;
+    var al = x.wants.some(function (w) { return w.indexOf('(') >= 0; }) ? PAR : EXP, bare = function (w) { return w.replace(/\./g, ''); }, W = x.wants.map(bare), best = null, full = null, fg = 0, rows = [], gR = -9, gW = -9, said = null, wrong = null, eq = '';
+    function low(f) { return Math.min.apply(null, f.g.map(function (o) { return o.s; })); }
     HW.lines(strokes).forEach(function (st) {
-      st = noDots(st); if (st.length < 3 || st.length > 40) return; var R = reader(st, al, 'h', 3), t = R.t, mn = R.g.length ? R.g.reduce(function (a, o) { return a + o.s; }, 0) / R.g.length : 0;
-      W.forEach(function (w) { if (full || w.length > st.length + 2) return; var f = R.force(w); if (!f) return; var g = f.s - R.s, m = Math.min.apply(null, f.g.map(function (o) { return o.s; })); if (g > -0.1 - 0.025 * w.length && m > 0.4) full = w; });
-      if (!full) t.split('=').forEach(function (p) { if (W.indexOf(p) >= 0 || HW.calc(p) === x.ans) full = p; });
-      var op = /\d[+\-×÷]\(?\d/.test(t); if (!best || (op && !best.op) || (op === best.op && mn > best.mn)) best = { t: t, op: op, mn: mn };
+      st = noDots(st); if (st.length < 3 || st.length > 40) return; var R = reader(st, al, 'h', 3), t = R.t.replace(/--/g, '='), mn = R.g.length ? R.g.reduce(function (a, o) { return a + o.s; }, 0) / R.g.length : 0;
+      W.forEach(function (w) { if (full || w.length > st.length + 2) return; var f = R.force(w); if (!f) return; var g = f.s - R.s, m = low(f); if (g > -0.1 - 0.025 * w.length && m > 0.4) { full = w; fg = g; } gR = Math.max(gR, g / w.length); });
+      if (!full) t.split('=').forEach(function (p) { if (W.indexOf(p) >= 0) full = p; else if (HW.calc(p) === x.ans && p.length > eq.length) eq = p; });
+      var op = /\d[+\-×÷]\(?\d/.test(t), e = t.split('=')[0]; if (!best || (op && !best.op) || (op === best.op && mn > best.mn)) best = { t: t, op: op, mn: mn };
+      if (op && mn > 0.6 && !isNaN(HW.calc(e)) && (!said || t.length > said.n)) said = { as: e, n: t.length, mn: mn }; // 讀得出一整行別的算式
+      rows.push({ R: R, n: st.length });
     });
-    if (full) return { v: 'ok', as: full }; if (!best || !best.op || best.mn < 0.55) return { v: 'none', as: best ? best.t : '' };
-    return { v: best.mn > 0.72 && !isNaN(HW.calc(best.t.split('=')[0])) ? 'other' : 'unsure', as: best.t.split('=')[0] };
+    if (!full && eq && !(said && said.as.length > eq.length && HW.calc(said.as) !== x.ans)) full = eq; // 沒列在 wants 裡的寫法，算出來剛好是答案也算對；但是 94-14=80 切一半的 94-1 不算
+    if (full) return { v: 'ok', as: full, g: fg }; if (!best) return { v: 'none', as: '' };
+    // 題目的數字（還有做到一半的數字）兩兩加減乘除，去掉算對的、只列一步的
+    if (x.nums) {
+      if (!x.no) { var ns = x.nums.concat((x.wants.concat(x.part || []).join(' ').match(/\d+(\.\d+)?/g) || [])).filter(function (n, i, l) { return l.indexOf(n) === i && n !== String(x.ans); }).slice(0, 7), ok = W.concat((x.part || []).map(bare)); x.no = []; ns.forEach(function (a) { ns.forEach(function (b) { if (a === b) return; '+-×÷'.split('').forEach(function (o) { var e = a + o + b, v = Math.round(HW.calc(e) * 1000) / 1000; if (!(v > 0) || v === x.ans || ok.indexOf(bare(e)) >= 0) return; x.no.push([bare(e), e]); if (String(v).length < 7) x.no.push([bare(e + '=' + v), e]); }); }); }); }
+      rows.forEach(function (r) { x.no.forEach(function (z) { var w = z[0]; if (w.length > r.n + 2 || r.n > w.length * 2.4 + 2) return; var f = r.R.force(w); if (!f) return; var g = (f.s - r.R.s) / w.length; if (g > gW) { gW = g; wrong = { as: z[1], m: low(f) }; } }); });
+    }
+    if (said && x.no) x.no.some(function (z) { if (z[0] === said.as) { said.as = z[1]; said.at = true; return true; } });
+    if (wrong && gW > -0.05 && wrong.m > 0.4 && gW > gR + 0.01) return { v: 'other', as: wrong.as, at: true };
+    if (said && gR < -0.12) return { v: 'other', as: said.as, at: said.at };
+    if (!best.op && !(wrong && gW > gR) || best.mn < 0.55) return { v: 'none', as: best.t };
+    return { v: said && said.mn > 0.72 ? 'other' : 'unsure', as: said ? said.as : best.t.split('=')[0], like: gR };
   };
   /* 讀注音（直的寫，聲調在右邊或上面）。want 例：'ㄏㄨˋ' */
   function toneOf(s, col) { // 一筆看是哪個聲調
@@ -528,12 +542,16 @@
   };
   function isHan(c) { return /[\u3400-\u9fff\uf900-\ufaff]/.test(c); }
   /* 孩子到底寫了哪個字：從全部認得的字裡找最像的。字形要先準備（HW.warm 會趁空檔一點一點做，沒做完就用到時一次做完） */
-  var ALL = null, F32 = null, FNN = 0, at = 0;
+  var ALL = null, NO = null, F32 = null, FNN = 0, at = 0, LATE = []; // NO[字]＝第幾個；LATE：準備好以後才載入、或換了樣子的字
   function prep(ms) {
-    if (!ALL) { ALL = HW.chars().filter(isHan); FNN = HW.featOf(ALL[0]).length; F32 = new Float32Array(ALL.length * FNN); at = 0; }
-    var t0 = Date.now(); while (at < ALL.length) { F32.set(HW.featOf(ALL[at]), at * FNN); at++; if (ms && at % 8 === 0 && Date.now() - t0 > ms) return false; } return true;
+    if (!ALL) { ALL = HW.chars().filter(isHan); NO = {}; ALL.forEach(function (c, i) { NO[c] = i; }); FNN = HW.featOf(ALL[0]).length; F32 = new Float32Array((ALL.length + 240) * FNN); at = 0; LATE = []; }
+    var t0 = Date.now(), n = 0, c, i, big; function over() { return ms && ++n % 8 === 0 && Date.now() - t0 > ms; }
+    while (at < ALL.length) { F32.set(HW.featOf(ALL[at]), at * FNN); at++; if (over()) return false; }
+    while (LATE.length) { c = LATE.pop(); i = NO[c]; if (i === undefined) { i = NO[c] = ALL.length; ALL.push(c); at = ALL.length; if (at * FNN > F32.length) { big = new Float32Array((at + 240) * FNN); big.set(F32); F32 = big; } } F32.set(HW.featOf(c), i * FNN); if (over()) return false; }
+    return true;
   }
-  HW.warm = function () { if (HW._warm) return; HW._warm = true; var idle = root.requestIdleCallback || function (f) { return setTimeout(f, 60); }; (function go() { if (!prep(9)) idle(go, { timeout: 400 }); })(); };
+  var shape0 = HW.addShape; HW.addShape = function (name, l) { shape0(name, l); if (ALL && isHan(name) && LATE.indexOf(name) < 0) LATE.push(name); };
+  HW.warm = function () { if (HW._warm) return; HW._warm = true; var idle = root.requestIdleCallback || function (f) { return setTimeout(f, 24); }; idle(function go(d) { if (!prep(d && d.timeRemaining ? Math.max(6, Math.min(24, d.timeRemaining() - 2)) : 10)) idle(go, { timeout: 400 }); else HW._warm = false; }, { timeout: 400 }); };
   HW.guess = function (pr, n) { // 回傳最像的 n 個字（粗看）
     prep(); var o = [], f = pr.f, i, j, s, k; for (i = 0; i < ALL.length; i++) { s = 0; k = i * FNN; for (j = 0; j < FNN; j++) s += F32[k + j] * f[j]; o.push([s, i]); }
     return o.sort(function (a, b) { return b[0] - a[0]; }).slice(0, n || 12).map(function (x) { return ALL[x[1]]; });

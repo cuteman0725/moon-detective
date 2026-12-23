@@ -1,13 +1,15 @@
 /* =====================================================================
    十秒看完兩個孩子（給爸媽）：學習樂園選人的那一頁，下面一條「給爸媽」，點開是左右兩格（手機上下）。
      每一格：燈號、今天寫了沒、幾分鐘、幾題自己寫對、最不熟的一個，再按進去看他自己的小卡。
-     今天沒寫就寫「今天還沒寫」，不催。兩格各說各的，不放在一起比。這一頁孩子也看得到，所以不寫「亂塗」這種字，細節在小卡裡。
+     第一層就寫分數「國語 81 分・數學 0 分（亂塗 3 格、還沒訂正）」和「每日複習：做完了／做了 8 張／還沒」，不好的消息也直接看得到；只寫事實，不罵。
+     今天沒寫就寫「今天還沒寫」，不催。兩格各說各的，不放在一起比。
    **只讀 localStorage，絕對不寫。** 讀 paperV1（四年級考卷）、studyReviewV1（每日複習）、g1:paper（一年級考卷）、g1:days。
    燈號的規則也放在這裡，四年級的小卡（honest.js）用同一份，兩邊才會一樣：
      Glance.paper(p)  一張考卷 → { y: 是不是黃燈, t: 白話 }；p.hn 是 honest.js 記的，以前的紀錄沒有就回傳 null
      Glance.day(x)    一整天（tonight.days 的一筆）→ { y, t }
      Glance.lamp(y)   燈泡的圖（綠的在笑，黃的在想）
      Glance.sj(p)     這一張是哪一科
+     Glance.line(p)   一張考卷寫成短短一句「數學 0 分（亂塗 3 格、還沒訂正）」
      Glance.mount(元素)  畫出那一條（index.html 用）；網址有 #grown 就直接打開
    黃燈：亂塗加空白超過三分之一，或 3 分鐘內交、一題都沒有對。沒有紅燈。
    一年級讀 g1:paper 的 hist：ms 花了多久（毫秒）、sc 幾格看不懂寫什麼。以前的紀錄沒有這兩個，就不寫分鐘。
@@ -42,6 +44,12 @@
     if (l.length === 1) return Object.assign(Gl.paper(l[0]), { p: l }); m = mins(sum(l, function (p) { return p.hn.ms; })); g = l.every(function (p) { return p.ok * 3 >= p.q && !p.hn.sc; });
     return { y: false, t: (g ? '認真寫' : '有寫') + '，' + l.length + ' 張' + (m ? '共 ' + m : '') + '。' + l.map(function (p) { return Gl.sj(p) + ' ' + (pts(p.hn) || p.ok + ' 題對') + (p.hn.fx < p.hn.bad ? '（' + fix(p.hn) + '）' : ''); }).join('，'), p: l };
   };
+  /* 第一層那一句 */
+  Gl.line = function (p) {
+    var h = p.hn, l = []; if (!h) return Gl.sj(p) + ' ' + p.ok + ' 題對（共 ' + p.q + ' 題）'; if (h.sc) l.push('亂塗 ' + h.sc + ' 格'); if (h.bc) l.push('空白 ' + h.bc + ' 格'); if (h.bad) l.push(!h.fx ? '還沒訂正' : h.fx < h.bad ? '訂正了 ' + h.fx + ' 題，還有 ' + (h.bad - h.fx) + ' 題' : '訂正完了');
+    return Gl.sj(p) + ' ' + (pts(h) || p.ok + ' 題對') + (l.length ? '（' + l.join('、') + '）' : '');
+  };
+  function many(l) { return l.length > 3 ? '<span>前面還有 ' + (l.length - 3) + ' 張</span>' : ''; }
   Gl.lamp = function (y) {
     var I = '#2a1b3d'; return '<svg viewBox="0 0 80 92" role="img" aria-label="' + (y ? '黃燈' : '綠燈') + '"><path d="M40 3v7M9 17l6 5M71 17l-6 5" stroke="' + (y ? '#e0a100' : '#2f9a63') + '" stroke-width="5" stroke-linecap="round"/><path d="M40 14C22 14 12 27 12 42C12 54 22 60 25 70H55C58 60 68 54 68 42C68 27 58 14 40 14Z" fill="' + (y ? '#ffd23e' : '#7fdc9d') + '" stroke="' + I + '" stroke-width="4.5"/><path d="M26 70H54V80Q54 88 46 88H34Q26 88 26 80Z" fill="#cfc8dc" stroke="' + I + '" stroke-width="4.5"/><path d="M26 79H54" stroke="' + I + '" stroke-width="3.5"/><circle cx="31" cy="42" r="3.8" fill="' + I + '"/><circle cx="49" cy="42" r="3.8" fill="' + I + '"/>' + (y ? '<path d="M34 54H46M27 34q4 -4 8 -1" ' : '<path d="M31 51Q40 61 49 51" ') + 'fill="none" stroke="' + I + '" stroke-width="3.6" stroke-linecap="round"/></svg>';
   };
@@ -51,21 +59,23 @@
   /* 回傳 { did 今天寫了沒, y 燈號（null＝沒有燈）, t 一句話, ok, q, ms, weak 最不熟的, go 要去哪一頁 } */
   Gl.four = function () {
     var P = read('paperV1'), R = read('studyReviewV1'), t = today(), T = P.tonight && P.tonight.days || [], x = T[T.length - 1], on = x && x.d === t ? x : null, v = on && Gl.day(on), rv = R.days && R.days[t], o = { did: !!on, y: v ? v.y : on ? false : null, go: T.length ? 'paper/#grown' : 'paper/', weak: '', ms: 0 }, l = x ? (x.no || []).filter(function (n) { return !n.sc; }) : [], w;
-    if (on) { o.q = sum(on.p, function (p) { return p.q; }); o.ok = sum(on.p, function (p) { return p.ok; }); o.ms = sum(on.p, function (p) { return p.hn && p.hn.ms; }); o.t = o.y ? '今天想要有人陪他寫' : '今天寫了 ' + on.p.length + ' 張考卷'; }
-    else if (P.draft && P.draft.d === t) o.t = '考卷寫到一半，還沒交'; else if (rv && rv.n) { o.did = true; o.t = '今天的複習做了 ' + rv.n + ' 題'; } else o.t = '今天還沒寫';
+    if (on) { o.q = sum(on.p, function (p) { return p.q; }); o.ok = sum(on.p, function (p) { return p.ok; }); o.ms = sum(on.p, function (p) { return p.hn && p.hn.ms; }); o.t = many(on.p) + on.p.slice(-3).map(function (p) { return '<span>' + esc(Gl.line(p)) + '</span>'; }).join(''); }
+    else if (P.draft && P.draft.d === t) o.t = '考卷寫到一半，還沒交'; else { if (rv && rv.n) o.did = true; o.t = '考卷：今天還沒寫'; }
+    var pn = P.rvp && P.rvp.d === t ? P.rvp.n : on ? sum(on.p, function (p) { return p.q; }) : 0, rn = Math.max(0, (rv && rv.n || 0) - pn); o.rv = '每日複習：' + (rv && rv.fin ? '做完了' : rn ? '做了 ' + rn + ' 張' : '還沒'); /* 只讀。考卷寫的也記在同一個地方，要扣掉 */
     w = l.sort(function (a, b) { return (b.n || 1) - (a.n || 1); })[0]; if (w) o.weak = w.c && (w.k === 'han' || w.k === 'zy') ? '「' + w.c + '」' + (w.w ? '（' + w.w + '）' : '') : w.lb || String(w.t || '').slice(0, 16); return o;
   };
   Gl.one = function () {
     var P = read('g1:paper'), D = read('g1:days'), t = today(), d = new Date(), iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), l = (P.hist || []).filter(function (h) { return h.d === t; }), o = { did: !!l.length, y: null, go: P.v ? 'g1/paper/#grown' : 'g1/', weak: '', ms: 0 }, w;
-    if (l.length) { o.q = sum(l, function (h) { return h.n; }); o.ok = sum(l, function (h) { return h.ok; }); o.ms = sum(l, function (h) { return h.ms; }); o.y = l.some(function (h) { return h.sc * 3 > h.n || h.ms > 0 && h.ms < 6e4 && !h.ok; }); o.t = o.y ? '今天想要有人陪他寫' : '今天寫了 ' + l.length + ' 張考卷'; }
-    else if (P.draft && P.draft.d === t && P.draft.i) o.t = '考卷寫到一半'; else if (D[iso]) { o.did = true; o.t = '今天做了 ' + D[iso] + ' 個活動'; } else o.t = '今天還沒寫';
+    if (l.length) { o.q = sum(l, function (h) { return h.n; }); o.ok = sum(l, function (h) { return h.ok; }); o.ms = sum(l, function (h) { return h.ms; }); o.y = l.some(function (h) { return h.sc * 3 > h.n || h.ms > 0 && h.ms < 6e4 && !h.ok; }); o.t = many(l) + l.slice(-3).map(function (h) { return '<span>考卷 ' + h.n + ' 題，寫對 ' + h.ok + ' 題' + (h.sc ? '（亂塗 ' + h.sc + ' 格）' : '') + '</span>'; }).join(''); }
+    else if (P.draft && P.draft.d === t && P.draft.i) o.t = '考卷寫到一半'; else { if (D[iso]) o.did = true; o.t = '考卷：今天還沒寫'; }
+    o.rv = '小活動：' + (D[iso] ? '做了 ' + D[iso] + ' 個' : '還沒');
     w = Object.keys(P.team || {}).map(function (k) { return P.team[k]; }).filter(function (f) { return f && !f.num && f.zy && f.k !== '人' && f.last && (f.hurt || f.b <= 1); }).sort(function (a, b) { return (b.hurt || 0) - (a.hurt || 0) || a.b - b.b || b.last - a.last; })[0]; if (w) o.weak = '「' + w.k + '」（' + w.zy + '）'; return o;
   };
 
   /* ---------- 那一條、那兩格 ---------- */
   function cell(cls, name, o) {
-    var f = []; if (o.q) { if (mins(o.ms)) f.push('<b>' + mins(o.ms) + '</b>'); f.push('<b>' + o.ok + '</b> 題自己寫對<small>（共 ' + o.q + ' 題）</small>'); }
-    return '<a class="glC ' + cls + '" href="' + o.go + '"><h3>' + name + '</h3><div class="glT"><i>' + (o.y === null ? '<svg viewBox="0 0 80 92" aria-hidden="true"><path d="M20 20H60V76H20Z" fill="#fff" stroke="#8b84a0" stroke-width="4.5" stroke-linejoin="round"/><path d="M29 36H51M29 48H51M29 60H42" stroke="#c3bdd0" stroke-width="4" stroke-linecap="round"/></svg>' : Gl.lamp(o.y)) + '</i><strong>' + o.t + '</strong></div>' + (f.length ? '<p>' + f.join('　') + '</p>' : '') + (o.weak ? '<p><small>最不熟</small> <b>' + esc(o.weak) + '</b></p>' : '') + '<span class="glGo">' + (/^paper.*#grown/.test(o.go) ? '看他的小卡 ›' : '去看他寫的 ›') + '</span></a>';
+    var f = []; if (o.q) { if (mins(o.ms)) f.push('<b>' + mins(o.ms) + '</b>'); if (cls === 'glA') f.push('<b>' + o.ok + '</b> 題第一次就對<small>（共 ' + o.q + ' 題）</small>'); }
+    return '<a class="glC ' + cls + '" href="' + o.go + '"><h3>' + name + '</h3><div class="glT"><i>' + (o.y === null ? '<svg viewBox="0 0 80 92" aria-hidden="true"><path d="M20 20H60V76H20Z" fill="#fff" stroke="#8b84a0" stroke-width="4.5" stroke-linejoin="round"/><path d="M29 36H51M29 48H51M29 60H42" stroke="#c3bdd0" stroke-width="4" stroke-linecap="round"/></svg>' : Gl.lamp(o.y)) + '</i><strong>' + o.t + '</strong></div>' + '<p class="glR">' + o.rv + '</p>' + (f.length ? '<p>' + f.join('　') + '</p>' : '') + (o.weak ? '<p><small>最不熟</small> <b>' + esc(o.weak) + '</b></p>' : '') + '<span class="glGo">' + (/^paper.*#grown/.test(o.go) ? '看他的小卡 ›' : '去看他寫的 ›') + '</span></a>';
   }
   Gl.html = function () { return cell('glA', '四年級', Gl.four()) + cell('glB', '一年級', Gl.one()); };
   Gl.mount = function (el) {
@@ -76,6 +86,6 @@
     root.addEventListener('pageshow', function () { if (!w.hidden) show(true); }); // 從小卡按上一頁回來：重新算一次
   };
   var CSS = '.gl{margin-top:22px}.glBtn{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 16px;border:3px solid #2a1b3d;border-radius:18px;background:#fff8e2;color:#2b2d42;font-family:inherit;font-weight:800;font-size:21px;line-height:1.3;text-align:left;cursor:pointer}.glBtn svg{width:34px;flex:none}.glBtn small{font-size:15px;font-weight:600;color:#5d5a6b;flex:1}.glBtn u{width:12px;height:12px;border:solid #2a1b3d;border-width:0 3.5px 3.5px 0;transform:rotate(45deg);margin:-6px 4px 0 0;flex:none}.glBtn[aria-expanded=true] u{transform:rotate(225deg);margin-top:6px}'
-    + '.glW{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.glW[hidden]{display:none}.glC{display:flex;flex-direction:column;background:#fffdf4;border:3px solid #cfc8b8;border-top:9px solid var(--g);border-radius:14px;padding:10px 14px 12px;color:#2b2d42;text-decoration:none;min-width:0}.glA{--g:#4d96ff}.glB{--g:#2a9d8f}.glC h3{margin:0 0 4px;font-size:17px;color:#5d5a6b}.glT{display:flex;align-items:center;gap:10px;min-height:66px}.glT i{width:52px;flex:none}.glT svg{display:block;width:100%}.glT strong{font-size:21px;line-height:1.35}.glC p{margin:6px 0 0;font-size:18px;line-height:1.45}.glC p b{font-size:20px}.glC small{font-size:15px;color:#5d5a6b}.glGo{margin-top:auto;padding-top:10px;font-weight:800;font-size:17px;color:#1f5fa8}'
+    + '.glW{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.glW[hidden]{display:none}.glC{display:flex;flex-direction:column;background:#fffdf4;border:3px solid #cfc8b8;border-top:9px solid var(--g);border-radius:14px;padding:10px 14px 12px;color:#2b2d42;text-decoration:none;min-width:0}.glA{--g:#4d96ff}.glB{--g:#2a9d8f}.glC h3{margin:0 0 4px;font-size:17px;color:#5d5a6b}.glT{display:flex;align-items:center;gap:10px;min-height:66px}.glT i{width:52px;flex:none}.glT svg{display:block;width:100%}.glT strong{font-size:21px;line-height:1.35}.glT strong span{display:block}.glC .glR{font-weight:700}.glC p{margin:6px 0 0;font-size:18px;line-height:1.45}.glC p b{font-size:20px}.glC small{font-size:15px;color:#5d5a6b}.glGo{margin-top:auto;padding-top:10px;font-weight:800;font-size:17px;color:#1f5fa8}'
     + '@media (max-width:599px){.glW{grid-template-columns:1fr}.glBtn{flex-wrap:nowrap;padding:8px 12px;gap:9px}.glBtn small{font-size:14px}}';
 })(typeof window !== 'undefined' ? window : this);

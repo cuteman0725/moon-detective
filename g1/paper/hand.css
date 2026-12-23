@@ -1,0 +1,19 @@
+/* 格子跟著手變小、減法自己劃掉、寫一半休息（hand.js） */
+/* 小格子的樣子借用 steps.css 的 .stZ1，這裡只改大小 */
+.pp.hdZ1 { --cz: max(190px, calc(var(--cell) * .72)); } .pp.hdZ2 { --cz: max(190px, calc(var(--cell) * .5)); } .pp.hdZ3 { --cz: max(190px, calc(var(--cell) * .38)); }
+.pp.hdZ1, .pp.hdZ2, .pp.hdZ3 { --gl: #f7d3cc; background: linear-gradient(90deg, var(--gl) 4px, transparent 0) 50% 50% / calc(var(--cz) + 8px) calc(var(--cz) + 8px), linear-gradient(var(--gl) 4px, transparent 0) 50% 50% / calc(var(--cz) + 8px) calc(var(--cz) + 8px), #fffefb; } .su .pp.hdZ1, .su .pp.hdZ2, .su .pp.hdZ3 { --gl: #cfe5f8; } .pp.hdZ1 .cell, .pp.hdZ2 .cell, .pp.hdZ3 .cell { border-radius: 4px; box-shadow: 0 0 0 4px #f2a094; } .su .pp.hdZ1 .cell, .su .pp.hdZ2 .cell, .su .pp.hdZ3 .cell { box-shadow: 0 0 0 4px #6db4ee; } /* 旁邊是簿子上淡淡的格子 */
+.hdMin .th { font-size: calc(46px * var(--k)); } .hdCut { touch-action: none; } .hdX { transform: rotate(78deg) scale(.86); } .gp .hdMin { align-items: center; }
+.hdTip { align-self: center; padding: 0 12px; border: 3px solid var(--out); border-radius: 16px; background: #fff; color: var(--out); font-size: max(17px, calc(25px * var(--k, 1))); font-weight: 800; line-height: 1.6; white-space: nowrap; }
+.hdPic { display: inline-flex; align-items: center; gap: 6px; min-height: 60px; padding: 2px 22px; border: 4px solid var(--out); border-radius: 30px; background: #fff3cf; color: var(--out); font-size: 28px; font-weight: 800; line-height: 1.5; white-space: nowrap; box-shadow: 0 4px 0 rgba(42, 27, 61, .25); }
+/* 擂台 */
+.rthings.hdMin { row-gap: 6px; } .rthings .hdTip { font-size: 23px; } .cnt .hdTip { font-size: 32px; padding: 2px 20px; } .tp.hdX { opacity: .4; }
+/* 休息 */
+.hdRest { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-bottom: 26px; } .hdYard { position: relative; flex: 1 1 auto; min-height: 300px; width: 100%; max-width: 760px; margin: 0 auto; } .hdMe { position: absolute; left: 6%; bottom: 8%; height: min(340px, 40vh); padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; } .hdMe > svg { display: block; height: 100%; width: auto; overflow: visible; } .hdFo { position: absolute; right: 9%; bottom: 9%; width: min(200px, 32vw); } .hdFo > svg { display: block; width: 100%; overflow: visible; }
+.hdFg { position: absolute; left: 24%; bottom: 3%; font-size: 64px; line-height: 1; font-style: normal; visibility: hidden; pointer-events: none; } .hdFg.on { visibility: visible; animation: hdFg .8s ease-in-out infinite; } @keyframes hdFg { 50% { transform: translateY(14px) scale(.92); } }
+.hdBt { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px; } .hdBt .hdLt { font-size: 28px; }
+@media (max-width: 599px) {
+  .pp.hdZ1 { --cz: max(150px, calc(var(--cell) * .72)); } .pp.hdZ2 { --cz: max(150px, calc(var(--cell) * .57)); } .pp.hdZ3 { --cz: 150px; } .write.zhu .pp.hdZ1 { --cz: max(150px, calc(var(--cell) * .91)); } /* 注音那一條只有半格寬，手機上不能再窄 */
+  .hdMin .th { font-size: calc(27px * var(--k)); line-height: 1.05; } .gp .things.hdMin { flex-direction: column; gap: 3px; } .hdTip { padding: 0 7px; border-width: 2.5px; border-radius: 12px; font-size: max(14px, calc(17px * var(--k, 1))); } .hdPic { min-height: 48px; padding: 0 10px; border-width: 3px; font-size: calc(20px * var(--k, 1)); }
+  .rthings.hdMin { flex-direction: column; gap: 3px; } .rthings.hdMin .rth { width: 29px; height: 29px; } .rthings .hdTip { font-size: 16px; } .cnt .hdTip { font-size: 23px; padding: 1px 12px; } .hdMe { height: 34vh; left: 2%; } .hdFo { right: 4%; } .hdBt { gap: 12px; } .hdBt .hdLt { font-size: 21px; } .hdRest { padding-bottom: 16px; }
+}
+@media (orientation: landscape) and (min-width: 700px) { .gp .things.hdMin { flex-direction: column; gap: 6px; } }

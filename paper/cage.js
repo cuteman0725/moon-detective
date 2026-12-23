@@ -98,7 +98,7 @@
 
   /* ---------- 接上去 ---------- */
   G.on('write', function (x) {
-    var turn = D ? D.turn('paper') : '', c = G.cur; $$('.cgCur').forEach(function (e) { e.remove(); }); hero = pick(x.sh); if (!hero) return; hero.q.el.classList.add('cgQ'); place(); setTimeout(place, 60);
+    var turn = D ? D.turn('paper') : '', c = G.cur; $$('.cgCur').forEach(function (e) { e.remove(); }); hero = turn === 'cage' || G.night && G.night.v && G.night.v.d < G.today && G.night.v.s === c.s ? pick(x.sh) : null; /* 一張考卷一種玩法 */ if (!hero) return; hero.q.el.classList.add('cgQ'); place(); setTimeout(place, 60);
     if (x.half) { tapped = false; return; } if (tapped && !$('.bigcv') && turn !== 'prank') curtain(); else if (c.again && !F.calm) setTimeout(function () { if (G.cur !== c || G.phase !== 'write' || !$('.cgPin')) return; toPin([innerWidth / 2, 40], 130); var f = $('.fcap'); if (f) G.sayAt(f, '這張也關了一個！', 1500); }, 260); tapped = false;
   });
   G.on('wrote', function () { // 只有一大題的考卷：寫到一半也有一次
@@ -119,7 +119,7 @@
   G.on('plan', function (x) {
     hero = null; $$('.cgSign,.cgCur').forEach(function (e) { e.remove(); }); if (x.half) return; var l = x.did, o = l.length === 1 ? { cn: 'ma', ma: 'cn' }[l[0].s] : '';
     if (l.length) { if (o && /明天見！/.test(x.story)) x.story = '<h2>今天打贏了 1 場</h2><p>「' + x.lead.n + '」逃去' + G.SUBJ[o] + '考卷，<br>又關了一個字。要去救嗎？<br>明天再來也可以！</p>'; return; }
-    if (/今天來的是|帶頭的是/.test(x.story)) x.story = '<h2>' + (x.prev ? '' : '小心！') + '「' + x.lead.n + '」來了！</h2><p>' + (x.prev ? '他又想抓走一個字。選一科，去救他！' : '他把字吃掉，還關了一個起來。<br>把字寫對，他就變成你的隊員！') + '</p>';
+    if (/今天來的是|帶頭的是/.test(x.story)) x.story = '<h2>' + (x.prev ? '' : '小心！') + '「' + x.lead.n + '」來了！</h2><p>' + (x.prev ? '他又把字吃掉了。選一科，把字救回來！' : '他把字吃掉了。<br>把字寫對，字就變成你的隊員！' /* 不是每張都有人被關 */) + '</p>';
   });
   T.burst = burst; T.spot = spot;
 })();

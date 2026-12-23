@@ -251,7 +251,7 @@ function wordItems(n, withZero) {
   }
   return G1.shuffle(out);
 }
-G1M.drill("wordBox", function () { return wordItems(5, true); }, { page: page, id: "word", intro: WORD_INTRO, autoSay: true, onDone: marks });
+G1M.drill("wordBox", function () { return wordItems(5, true); }, { page: page, id: "word", ink: true, intro: WORD_INTRO, autoSay: true, onDone: marks });
 
 /* ---------------- 遊戲：湊 10 配對（這個單元才有） ----------------
    畫面：10 張數字卡（5 對，每一對合起來是 10）。點第一張，上面的 10 格長條會塗出那個數；再點另一張。

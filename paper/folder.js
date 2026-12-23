@@ -30,7 +30,7 @@
   K.day = function (d) { var x = new Date(d * 864e5); return (x.getUTCMonth() + 1) + ' 月 ' + x.getUTCDate() + ' 日'; };
 
   /* ---------- 存 ---------- */
-  G.on('score', function () {
+  G.on('score', K.now = function () { // app.js 一打好分數就先收一次（分數還在演就離開，回來也救得到人）
     var h = store.hist[store.hist.length - 1], l; if (!h || h.pk || !G.sh) return; h.no = store.hist.length; h.pk = h.d + '-' + h.no; K.keep(h, K.pack(G.sh)); l = K.list(); while (l.length > MAX) S.store.drop(l.shift().pk); /* 考卷的鍵是 pk（k 是哪一種考卷） */ G.save();
   });
   G.on('saved', function (x) { // 訂正的字也留著

@@ -79,16 +79,12 @@
       var r = el('button', 'rub', '<i>🧽</i>'), old = '', t = null, was = pad.o.onStart; r.type = 'button'; r.setAttribute('aria-label', '擦掉');
       function back(on) { clearTimeout(t); r.firstChild.textContent = on ? '↩' : '🧽'; r.setAttribute('aria-label', on ? '拿回來' : '擦掉'); b.classList.toggle('undo', on); if (on) t = setTimeout(function () { back(false); }, 5000); else old = ''; }
       pad.o.onStart = function (p) { if (old) back(false); if (was) was(p); };
-      r.onclick = function (e) { e.stopPropagation(); if (pad.locked && !sh.zoom || sh.locked) return; FX.snd('page'); if (old) { pad.load(old); b.classList.add('has'); back(false); changed(q); return; } old = pad.save(); pad.clear(); back(!!old); }; b.appendChild(r);
-      /* 按住橡皮擦＝一筆一筆退，放開就停（按錯了一樣可以按 ↩ 全部拿回來） */
-      var iv = null, eat = false, all = ''; r.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-      r.addEventListener('pointerdown', function (e) { eat = false; if (old || pad.empty() || pad.locked && !sh.zoom || sh.locked) return; try { r.setPointerCapture(e.pointerId); } catch (x) {} clearTimeout(iv); all = pad.save(true); iv = setTimeout(function f() { eat = true; b.classList.add('undo'); pad.undo(true); iv = pad.empty() ? null : setTimeout(f, 300); }, 380); });
-      function lift() { clearTimeout(iv); iv = null; if (!eat) return; old = all; back(true); if (o.onIdle && !pad.empty()) pad.held = true; changed(q); }
-      r.addEventListener('pointerup', lift); r.addEventListener('pointercancel', lift); r.addEventListener('click', function (e) { if (eat) { eat = false; e.stopImmediatePropagation(); e.stopPropagation(); } }, true);
+      r.onclick = function (e) { e.stopPropagation(); if (pad.locked && !sh.zoom || sh.locked) return; FX.snd('page'); if (old) { pad.load(old); b.classList.add('has'); back(false); changed(q); return; } old = b.nbInk || pad.save(); b.nbInk = ''; pad.clear(); back(!!old); }; b.appendChild(r);
+      pad.nbKeep = function (ink) { b.nbInk = ink || ''; if (ink && pad.empty()) { old = ink; back(true); } }; /* 點一下退一筆、按住整格擦掉都在 nib.js；退到沒有了，↩ 拿回來的是整個字 */
     }
     function ring(q) { Array.prototype.forEach.call(q.el.querySelectorAll('.gc'), function (g) { var s = g.querySelector('.ring'), on = +g.getAttribute('data-g') === q.pick; if (s && !on) s.remove(); if (on && !s) g.insertAdjacentHTML('beforeend', S.pen('circle', { style: '' }).replace('pen p-circle', 'ring')); }); }
     sh.ring = ring; sh.rub = rub;
-    sh.done = function (q) { return q.it.boxes.some(function (b, i) { return !b.isUnit && q.pads[i] && !q.pads[i].empty(); }); };
+    sh.done = function (q) { var n = 0; return q.it.boxes.every(function (b, i) { var p = !b.isUnit && q.pads[i]; if (p && !p.empty()) { n++; return !p.nbNo; } /* 半個字、亂塗的（nib.js）不算寫好 */ return true; }) && n > 0; };
     /* sh.part＝考卷現在這一面的題目（沒有就是整張） */ sh.blank = function () { return (sh.part || sh.q).filter(function (q) { return !sh.done(q); }); };
     sh.judge = function (q) { var r = P.judge(q.it, q.pads, q.work); r.boxes.forEach(function (b, i) { if (P.mess(b, q.pads[i])) b.mess = true; }); /* 亂塗的那一格 */ if (q.it.type === 'gai' && r.v === 'ok' && q.pick !== null && q.pick !== q.it.bad) { r.v = 'part'; r.ring = true; } r.max = q.it.pts || 0; r.pts = cut(q, points(q.it, r)); q.res = r; return r; };
     function cut(q, p) { return p && o.less ? Math.max(0, p - o.less(q)) : p; } // 這一題要少拿幾分（看過注音、沒寫直式）
@@ -127,7 +123,7 @@
     /* 直的題目排不下一行的時候，兩行排得一樣多（不要一題自己掉到下一行） */
     sh.balance = function () { paper.secs.forEach(function (sec) { var bx = sec.el.querySelector('.items'), l = [].slice.call(bx.children).filter(function (x) { return x.classList.contains('q'); }), n = l.length, w = 0; if (!sec.el.classList.contains('v')) return; l.forEach(function (x) { x.style.flex = '0 0 auto'; w = Math.max(w, x.offsetWidth); }); l.forEach(function (x) { x.style.flex = ''; }); if (!w || !bx.clientWidth) return; var m = Math.max(1, Math.floor((bx.clientWidth + 2) / (w + 2))); if (n <= m || m < 2) return; var c = Math.ceil(n / Math.ceil(n / m)); l.forEach(function (x) { x.style.flex = '0 0 calc(' + (100 / c).toFixed(3) + '% - 2px)'; }); }); };
     sh.balance(); var rz = function () { if (d.isConnected) sh.balance(); else root.removeEventListener('resize', rz); }; root.addEventListener('resize', rz);
-    sh.setScore = function (n) { var s = d.querySelector('.score'); return s ? S.penNum(s, n, { size: small ? 40 : 54 }) : 0; };
+    sh.setScore = function (n) { var s = d.querySelector('.score'), low = n <= 60; /* 60 分以下不要大紅字 */ return s ? S.penNum(s, n, { size: (small ? 40 : 54) * (low ? 0.72 : 1), color: low ? '#2f3a5f' : '' }) : 0; };
     sh.lock = function (on) { sh.locked = on !== false; d.classList.toggle('locked', sh.locked); Pad.list().forEach(function (p) { if (d.contains(p.cv)) { p.lock(sh.locked || sh.zoom && !p.o.work); if (sh.zoom) p.cv.style.touchAction = 'manipulation'; } }); };
     sh.dump = function () { return sh.q.map(function (q) { return { id: q.it.id, a: String(q.it.ans), k: q.pads.map(function (p) { return p.save(true); }), w: q.work ? q.work.save() : '', p: q.pick }; }); };
     sh.restore = function (a) { (a || []).forEach(function (x, i) { var q = sh.q[i]; if (!q || q.it.id !== x.id || String(q.it.ans) !== x.a) return; x.k.forEach(function (s, n) { if (s && q.pads[n]) { q.pads[n].load(s); q.pads[n].el.classList.add('has'); } }); if (x.w && q.work) { q.work.load(x.w); q.work.el.classList.add('has'); } q.pick = x.p; ring(q); }); };
@@ -191,30 +187,37 @@
       };
     });
   };
-  /* 訂正應用題：算式、答案、單位，哪裡不對就重寫哪裡，都在同一張板子上。第一次只提示，第二次才給看算式 */
+  /* 訂正應用題：算式、答案、單位，哪裡不對就重寫哪裡，都在同一張板子上。第一次只提示，第二次才給看算式。
+     已經對的先印好，只留錯的那幾格。算式算對、只是答案抄錯（res.copy）：只重抄答案 */
   function fixWord(q, res, o) {
-    var it = q.it, X = !res.x.ok, bad = [], tries = 0, pn = S.panel({ cls: 'fixer word' + (o.cls ? ' ' + o.cls : '') }); res.boxes.forEach(function (x, n) { if (x.v !== 'ok') bad.push(n); }); var U = !X && bad.length > 0 && bad.every(function (n) { return it.boxes[n].isUnit; }); /* 只有單位不對：不用再算一次 */ q.badBox = bad.length ? bad[0] : -1; q.fixWork = null; q.fixInks = null;
+    var it = q.it, X = !res.x.ok, C = !!res.copy, bad = [], tries = 0, blur = 0, pn = S.panel({ cls: 'fixer word' + (o.cls ? ' ' + o.cls : '') }); res.boxes.forEach(function (x, n) { if (x.v !== 'ok') bad.push(n); }); var uo = bad.length > 0 && bad.every(function (n) { return it.boxes[n].isUnit; }), U = !X && uo || C; /* U：不用再算一次（只有單位不對、只是抄錯） */ q.badBox = bad.length ? bad[0] : -1; q.fixWork = null; q.fixInks = null;
     function hook(k) { return o[k] ? o[k].apply(null, [].slice.call(arguments, 1)) : null; } hook('stage', pn);
+    function row() { // 答：＿＿ 公升
+      if (!bad.length) return ''; return '<div class="many"><span class="lab">答：</span>' + it.boxes.map(function (b, n) {
+        var no = bad.indexOf(n) >= 0, w = b.unit ? '<span class="lab">' + b.unit + '</span>' : ''; if (!no) return b.isUnit ? '<div class="box big mini han given"><span class="bigKai">' + b.want + '</span></div>' : '<span class="lab gvN">' + b.want + '</span>' + w;
+        return '<div class="box big mini ' + b.k + '" data-n="' + n + '">' + (b.isUnit ? '<em class="uTag">單位</em>' : '') + '</div>' + w; }).join('') + '</div>';
+    }
     return new Promise(function (ok) {
       function look(msg, again) {
-        pn.body.innerHTML = '<h3>' + (o.title || '訂正') + '</h3><p class="why">' + msg + '</p><div class="qx">' + S.prompt(it, 0) + '</div>' + (again ? '<p class="tip big">' + it.ex + '</p>' : X ? '<p class="tip">先想一想：題目問的是什麼？要先算哪一步？</p>' : '') + '<div class="btns"><button type="button" class="yes">' + (again ? '看懂了，蓋起來自己寫' : X && !bad.length ? '把算式補上去' : U ? '把單位寫對' : '再算一次') + '</button></div>';
+        pn.body.innerHTML = '<h3>' + (o.title || '訂正') + '</h3><p class="why">' + msg + '</p><div class="qx">' + S.prompt(it, 0) + '</div>' + (again && !C ? '<p class="tip big">' + it.ex + '</p>' : X ? '<p class="tip">先想一想：題目問的是什麼？要先算哪一步？</p>' : '') + '<div class="btns"><button type="button" class="yes">' + (C ? '重抄一次' : again ? '看懂了，蓋起來自己寫' : X && !bad.length ? '把算式補上去' : U ? '把單位寫對' : X && uo ? '寫算式，補單位' : '再算一次') + '</button></div>';
         pn.body.querySelector('.yes').onclick = write; hook('onStep', 'look', pn.body, null);
       }
       function write() {
-        pn.body.innerHTML = '<h3>' + (X ? '寫算式' + (bad.length ? '，再寫答案' : '') : U ? '把單位寫對' : '再算一次') + '</h3><div class="zTop multi">' + S.prompt(it, 0) + (U ? '' : '<div class="work' + (X ? ' expr' : '') + '"><em>' + (X ? '算式' : '計算區') + '</em></div>') + (bad.length ? '<div class="many"><span class="lab">答：' + (U ? it.boxes[0].want : '') + '</span>' + it.boxes.map(function (b, n) { if (bad.indexOf(n) < 0) return U && b.isUnit ? '<div class="box big mini han given"><span class="bigKai">' + b.want + '</span></div>' : ''; return '<div class="box big mini ' + b.k + '" data-n="' + n + '"></div>' + (b.unit ? '<span class="lab">' + b.unit + '</span>' : ''); }).join('') + '</div>' : '') + '</div><p class="msg" aria-live="polite"></p><div class="btns"><button type="button" class="clr">全部擦掉</button><button type="button" class="yes">寫好了</button></div>';
+        pn.body.innerHTML = '<h3>' + (X ? '寫算式' + (uo ? '，補上單位' : bad.length ? '，再寫答案' : '') : C ? '看著算式，把答案抄對' : U ? '把單位寫對' : '再算一次') + '</h3><div class="zTop multi">' + (C ? '<div class="pr txt cpEx">' + it.expr.show.replace(/＝\s*([\d.]+)\s*$/, '＝ <b>$1</b>') + '</div>' : S.prompt(it, 0)) + (U ? '' : '<div class="work' + (X ? ' expr' : '') + '"><em>' + (X ? '算式' : '計算區') + '</em></div>') + row() + '</div><p class="msg" aria-live="polite"></p><div class="btns"><button type="button" class="clr">全部擦掉</button><button type="button" class="yes">寫好了</button></div>';
         var m = pn.body.querySelector('.msg'), ps = {}, w = U ? null : Pad.make(pn.body.querySelector('.work'), { work: true, expr: X ? it.expr : null, lw: 3.4, label: X ? '算式' : '計算區', onStroke: st }), done = false; function st() { FX.snd('write'); m.textContent = ''; hook('onStroke'); }
         bad.forEach(function (n) { var b = it.boxes[n]; ps[n] = Pad.make(pn.body.querySelector('[data-n="' + n + '"]'), { want: b.want, k: b.k, also: b.also, big: true, label: b.isUnit ? '單位' : '答案', onStroke: st }); }); hook('onStep', 'again', pn.body);
         pn.body.querySelector('.clr').onclick = function () { if (w) w.clear(); bad.forEach(function (n) { ps[n].clear(); }); };
         pn.body.querySelector('.yes').onclick = function () {
-          if (done) return; if (X && w.empty()) { m.textContent = '算式還沒寫喔。'; return; } if (bad.some(function (n) { return ps[n].empty(); })) { m.textContent = bad.length > 1 ? '答案和單位都要寫喔。' : it.boxes[bad[0]].isUnit ? '單位還沒寫喔。' : '答案還沒寫喔。'; return; }
-          tries++; var x = X ? HW.checkExpr(w.strokes(), it.expr) : null, rs = it.boxes.map(function (b, n) { return ps[n] ? ps[n].check(b.want, { also: b.also }) : { v: 'ok' }; }), no = bad.filter(function (n) { var r = rs[n]; return !(r.v === 'ok' || (r.v === 'almost' || r.v === 'unsure') && !r.poor && tries >= 2); }), xo = !x || x.v === 'ok' || x.v === 'unsure';
+          if (done) return; if (X && w.empty()) { m.textContent = '算式還沒寫喔。'; return; } if (bad.some(function (n) { return ps[n].empty(); })) { m.textContent = uo ? '單位還沒寫喔。' : bad.length > 1 ? '答案和單位都要寫喔。' : '答案還沒寫喔。'; return; }
+          var x = X ? HW.checkExpr(w.strokes(), it.expr) : null; if (x && x.v === 'unsure' && !blur++) { FX.snd('huh'); FX.shake(w.el, 6); w.clear(); m.textContent = '算式看不清楚。寫大一點、一個一個分開，再寫一次。'; return; }
+          tries++; var rs = it.boxes.map(function (b, n) { return ps[n] ? ps[n].check(b.want, { also: b.also }) : { v: 'ok' }; }), no = bad.filter(function (n) { var r = rs[n]; return !(r.v === 'ok' || (r.v === 'almost' || r.v === 'unsure') && !r.poor && tries >= 2); }), xo = !x || x.v === 'ok' || x.v === 'unsure' && x.like > -0.15;
           if (xo && !no.length) { done = true; var inks = {}; bad.forEach(function (n) { ps[n].lock(true); ps[n].setInk('#2563c9'); inks[n] = ps[n].save(); }); if (w) { w.lock(true); w.setInk('#2563c9'); } q.fixWork = X ? w.save() : null; q.fixInks = bad.length ? inks : null; m.textContent = '寫對了！'; var ink = bad.length ? inks[bad[0]] : q.fixWork, box = bad.length ? ps[bad[0]].el : w.el;
             Promise.resolve(o.win ? o.win(box, ink, pn) : new Promise(function (r) { FX.snd('up'); var c = FX.at(box); FX.burst(c[0], c[1], { n: 14 }); setTimeout(r, 620); })).then(function () { pn.close(); ok({ tries: tries, ink: ink, inks: q.fixInks, work: q.fixWork }); }); return; }
-          FX.snd('bad'); hook('onMiss', no.length ? rs[no[0]] : x); var ansNo = no.some(function (n) { return !it.boxes[n].isUnit; }), t = ansNo && it.dg && it.dg([+(rs[0].as || NaN)]);
-          var why = !xo ? (ansNo ? '' : bad.length ? '答案對了，' : '') + (x.v === 'none' ? '沒有看到算式，要有數字，也要有 ＋ － × ÷。' : '算式不太對，再對對看題目。') : ansNo ? '算式' + (X ? '對了' : '沒問題') + '，是算的時候算錯了。' : '單位再看一次：題目問的是「幾' + it.unit + '」。'; look(why + (t ? '<br>' + t : ''), tries >= 2 || !xo);
+          FX.snd('bad'); hook('onMiss', no.length ? rs[no[0]] : x); var ansNo = no.some(function (n) { return !it.boxes[n].isUnit; }), t = ansNo && !C && it.dg && it.dg([+(rs[0].as || NaN)]), half = !xo && it.expr.part && it.expr.part.length && HW.checkExpr(w.strokes(), { wants: it.expr.part, ans: NaN }).v === 'ok';
+          var why = !xo ? (ansNo ? '' : bad.length ? '答案對了。' : '') + (half ? '這一步列對了！還有一步，也要寫出來。' : x.v === 'none' ? '沒有看到算式，要有數字，也要有 ＋ － × ÷。' : x.as && (x.at || !/\./.test(it.expr.show)) ? '你列的是 <b>' + P.pretty(x.as) + '</b>。這樣算出來的，是題目問的「' + (it.unit ? '幾' + it.unit : '答案') + '」嗎？' : '算式不太對，再對對看題目。') : C ? '算式算出來是 <b>' + it.boxes[0].want + '</b>，看著它再抄一次。' : ansNo ? '算式' + (X ? '對了' : '沒問題') + '，是算的時候算錯了。' : '單位再看一次：題目問的是「幾' + it.unit + '」。'; look(why + (t ? '<br>' + t : ''), !half && (tries >= 2 || !xo));
         };
       }
-      var why = P.why(it, res), t = res.v === 'wrong' && it.dg && it.dg([+(res.boxes[0].as || NaN)]); look(why + (t ? '<br>' + t : ''));
+      var why = P.why(it, res), t = res.v === 'wrong' && !C && it.dg && it.dg([+(res.boxes[0].as || NaN)]); look(why + (t ? '<br>' + t : ''));
     });
   }
   /* 訂正一題。國字、注音：看哪裡不對＋筆順 → 蓋起來再寫；數學：看提示 → 再算；選擇題：看解說 → 再寫號碼 */

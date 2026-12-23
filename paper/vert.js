@@ -8,7 +8,7 @@
    第一次只問，不提示；寫錯才說「借走 1」「進 1」是怎麼來的。
      Vert.parse(it)            → { op, a, b, ans, rem } 或 null（不是單純的計算題）
      Vert.steps(v, 寫成的答案)  → [{ ask, sub, want, hint, at:[列, 欄], wide }]
-     Vert.shown(q)             這一題旁邊有沒有真的列出算式（亂寫一兩個數字不算）
+     Vert.shown(q)             這一題旁邊有沒有真的列出直式（亂寫一兩個數字、橫著寫一行都不算）；Vert.look(q)＝寫的是什麼
      Vert.on = function (時機, x)      別的外掛要跟著演（dragon.js）：'start' 直式畫好了、'good' 補好一格（x.s 哪一步、x.ink 筆跡）、'again' 全部補好
    進位＝小數字從這一位跳到前一位頭上；借位＝從前一位切一塊「10」過來，前一位劃掉、寫剩多少（和紙上的寫法一樣）。
    寫錯第一次時，也會演一次「後面進來的」「被借走的」當提示。每個動作不到半秒。
@@ -28,16 +28,23 @@
     if (op === '×') { if (b.length > 2 || a.length < b.length) return null; } else if (op === '÷') { if (b.length > 2 || w.length !== 2) return null; } else if (w.length !== 1) return null;
     return { op: op, a: a, b: b, ans: w[0], rem: w[1] };
   };
-  /* 有沒有真的列：至少兩行，而且認得出題目裡的數字（字很醜也算；一行裡數字和除號連在一起也算）。
-     以前只看筆畫夠不夠多，亂塗、只抄一個數也算有寫 */
-  V.shown = function (q) {
-    var w = q && q.work, HW = root.HW, st = w ? w.strokes().filter(function (s) { return s.length; }) : [], n = st.length, key, nums, seen = [], rows = [], all, hit = 0, two = 0, fine = 0, ok; if (n < 3) return false;
+  /* 旁邊寫的是什麼：'' 沒寫、'ok' 直式、'flat' 橫式（題目的兩個數字寫在同一行，或上下沒有對著）、'none' 看不出題目的數字。
+     字很醜也算；一行裡數字和除號連在一起也算。亂塗、只抄一個數不算。
+     以前橫著寫一行也算有直式 */
+  V.look = function (q) {
+    var w = q && q.work, HW = root.HW, st = w ? w.strokes().filter(function (s) { return s.length; }) : [], n = st.length, key, nums, R = [], div = /÷/.test(plain(q.it.q)), at, fine = 0, long, v; if (!n) return ''; if (n < 3) return 'none';
     key = st.reduce(function (a, s) { return (a * 31 + s.length * 7 + Math.round(s[0][0] * 3 + s[0][1] * 5)) % 1000003; }, n); if (q._shown && q._shown[0] === key) return q._shown[1]; // 同樣的筆畫不用再看一次
-    st = st.filter(function (s) { return !root.Paper.zig(s); }); all = st.length < 3 ? [] : HW.lines(st); nums = (plain(q.it.q).match(/\d+(?:\.\d+)?/g) || []).slice(0, 2);
-    all.forEach(function (l) { if (l.some(function (s) { return seen.indexOf(s) >= 0; })) return; seen = seen.concat(l); var r = HW.readNumber(l), d = r.t.replace(/[1.]/g, '').length; rows.push(r.t); if (r.t && r.min > 0.6 && r.s / r.t.length > 0.1) fine += d; }); // fine：看得清楚的數字有幾個（1 不算，一撇就是 1）
-    nums.forEach(function (z) { if (rows.some(function (t) { return z.length > 1 && t.indexOf(z) >= 0; }) || all.some(function (l) { return HW.check(l, z, { fast: true }).v === 'ok'; })) { hit++; if (z.length > 1) two++; } });
-    ok = hit > 1 || two > 0 && rows.length > 1 || rows.length > 1 && fine >= Math.max(3, Math.ceil(nums.join('').replace(/\./g, '').length * 0.6)); q._shown = [key, ok]; return ok;
+    st = st.filter(function (s) { return !root.Paper.zig(s); }); nums = (plain(q.it.q).match(/\d+(?:\.\d+)?/g) || []).slice(0, 2);
+    (st.length < 3 ? [] : HW.lines(st)).forEach(function (l) { // R：一行一個（l 筆畫、t 讀出來的數字、p 這一行裡連續的幾段）
+      var r = R.filter(function (x) { return x.l.indexOf(l[0]) >= 0; })[0], a, d; if (r) { r.p.push(l); return; } a = HW.readNumber(l); d = a.t.replace(/[1.]/g, '').length; if (a.t && a.min > 0.6 && a.s / a.t.length > 0.1) fine += d; /* fine：看得清楚的數字有幾個（1 不算，一撇就是 1） */ R.push({ l: l, t: a.t, b: HW.bbox(l), p: [l] }); });
+    at = nums.map(function (z) { return R.filter(function (r) { return z.length > 1 && r.t.indexOf(z) >= 0 || r.p.some(function (l) { return HW.check(l, z, { fast: true }).v === 'ok'; }); }); });
+    function over(a, b) { return Math.min(a.b[2], b.b[2]) - Math.max(a.b[0], b.b[0]) > Math.min(a.b[2] - a.b[0], b.b[2] - b.b[0]) * 0.15; }
+    long = nums.join('').replace(/\./g, '').length; function much(r) { return r.t.replace('.', '').length >= long; } function flat(r) { return !div && much(r); }
+    if (at[0].length && at[1] && at[1].length) v = div ? R.length > 1 ? 'ok' : 'flat' : at[0].some(function (a) { return at[1].some(function (b) { return a !== b && over(a, b); }); }) ? 'ok' : 'flat';
+    else { var one = at[0].length ? 0 : 1, l1 = at[one] || []; if (l1.length && nums[one].length > 1) v = R.length > 1 ? l1.every(flat) ? 'flat' : 'ok' : l1.every(much) ? 'flat' : 'none'; else v = fine >= Math.max(3, Math.ceil(long * 0.6)) ? R.length > 1 ? 'ok' : 'flat' : 'none'; }
+    q._shown = [key, v]; return v;
   };
+  V.shown = function (q) { return V.look(q) === 'ok'; };
   /* 對齊小數點：[整數和小數接在一起的字串, 小數幾位]，後面補 0 */
   function al(x, d) { var p = x.split('.'), f = p[1] || ''; while (f.length < d) f += '0'; return p[0] + f; }
   function dl(x) { return (x.split('.')[1] || '').length; }

@@ -23,8 +23,9 @@ var G1P = {
     while (now.length < (su ? 1 : 2) && more.length) now.push(more.shift());
     return now;
   },
+  draft: function (st, t) { var r = st.draft; return r && (r.d === t || r.s === 'write' && r.i > 0 && t > r.d && t - r.d < 8) ? r : null; }, /* 寫到一半的考卷，一個禮拜以內都可以接著寫 */
   asleep: function (st, t) {
-    var dr = st.draft && st.draft.d === t ? st.draft : null;
+    var dr = G1P.draft(st, t);
     if (dr) return (dr.qs || []).filter(function (q) { return q.nap && !q.r; }).map(function (q) { return st.team[q.c]; }).filter(Boolean);
     return (st.hist || []).some(function (h) { return h.d === t; }) ? [] : G1P.due(st, t);
   },

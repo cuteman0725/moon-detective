@@ -22,7 +22,7 @@
       cap = st.cap.ink; lv = G1P.capLv(G1P.days(st)); naps = G1P.asleep(st, t); zme = naps.some(function (o) { return o.k === '人'; });
       pals = Object.keys(st.team || {}).map(function (k) { return st.team[k]; }).filter(function (o) { return o && o.k !== '人' && o.ink; });
       pals.forEach(function (o) { o.nap = naps.indexOf(o) >= 0; }); pals.sort(function (a, b) { return (b.nap ? 1 : 0) - (a.nap ? 1 : 0) || b.last - a.last; });
-      var half = st.draft && st.draft.d === t; ep = G1P.epNo(st, t); /* 今天還沒看的那一集小漫畫 */ fin = (st.hist || []).some(function (x) { return x.d === t; }) && !half; text = half ? T.half : fin ? T.did : naps.length ? T.nap : T.hi;
+      var half = !!G1P.draft(st, t); ep = G1P.epNo(st, t); /* 今天還沒看的那一集小漫畫 */ fin = (st.hist || []).some(function (x) { return x.d === t; }) && !half; text = half ? T.half : fin ? T.did : naps.length ? T.nap : T.hi;
     }
     var max = innerWidth < 600 ? 2 : 6, h = '<span class="pf me">' + (zme ? Crew.nap('ㄖㄣˊ', { col: '#ff7a59' }) : Crew.svg(cap, { cap: true, col: '#ff7a59', lv: lv, mood: 'happy', cls: fin ? 'cheer' : 'wave' })) + '</span>';
     pals.slice(0, max).forEach(function (o, i) { var c = COL[hash(o.k) % COL.length]; h += '<span class="pf">' + (o.nap ? Crew.nap(o.zy || '', { col: c, seed: hash(o.k) }) : Crew.svg(o.ink, { lv: o.lv, col: c, dig: !!o.num, seed: hash(o.k), mood: i % 2 ? 'idle' : 'happy', cls: fin ? 'cheer' : '' })) + '</span>'; });

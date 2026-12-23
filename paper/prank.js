@@ -23,7 +23,8 @@
     hic: { t: '按住不要放！', say: '嗝！停不下來～', mad: '嗝……被你按住了！' }, snot: { t: '用手指擦掉！', say: '哈啾！送你的～', mad: '那是我的鼻涕！' }, sock: { t: '把襪子彈飛！', say: '借我晾一下～', mad: '別丟！會更臭！' },
     lamp: { t: '他躲在哪？用手指照！', say: '關燈，睡覺～', mad: '好刺眼！' }, yell: { t: '抓住四個角，往外拉！', say: '啊啊啊啊——', mad: '啊——不准拉平！' }, bite: { t: '把餅乾屑掃掉！', say: '這一角好好吃～', mad: '我還沒吃完耶！' }, maze: { t: '把考卷拼回去！', say: '咦？我拿反了？', mad: '你怎麼拼得回來！' }
   };
-  function kind() { return force || KIND[G.boss(G.today).n] || 'hic'; }
+  var ALL = ['hic', 'snot', 'sock', 'lamp', 'yell', 'bite', 'maze'];
+  function kind() { /* 和上一次搗蛋一樣的話，換下一招（上一次的記在 prank.k） */ if (force) return force; var k = KIND[G.boss(G.today).n] || 'hic', r = G.store.prank || {}; if (r.k && G.cur && r.s === G.cur.seed) return r.k; return r.k === k ? ALL[(ALL.indexOf(k) + 1) % ALL.length] : k; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function pa(d, f, w, s) { return '<path d="' + d + '" fill="' + (f || 'none') + '" stroke="' + (s || INK) + '" stroke-width="' + (w || 4) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
   function svg(vb, h, c) { return '<svg class="' + (c || '') + '" viewBox="' + vb + '" aria-hidden="true">' + h + '</svg>'; }
@@ -95,7 +96,7 @@
     var B = G.$('.prkB', S.o), i = S.boss; i.style.cssText = ''; Mon.mood(i, 'angry'); G.$('span', B).innerHTML = TXT[S.M.k].mad; B.classList.add('mad'); setTimeout(function () { if (S.o.isConnected) F.snd('up'); }, 90); if (LIT[S.M.k]) LIT[S.M.k](S.M, true);
     Pad.refit(); await F.wait(F.calm ? 900 : 1500); B.classList.add('bye'); await F.wait(280); await free; S.o.remove();
   }
-  function rec() { var r = G.store.prank; if (!r || !G.cur || r.s !== G.cur.seed) r = G.store.prank = { s: G.cur && G.cur.seed }; return r; }
+  function rec() { var r = G.store.prank; if (!r || !G.cur || r.s !== G.cur.seed) { var k = kind(); r = G.store.prank = { s: G.cur && G.cur.seed, k: k }; } return r; }
   function note(k) { rec()[k] = 1; G.save(); }
 
   var START = {
@@ -329,7 +330,7 @@
 
   /* ---------- 接上去 ---------- */
   G.on('write', function (x) {
-    var M = { b: G.boss(G.today), k: kind(), s: G.cur.seed }, q = quiet, r = rec(); quiet = false; now = null; if (dark) dark.off(); off = G.cur.kind === 'big' || !!G.$('.bigcv'); if (off) { note('o'); note('m'); return; } if (KEEP[M.k]) KEEP[M.k](M); if (q || begun()) note('o'); if (r.o) { if (LIT[M.k]) LIT[M.k](M); } else open(M);
+    var r = rec(), M = { b: G.boss(G.today), k: kind(), s: G.cur.seed }, q = quiet; quiet = false; now = null; if (dark) dark.off(); off = G.cur.kind === 'big' || !!G.$('.bigcv'); if (off) { note('o'); note('m'); return; } if (KEEP[M.k]) KEEP[M.k](M); if (q || begun()) note('o'); if (r.o) { if (LIT[M.k]) LIT[M.k](M); } else open(M);
   });
   G.on('wrote', function (x) {
     if (off) return; if (dark && dark.check) dark.check(true); var sh = G.sh, s = sh.paper.secs, n = s.filter(lampOn).length, d = sh.q.filter(sh.done).length, k = sh.q.length; /* 只有一大題的考卷：寫到一半的時候 */ if ((s.length > 1 ? n >= Math.min(2, s.length - 1) && n < s.length : d >= k / 2 && d < k) && !rec().m) mid({ b: G.boss(G.today), k: kind() });

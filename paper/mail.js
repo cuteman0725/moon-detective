@@ -12,7 +12,7 @@
   G.on('end', function () { var m = G.$('.mail'); if (m) m.onclick = function () { F.snd('wake'); F.shake(G.$('.letter', m), 10); G.sayAt(m.firstChild, '還不能拆，明天見！', 1300); }; });
   /* 隔天的首頁 */
   G.on('home', function (x) {
-    if (x.did.length || !x.prev || crew.mail === G.today || G.night && G.night.v) return; /* 有人被抓走的時候，信是小偷寄的（night.js） */ var b = G.$('.cast .lead', x.app), s = G.$('.slip .story', x.app), old = s.innerHTML, busy = false; if (!b) return;
+    if (x.did.length || x.owe /* 還有人等著救，先不拆信 */ || !x.prev || crew.mail === G.today || G.night && G.night.v) return; /* 有人被抓走的時候，信是小偷寄的（night.js） */ var b = G.$('.cast .lead', x.app), s = G.$('.slip .story', x.app), old = s.innerHTML, busy = false; if (!b) return;
     b.classList.add('env'); b.setAttribute('aria-label', '拆信'); b.innerHTML = G.letter(G.today); s.innerHTML = '<h2>' + (G.today - x.prev.d === 1 ? '昨天的信到了！' : '有一封信在等你！') + '</h2><p>' + x.lead.i.hint + '<br>按一下，拆開看看是誰。</p>';
     var hop = setInterval(function () { if (!b.isConnected || busy) { clearInterval(hop); return; } if (!F.calm && !G.$('.pnBg')) G.anim(b.firstChild, [{ transform: 'none' }, { transform: 'scale(1.08,.9)', offset: 0.2 }, { transform: 'translateY(-16px) rotate(-6deg)', offset: 0.5 }, { transform: 'rotate(4deg)', offset: 0.75 }, { transform: 'none' }], { duration: 520 }); }, 1500);
     b.onclick = async function () {

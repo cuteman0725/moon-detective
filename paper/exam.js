@@ -106,35 +106,35 @@
       for (k = 0; k < 5; k++) { if (x[k]) add(x[k], first(x[k])); if (i[k]) add(i[k], other(i[k])); } a.slice(0, 8).forEach(function (t) { add(t, first(t)); }); b.slice(0, 8).forEach(function (t) { add(t, other(t)); }); z[0].slice(0, 12).forEach(function (t) { add(t, first(t)); }); if (s === 'ma') used.slice(0, 5).forEach(function (t) { put(t, first(t)); }); /* 題型不到 5 種：換數字再一題 */ /* 後面的是候補：前面的句子互相撞到，就換下一個上來 */
       return { m: m, l: l, lim: 5 };
     }
-    if (m === 'mock') { a = z[0].slice(0, 5); b = z[1].slice(0, 6).concat(z[2]).slice(0, 14 - a.length); if (a.length + b.length < 14) a = z[0].slice(0, 14 - b.length); a.forEach(function (t, i) { put(t, i % 2 ? other(t) : first(t)); }); b.forEach(function (t) { put(t, other(t)); }); return { m: m, l: l, n: a.length, a: b.length, k: a.map(function (t) { return t.k; }), more: z[0].length - a.length }; } /* 考前一週的模擬卷 */
+    if (m === 'mock') { a = z[0].slice(0, 5); x = s === 'na' || s === 'so' ? 22 : 14; /* 自然、社會 22 題 */ b = z[1].slice(0, x > 14 ? 10 : 6).concat(z[2]).slice(0, x - a.length); if (a.length + b.length < x) a = z[0].slice(0, x - b.length); a.forEach(function (t, i) { put(t, i % 2 ? other(t) : first(t)); }); b.forEach(function (t) { put(t, other(t)); }); return { m: m, l: l, n: a.length, a: b.length, k: a.map(function (t) { return t.k; }), more: z[0].length - a.length }; } /* 考前一週的模擬卷 */
     x = Math.min(9, z[0].filter(function (t) { return e.res[t.k] === 0; }).length); b = z[1].slice(0, s === 'ma' && left() === 2 ? Math.min(10, 12 - x) : CAP[s]); a = z[0].slice(0, quota(s, z[0].length, b.length, big() ? Final.prac() : left() - 1, x)); /* 再多也不超過 12 題 */ a.forEach(function (t) { put(t, first(t)); }); if (s === 'ma') for (i = 0; i < a.length && l.length + b.length < 6; i++) put(a[i], first(a[i])); /* 新的題型一種兩題，換數字再算一次 */ b.forEach(function (t) { put(t, other(t)); });
     x = late.concat(z[2]); for (i = 0; l.length < (s === 'ma' ? 4 : 6) && x[i]; i++) put(x[i], other(x[i])); /* 都練過了：拿準備好的再問幾個 */ return { m: m, l: l, n: a.length, a: b.length, k: a.map(function (t) { return t.k; }), more: z[0].length - a.length };
   }
   /* 清單 → 考卷。要考的字不能印在別的題目裡，同一題也不會出兩次。每一題記著自己的種子，還原的時候一模一樣 */
-  function make(s, l, seed, lim) {
-    var asked = '', shown = '', qs = {}, g = {}, all = [], secs = [], out = [], sum = 0, k, ez = !!lim || l.length < 6;
+  function make(s, l, seed, lim, z1) {
+    var all0 = l.length, asked = '', shown = '', qs = {}, g = {}, all = [], secs = [], out = [], sum = 0, k, ez = !!lim || l.length < 6;
     function text(it) { return it.type === 'zi' ? it.text.split(it.c).join('') : it.type === 'gai' ? it.parts.filter(function (x, i) { return i !== it.bad; }).join('') : plain((it.q || '') + (it.type === 'tian' ? '' : (it.opts || []).join(''))); }
     function clash(it) { if (it.type === 'num' || it.type === 'sel') { if (qs[it.q + (it.opts || []).slice().sort().join()]) return true; } if (s !== 'cn') return false; var h = it.boxes.map(function (b) { return b.k === 'han' ? b.want : ''; }).join(''), w = text(it); return h.split('').some(function (c) { return shown.indexOf(c) >= 0 || asked.indexOf(c) >= 0; }) || asked.split('').some(function (c) { return w.indexOf(c) >= 0; }); }
     l.forEach(function (x, i) {
       var c = G.bankCard(x.id), it = null, z, n, how = x.t, l2 = c && !x.n ? [x.t].concat(way(c).filter(function (t) { return t !== x.t; })) : [x.t]; if (!c || lim && out.length >= lim) return; for (z = 0; z < (x.n ? 1 : 26 * l2.length) && !it; z++) { how = l2[z / 26 | 0]; n = x.n || seed + hash(x.id) % 99991 + i * 131 + z * 7919; it = seeded(n, function () { return ask1(c, how); }); if (it && (it.type !== how || !x.n && clash(it))) it = null; } /* 26 組句子都撞到別題，才換一種問法 */
       if (!it) return; qs[it.q + (it.opts || []).slice().sort().join()] = 1; asked += it.boxes.map(function (b) { return b.k === 'han' && !b.isUnit ? b.want : ''; }).join(''); shown += text(it); out.push({ id: x.id, t: how, n: n }); (g[kd(it)] = g[kd(it)] || []).push(it); sum += WT[kd(it)];
     });
-    SEC[s].forEach(function (t) { var it = g[t], p; if (!it) return; p = ez ? Math.floor(100 / out.length) : Math.max(1, Math.floor(100 * WT[t] / sum)); it.forEach(function (x) { x.pts = p; all.push(x); }); secs.push({ type: it[0].type, items: it, pts: p, word: t === 'word' ? true : t === 'num' ? false : undefined, bank: t === 'fill' ? bank(it, seed) : null }); });
-    sum = all.reduce(function (a, x) { return a + x.pts; }, 0); for (k = all.length - 1; sum < 100 && all.length; k = (k || all.length) - 1) { all[k].pts++; sum++; }
-    return { s: s, secs: secs, items: all, total: 100, seed: seed, l: out };
+    SEC[s].forEach(function (t) { var it = g[t], p; if (!it) return; p = ez ? Math.floor(100 / out.length) : Math.max(1, Math.floor(100 * WT[t] / sum)); if (all0 > 9) p = Math.min(10, p); it.forEach(function (x) { x.pts = p; all.push(x); }); secs.push({ type: it[0].type, items: it, pts: p, word: t === 'word' ? true : t === 'num' ? false : undefined, bank: t === 'fill' ? bank(it, seed) : null }); });
+    sum = all.reduce(function (a, x) { return a + x.pts; }, 0); for (k = all.length - 1; sum < 100 && all.length; k = (k || all.length) - 1) { if (all0 > 9 && all[k].pts > 9 && sum < 100 && all.some(function (y) { return y.pts < 10; })) continue; all[k].pts++; sum++; }
+    if (z1) Mix.spread(all, seed); /* 答案的號碼平均打散 */ return { s: s, secs: secs, items: all, total: 100, seed: seed, l: out };
   }
   function bank(it, seed) { return P.bankOf(it, function (l) { return l.map(function (w) { return [hash(w + seed), w]; }).sort(function (p, q) { return p[0] - q[0]; }).map(function (x) { return x[1]; }); }); }
   /* 今天這一張：同一個狀況出來的都一樣，所以首頁寫幾題就是幾題 */
   function dealt() {
     var e = X.on, key = JSON.stringify([day(), e.at, e.d, e.u, e.days, e.res, e.g, G.store.hist.length]), z, p, q, d; if (box0 && box0.key === key) return box0; d = deal();
-    for (z = 0; z < 6; z++) { q = make(e.s, d.l, hash(e.at + '/' + day() + '/' + (e.days[day()] || 0)) % 1e8 + 1 + z * 104729, d.lim); if (!p || q.items.length > p.items.length) p = q; if (p.items.length >= Math.min(d.l.length, d.lim || 99)) break; } // 有題目擠不進去就換一組句子
+    for (z = 0; z < 6; z++) { q = make(e.s, d.l, hash(e.at + '/' + day() + '/' + (e.days[day()] || 0)) % 1e8 + 1 + z * 104729, d.lim, 1); if (!p || q.items.length > p.items.length) p = q; if (p.items.length >= Math.min(d.l.length, d.lim || 99)) break; } // 有題目擠不進去就換一組句子
     d.p = p; d.key = key; z = p.l.map(function (x) { return keyOf(x.id); }).filter(function (k, i, a) { return a.indexOf(k) === i; }); if (d.k) { d.n = z.filter(function (k) { return d.k.indexOf(k) >= 0; }).length; d.a = z.length - d.n; } /* 真的排進考卷的才算 */ d.min = Math.max(2, Math.round((p.items.reduce(function (a, it) { return a + TAKE[kd(it)]; }, 0) + (d.m === 'easy' ? 150 : 60)) / 60)); /* 加上改考卷（前一晚再加做小抄） */ return box0 = d;
   }
   var run = false, paper0 = G.paper; G.paper = function (o) {
     var h = o.half, ex = h && h.x && h.x.ex, kd, d, p; now = null; if (!ex && !run) return paper0(o);
     if (ex && !ex.l) kd = ex.f ? { k: '', seed: h.seed, list: null, paper: P.thaw(ex.f), sheet: {} } : paper0(o); // 以前的版本寫到一半的
     else {
-      if (!ex) { run = false; d = dealt(); p = d.p; ex = { m: d.m, t: G.SUBJ[o.s] + (d.m === 'mock' ? '模擬卷' : '考前卷'), sub: NAME[d.m] + '　' + scope(X.on), sd: p.seed, l: p.l }; box0 = null; } else p = make(o.s, ex.l, ex.sd);
+      if (!ex) { run = false; d = dealt(); p = d.p; ex = { m: d.m, t: G.SUBJ[o.s] + (d.m === 'mock' ? '模擬卷' : '考前卷'), sub: NAME[d.m] + '　' + scope(X.on), sd: p.seed, l: p.l, z: 1 }; box0 = null; } else p = make(o.s, ex.l, ex.sd, 0, ex.z /* 以前寫到一半的照原來的順序 */);
       kd = { k: o.s === 'cn' || o.s === 'ma' ? 'quiz' : '', seed: p.seed, list: null, paper: p, sheet: { cls: 'k-quiz' } };
     }
     now = ex; kd.title = ex.t; kd.sheet = Object.assign({}, kd.sheet, { title: ex.t, sub: ex.sub }); if (ex.m === 'easy') kd.sheet.score = false; return kd;
@@ -154,6 +154,7 @@
     if (T) T.pair = function () { return null; }; try { return mend.call(Sheet, q, res, o2); } finally { if (T) T.pair = p0; }
   };
   function sad() { var p = X.past[X.past.length - 1]; return !X.on && X.rest !== day() && X.wrong.length && p && day() - p.d <= 3 && !G.store.hist.some(function (h) { return h.d === day(); }) ? X.wrong[0] : null; } // 考完這幾天，還沒練到的那一個
+  var see = false; /* 點了小日曆，要看山 */
   function far() { return !!big() && left() > 7; } /* 期末考還很久 */
   function sync() { var f = D.force, on = X.on && left() >= 0 && !far() || X.rest === day(), easy = X.on && on && left() <= 1; ['day', 'paper', 'fin', 'after'].forEach(function (k) { if (k === 'day' ? on || sad() : easy) f[k] = ''; else if (f[k] === '') delete f[k]; }); if (far() && f.day == null && D.today() === 'night') f.day = ''; }
   var seat0 = G.seat; G.seat = function () { return (X.on || X.rest === day() || sad()) && !off ? null : seat0 && seat0(); }; // 山上的桌子，小偷的空位先收起來
@@ -211,7 +212,7 @@
   function note(x) {
     var p = X.past[X.past.length - 1], ask = p && !p.told && day() - p.d <= 7, sc = $('.scene', x.app); if (!sc || x.first || sc.classList.contains('hi')) return;
     var b = el('<button type="button" class="xmNote' + (ask ? ' bk' : '') + '">' + (X.on ? '回山上' : ask ? '考卷<br>發回來了？' : '要考試<br>了嗎？') + '</button>');
-    sc.appendChild(b); sc.classList.add('xmHas'); b.onclick = function () { F.snd('page'); if (X.on) { off = false; G.home(); } else if (ask) tell(p); else setup(); }; $$('.sub[data-s]', x.app).forEach(function (s) { var h = G.store.hist.filter(function (y) { return y.s === s.getAttribute('data-s'); }).pop(), t = $('small', s); if (h && h.ez && t && / 分$/.test(t.textContent)) t.textContent = '考前寫過 5 題'; }); /* 前一晚那張不打分數 */
+    sc.appendChild(b); sc.classList.add('xmHas'); b.onclick = function () { F.snd('page'); if (X.on) { off = false; see = true; G.home(); } else if (ask) tell(p); else setup(); }; $$('.sub[data-s]', x.app).forEach(function (s) { var h = G.store.hist.filter(function (y) { return y.s === s.getAttribute('data-s'); }).pop(), t = $('small', s); if (h && h.ez && t && / 分$/.test(t.textContent)) t.textContent = '考前寫過 5 題'; }); /* 前一晚那張不打分數 */
   }
   function hint(id) { var c = G.bankCard(id); return !c ? '' : c.type === 'write' ? c.zy : c.type === 'spot' ? '' : c.label || ''; } // 只說注音或題型，不把答案說出來
   G.on('plan', function (x) {
@@ -224,7 +225,7 @@
   G.on('home', function (x) {
     var w = sad(); if (!x.app || !$('.slip', x.app)) return; if (!X.on && X.rest === day() && !off) return rest(x); if (w && !off) { var sb = $('.sub.s-' + w.s, x.app), ss = $('.slip .story', x.app); if (sb) sb.classList.add('xmHot'); if (ss && x.xm) ss.innerHTML = x.xm; }
     if (!X.on || off) return note(x); if (left() < 0) { if (left() < -7) { X.on = null; G.save(); return note(x); } }
-    var sc = $('.scene', x.app), sl = $('.slip', x.app), h; if (far() && !x.did.length && $('.story .btn', sl)) return; /* 今天有開場，先演 */ fold(); sc.classList.add('xmR'); if (left() <= 0) { sc.classList.add('xmGo'); return today(sl); } h = room(x); sl.appendChild(h); wire(h, x); if (big()) Final.dress(h); /* 換上月曆 */
+    var sc = $('.scene', x.app), sl = $('.slip', x.app), h; var s1 = see; see = false; if (far() && (x.did.length ? !s1 : $('.story .btn', sl))) return; /* 今天有開場，先演　寫完一張先回桌上，點小日曆才看山 */ fold(); sc.classList.add('xmR'); if (left() <= 0) { sc.classList.add('xmGo'); return today(sl); } h = room(x); sl.appendChild(h); wire(h, x); if (big()) Final.dress(h); /* 換上月曆 */
   });
   /* 每一天要做什麼：今天是真的考卷，後面幾天照一樣的規則往下排 */
   function plan(dl) {
@@ -434,5 +435,5 @@
       F.snd(n % 3 ? 'pop' : 'big'); if (!F.calm) { F.burst(x, y, { n: 26, colors: col, spread: 190, ms: 900 }); F.burst(x, y, { n: 12, colors: [col[1]], spread: 90, ms: 700 }); } if (w) { var e = el('<i class="xmFw" style="left:' + x + 'px;top:' + y + 'px;color:' + col[0] + '">' + Pad.svg(w.ink, { width: 7, color: col[0] }) + '</i>'); f.appendChild(e); } setTimeout(boom, calm(120, 330));
     })();
   }
-  window.Exam = { wall: wall, sync: sync, use: function (e) { X.on = e; box0 = null; off = false; if (e) fix0n(); } /* final.js 用 */, data: X, mode: mode, left: left, zone: zone, setup: setup, deal: dealt, tips: TIPS, way: way };
+  window.Exam = { go: go, show: function () { off = false; see = true; G.home(); } /* desk1.js 的小日曆 */, wall: wall, sync: sync, use: function (e) { X.on = e; box0 = null; off = false; if (e) fix0n(); } /* final.js 用 */, data: X, mode: mode, left: left, zone: zone, setup: setup, deal: dealt, tips: TIPS, way: way };
 })();

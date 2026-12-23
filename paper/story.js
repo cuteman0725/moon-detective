@@ -527,9 +527,9 @@
     G.clean(); G.go('home'); G.deep(); G.bar('我的漫畫書', true); F.snd('page'); var app = $('#app'), w = due();
     function card(i) { var e = S.ep[i], E = EP[i], on = i < S.n, t = on && saveLine(e); return on ? '<div class="stI"><button type="button" class="stIb" data-n="' + i + '" aria-label="第 ' + (i + 1) + ' 集">' + last(i, e, 'stTiny') + '<b><small>' + (i + 1) + '</small>' + mk(E.t) + '</b></button>' + (t ? '<button type="button" class="stRs" data-r="' + i + '">' + t + '</button>' : '') + '</div>' : i === S.n ? '<div class="stI"><button type="button" class="stIb stNow" data-n="' + i + '"><span class="stQ">' + (w ? '▶' : '？') + '</span><b><small>' + (i + 1) + '</small>' + mk(E.t) + '</b></button></div>' : '<div class="stI stNo"><span class="stQ">' + (i + 1) + '</span></div>'; }
     function part(a, b, t) { var h = '', i; for (i = a; i < b; i++) h += card(i); return '<h2 class="stSe">' + t + '</h2><div class="stGr">' + h + '</div>'; }
-    app.innerHTML = '<div class="book stBook"><div class="stTop">' + cover(true) + '<div><h2>' + mk(NAME) + '</h2><p>' + (w ? '有新的一集，還沒看！' : S.n >= MAX ? '都看完了！寫完一張考卷，<br>就可以自己排一集特別篇。' : S.n ? '下一集：' + mk(EP[S.n].z[0]) + '<br>寫完下一張考卷就知道。' : '寫完一張考卷，就看得到第 1 集。') + '</p></div></div>' + part(0, SEASON, '第一季')
+    app.innerHTML = '<div class="book stBook"><div class="stTop">' + cover(true) + '<div><h2>' + mk(NAME) + '</h2><p>' + (w ? '有新的一集，還沒看！' : S.n >= MAX ? '都看完了！寫完一張考卷，<br>就可以自己排一集特別篇。' : S.n ? '下一集：' + mk(EP[S.n].z[0]) + '<br>寫完下一張、救完寫錯的就知道。' : '寫完一張考卷，把寫錯的救回來，<br>就演第 1 集。') /* 要救完才演，先說清楚 */ + (!w && S.d !== G.today && window.Owe && Owe.now() ? '<br><b class="owTv">還有人被關著，救完他們就演！</b>' : '') + '</p></div></div>' + part(0, SEASON, '第一季')
       + (S.n >= SEASON ? part(SEASON, MAX, '第二季') : '') + (S.n >= MAX ? '<h2 class="stSe">我的特別篇</h2><div class="stGr">' + S.sp.map(function (e, i) { return '<div class="stI"><button type="button" class="stIb" data-p="' + i + '">' + spLast(e, 'stTiny') + '<b><small>' + (i + 1) + '</small>特別篇</b></button></div>'; }).join('') + '<div class="stI"><button type="button" class="stIb stNow" data-n="-1"><span class="stQ">' + (S.x ? '✎' : '？') + '</span><b>' + (S.x ? '來排一集' : '寫完考卷再排') + '</b></button></div></div>' : '') + '</div>';
-    $$('.stIb', app).forEach(function (b) { b.onclick = async function () { var n = b.getAttribute('data-n'), k = b.getAttribute('data-p'); if (k !== null) return viewSp(+k); n = +n; if (n >= 0 && n < S.n) return view(n); if (!due()) { F.snd('squeak'); F.shake(b, 5); G.sayAt(b, '寫完下一張考卷，<br>就看得到！', 1700); return; } if (await next()) book(); }; });
+    $$('.stIb', app).forEach(function (b) { b.onclick = async function () { var n = b.getAttribute('data-n'), k = b.getAttribute('data-p'); if (k !== null) return viewSp(+k); n = +n; if (n >= 0 && n < S.n) return view(n); if (!due()) { F.snd('squeak'); F.shake(b, 5); G.sayAt(b, S.d !== G.today && window.Owe && Owe.now() ? '救完他們，<br>馬上就演！' : '寫完下一張考卷，<br>救完寫錯的就演！', 1700); return; } if (await next()) book(); }; });
     $$('.stRs', app).forEach(function (b) { b.onclick = function () { inkP(+b.getAttribute('data-r')); }; });
   }
   /* 給爸媽看的：第一次寫的、救回來時寫的、看漫畫時沒看答案寫的 */
@@ -578,10 +578,11 @@
     S.d = G.today; if (S.t < MAX) { if (S.t === SEASON + 1) e.bd = town(); S.ep[S.t] = e; S.t++; } else S.x = Object.assign({}, S.x || {}, e, { s: undefined }); G.save(); return true;
   }
   /* 今天這張考卷會不會有新的一集（有的話，擂台、合體密碼、拍照那些今天先休息） */
+  function nth() { return S.n < MAX ? '第 ' + (S.t + 1) + ' 集' : '特別篇'; } // 救完就會演的是哪一集
   function fresh() { return !!G.cur && S.t < MAX && S.d !== SRS.dayNum(); }
   var mine = false, later = false; G.on('write', function () { mine = later = false; });
   G.on('end', function (x) {
-    if (grant()) mine = true; var a = x.loot, b, ok = $('#ok'), k = due(), e, q; if (!a || !k || $('.stEnd', a)) return; e = k === 'ep' ? S.ep[S.n] : S.x; CUR = e.s === undefined ? e.q : null; q = k === 'ep' ? script(S.n)[0] : null;
+    if (grant()) { mine = true; if (G.cur.ow || G.cur.lost1) { /* 說好「救完就演」：分數看一眼，馬上接著播 */ var c0 = G.cur; setTimeout(function () { var o1 = $('#ok'); if (G.cur === c0 && G.phase === 'end' && o1 && !o1.disabled && !$('.pnBg')) o1.click(); }, F.calm ? 1200 : 2200); } } var a = x.loot, b, ok = $('#ok'), k = due(), e, q; if (!a || !k || $('.stEnd', a)) return; e = k === 'ep' ? S.ep[S.n] : S.x; CUR = e.s === undefined ? e.q : null; q = k === 'ep' ? script(S.n)[0] : null;
     b = el('<div class="stEw"><button type="button" class="stEnd" aria-label="看今天的漫畫"><span class="stMi">' + (q ? cell(q[0], e, q[1], 'stStill stTiny') : '<span class="stC stStill stTiny">' + sticker(drawn()[0]) + '</span>') + '<i>？</i><i>？</i><i>✎</i></span><span class="stEt"><small><i>今天的漫畫・</i>' + (k === 'ep' ? '第 ' + (S.n + 1) + ' 集' : '特別篇') + '</small><b>' + (k === 'ep' ? mk(EP[S.n].t) : '你來排一集！') + '</b></span><em>▶</em></button><button type="button" class="stLt">先回桌上，晚點再看</button></div>'); CUR = null;
     a.insertBefore(b, $('.sum', a) || a.children[1]); if (ok) ok.textContent = k === 'ep' ? /* 票收在下面了，按鈕要講清楚 */ '看漫畫第 ' + (S.n + 1) + ' 集' : '排一集特別篇'; $('.stEnd', b).onclick = function () { if (ok) ok.click(); }; $('.stLt', b).onclick = function () { later = true; if (ok) ok.click(); };
   });
@@ -593,12 +594,12 @@
      一格大大的漫畫：黑影、一句問題、孩子上次畫的東西（或選的那扇門）。沒看的就跳，點了就演；看過的點了翻漫畫書 */
   function panel(did) {
     var k = due(), n = S.n, z = k === 'sp' || n >= MAX ? ['今天的特別篇，要演什麼？', 'party', drawn().filter(function (v) { return S.ep.some(function (e) { return e.i === v.i; }); }).slice(-2).map(function (v, i) { return ['art' + S.ep.findIndex(function (e) { return e.i === v.i; }), 34 + i * 42, 6, 80, '', { w: 38 }]; }).filter(function (a) { return a[0] !== 'art-1'; })] : EP[n].z, v = S.ep[n - 1] || {}, e = { d: G.today, h: '', w: 'ok', q: null }, x = { p: v, at: n - 1, all: [] };
-    return '<button type="button" class="stPv' + (k ? ' stNew' : '') + '" aria-label="我的漫畫書">' + cell({ b: z[1], a: z[2].map(function (a) { return [a[0], 47 + a[1] * 0.52, a[2], a[3], a[4] || 'idle', Object.assign({}, a[5], a[5] && a[5].w ? { w: a[5].w * 0.52 } : {})]; }) }, e, x, 'stTz') + '<span class="stPt"><small>' + (k === 'sp' || n >= MAX ? '我的特別篇' : '漫畫・第 ' + (n + 1) + ' 集') + '</small><b>' + mk(z[0]) + '</b><em>' + (k ? '▶ 現在看' : (did && S.d !== G.today ? '再寫一張' : (did ? '明天' : '') + '寫完一張') + (n >= MAX ? '就能排' : '就知道')) + '</em></span></button>';
+    return '<button type="button" class="stPv' + (k ? ' stNew' : '') + '" aria-label="我的漫畫書">' + cell({ b: z[1], a: z[2].map(function (a) { return [a[0], 47 + a[1] * 0.52, a[2], a[3], a[4] || 'idle', Object.assign({}, a[5], a[5] && a[5].w ? { w: a[5].w * 0.52 } : {})]; }) }, e, x, 'stTz') + '<span class="stPt"><small>' + (k === 'sp' || n >= MAX ? '我的特別篇' : '漫畫・第 ' + (n + 1) + ' 集') + '</small><b>' + mk(z[0]) + '</b><em>' + (k ? '▶ 現在看' : S.d !== G.today && window.Owe && Owe.now() ? '救完他們就' + (n >= MAX ? '能排' : '演') : (did && S.d !== G.today ? '再寫一張' : (did ? '明天' : '') + '寫完一張') + (n >= MAX ? '就能排' : '就知道')) + '</em></span></button>';
   }
   G.on('home', function (x) {
     if (!S.t && !G.store.hist.length) return; var sc = $('.scene', x.app), b, c0; if (!sc) return; b = el(panel(x.did.length)); c0 = $('.cast', sc); sc.insertBefore(b, c0 || sc.firstChild); sc.classList.add('stHas');
     b.onclick = async function () { if (due()) { G.deep(); if (await next()) { if ($('#app .scene')) G.home(); } } else book(); };
   });
   if (S.guest === undefined) S.guest = [];
-  window.Story = { S: S, EP: EP, guest: S.guest, fresh: fresh, due: due, play: play, special: special, book: book, view: view, grant: grant, cell: cell, script: script, last: last, veil: veil, mk: mk, saved: saved };
+  window.Story = { S: S, EP: EP, guest: S.guest, nth: nth, fresh: fresh, due: due, play: play, special: special, book: book, view: view, grant: grant, cell: cell, script: script, last: last, veil: veil, mk: mk, saved: saved };
 })();

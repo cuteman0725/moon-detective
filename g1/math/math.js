@@ -398,6 +398,7 @@ G1M.keypad = function (host, opt) {
        ans: { pre: "剩(ㄕㄥˋ)下(ㄒㄧㄚˋ)", unit: "顆(ㄎㄜ)蘋(ㄆㄧㄥˊ)果(ㄍㄨㄛˇ)" } }
                                             ← 有 ans 就多一行「答：剩下 □ 顆蘋果」（文字題用；unit 一定要有量詞）
    設定： { max: 10（鍵盤最大的數）, auto: true／false（填滿就自動對答案；預設：只有一個空格而且是 0～10 的鍵盤才會）,
+           ink: true（用手寫，不用鍵盤；頁面要載入 ink.js，最大到 10）,
            onDone: function (對不對, { val: 孩子填的, expect: 正確的 }) {} }
    玩法：亮起來的格子是現在要填的；按數字就填進去，自動跳到下一格；點別的格子可以回去改；都填好了按「好了」。
         加法兩個加數都自己填的時候，3＋4 寫成 4＋3 也算對。
@@ -410,7 +411,7 @@ G1M.fill = function (host, item, opt) {
   var order = ["a", "op", "b", "c"].filter(function (k) { return blanks.indexOf(k) >= 0; });
   if (item.ans) order.push("ans");
   var c = G1M.calc(item), expect = { a: item.a, op: item.op, b: item.b, c: c, ans: c };
-  var val = {}, cur = 0, locked = false, kp;
+  var val = {}, cur = 0, locked = false, kp, inks = {};
   var auto = opt.auto != null ? !!opt.auto : (order.length === 1 && max <= 10);
   function has(k) { return order.indexOf(k) >= 0; }
   function tok(k) {
@@ -440,13 +441,17 @@ G1M.fill = function (host, item, opt) {
     for (j = 1; j <= n; j++) if (val[order[(cur + j) % n]] == null) { select((cur + j) % n); return; }
     if (auto) check();                 /* 都填好了 */
   }
-  function put(v) {
+  function put(v, ink) {
     if (locked) return;
-    val[order[cur]] = v; show(order[cur]);
+    val[order[cur]] = v; box(order[cur]).classList.remove("ikI"); show(order[cur]);
+    inks[order[cur]] = ink; if (ink) root.G1Ink.show(box(order[cur]), ink);   /* 格子裡放他自己寫的字 */
     okBtn.disabled = !allFilled();
     advance();
   }
-  kp = G1M.keypad(host.querySelector(".g1m-keyhost"), {
+  /* ink: true 就用手寫的大格子（ink.js），用法和鍵盤一樣 */
+  kp = (opt.ink && root.G1Ink && root.G1Buddy && max <= 10 ? root.G1Ink.pad : G1M.keypad)(host.querySelector(".g1m-keyhost"), {
+    full: allFilled,
+    first: function () { var k = order[cur]; return item.op === "+" && has("a") && has("b") && (k === "a" || k === "b") ? [expect.a, expect.b] : k === "op" ? [] : [expect[k]]; },
     max: max,
     onPick: put,
     onOp: put,
@@ -469,7 +474,8 @@ G1M.fill = function (host, item, opt) {
     order.forEach(function (k) {
       var b = box(k), good = val[k] === e[k];
       b.classList.remove("cur"); b.classList.add(good ? "ok" : "try"); b.disabled = true;
-      if (!good) { ok = false; b.textContent = k === "op" ? SYM[e[k]] : e[k]; }
+      if (!good) { ok = false; b.classList.remove("ikI"); b.textContent = k === "op" ? SYM[e[k]] : e[k]; }
+      else if (inks[k]) root.G1Ink.stand(b, inks[k]);   /* 寫對的站起來 */
     });
     kp.hide();
     okBtn.classList.add("g1-hidden");
@@ -514,7 +520,7 @@ G1M.eqShow = function (q) {
      say:  🔊 念的字。不寫：有 q 就念 q；沒有 q 就念算式（「三加四等於多少？」）
      tip:  答完以後的說明（有注音），可以不寫
      demo: false＝答錯不要示範；或給一段 HTML 當示範。不寫就用花片示範（G1M.demo）
-   設定： { page: G1.page(…), id: "calc"（紀錄用的活動代號）, max: 10, q: 每一題共用的題目字,
+   設定： { page: G1.page(…), id: "calc"（紀錄用的活動代號）, max: 10, ink: true（用手寫）, q: 每一題共用的題目字,
            intro: "開始前的說明（有注音）"（有 intro 才會先出現「開始」按鈕）, autoSay: true（每一題自動念題目；要搭配 intro）,
            bonus: 1（做完再加幾顆星）, onDone: function (答對, 總題數) {} }
    規則：答對一題 1 顆星；答錯不扣分，馬上顯示正確的算式、念出來，並用花片示範。 */
@@ -545,7 +551,7 @@ G1M.drill = function (host, items, opt) {
     host.innerHTML = h;
     host.querySelector(".g1m-qsay").addEventListener("click", function () { G1.say(sayText(s)); });
     host.querySelector(".g1-next").addEventListener("click", function () { i++; if (i < list.length) draw(); else finish(); });
-    G1M.fill(host.querySelector(".g1m-fillhost"), s, { max: opt.max, auto: opt.auto, onDone: answered });
+    G1M.fill(host.querySelector(".g1m-fillhost"), s, { max: opt.max, auto: opt.auto, ink: opt.ink, onDone: answered });
     if (opt.autoSay || s.autoSay) G1.say(sayText(s));
   }
   function answered(ok, info) {

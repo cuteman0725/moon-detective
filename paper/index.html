@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="master.css">
 <link rel="stylesheet" href="modes.css">
 <link rel="stylesheet" href="slash.css">
+<link rel="stylesheet" href="ring.css">
 <link rel="stylesheet" href="cage.css">
 <link rel="stylesheet" href="mime.css">
 <link rel="stylesheet" href="spice.css">
@@ -50,8 +51,9 @@
 <link rel="stylesheet" href="duet.css">
 <link rel="stylesheet" href="tempo.css">
 <link rel="stylesheet" href="lines.css"><!-- 三個小章 -->
-<link rel="stylesheet" href="feel.css"><!-- 手感，最後載入 -->
-<!-- 短文、造詞……和「像學校那樣考」 --><link rel="stylesheet" href="read.css"><link rel="stylesheet" href="quiet.css">
+<link rel="stylesheet" href="desk1.css">
+<link rel="stylesheet" href="owe.css"><link rel="stylesheet" href="feel.css"><!-- 手感，最後載入 --><link rel="stylesheet" href="nib.css"><!-- 寫字的分寸 -->
+<!-- 短文、造詞……和「像學校那樣考」 --><link rel="stylesheet" href="read.css"><link rel="stylesheet" href="mix.css"><link rel="stylesheet" href="quiet.css">
 </head>
 <body>
 <header class="bar"><a class="home" href="../g4/">← 四年級</a><span class="ttl">字怪考卷</span><button type="button" id="snd" class="ic" aria-label="聲音開關">🔊</button></header>
@@ -90,15 +92,16 @@
 <script src="twins2.js"></script><!-- 很像的一對字和部件表，spot.js 在用 -->
 <script src="spot.js"></script>
 <script src="trust.js"></script>
-<script src="guess.js"></script>
+<script src="guess.js" data-turn="paper:guess" data-from="3"></script><!-- 一張考卷一種玩法 -->
 <script src="dragon.js"></script>
 <script src="trap.js"></script>
+<script src="ring.js"></script><!-- 兩個擂台共用的：出題、招式、連打紀錄、一天三場 -->
 <script src="punch.js" data-turn="fin:punch"></script>
 <script src="kinds.js"></script>
 <script src="prank.js" data-turn="paper:prank" data-from="2"></script>
 <script src="star.js" data-turn="paper:star" data-from="2"></script>
 <script src="flip.js" data-turn="paper:flip" data-from="2"></script>
-<script src="mark.js"></script>
+<script src="mark.js" data-turn="paper:mark"></script>
 <script src="maker.js"></script>
 <script src="duel.js"></script>
 <script src="nick.js"></script>
@@ -121,11 +124,13 @@
 <script src="mime.js"></script>
 <script src="cage.js"></script>
 <script src="one.js"></script><!-- 隔天一次只給一件事；其他的收在抽屜裡 -->
+<script src="desk1.js"></script><!-- 寫完一張的桌上、三格抽屜 -->
 <script src="alive.js"></script>
 <script src="lines.js"></script><script src="lines-run.js"></script><!-- 同一個字換一句話考 -->
-<script src="feel.js"></script><!-- 手感（鉛筆、沙沙聲、擦、下一格、按鈕、圈） -->
-<!-- 短文、排順序、造詞、照樣造句（題目在 read-data.js）；像學校那樣考（quiet.js） --><script src="read-data.js"></script><script src="read.js"></script><script src="quiet.js"></script>
+<script src="feel.js"></script><script src="nib.js"></script><!-- 半個字、亂塗、太小、退一筆 --><!-- 手感（鉛筆、沙沙聲、擦、下一格、按鈕、圈） -->
+<!-- 短文、排順序、造詞、照樣造句（題目在 read-data.js）；像學校那樣考（quiet.js） --><script src="read-data.js"></script><script src="read.js"></script><script src="mix.js"></script><!-- 小月考、號碼打散、哪一大題扣幾分、沒聽過的詞 --><script src="quiet.js"></script>
 <script>/* 桌上和收尾那一頁才會重新打開；正在寫、正在改、開著一張小卡的時候不動 */ window.NEWDAY_KEYS = ['paperV1', 'studyReviewV1']; window.NEWDAY_BUSY = function (nd) { var p = document.body.getAttribute('data-phase'); return !!document.querySelector('.pnBg') || !(p === 'home' && document.querySelector('.scene:not(.hi)') || nd && p === 'end'); };</script>
+<script src="owe.js"></script><!-- 沒救完的那一張，回來接著救 -->
 <script src="../review/newday.js"></script>
 </body>
 </html>
