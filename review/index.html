@@ -2127,5 +2127,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   window.addEventListener('hashchange', function () { if (location.hash === '#parent' && !run) { renderParent(); show('vParent'); } });
 })();
 </script>
+<script>/* 正在做題目、爸媽正在看紀錄的時候先不動 */ window.NEWDAY_KEYS = ['studyReviewV1']; window.NEWDAY_BUSY = function () { return document.getElementById('vHome').hidden && document.getElementById('vDone').hidden; };</script>
+<script src="newday.js"></script>
 </body>
 </html>

@@ -35,5 +35,7 @@
 <script src="data.js"></script>
 <script src="state.js"></script>
 <script src="app.js"></script>
+<script>/* 桌上和寫完那一頁才會重新打開，正在寫就不動 */ window.NEWDAY_KEYS = ['g1:paper']; window.NEWDAY_BUSY = function (nd) { var p = document.documentElement.getAttribute('data-phase'); return p !== 'home' && !(nd && p === 'end'); };</script>
+<script src="../../review/newday.js"></script>
 </body>
 </html>

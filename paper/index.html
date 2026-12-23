@@ -102,5 +102,7 @@
 <script src="capsule.js"></script>
 <script src="modes.js"></script>
 <script src="alive.js"></script>
+<script>/* 桌上和收尾那一頁才會重新打開；正在寫、正在改、開著一張小卡的時候不動 */ window.NEWDAY_KEYS = ['paperV1', 'studyReviewV1']; window.NEWDAY_BUSY = function (nd) { var p = document.body.getAttribute('data-phase'); return !!document.querySelector('.pnBg') || !(p === 'home' && document.querySelector('.scene:not(.hi)') || nd && p === 'end'); };</script>
+<script src="../review/newday.js"></script>
 </body>
 </html>

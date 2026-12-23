@@ -328,7 +328,7 @@
   var PLAN = { cn: [{ type: 'zi', n: 5, pts: 8 }, { type: 'yin', n: 2, pts: 6 }, { type: 'gai', n: 3, pts: 8 }, { type: 'tian', n: 2, pts: 12 }], ma: [{ type: 'num', n: 3, pts: 14, word: false }, { type: 'sel', n: 2, pts: 11 }, { type: 'num', n: 2, pts: 18, word: true }] /* 應用題在背面，所以放最後一大題 */ };
   function make(s, first, seed, was) { P.first = first; try { return P.build(was || st, s, PLAN[s] || null, today, seed); } finally { P.first = null; } }
   function lack(paper, first) { return first.filter(function (f) { return !paper.items.some(function (x) { return x.id === f.id; }); }).length; } // 說好要出的卡，少了幾張（換個種子再出一次）
-  function start(s, half) { shut();
+  function start(s, half) { shut(); if (!half) today = S.dayNum(); /* 平板沒關網頁、過了一天才按：算今天寫的 */
     clean(); cur = null; st = S.load(); go('write'); bar(P.SUBJ[s] + '考卷', true);
     var seed = half ? half.seed : Math.floor(Math.random() * 1e9) + 1, first = half ? half.f || [] : back(s).map(function (r) { return { id: r.id, as: r.as }; }), paper; if (!half && Game.first) first = Game.first(s, first);
     if (!half && Game.want) first = Game.want(s).filter(function (x) { return !first.some(function (y) { return y.id === x.id; }); }).concat(first);
