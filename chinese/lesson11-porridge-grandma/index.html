@@ -181,7 +181,7 @@ a.ext{color:#1d4ed8;font-weight:800}
   </div>
   <div class="card">
     <h3>🖌️ 描寫板</h3>
-    <p class="small">用手指照著淡淡的字描一描。筆順可以看課本第 112 頁，或按上面的「看筆順動畫」到教育部筆順學習網看。</p>
+    <p class="small">照著淡淡的字描一描，按「寫好了」會幫你看像不像。想看筆順，按「看筆順」就會寫給你看（課本第 112 頁也有）。</p>
     <div class="padwrap" id="padWrap"><div class="ghost" id="ghost">婆</div><canvas id="pad" width="520" height="520"></canvas></div>
     <div class="btns cen"><button class="btn gray small" id="padClear">🧽 擦掉</button><button class="btn green" id="padDone">✅ 寫好了</button></div>
     <div class="fb" id="padFb"></div>
@@ -574,5 +574,6 @@ return {CHARS:CHARS,LOOK:LOOK,WORDS:WORDS,MORE:MORE,IDIOMS:IDIOMS,FILL:FILL,HUKO
 if(typeof module!=="undefined"&&module.exports)module.exports=Core;
 </script>
 <script src="app.js"></script>
+<script src="../../handwriting/trace.js"></script><!-- 描寫板：看寫得像不像 -->
 </body>
 </html>

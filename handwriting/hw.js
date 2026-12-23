@@ -471,6 +471,8 @@
     if (ang < -14 && ang > -86) return ['ˊ', 0.95]; if (ang > 14 && ang < 86) return ['ˋ', 0.95];
     if (Math.abs(ang) <= 14) return ['', 0.5]; return ['ˋ', 0.55];
   }
+  /* 孩子會寫混的注音（樣子像，或念起來像） */
+  var LIKE_Z = {}; 'ㄅㄆㄉ ㄆㄅㄈ ㄇㄋ ㄈㄏㄆ ㄉㄊㄌ ㄊㄉ ㄋㄌ ㄌㄋㄖ ㄍㄎㄑ ㄎㄍ ㄏㄈ ㄐㄑㄓ ㄑㄐㄒ ㄒㄕㄙ ㄓㄗㄐ ㄔㄘㄓ ㄕㄙㄒ ㄖㄌㄙ ㄗㄓㄕ ㄘㄔㄗ ㄙㄕㄒ ㄧㄨㄩ ㄨㄩㄧ ㄩㄨㄧ ㄚㄛ ㄛㄜㄡ ㄜㄛㄡ ㄝㄟㄞ ㄞㄟㄝ ㄟㄞㄝ ㄠㄡ ㄡㄛㄠ ㄢㄤㄣ ㄣㄥㄢ ㄤㄢㄥ ㄥㄣㄤ ㄦㄜ'.split(' ').forEach(function (x) { LIKE_Z[x[0]] = x.slice(1); });
   HW.readZhuyin = function (strokes, want) {
     strokes = strokes.filter(function (s) { return s.length; }); if (!strokes.length) return { t: '', v: 'blank' };
     var all = HW.bbox(strokes), H = Math.max(all[3] - all[1], 1), W0 = Math.max(all[2] - all[0], 1), res = [], wt = want ? (want.match(/[ˊˇˋ˙]/) || [''])[0] : null, wb = want ? want.replace(/[ˊˇˋ˙]/g, '') : null;
@@ -479,12 +481,12 @@
       var body = strokes.filter(function (_, i) { return i !== ti; }); if (!body.length) return;
       var b = HW.bbox(body), col = Math.max(b[2] - b[0], (b[3] - b[1]) / 3, 1), tone = '', ts = 0;
       if (ti >= 0) {
-        var tb = HW.bbox([strokes[ti]]), tx = (tb[0] + tb[2]) / 2, ty = (tb[1] + tb[3]) / 2, tk = toneOf(strokes[ti], col), right = tb[0] > b[2] - col * 0.18 && ty > b[1] - col * 0.2, top = ty < b[1] + col * 0.05 && Math.max(tb[2] - tb[0], tb[3] - tb[1]) < col * 0.3;
+        var tb = HW.bbox([strokes[ti]]), tx = (tb[0] + tb[2]) / 2, ty = (tb[1] + tb[3]) / 2, tk = toneOf(strokes[ti], col), right = tb[0] > b[2] - col * 0.18 && ty > b[1] - col * (b[3] - b[1] < col * 0.3 ? 0.7 : 0.2) /* 只有一個 ㄧ 的時候，聲調本來就會比那一橫高 */, top = ty < b[1] + col * 0.05 && Math.max(tb[2] - tb[0], tb[3] - tb[1]) < col * 0.3;
         if (tk[0] === '˙' ? !(top || right) : !right) return; if (!tk[0]) return;
         tone = tk[0]; ts = 0.10 * tk[1];
         if (Math.max(tb[2] - tb[0], tb[3] - tb[1]) > col * 1.15) ts -= 0.2;
       }
-      var r = reader(body, ZY, 'v', 5, wb); res.push({ t: r.t + tone, tone: tone, s: r.s + ts, g: r.g, want: r.want && tone === wt ? { s: r.want.s + ts, g: r.want.g } : null });
+      var r = reader(body, ZY, 'v', 5, wb); res.push({ t: r.t + tone, tone: tone, force: r.force, s: r.s + ts, g: r.g, want: r.want && tone === wt ? { s: r.want.s + ts, g: r.want.g } : null });
     }
     tryTone(-1);
     // 只有靠右邊、或最上面的小筆畫才可能是聲調
@@ -495,6 +497,11 @@
       var f = null; res.forEach(function (x) { if (x.want && (!f || x.want.s > f.s)) f = x.want; });
       var fmin = f ? Math.min.apply(null, f.g.map(function (o) { return o.s; })) : -9; out.gap = f ? f.s - top.s : -9; out.fmin = fmin;
       out.v = f && out.gap > -0.03 && fmin > 0.50 ? 'ok' : (out.min > 0.60 || (out.min > 0.42 && top.t.replace(/[ˊˇˋ˙]/g, '') === wb)) && out.gap < -0.06 ? 'other' : 'unsure'; // 符號都對、只有聲調不同：直接說聲調不一樣
+      /* 少寫一個音（ㄑㄧㄤˊ 寫成 ㄑㄤˊ，ㄤ 上面那一橫會被看成 ㄧ）、寫成很像的音（ㄕㄧㄚˋ 拼不出來，只會變成看不清楚）：有一個音不太像的時候，照這幾種錯法再讀一次，像很多就是寫錯 */
+      if (f && (out.v === 'ok' || out.v === 'unsure') && fmin < 0.8) {
+        var hy = [], hb = fmin + 0.1; wb.split('').forEach(function (c, i) { var a = wb.slice(0, i), z = wb.slice(i + 1); if (wb.length > 1) hy.push(a + z); (LIKE_Z[c] || '').split('').forEach(function (k) { hy.push(a + k + z); }); });
+        hy.forEach(function (h) { res.forEach(function (x) { if (x.tone !== wt) return; var y = x.force(h), m = y ? Math.min.apply(null, y.g.map(function (o) { return o.s; })) : -9; if (m > hb) { hb = m; out.v = 'other'; out.t = h + wt; } }); });
+      }
     }
     return out;
   };

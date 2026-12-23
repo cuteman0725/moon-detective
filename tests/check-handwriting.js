@@ -4,7 +4,7 @@
    1. 一年級每個生字的資料都在：字形、筆順檔
    2. 寫對的字不能被判錯
    3. 寫成別的生字、亂畫，不能過
-   4. 數字、注音也一樣
+   4. 數字、注音也一樣；注音拼成一個音節，少一個音、沒寫聲調、聲調不對、寫成很像的音都不能過
    5. 孩子常寫的數字寫法（7 左邊有勾、9 分兩筆…）、好幾位的數字都認得，兩個數字黏在一起、疊到一點也認得
    6. 四年級的字：寫成形近字表裡沒有的字也不能過，說得出寫成哪一個；只寫了一塊，說得出少了哪幾筆
    有問題會列出來，並且用非 0 結束。 */
@@ -62,6 +62,23 @@ function sym(c) { return HW.SYM[c][0].split('|').map(function (t) { return t.tri
   rate(t[0] + '寫對卻不過', right, function (x) { return !passed(HW.check(kid(sym(x[0]), 0.5), x[1])); }, 0);
   rate(t[0] + '寫錯卻過了', other, function (x) { return passed(HW.check(kid(sym(x[0]), 0.5), x[1])); }, Math.ceil(other.length * 0.01));
 });
+
+// 注音拼成一個音節（直的寫，聲調在右邊）
+var TONE = { 'ˊ': '0,14 13,0', 'ˇ': '0,1 6,12 14,0', 'ˋ': '0,0 13,14' }, SWAP_Z = { 'ㄒ': 'ㄕ', 'ㄕ': 'ㄙ', 'ㄤ': 'ㄢ', 'ㄢ': 'ㄤ', 'ㄥ': 'ㄣ', 'ㄣ': 'ㄥ', 'ㄓ': 'ㄗ', 'ㄌ': 'ㄋ', 'ㄅ': 'ㄆ', 'ㄏ': 'ㄈ', 'ㄐ': 'ㄑ', 'ㄑ': 'ㄐ' };
+var SYL = 'ㄑㄧㄤˊ ㄒㄧㄝˋ ㄒㄧㄚˋ ㄒㄩㄥ ㄧˊ ㄌㄧㄤˇ ㄓㄨㄥ ㄕㄨˋ ㄅㄧㄠˇ ㄍㄨㄢ ㄐㄩㄢˋ ㄏㄨㄥˊ ㄒㄧㄡ ㄑㄧㄣ'.split(' '), sOk = [], sNo = [];
+function parts(z) { return [z.replace(/[ˊˇˋ]/g, '').split(''), (z.match(/[ˊˇˋ]/) || [''])[0]]; }
+function syl(z) {
+  var p = parts(z), n = p[0].length, h = 92 / Math.max(n, 2), c = Math.min(h, 32) * 0.7, out = [], top = 4 + h * (n === 1 ? 0.5 : n - 1);
+  p[0].forEach(function (x, i) { var y = 6 + h * (n === 1 ? 0.5 : i); kid(sym(x), 0.4).forEach(function (s) { out.push(s.map(function (q) { return [8 + q[0] * c / 100, y + q[1] * c / 100]; })); }); });
+  if (p[1]) out.push(TONE[p[1]].split(' ').map(function (q) { q = q.split(','); return [37 + +q[0] + g() * 0.6, top + 3 + +q[1] + g() * 0.6]; })); return out;
+}
+SYL.forEach(function (z) {
+  var p = parts(z), b = p[0], t = p[1]; for (k = 0; k < 8; k++) sOk.push([z, z]);
+  b.forEach(function (c, j) { if (b.length > 1) sNo.push([b.filter(function (_, m) { return m !== j; }).join('') + t, z]); if (SWAP_Z[c]) sNo.push([b.map(function (x, m) { return m === j ? SWAP_Z[c] : x; }).join('') + t, z]); });
+  ['', 'ˊ', 'ˇ', 'ˋ'].forEach(function (x) { if (x !== t) sNo.push([b.join('') + x, z]); });
+});
+rate('注音拼起來寫對卻不過', sOk, function (x) { return HW.check(syl(x[0]), x[1]).v !== 'ok'; }, 1);
+rate('注音拼起來寫錯卻過了', sNo.concat(sNo, sNo), function (x) { return passed(HW.check(syl(x[0]), x[1])); }, 1);
 
 // 5. 孩子常寫的數字寫法（台灣的 7 左邊有一小勾、9 分兩筆寫…），都要認得出來；圈的部分先用 24 邊形畫好
 function round(cx, cy, rx, ry) { var o = []; for (var a = 0; a <= 24; a++) o.push(Math.round(cx + rx * Math.cos(-a * Math.PI / 12)) + ',' + Math.round(cy + ry * Math.sin(-a * Math.PI / 12))); return o.join(' '); }
