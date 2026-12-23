@@ -77,6 +77,11 @@
       function back(on) { clearTimeout(t); r.firstChild.textContent = on ? '↩' : '🧽'; r.setAttribute('aria-label', on ? '拿回來' : '擦掉'); b.classList.toggle('undo', on); if (on) t = setTimeout(function () { back(false); }, 5000); else old = ''; }
       pad.o.onStart = function (p) { if (old) back(false); if (was) was(p); };
       r.onclick = function (e) { e.stopPropagation(); if (pad.locked && !sh.zoom || sh.locked) return; FX.snd('page'); if (old) { pad.load(old); b.classList.add('has'); back(false); changed(q); return; } old = pad.save(); pad.clear(); back(!!old); }; b.appendChild(r);
+      /* 按住橡皮擦＝一筆一筆退，放開就停（按錯了一樣可以按 ↩ 全部拿回來） */
+      var iv = null, eat = false, all = ''; r.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      r.addEventListener('pointerdown', function (e) { eat = false; if (old || pad.empty() || pad.locked && !sh.zoom || sh.locked) return; try { r.setPointerCapture(e.pointerId); } catch (x) {} clearTimeout(iv); all = pad.save(true); iv = setTimeout(function f() { eat = true; b.classList.add('undo'); pad.undo(true); iv = pad.empty() ? null : setTimeout(f, 300); }, 380); });
+      function lift() { clearTimeout(iv); iv = null; if (!eat) return; old = all; back(true); if (o.onIdle && !pad.empty()) pad.held = true; changed(q); }
+      r.addEventListener('pointerup', lift); r.addEventListener('pointercancel', lift); r.addEventListener('click', function (e) { if (eat) { eat = false; e.stopImmediatePropagation(); e.stopPropagation(); } }, true);
     }
     function ring(q) { Array.prototype.forEach.call(q.el.querySelectorAll('.gc'), function (g) { var s = g.querySelector('.ring'), on = +g.getAttribute('data-g') === q.pick; if (s && !on) s.remove(); if (on && !s) g.insertAdjacentHTML('beforeend', S.pen('circle', { style: '' }).replace('pen p-circle', 'ring')); }); }
     sh.ring = ring; sh.rub = rub;

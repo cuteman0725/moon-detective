@@ -103,7 +103,7 @@
     });
     e.addEventListener('pointermove', function (ev) { if (ev.pointerId !== id) return; at(ev); show(); });
     e.addEventListener('pointercancel', function (ev) { if (ev.pointerId === id) { off(); put(q); if (z.p === null) reset(); } });
-    e.addEventListener('pointerup', function (ev) { if (ev.pointerId !== id) return; at(ev); var up = dy < -70; off(); if (up) { if (z.p === null) reset(); else put(q); return; } fire(x); });
+    e.addEventListener('pointerup', function (ev) { if (ev.pointerId !== id) return; at(ev); var up = dy < -110; /* 手往上飄一點也照樣射出去 */ off(); if (up) { F.snd('boing'); if (z.p === null) reset(); else put(q); return; } fire(x); });
     e.addEventListener('keydown', function (ev) { var k = { ArrowLeft: -0.02, ArrowRight: 0.02 }[ev.key]; if (!k || G.sh.locked) return; ev.preventDefault(); z.p = Math.max(0, Math.min(1, (z.p === null ? 0.5 : z.p) + k)); keep(q); put(q); });
     function reset() { z.w.style.left = ''; z.w.innerHTML = bow(lv(D.hit), 0); }
     async function fire(p) {

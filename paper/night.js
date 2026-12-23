@@ -52,7 +52,7 @@
 
   /* ---------- 舞台：全螢幕的演出。點一下加快；按上一頁離開就收掉 ---------- */
   function Stage(cls, html) {
-    var me = { fast: false, rate: 1, l: [], el: el('<div class="' + cls + '">' + html + '</div>') }; document.body.appendChild(me.el); document.documentElement.classList.add('noScroll'); on = me;
+    var me = { fast: false, rate: 1.4, l: [], el: el('<div class="' + cls + '">' + html + '</div>') }; document.body.appendChild(me.el); document.documentElement.classList.add('noScroll'); on = me;
     me.gone = function () { return !me.el.isConnected; };
     me.hurry = function () { me.fast = true; me.l.forEach(function (a) { try { a.playbackRate = 3.2; } catch (e) {} }); };
     me.w = async function (ms) { var t = 0; while (t < ms && !me.gone()) { await F.wait(40); t += F.calm ? 200 : me.fast ? 130 : 40 * me.rate; } };
@@ -158,7 +158,7 @@
       }
       low.addEventListener('pointerdown', function (e) { if (done || !low.classList.contains('up')) return; pts = [xy(e)]; try { low.setPointerCapture(e.pointerId); } catch (x) {} });
       low.addEventListener('pointermove', function (e) { if (!pts || done) return; pts.push(xy(e)); pa.setAttribute('d', Pad.path(pts)); if (pts.length % 5 === 0) F.snd('write'); });
-      low.addEventListener('pointerup', function (e) { if (!pts || done) return; var l = pts, L = 0, x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0, i, b; pts = null; l.forEach(function (p, i) { if (i) L += Math.abs(p[0] - l[i - 1][0]) + Math.abs(p[1] - l[i - 1][1]); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); b = near((x0 + x1) / 2, (y0 + y1) / 2); i = sus[b[1]].getBoundingClientRect(); var r = low.getBoundingClientRect(); if ((y0 + y1) / 2 < i.top - r.top - 24) { pa.setAttribute('d', ''); return; } pick(b[1], L > i.width * 1.2); });
+      low.addEventListener('pointerup', function (e) { if (!pts || done) return; var l = pts, L = 0, x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0, i, b; pts = null; l.forEach(function (p, i) { if (i) L += Math.abs(p[0] - l[i - 1][0]) + Math.abs(p[1] - l[i - 1][1]); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); b = near((x0 + x1) / 2, (y0 + y1) / 2); i = sus[b[1]].getBoundingClientRect(); var r = low.getBoundingClientRect(); if ((y0 + y1) / 2 < i.top - r.top - 60) { pa.setAttribute('d', ''); F.snd('boing'); sus.forEach(function (s, k) { G.anim(s, [{ translate: '0 0' }, { translate: '0 -12px' }, { translate: '0 0' }], { duration: 260, delay: k * 70 }); }); /* 圈到空的地方，三個人跳一下：「在這裡！」 */ return; } pick(b[1], L > i.width * 1.2); });
       sus.forEach(function (s, i) { s.onclick = function () { if (low.classList.contains('up')) pick(i); }; });
     });
   }
@@ -212,7 +212,7 @@
     if (!hot() || N.v.s !== x.cur.s) return; var v = N.v, q = x.sh.q.filter(function (q) { return q.it.id === v.id; })[0], t = v.tag, i = 0, c, b; if (!q) { q = x.sh.q[0]; t = '？'; } q.captive = true; q.quiet = true; c = q.cells[i]; c.veil = T.tied(t); c.st = ''; c.rest = 'scared'; c.el.innerHTML = Mon.svg(c.veil, 'scared'); b = q.pads[i]; c.set(b.empty() ? 'sit' : 'hug'); b.el.classList.add('ntied'); b.el.insertAdjacentHTML('beforeend', '<i class="nframe"></i>');
     var sm = $('.head h1 small', x.sh.el); if (sm) { q.sm0 = sm.textContent; sm.innerHTML = '<b class="nsos">有人被綁在' + (x.sh.paper.secs.length > 1 ? '第' + P.NO[q.sec] + '大題' : '考卷裡') + '，寫對就能救他！</b>'; }
   });
-  G.on('fight', async function (x) { if (x.q.captive && x.r.v === 'ok') { var f = G.cur.fast; await F.wait(120); await rescue(x.q); G.cur.fast = f; } });
+  G.on('fight', async function (x) { if (x.q.captive && x.r.v === 'ok') { var f = G.cur.fast; if (window.Tempo) Tempo.rate(1); /* 自己有自己的快慢；上一個先跑完 */ await F.wait(F.calm ? 40 : 420); await rescue(x.q); G.cur.fast = f; } });
   G.on('saved', async function (x) { if (x.q.captive && hot()) { await F.wait(F.calm ? 40 : 620); await rescue(x.q); } });
 
   /* 他救出來了：先記好，再演。劃斷繩子 → 特別招式 → 小偷飛走，掉下一塊照片 */
@@ -220,8 +220,8 @@
   async function rescue(q) {
     var v = N.v, th = thiefMon(), k7 = big(), sn = season(), n = step(), mv = N.back % 5, me = G.cur, ink = Crew.join(q.it.boxes.map(function (b, i) { return b.isUnit ? null : q.pads[i]; })), look = G.look1(q, 0), o0 = member(v), lv = Math.max(1, o0 ? o0.lv : 1); q.captive = false; q.quiet = false; $$('.nframe', q.el).forEach(function (e) { e.remove(); }); var sm = $('.nsos', G.sh.el); if (sm) sm.outerHTML = q.sm0;
     N.got = { d: G.today, n: n, s: sn, t: v.t }; N.last = v.t; N.lastK = v.k; N.crew = n ? N.crew.concat([v.k]) : [v.k]; N.back++; N.v = null; if (k7) N.fin = { s: sn, d: G.today }; G.save();
-    if (!ink || !ink.length) ink = o0 && o0.ink; if (!ink) return; function hero(o) { return Crew.svg(ink, Object.assign({}, look, { lv: lv }, o)); }
-    var sg = Stage('snapS', '<i class="nrays"></i><h2 class="ncap"></h2><i class="nfloor"></i>'), E = sg.el, a = sg.a, w = sg.w, W = innerWidth, H = innerHeight, z = Math.min(280, W * 0.35, H * 0.27), y = H * 0.79, X = W * 0.27, X2 = W * 0.74;
+    if (!ink || !ink.length) ink = o0 && o0.ink; if (!ink || me.hop) return; /* 按了「跳到分數」：救到了、照片也拿到了，只是不演 */ function hero(o) { return Crew.svg(ink, Object.assign({}, look, { lv: lv }, o)); }
+    /* 考卷改到一半，救人要快 */ var sg = Stage('snapS', '<i class="nrays"></i><h2 class="ncap"></h2><i class="nfloor"></i>'), E = sg.el , sgr = sg.rate = 2.3, a = sg.a, w = sg.w, W = innerWidth, H = innerHeight, z = Math.min(280, W * 0.35, H * 0.27), y = H * 0.79, X = W * 0.27, X2 = W * 0.74;
     var h = Actor(sg, '<div class="nhero" style="height:' + z + 'px">' + hero({ mood: 'worry' }) + '</div>', z, 0.5, 0.92), t = Actor(sg, '<div>' + Mon.svg(th, 'smirk', { crown: true }) + '</div>', z * 1.15, 0.5, 1); h.set(X, y); t.set(X2, y); $('.nhero', E).insertAdjacentHTML('beforeend', '<svg class="nropes" viewBox="0 0 120 120" aria-hidden="true"><g class="l">' + T.rope('M2 44Q30 54 60 52') + T.rope('M0 78Q30 90 60 86') + '</g><g class="r">' + T.rope('M60 52Q92 50 118 40') + T.rope('M60 86Q92 84 120 74') + '</g></svg>'); var hr = $('.nhero', E), wd = hr.firstChild.getBoundingClientRect().width, k = Math.min(1, z * 1.42 / wd); hr.style.height = z * k + 'px'; h.el.style.transformOrigin = z / 2 + 'px ' + z * k * 0.92 + 'px'; h.el.style.marginTop = -z * k * 0.92 + 'px'; hr.style.setProperty('--rw', Math.max(z * 0.9, wd * k) + 'px'); // 很長的數字要縮小，才不會跑到畫面外面
 
     F.snd('up'); a(h.el.firstChild, [{ transform: 'translateY(60px) scale(.4)' }, { transform: 'translateY(-14px) scale(1.06)' }, { transform: 'none' }], 300); a(t.el.firstChild, [{ transform: 'translateX(160px)' }, { transform: 'none' }], 300); sg.cap('用手指劃斷繩子！'); var hint = el('<i class="nswipe" style="left:' + X + 'px;top:' + (y - z * 0.45) + 'px;width:' + z * 1.5 + 'px"></i>'); E.appendChild(hint);
@@ -235,8 +235,8 @@
   /* 等孩子劃一下（往哪個方向都可以）；兩秒多沒動，他就自己掙開 */
   function slash(sg, h, E) {
     return new Promise(function (ok) {
-      var pts = null, done = false, tr = el('<svg class="nslash" aria-hidden="true"><path/></svg>'), t0 = setTimeout(function () { fin(); }, F.calm ? 300 : 2600); E.appendChild(tr); function fin() { if (done) return; done = true; clearTimeout(t0); E.removeEventListener('pointerdown', dn); E.removeEventListener('pointermove', mv); E.removeEventListener('pointerup', up); setTimeout(function () { tr.remove(); }, 260); ok(); }
-      function dn(e) { e.stopPropagation(); pts = [[e.clientX, e.clientY]]; F.shake(h.el.firstChild, 5); F.snd('squeak'); } function mv(e) { if (!pts) return; pts.push([e.clientX, e.clientY]); if (pts.length > 14) pts.shift(); tr.firstChild.setAttribute('d', Pad.path(pts)); var a = pts[0], b = pts[pts.length - 1]; if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) > 90) fin(); } function up() { pts = null; }
+      var pts = null, len = 0, done = false, tr = el('<svg class="nslash" aria-hidden="true"><path/></svg>'), t0 = setTimeout(function () { fin(); }, F.calm ? 300 : 2600); E.appendChild(tr); function fin() { if (done) return; done = true; clearTimeout(t0); E.removeEventListener('pointerdown', dn); E.removeEventListener('pointermove', mv); E.removeEventListener('pointerup', up); setTimeout(function () { tr.remove(); }, 260); ok(); }
+      function dn(e) { e.stopPropagation(); pts = [[e.clientX, e.clientY]]; pts.x = e.clientX; pts.y = e.clientY; F.shake(h.el.firstChild, 5); F.snd('squeak'); } function mv(e) { if (!pts) return; pts.push([e.clientX, e.clientY]); if (pts.length > 14) pts.shift(); tr.firstChild.setAttribute('d', Pad.path(pts)); var a = pts[0], b = pts[pts.length - 1]; /* 慢慢劃、彎彎劃也算，看劃了多長 */ len += Math.abs(e.clientX - pts.x) + Math.abs(e.clientY - pts.y); pts.x = e.clientX; pts.y = e.clientY; if (len > 80 || Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) > 60) fin(); } function up() { if (pts && !done) { F.snd('boing'); F.shake(h.el.firstChild, 9); tr.firstChild.setAttribute('d', ''); } pts = null; }
       E.addEventListener('pointerdown', dn); E.addEventListener('pointermove', mv); E.addEventListener('pointerup', up);
     });
   }
@@ -287,7 +287,7 @@
     return new Promise(function (ok) {
       var E = sg.el, pts = null, tr = el('<svg class="nslash red" aria-hidden="true"><path/></svg>'), gh = el('<i class="nguide" style="left:' + C[0] + 'px;top:' + C[1] + 'px;width:' + r * 2.1 + 'px;height:' + r * 1.7 + 'px"></i>'), done = false, t0 = setTimeout(function () { fin(null); }, F.calm ? 600 : 6500); E.appendChild(gh); E.appendChild(tr);
       function fin(l) { if (done) return; done = true; clearTimeout(t0); gh.remove(); E.removeEventListener('pointerdown', dn); E.removeEventListener('pointermove', mv); E.removeEventListener('pointerup', up); var i, o = []; if (!l) { l = []; for (i = 0; i <= 28; i++) l.push([C[0] + Math.sin(i / 28 * 6.3) * r, C[1] - Math.cos(i / 28 * 6.3) * r * 0.8]); tr.firstChild.setAttribute('d', Pad.path(l)); } for (i = 0; i < 16; i++) o.push(l[Math.floor(i / 15 * (l.length - 1))]); ok(o); }
-      function dn(e) { pts = [[e.clientX, e.clientY]]; clearTimeout(t0); } function mv(e) { if (!pts) return; pts.push([e.clientX, e.clientY]); tr.firstChild.setAttribute('d', Pad.path(pts)); if (pts.length % 4 === 0) F.snd('write'); } function up() { var l = pts, L = 0; pts = null; if (!l) return; l.forEach(function (p, i) { if (i) L += Math.abs(p[0] - l[i - 1][0]) + Math.abs(p[1] - l[i - 1][1]); }); if (L > r * 2) { F.snd('circle'); fin(l); } else { tr.firstChild.setAttribute('d', ''); t0 = setTimeout(function () { fin(null); }, 5000); } }
+      function dn(e) { pts = [[e.clientX, e.clientY]]; clearTimeout(t0); } function mv(e) { if (!pts) return; pts.push([e.clientX, e.clientY]); tr.firstChild.setAttribute('d', Pad.path(pts)); if (pts.length % 4 === 0) F.snd('write'); } function up() { var l = pts, L = 0; pts = null; if (!l) return; l.forEach(function (p, i) { if (i) L += Math.abs(p[0] - l[i - 1][0]) + Math.abs(p[1] - l[i - 1][1]); }); if (L > r * 1.3) { F.snd('circle'); fin(l); } else { F.snd('boing'); G.anim(gh, [{ scale: 1 }, { scale: 1.22 }, { scale: 1 }], { duration: 320 }); /* 太短了，圈的地方跳一下給他看 */ tr.firstChild.setAttribute('d', ''); t0 = setTimeout(function () { fin(null); }, 5000); } }
       E.addEventListener('pointerdown', dn); E.addEventListener('pointermove', mv); E.addEventListener('pointerup', up);
     });
   }

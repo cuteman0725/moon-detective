@@ -228,7 +228,7 @@
       function go() { if (off) return; off = true; b.remove(); ar.remove(); pc.classList.remove('cpHold'); s.classList.remove('cpUp'); s.classList.add('cpIn'); pc.style.translate = ''; end(true); }
       b.addEventListener('pointerdown', function (e) { p = [e.clientX, e.clientY]; mv = 0; try { b.setPointerCapture(e.pointerId); } catch (x) {} F.snd('squeak'); pc.classList.add('cpHold'); e.preventDefault(); });
       b.addEventListener('pointermove', function (e) { if (!p || off) return; var x = e.clientX - p[0], y = e.clientY - p[1]; mv = Math.max(mv, Math.abs(x) + Math.abs(y)); pc.style.translate = x + 'px ' + y + 'px'; });
-      function up() { if (!p || off) return; p = null; if (mv < 9) return; /* 只是點一下：下面的 click 會接手 */ var a = F.at(pc), h = $('.cpHo', s).getBoundingClientRect(); if (Math.abs(a[0] - h.left - h.width / 2) < h.width * 0.85 && a[1] > h.top - h.height * 0.35) return go(); pc.classList.remove('cpHold'); pc.style.translate = ''; F.snd('boing'); title(s, '再下去一點', '放到洞裡，再放手'); }
+      function up() { if (!p || off) return; p = null; if (mv < 9) return; /* 只是點一下：下面的 click 會接手 */ var a = F.at(pc), h = $('.cpHo', s).getBoundingClientRect(); if (Math.abs(a[0] - h.left - h.width / 2) < h.width * 1.15 && a[1] > h.top - h.height * 0.9) return go(); /* 放歪一點也掉得進去 */ pc.classList.remove('cpHold'); pc.style.translate = ''; F.snd('boing'); title(s, '再下去一點', '放到洞裡，再放手'); }
       b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('click', function () { if (mv < 9) go(); });
     });
   }

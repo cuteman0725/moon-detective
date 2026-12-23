@@ -6,6 +6,7 @@
      2. 寫對的都有分數；寫錯的、亂畫的沒有過
      3. 紀錄有存到每日複習，也只寫自己該寫的鍵
      4. 連載漫畫每一集（兩種選擇、有沒有要寫的字）都排得出來，畫面上沒有 undefined
+     5. 同一張考卷，按「跳到分數」和從頭看到尾，分數、每一題、每日複習、隊員都要一模一樣
    有問題會列出來，並且用非 0 結束。 */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -122,12 +123,36 @@ async function run(browser, base, name, width, subj) {
   await ctx.close();
 }
 
+/* 同一張考卷（亂數固定）寫兩次：一次看完批改，一次按「跳到分數」。跳過的只有動畫，算的、記的不能少 */
+async function skip(browser, base, name, subj) {
+  const bad = why => { const s = name + '：' + why; problems.push(s); console.log('  ✗ ' + s); };
+  const one = async hop => {
+    const ctx = await browser.newContext({ viewport: { width: 820, height: 1106 }, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }), page = await ctx.newPage(); page.setDefaultTimeout(9000); page.on('pageerror', e => bad((hop ? '按了' : '沒按') + '，程式錯誤 ' + e.message.slice(0, 140)));
+    await page.goto(base + 'paper/'); await page.waitForTimeout(400);
+    await page.evaluate(s => { let n = 7; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647; __paperTest.start(s); }, subj);
+    await page.waitForFunction(() => window.Pad && Pad.list().some(p => p.o.want) && Pad.list().every(p => p.o.k !== 'han' || HW.std[p.o.want]), null, { timeout: 15000 }); await page.waitForTimeout(500);
+    await page.evaluate(writeAll, { wrong: 1, mess: -1 }); await page.waitForTimeout(500); await page.evaluate(() => { __paperTest.hand(); });
+    let hit = false, t0 = Date.now();
+    while (Date.now() - t0 < 60000) {
+      const s = await page.evaluate(h => { const st = __paperTest.state(), b = document.querySelector('.tmHop'), ok = e => !e.disabled && e.getClientRects().length; if (st !== 'write' && st !== 'grade') return st; if (h && b && ok(b)) { b.click(); return 'hop'; } const l = [...document.querySelectorAll('.pnBg:not(.bye) .yes, .pnBg:not(.bye) .go, [data-next]')].filter(ok); if (l.length) l[l.length - 1].click(); return st; }, hop && !hit);
+      if (s === 'hop') { hit = true; t0 = Date.now(); } else if (s !== 'write' && s !== 'grade') break; await page.waitForTimeout(200);
+    }
+    const sec = (Date.now() - t0) / 1000; if (hop && !hit) bad('交卷以後找不到「跳到分數」'); if (sec >= 60) bad((hop ? '按了「跳到分數」' : '沒按') + '，60 秒內沒有改完');
+    await page.waitForTimeout(600); const r = await page.evaluate(() => ({ 分數: Game.cur.score, 每一題: Game.sh.q.map(q => [q.it.id, q.it.type, q.res && q.res.v, q.pts]), 每日複習: JSON.parse(localStorage.getItem('studyReviewV1') || '{}').cards, 隊員: Object.keys(Game.crew.team).sort().map(k => [k, Game.crew.team[k].lv]) }));
+    await ctx.close(); return [r, sec];
+  };
+  const [a, b] = await Promise.all([one(false), one(true)]), diff = Object.keys(a[0]).filter(k => JSON.stringify(a[0][k]) !== JSON.stringify(b[0][k]));
+  if (diff.length) bad('按「跳到分數」以後，' + diff.join('、') + '和沒按的不一樣'); if (b[1] > 10) bad('按了「跳到分數」，還要等 ' + b[1].toFixed(0) + ' 秒');
+  console.log('  ' + name + '：' + a[0].每一題.length + ' 題，都是 ' + a[0].分數 + ' 分；看完 ' + a[1].toFixed(0) + ' 秒，按「跳到分數」' + b[1].toFixed(1) + ' 秒');
+}
+
 (async () => {
   const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/', browser = await chromium.launch();
   console.log('寫考卷：從頭寫到尾');
   try {
     const runs = [['手機・國語', 390, 'cn'], ['平板・數學', 820, 'ma']];
     await Promise.all(runs.map(r => run(browser, base, r[0], r[1], r[2]).catch(e => { problems.push(r[0]); console.log('  ✗ ' + r[0] + '：' + e.message.split('\n')[0]); })));
+    for (const s of [['跳到分數・國語', 'cn'], ['跳到分數・數學', 'ma']]) await skip(browser, base, s[0], s[1]).catch(e => { problems.push(s[0]); console.log('  ✗ ' + s[0] + '：' + e.message.split('\n')[0]); });
   } finally { await browser.close(); srv.close(); }
   if (problems.length) { console.log('\n✗ 找到 ' + problems.length + ' 個問題（上面有列）'); process.exit(1); }
   console.log('✓ 寫考卷檢查通過');

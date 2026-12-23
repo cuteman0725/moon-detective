@@ -52,7 +52,7 @@
   }
   function deckOf() {
     var me = f(), sh = G.sh, h = $('#hand'), t = $$('.trk i'); if (!h) return; h.textContent = !me.side ? '交正面' : innerWidth < 500 ? '交卷決戰' : '交背面決戰'; /* 手機要塞得進一排 */ sh.q.forEach(function (q) { if (t[q.i]) t[q.i].style.display = sh.part.indexOf(q) < 0 ? 'none' : ''; }); G.left();
-    G.bar(P.SUBJ[G.cur.s] + '考卷 ' + (me.side ? '背面' : '正面'), true); G.cur.face = !me.side ? '改正面！' : innerWidth < 500 ? '改背面！' : '背面決戰！';
+    G.bar(P.SUBJ[G.cur.s] + '考卷 ' + (me.side ? '背面' : '正面'), true); G.cur.face = !me.side ? '改正面！' : innerWidth < 500 ? '改背面！' : '背面決戰！'; G.cur.skip = me.side ? '跳到分數' : '直接翻面';
   }
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { var me = f(); if (me && me.side && G.sh && G.phase === 'write') place(); }, 260); });
 
@@ -60,7 +60,7 @@
   G.on('side', async function (x) {
     var me = f(), cur = G.cur, sh = G.sh; if (!me) return; $$('.combo,.bub').forEach(function (e) { e.remove(); }); if (me.side) return;
     me.busy = true; SRS.save(G.st); cur.keep = { flip: { way: me.way, undo: me.undo, res: me.a.map(function (q) { return q.res; }), later: x.later.map(function (q) { return me.a.indexOf(q); }), got: cur.got.map(function (o) { return o.key; }), n: cur.n, healed: cur.healed, joined: cur.joined.map(function (m) { return { k: m.o.k, from: m.from, to: m.to, fresh: m.fresh }; }) } }; G.keep();
-    cur.fast = false; me.no = G.store.flipN = (G.store.flipN || 0) + 1; G.save(); me.hasty = me.no > 2; await turnOver(); me.hasty = false; if (cur !== G.cur || !sh.el.isConnected) return true; me.busy = false; B.classList.remove('flipping'); begin(false); return true;
+    cur.fast = false; me.no = G.store.flipN = (G.store.flipN || 0) + 1; G.save(); me.hasty = me.no > 2 || cur.hop; if (window.Tempo) Tempo.land(); cur.hop = false; await turnOver(); me.hasty = false; if (cur !== G.cur || !sh.el.isConnected) return true; me.busy = false; B.classList.remove('flipping'); begin(false); return true;
   });
   function begin(quiet) { // 背面可以寫了
     var cur = G.cur, sh = G.sh, me = f(); G.go('write'); sh.lock(false); sh.part = me.b; $('.squad') && ($('.squad').innerHTML = ''); G.deck(); var ft = $('.foot'); if (window.Pens) Pens.button(ft).classList.add('tall'); if (me.buds) ft.appendChild(me.buds); /* 下面那一條重畫了：筆盒、先發隊員放回去 */ G.sync(); deckOf(); setTimeout(function () { var h = $('#hand'); if (h && cur === G.cur && G.phase === 'write') h.setAttribute('data-next', ''); }, 700); cur.k = 0.62; cur.top = $('.bkHead', sh.el).offsetHeight + 72; place(quiet); bench(quiet);

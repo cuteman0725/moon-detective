@@ -63,7 +63,7 @@
   function tile(i) { var t = $$('.trk i')[i]; if (t) t.toggleAttribute('data-star', !!now.on[i]); }
   function days() { var l = 0, n = 0; box.log.forEach(function (x) { if (x.d !== l) { n++; l = x.d; } }); return n; }
   function dayNo() { var l = {}; G.store.hist.forEach(function (h) { if (h.d < G.today) l[h.d] = 1; }); return Object.keys(l).length; } // 今天是第幾個來寫考卷的日子（照這個輪）
-  function hold(ms) { var t = Date.now(); return new Promise(function (r) { (function f() { if (Date.now() - t >= ms * (F.calm ? 0.3 : G.cur && G.cur.fast ? 0.3 : 1)) r(); else setTimeout(f, 30); })(); }); }
+  function hold(ms) { var t = Date.now(); return new Promise(function (r) { (function f() { if (Date.now() - t >= ms * (G.cur && G.cur.hop ? 0.02 : F.calm || G.cur && G.cur.fast ? 0.3 : 1)) r(); else setTimeout(f, 30); })(); }); }
 
   /* ---------- 發考卷：每一題旁邊一個虛線星星、下面一張貼紙 ---------- */
   G.on('write', function (x) {
@@ -118,13 +118,14 @@
       if (v.pointerId !== id) return; last = [v.clientX, v.clientY]; if (!gh) { if (Math.abs(last[0] - x0) + Math.abs(last[1] - y0) < 9) return; choose(null); gh = el('<div class="gst">' + star(k, 'wow') + '</div>'); document.body.appendChild(gh); b.classList.add('lift'); document.body.classList.add('stDrag'); F.snd('peel'); scroll(); }
       gh.style.transform = 'translate(' + (last[0] - 32) + 'px,' + (last[1] - 32 - up) + 'px) rotate(' + Math.max(-20, Math.min(20, (last[0] - x0) / 8)) + 'deg)'; find();
     }
-    function find() { var q = qAt(document.elementFromPoint(last[0], last[1] - up)) || qAt(document.elementFromPoint(last[0], last[1])); if (q === aim) return; clear(); if (q) { aim = q; q.el.classList.add('aim'); F.snd('tick'); } }
+    function near() { /* 放在兩題中間、放到邊邊，也算最近的那一題 */ var b = null, m = 90, x = last[0], y = last[1] - up, f = $('.foot'); if (f && last[1] > f.getBoundingClientRect().top) return null; (G.sh.part || G.sh.q).forEach(function (q) { var r = q.el.getBoundingClientRect(); if (!r.width) return; var d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d < m) { m = d; b = q; } }); return b; }
+    function find() { var q = qAt(document.elementFromPoint(last[0], last[1] - up)) || qAt(document.elementFromPoint(last[0], last[1])) || near(); if (q === aim) return; clear(); if (q) { aim = q; q.el.classList.add('aim'); F.snd('tick'); } }
     function scroll() { if (!gh) return; var f = $('.foot'), h = innerHeight - (f ? f.offsetHeight : 90), y = last[1]; if (y < h - 90) armed = true; if (armed) { var d = y < 120 ? -9 : y > h - 46 && y < h + 20 ? 9 : 0; if (d) { scrollBy(0, d); find(); } } requestAnimationFrame(scroll); }
     function end(v) {
       if (v.pointerId !== id) return; ['pointermove', 'pointerup', 'pointercancel'].forEach(function (n) { document.removeEventListener(n, n === 'pointermove' ? move : end); }); drag = null; document.body.classList.remove('stDrag'); b._hot = 1; if (!G.sh || G.phase !== 'write') { if (gh) gh.remove(); return; }
       if (!gh) { if (v.type === 'pointercancel') return; if (from == null) choose(b.classList.contains('up') ? null : b); else if (!pick) peel(from); else { var pk = pick; choose(null); put(from, pk); } return; }
       var q = v.type === 'pointerup' ? aim : null, at = gh.getBoundingClientRect(); clear(); gh.remove(); gh = null; b.classList.remove('lift');
-      if (q) { if (from != null && from !== q.i) { delete now.on[from]; paint(from); } if (from === q.i) { slap(q.i); return; } put(q.i, k, [at.left + 32, at.top + 32]); } else if (from != null) peel(from, [at.left + 32, at.top + 32]); else F.snd('squeak');
+      if (q) { if (from != null && from !== q.i) { delete now.on[from]; paint(from); } if (from === q.i) { slap(q.i); return; } put(q.i, k, [at.left + 32, at.top + 32]); } else if (from != null) peel(from, [at.left + 32, at.top + 32]); else { F.snd('boing'); /* 沒貼到，自己跳回盒子裡 */ F.fly(el('<div style="width:52px">' + star(k, 'wow') + '</div>'), [at.left + 32, at.top + 32], b, { ms: 260, arc: 40, spin: -360 }).then(function () { if (b.isConnected) F.bump(b, 1.25); }); }
     }
     document.addEventListener('pointermove', move); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   }
@@ -146,7 +147,7 @@
   G.on('wrote', function (x) {
     if (!now) return; var i = x.q.i, b = slot(i), n = left().length;
     if (now.on[i] && !x.q.woke) { x.q.woke = true; paint(i); F.snd('hug'); anim(b.firstChild, [{ transform: 'none' }, { transform: 'scale(1.35) rotate(180deg)' }, { transform: 'scale(1) rotate(360deg)' }], { duration: 420 }); G.cheer(now.on[i] === 'p' ? '怕怕星在偷看' : '必殺技，集氣中！', ['', 'fierce']); }
-    var s = $('.nosy span'); if (!G.blank() && n && !now.dare && s && !$('.zoomer')) { now.dare = 1; s.innerHTML = '還有 ' + n + ' 張星星，<br>要貼嗎？'; $$('.ts:not(.gone)').forEach(function (t) { F.bump(t, 1.35); }); }
+    var s = $('.nosy span'); if (!G.blank() && n && !now.dare && s && !$('.zoomer')) { now.dare = 1; s.innerHTML = '還有 ' + n + ' 張星星，<br>要貼嗎？'; if (window.Cage) Cage.spot(s.parentNode); $$('.ts:not(.gone)').forEach(function (t) { F.bump(t, 1.35); }); }
   });
   /* 交卷：還有星星沒貼、剛剛也沒問過，才問一次（不貼也可以交） */
   G.on('hand', function (x) {
@@ -164,14 +165,14 @@
   var flipped = false;
   async function flip() { // 交卷了：隊長翻牌
     flipped = true; if (!now.cap.length) return; now.cap.forEach(function (i) { var q = G.sh.q[i], at = slot(i)._at, b = el('<span class="stStk cap ' + (at === 'st-tr' ? 'st-tl' : at === 'st-tl' ? 'st-tr' : at + (now.on[i] ? ' two' : '')) + '">' + star('c', 'awake') + '</span>'); slot(i).parentNode.appendChild(b); anim(b, [{ transform: 'rotateY(180deg) scale(.3)' }, { transform: 'rotateY(0) scale(1.3)', offset: 0.7 }, { transform: 'none' }], { duration: 360 }); });
-    F.snd('page'); var a = el('<div class="stFlip"><i>' + G.capSvg({ mood: 'happy', cls: 'wave' }) + '</i><b>翻牌！我猜你會這三題</b></div>'); document.body.appendChild(a); await hold(1100); a.classList.add('bye'); setTimeout(function () { a.remove(); }, 200);
+    if (G.cur.hop) return; F.snd('page'); var a = el('<div class="stFlip"><i>' + G.capSvg({ mood: 'happy', cls: 'wave' }) + '</i><b>翻牌！我猜你會這三題</b></div>'); document.body.appendChild(a); await hold(1100); a.classList.add('bye'); setTimeout(function () { a.remove(); }, 200);
   }
   function capMark(q, ok) { var b = $('.stStk.cap', q.el); if (!b) return; b.classList.add(ok ? 'hit' : 'out'); if (!ok) b.innerHTML = miss(); }
 
   /* ---------- 改到星星題：燈暗、三聲鼓、全隊回頭看 ---------- */
   G.on('judge', async function (x) {
     if (!now) return; var q = x.q, k = now.on[q.i], ok = x.r.v === 'ok', me = G.cur; if (!flipped) { await flip(); if (me !== G.cur) return; } if (!k) { capMark(q, ok); return; }
-    me.fast0 = me.fast; me.fast = false; var b = slot(q.i), bx = q.pads[0].el.getBoundingClientRect(), s = b.getBoundingClientRect(), hit = k === 'p' ? !ok && x.r.v !== 'blank' : ok; q.hit = k === 'p' && ok ? 2 : hit ? 1 : 0;
+    me.fast0 = me.fast; me.fast = false; var b = slot(q.i), bx = q.pads[0].el.getBoundingClientRect(), s = b.getBoundingClientRect(), hit = k === 'p' ? !ok && x.r.v !== 'blank' : ok; q.hit = k === 'p' && ok ? 2 : hit ? 1 : 0; if (me.hop) { me.fast = true; capMark(q, ok); b.classList.add(q.hit ? 'hit' : 'out'); if (!q.hit) b.innerHTML = miss(); return; }
     var all = Object.keys(now.on), nth = all.filter(function (i) { return G.sh.q[i].hit != null; }).length, say = k === 'p' ? '怕怕星……真的會卡住嗎？' : k === 'b' ? '大星星！說中了嗎？' : all.length > 1 && nth === all.length ? all.filter(function (i) { return i !== String(q.i) && G.sh.q[i].hit === 1; }).length === kinds().length - 1 ? '最後一張！全部說中嗎？' : '最後一張星星！' : nth === 1 ? '星星題！說中了嗎？' : '又一張星星！';
     var bx2 = bx; q.pads.forEach(function (p) { var z = p.el.getBoundingClientRect(); if (z.bottom < innerHeight - 90) bx2 = { left: Math.min(bx2.left, z.left), right: Math.max(bx2.right, z.right), top: Math.min(bx2.top, z.top), bottom: Math.max(bx2.bottom, z.bottom) }; }); // 兩盞燈：照答案、照星星
     var cx = (bx2.left + bx2.right) / 2, cy = (bx2.top + bx2.bottom) / 2, rad = Math.max(84, Math.min(innerWidth * 0.46, Math.hypot(bx2.right - bx2.left, bx2.bottom - bx2.top) / 2 + 22)), up = Math.min(cy - rad, s.top - 14);
@@ -185,11 +186,11 @@
   });
   G.on('won', async function (x) {
     if (!now) return; var q = x.q, k = now.on[q.i], me = G.cur, s = $$('.squad .sl')[q.i], line = '';
-    if (k) { run = 0; me.fast = me.fast0; if (k === 'p') line = '你怕我不會，<br>其實你會！'; } else { G.sh.q.forEach(function (o) { if (o === q || o.swept && !o.cnt) { o.cnt = 1; if (!now.on[o.i]) run++; } }); if (q.rev && q.rev.sure) line = '上次「以為會」，<br>這次是真的會了！'; else if (run >= 3 && !told && x.run >= 3) { told = true; line = '你其實會我！<br>明天貼我，好不好？'; } }
-    if (!line || !s) return; await hold(k ? 200 : 330); if (me !== G.cur) return; $$('.lvup').forEach(function (e) { e.remove(); }); document.body.classList.add('dimmed'); F.snd('squeak'); F.bump(s, 1.3); G.sayAt(s, line, 1500); await hold(900); document.body.classList.remove('dimmed');
+    if (k) { run = 0; me.fast = me.fast0 || !!me.hop; if (k === 'p') line = '你怕我不會，<br>其實你會！'; } else { G.sh.q.forEach(function (o) { if (o === q || o.swept && !o.cnt) { o.cnt = 1; if (!now.on[o.i]) run++; } }); if (q.rev && q.rev.sure) line = '上次「以為會」，<br>這次是真的會了！'; else if (run >= 3 && !told && x.run >= 3) { told = true; line = '你其實會我！<br>明天貼我，好不好？'; } }
+    if (!line || !s || me.hop) return; await hold(k ? 200 : 330); if (me !== G.cur) return; $$('.lvup').forEach(function (e) { e.remove(); }); document.body.classList.add('dimmed'); F.snd('squeak'); F.bump(s, 1.3); G.sayAt(s, line, 1500); await hold(900); document.body.classList.remove('dimmed');
   });
   G.on('lost', function (x) {
-    run = 0; if (!now) return; var q = x.q, k = now.on[q.i], me = G.cur, l = G.bag.rev, n; if (!k) return; me.fast = me.fast0;
+    run = 0; if (!now) return; var q = x.q, k = now.on[q.i], me = G.cur, l = G.bag.rev, n; if (!k) return; me.fast = me.fast0 || !!me.hop;
     if (k !== 'p') { n = l.filter(function (r) { return r.id === q.it.id; })[0]; if (n) { n.sure = 1; l.splice(l.indexOf(n), 1); l.unshift(n); } } // 下次出題排第一個
   });
   /* 哪裡怪怪的＋明天先考我，合成一句（寫錯的字說話的時候，app.js 會來問） */

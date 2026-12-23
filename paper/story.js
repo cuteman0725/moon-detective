@@ -583,7 +583,7 @@
   G.on('end', function (x) {
     if (grant()) mine = true; var a = x.loot, b, ok = $('#ok'), k = due(), e, q; if (!a || !k || $('.stEnd', a)) return; e = k === 'ep' ? S.ep[S.n] : S.x; CUR = e.s === undefined ? e.q : null; q = k === 'ep' ? script(S.n)[0] : null;
     b = el('<div class="stEw"><button type="button" class="stEnd" aria-label="看今天的漫畫"><span class="stMi">' + (q ? cell(q[0], e, q[1], 'stStill stTiny') : '<span class="stC stStill stTiny">' + sticker(drawn()[0]) + '</span>') + '<i>？</i><i>？</i><i>✎</i></span><span class="stEt"><small><i>今天的漫畫・</i>' + (k === 'ep' ? '第 ' + (S.n + 1) + ' 集' : '特別篇') + '</small><b>' + (k === 'ep' ? mk(EP[S.n].t) : '你來排一集！') + '</b></span><em>▶</em></button><button type="button" class="stLt">先回桌上，晚點再看</button></div>'); CUR = null;
-    a.insertBefore(b, $('.sum', a) || a.children[1]); if (ok) ok.textContent = k === 'ep' ? '看第 ' + (S.n + 1) + ' 集' : '排一集特別篇'; $('.stEnd', b).onclick = function () { if (ok) ok.click(); }; $('.stLt', b).onclick = function () { later = true; if (ok) ok.click(); };
+    a.insertBefore(b, $('.sum', a) || a.children[1]); if (ok) ok.textContent = k === 'ep' ? /* 票收在下面了，按鈕要講清楚 */ '看漫畫第 ' + (S.n + 1) + ' 集' : '排一集特別篇'; $('.stEnd', b).onclick = function () { if (ok) ok.click(); }; $('.stLt', b).onclick = function () { later = true; if (ok) ok.click(); };
   });
   /* 漫畫看完就是今天的結束：直接回桌上，後面的大動畫都不演（return true）。先不看的也一樣直接回去，票留著 */
   G.on('leave', async function () { if (later) return true; if (due()) { if (!await next()) return true; mine = true; } if (mine) { G.$$('.stP').forEach(off); return true; } });

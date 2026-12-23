@@ -32,17 +32,17 @@
       if (me.locked || cur || (e.button || 0) > 0) return;
       if (e.pointerType === 'touch' && now() - penAt < 8000 || palm(e)) return; // 用筆的時候，手掌碰到不算
       e.preventDefault(); id = e.pointerId; try { cv.setPointerCapture(id); } catch (x) {}
-      clearTimeout(timer); rc = null; cur = [at(e)]; cur.touch = e.pointerType === 'touch'; if (!me.S.length && !o.ink && !o.pen && root.Pens) { me.pen = root.Pens.cur(); if (me.pen === 'p') me.pen = ''; } if (!me.S.length && o.onStart) o.onStart(me); me.S.push(cur); me.dot(cur[0]); if (me.pen) root.Pens.down(me, cur);
+      clearTimeout(timer); rc = null; cur = [at(e)]; cur.touch = e.pointerType === 'touch'; if (!me.S.length && !o.ink && !o.pen && root.Pens) { me.pen = root.Pens.cur(); if (me.pen === 'p') me.pen = ''; } if (!me.S.length && o.onStart) o.onStart(me); if (me.penReady) me.penReady(); /* 下筆以前先拍一張（feel.js） */ me.S.push(cur); me.dot(cur[0]); if (me.penDown) me.penDown(cur); if (me.pen) root.Pens.down(me, cur);
       if (o.onDown) o.onDown(me, cur);
     });
     cv.addEventListener('pointermove', function (e) {
       if (!cur || e.pointerId !== id) return; if (e.pointerType === 'pen') penAt = now();
       var l = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!l.length) l = [e];
-      l.forEach(function (x) { var p = at(x), q = cur[cur.length - 1]; if (far(p) || Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) < 1.2) return; cur.push(p); me.seg(cur, cur.length - 1); }); if (me.pen) root.Pens.move(me, cur);
+      l.forEach(function (x) { var p = at(x), q = cur[cur.length - 1]; if (far(p) || Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) < 1.2) return; cur.push(p); me.seg(cur, cur.length - 1); }); if (me.pen) root.Pens.move(me, cur); if (me.penMove) me.penMove(cur); /* 沙沙聲跟著快慢 */
       if (o.onMove) o.onMove(me, cur);
     });
     function up(e) {
-      if (!cur || e.pointerId !== id) return; var st = cur; cur = null; id = null; if (me.pen && root.Pens.up(me, st)) root.Pens.quiet(); // 有自己聲音的筆，就不放鉛筆聲
+      if (!cur || e.pointerId !== id) return; var st = cur; cur = null; id = null; if (me.penUp) me.penUp(st); /* 收筆 */ if (me.pen && root.Pens.up(me, st)) root.Pens.quiet(); // 有自己聲音的筆，就不放鉛筆聲
       if (o.onStroke) o.onStroke(me, me.S.length - 1, st);
       clearTimeout(timer); if (o.onIdle) timer = setTimeout(function () { if (!cur && me.S.length) { if (me.pen) root.Pens.idle(me); o.onIdle(me); } }, o.idle || 700);
     }

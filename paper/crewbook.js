@@ -77,7 +77,7 @@
   /* 拖：從桌上拖到位子、位子之間換、拖出去就下來 */
   function drags(scene) {
     var d = null, eat = 0; scene.addEventListener('pointerdown', function (e) { var w = e.target.closest('.floor .wk[data-k],.seat:not(.empty)'); if (!w || e.button > 0) return; var s = w.classList.contains('seat') ? $$('.seat', seats).indexOf(w) : -1; d = { w: w, s: s, k: s < 0 ? w.getAttribute('data-k') : B.first[s], x: e.clientX, y: e.clientY, id: e.pointerId }; });
-    function near(e) { var best = -1, m = 110; $$('.seat', seats).forEach(function (b, i) { var a = F.at(b), v = Math.sqrt((a[0] - e.clientX) * (a[0] - e.clientX) + (a[1] - e.clientY) * (a[1] - e.clientY)); if (v < m) { m = v; best = i; } }); return best; }
+    function near(e) { var best = -1, m = 150; /* 放歪一點也坐得上去 */ $$('.seat', seats).forEach(function (b, i) { var a = F.at(b), v = Math.sqrt((a[0] - e.clientX) * (a[0] - e.clientX) + (a[1] - e.clientY) * (a[1] - e.clientY)); if (v < m) { m = v; best = i; } }); return best; }
     function move(e) {
       if (!d || e.pointerId !== d.id) return; if (!scene.isConnected) return end(); if (!d.g) { if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) < 9) return; var o = member(d.k); if (!o) { d = null; return; } d.g = el('<div class="dragging">' + sitter(o, { mood: 'wow', cls: 'walk' }) + '</div>'); document.body.appendChild(d.g); d.w.classList.add('lifted'); seats.classList.add('drop'); $$('.bub').forEach(function (b) { b.remove(); }); F.snd('squeak'); }
       d.g.style.left = e.clientX + 'px'; d.g.style.top = e.clientY + 'px'; var n = near(e); $$('.seat', seats).forEach(function (b, i) { b.classList.toggle('over', i === n); });
@@ -134,7 +134,7 @@
   function fan(run, up) { var l = $$('.foot .fans i'), e = l[run % (l.length || 1)]; if (e) anim(e, up ? [{ transform: 'none' }, { transform: 'translateY(-20px) scale(.94,1.08)' }, { transform: 'none' }] : [{ transform: 'none' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(10deg)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' }); }
   G.on('won', function (x) { fan(x.run, true); }); G.on('lost', function (x) { fan(x.q.i, false); });
   /* 最後一個歸隊的牌子演完，才合體 */
-  G.on('ready', async function () { for (var i = 0; i < 8 && $('.lvup'); i++) await F.wait(120); $$('.lvup').forEach(function (e) { e.style.display = 'none'; }); });
+  G.on('ready', async function () { for (var i = 0; i < 4 && $('.lvup'); i++) await F.wait(90); $$('.lvup').forEach(function (e) { e.style.display = 'none'; }); });
   /* 合體：先發最後跳上去，站在巨人的頭上和肩膀上 */
   G.on('giant', function (x) {
     setTimeout(function () { $$('.lvup,.bub').forEach(function (e) { e.style.display = 'none'; }); }, x.at - 60); // 喊「合體！」的時候畫面上只有巨人

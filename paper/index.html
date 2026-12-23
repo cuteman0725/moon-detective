@@ -38,9 +38,14 @@
 <link rel="stylesheet" href="maker.css">
 <link rel="stylesheet" href="master.css">
 <link rel="stylesheet" href="modes.css">
+<link rel="stylesheet" href="cage.css">
+<link rel="stylesheet" href="mime.css">
+<link rel="stylesheet" href="spice.css">
 <link rel="stylesheet" href="fit.css">
 <link rel="stylesheet" href="exam.css">
 <link rel="stylesheet" href="duet.css">
+<link rel="stylesheet" href="tempo.css">
+<link rel="stylesheet" href="feel.css"><!-- 手感，最後載入 -->
 </head>
 <body>
 <header class="bar"><a class="home" href="../g4/">← 四年級</a><span class="ttl">字怪考卷</span><button type="button" id="snd" class="ic" aria-label="聲音開關">🔊</button></header>
@@ -92,6 +97,7 @@
 <script src="duel.js"></script>
 <script src="nick.js"></script>
 <script src="duet.js"></script>
+<script src="tempo.js"></script>
 <script src="rota.js"></script>
 <script src="print.js"></script>
 <script src="tonight.js"></script>
@@ -101,7 +107,11 @@
 <script src="cap-duo.js"></script>
 <script src="capsule.js"></script>
 <script src="modes.js"></script>
+<script src="spice.js"></script>
+<script src="mime.js"></script>
+<script src="cage.js"></script>
 <script src="alive.js"></script>
+<script src="feel.js"></script><!-- 手感（鉛筆、沙沙聲、擦、下一格、按鈕、圈） -->
 <script>/* 桌上和收尾那一頁才會重新打開；正在寫、正在改、開著一張小卡的時候不動 */ window.NEWDAY_KEYS = ['paperV1', 'studyReviewV1']; window.NEWDAY_BUSY = function (nd) { var p = document.body.getAttribute('data-phase'); return !!document.querySelector('.pnBg') || !(p === 'home' && document.querySelector('.scene:not(.hi)') || nd && p === 'end'); };</script>
 <script src="../review/newday.js"></script>
 </body>

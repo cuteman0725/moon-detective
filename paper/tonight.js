@@ -468,7 +468,7 @@ var TnWhy = window.TnWhy = (function () {
   /* ---------- 入口：收尾下面那一條、首頁右上角 ---------- */
   G.on('end', function (o) {
     var b = $('#bk', o.foot), x = T.days[T.days.length - 1], h = G.store.hist[G.store.hist.length - 1], lb = h && window.Kinds && Kinds.label ? Kinds.label(h) : ''; if (!b || !x) return; if (lb && x.p.length) { x.p[x.p.length - 1].n = lb.indexOf(G.SUBJ[h.s]) === 0 ? lb : G.SUBJ[h.s] + lb; G.save(); } /* 哪一種考卷：交卷那一刻還沒寫進 hist，到這裡才有 */ b.className = 'btn tnFt'; b.innerHTML = '<i>' + FOLD + '</i><span>給爸媽的紙條</span>'; b.onclick = front; // 換掉「隊員名冊」
-    if (F.calm) return; var i = $('i', b); i.style.visibility = 'hidden'; setTimeout(function () { if (!i.isConnected) return; var n = el('<div class="tnCy">' + FOLD + runner(x, { mood: 'happy', cls: 'walk' }) + '</div>'); F.snd('boing'); F.fly(n, [-40, innerHeight - 190], i, { ms: 760, arc: 120, scale: 0.45 }).then(function () { if (!i.isConnected) return; i.style.visibility = ''; F.snd('stamp'); F.bump(b, 1.12); }); }, 900);
+    if (F.calm) return; var i = $('i', b); i.style.visibility = 'hidden'; setTimeout(function () { if (!i.isConnected) return; var n = el('<div class="tnCy">' + FOLD + runner(x, { mood: 'happy', cls: 'walk' }) + '</div>'); F.snd('boing'); F.fly(n, [-40, innerHeight - 54], i, { ms: 760, arc: 18, scale: 0.45 }).then(function () { if (!i.isConnected) return; i.style.visibility = ''; F.snd('stamp'); F.bump(b, 1.12); }); }, 900);
   });
   var pin = el('<button type="button" class="tnPin" aria-label="給爸媽">' + CLIP + '<span>給爸媽</span></button>'); $('.bar').insertBefore(pin, $('#snd')); pin.onclick = function () { if (G.phase === 'home') kid(); }; // 孩子自己按的：先看孩子的那一面
   G.on('home', function () { pin.classList.toggle('on', !!news()); }); // 有一張紙考卷等著抽考：紙條上亮一顆燈

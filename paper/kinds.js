@@ -84,6 +84,7 @@
   /* 輪流：接在這一科上一次寫的那一種後面。聽寫卷要念得出來才輪得到，不然直接換下一種 */
   function turn(s) {
     var l = TURN[s], h = G.store.hist, n = -1, i; for (i = h.length - 1; i >= 0 && n < 0; i--) if (h[i].s === s) n = l.indexOf(h[i].k);
+    var w = window.Spice && Spice.kind(s); if (w && l.indexOf(w) >= 0 && l.indexOf(w) !== n && (w !== 'listen' || hear())) return w; /* 今天想發的那一種先（spice.js 的表），上一張剛寫過就照輪流 */
     for (i = 0; i < l.length; i++) { n = (n + 1) % l.length; if (l[n] !== 'listen' || hear()) return l[n]; } return l[0];
   }
   function kindOf(s) { if (!TURN[s]) return null; var p = K.pick; if (p && p.d === G.today && p.s === s && p.n === today(s)) return p.k; if (K.big) return K.big.s === s ? 'big' : turn(s); return more() ? turn(s) : 'big'; }
@@ -243,7 +244,7 @@
       l.forEach(function (q) { q.pads.forEach(function (p) { p.ink = '#d3302f'; p.draw(); }); });
       sh.mark = function (q, r, m) { mark(q, r, m); stamp(q, sort(r || q.res), m && m.quiet); }; sh.fixed = function (q, ink) { fixed(q, ink); stamp(q, 'fix', true); }; sh.praise = function (q, quiet) { if (q.it.type !== 'gai') return praise(q, quiet); q.el.classList.add('best'); stamp(q, 'best', quiet); };
       function red(live) { var n = l.filter(function (q) { return q.pick != null; }).length / l.length; h.style.setProperty('--b', n.toFixed(2)); Mon.mood(h, n > 0.8 ? 'scared' : n > 0.4 ? 'angry' : 'smirk'); if (live && seen(h)) F.shake(h, 3); }
-      l.forEach(function (q) { lead(q); $$('.gc', q.el).forEach(function (g) { g.addEventListener('click', function () { if (sh.locked) return; lead(q, true); red(true); if (q.pick != null && !F.calm) G.sayAt(seen(h) ? h : q.cells[0].el, SAY[say++ % SAY.length], 1000); }); }); }); red();
+      l.forEach(function (q) { lead(q); $$('.gc', q.el).forEach(function (g) { g.addEventListener('click', function () { if (sh.locked) return; lead(q, true); red(true); if (q.pick != null && !F.calm && seen(h)) G.sayAt(h, SAY[say++ % SAY.length], 1000); }); }); }); red();
       var rz = function () { if (!sh.el.isConnected) { removeEventListener('resize', rz); return; } setTimeout(function () { l.forEach(function (q) { lead(q); }); }, 160); }; addEventListener('resize', rz);
     },
     /* 聽寫：頭目拿大聲公念。寫好一題，自動念下一題 */

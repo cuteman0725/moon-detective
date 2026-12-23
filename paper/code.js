@@ -11,8 +11,8 @@
   'use strict';
   var G = window.Game, F = FX, E = window.Evo, $ = G.$, el = G.el, me0 = null, MAX = 2;
   G.on('ready', async function (x) {
-    var cur = G.cur, sh = G.sh, l, quiz = false; if (me0 === cur) return; l = Recall.list(sh, MAX); if (!l.length) l = again(sh); if (!l.length) { l = ask(sh); quiz = true; } if (!l.length) { cur.power = !!x.perfect; await F.wait(F.calm ? 20 : x.perfect ? 800 : 200); return; }
-    me0 = cur; await F.wait(F.calm ? 900 : x.perfect ? 800 : 450); if (G.cur !== cur || G.phase === 'home') return; G.$$('.lvup,.bub').forEach(function (z) { z.remove(); });
+    var cur = G.cur, sh = G.sh, l, quiz = false; if (me0 === cur) return; l = Recall.list(sh, MAX); if (!l.length) l = again(sh); if (!l.length) { l = ask(sh); quiz = true; } if (!l.length) { cur.power = !!x.perfect; await F.wait(F.calm ? 20 : 60); return; }
+    me0 = cur; await F.wait(F.calm ? 60 : 160); if (G.cur !== cur || G.phase === 'home') return; G.$$('.lvup,.bub').forEach(function (z) { z.remove(); });
     var out = await play(l, sh, quiz); if (G.cur !== cur || !out || out.length < l.length) return; cur.power = out.every(function (r) { return r.ok; }); if (quiz) woke(l[0], out[0]);
   });
   /* 數學：算錯的那一題換數字再算一次 */

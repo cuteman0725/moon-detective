@@ -45,7 +45,7 @@
   /* ---------- 考卷：一張一種 ---------- */
   D.turn = function (g) {
     if (D.force[g] != null) return D.force[g]; var l = turns[g] || [], c = G.crew, a = c.turn = c.turn || {}, s = a[g], n = no(), cur = here(); if (!l.length || !c.cap) return ''; if (cur && cur.turns && g in cur.turns) return cur.turns[g];
-    if (!(s && s.n === n && (!s.t || l.indexOf(s.t) >= 0 && ok(s.t)))) { s = a[g] = { n: n, t: after(l, s ? l.indexOf(s.t || s.p) : -1), p: s ? s.t || s.p : '' }; G.save(); } // p＝上一個輪到的（這一張沒有東西可以玩，下次從那裡接著輪）
+    if (!(s && s.n === n && (!s.t || l.indexOf(s.t) >= 0 && ok(s.t)))) { var w = window.Spice && Spice.turn(g); /* 今天想上的那一種先（spice.js 的表），不能玩、剛玩過就照輪流 */ s = a[g] = { n: n, t: w && l.indexOf(w) >= 0 && w !== (s && (s.t || s.p)) && open(w) && ok(w) ? w : after(l, s ? l.indexOf(s.t || s.p) : -1), p: s ? s.t || s.p : '' }; G.save(); } // p＝上一個輪到的（這一張沒有東西可以玩，下次從那裡接著輪）
     if (cur) (cur.turns = cur.turns || {})[g] = s.t; return s.t;
   };
   D.on = function (t) { if (!open(t)) return false; if (list.indexOf(t) >= 0) return (wrote(SRS.dayNum()) ? D.next() : D.today()) === t; for (var g in turns) if (turns[g].indexOf(t) >= 0) return D.turn(g) === t; return true; };

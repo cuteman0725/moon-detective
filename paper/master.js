@@ -234,8 +234,8 @@
   /* 桌上的信：捲起來的黑色紙、金色的帶子，旁邊一根蠟燭 */
   function roll() { return '<span class="msLtr">' + svg('0 0 112 104', '<g class="msCn">' + pa('M78 58H98V98H78Z', '#efe3ff', '#241a3d', 4) + pa('M78 62Q83 74 86 62Q90 70 98 60', '#fffaf0', '#241a3d', 3) + pa('M70 98H106', 0, '#d8ae55', 7) + pa('M88 58V50', 0, '#241a3d', 3.5) + '<g class="msFl">' + pa('M88 18C92 30 101 34 100 44C99 52 94 55 88 55C82 55 77 51 77 44C77 36 84 32 88 18Z', '#a978ff', '#241a3d', 3.5) + pa('M88 34C90 40 94 42 93 47C92 50 90 51 88 51C85 51 83 49 83 46C83 42 87 40 88 34Z', '#ffe58a') + '</g></g>' + pa('M10 66L64 44Q74 42 77 52Q79 62 70 68L18 92Q8 95 4 85Q1 74 10 66Z', '#1c1233', '#07040f', 4.5) + pa('M12 68Q20 72 17 82Q14 91 8 88', 0, '#6a55b8', 3.5) + pa('M20 65L64 47', 0, '#4d3c96', 4) + pa('M34 55L45 80M42 52L53 77', 0, '#d8ae55', 5) + '<circle cx="44" cy="67" r="10.5" fill="#d8ae55" stroke="#07040f" stroke-width="4"/>' + pa('M44 61L48 67L44 73L40 67Z', '#a978ff', '#07040f', 2)) + '</span>'; }
   var seat0 = G.seat; G.seat = function () {
-    var r = seat0 && seat0() || null, n; if (G.phase !== 'home' || !G.crew.cap || !can() || !(live() || fit() && free())) return r;
-    if (r) { if (busy()) return r; if (!live()) { if (!M.wt || G.today - M.wt > 6) { M.wt = G.today; G.save(); } if (G.today - M.wt < 2) return r; } } // 位子上有人：先讓他，等兩天
+    var r = seat0 && seat0() || null, n, put = !!M.ls && M.ls.d === G.today && M.d !== G.today; /* 今天放在桌上了、還沒打：再寫一張考卷回來也還在 */ if (G.phase !== 'home' || !G.crew.cap || !can() || !(live() || free() && (put || fit()))) return r;
+    if (r) { if (busy()) return r; if (!live() && !put) { if (!M.wt || G.today - M.wt > 6) { M.wt = G.today; G.save(); } if (G.today - M.wt < 2) return r; } } // 位子上有人：先讓他，等兩天
     n = live() ? 'old' : post(); if (!n) return r;
     return { label: '一封黑色的信', html: roll(), hi: n === 'new' ? '桌上有一封<br>黑色的信……' : '', tap: function (e) { var a = F.at($('.msFl', e) || e); F.snd('magic'); F.burst(a[0], a[1], { n: 9, spread: 60, up: 40, colors: ['#a978ff', '#ffe58a', '#fff'] }); setTimeout(function () { if (e.isConnected && !$('.pnBg')) letter(); }, F.calm ? 0 : 240); } };
   };

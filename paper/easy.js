@@ -52,7 +52,7 @@
   /* ---------- 1. 今天先救誰 ---------- */
   var EASY = { unit: 1, tone: 1.2, few: 1.4, many: 1.6, ring: 1.8, pick: 2.5, other: 3, knot: 3.6, calc: 4, noexpr: 4.6, blank: 5 };
   var WHY = { unit: '只差單位', tone: '只差聲調', few: '只少一筆', many: '只多一筆', ring: '圈錯地方', pick: '換個號碼', other: '卸掉變裝', knot: '解開打結', calc: '再算一次', noexpr: '補上算式', blank: '還沒寫' };
-  function rank(q) { return (q.captive ? 0 : EASY[q.kd] || 4) + ((q.it.card && q.it.card.tot) || 8) / 40 + (q.it.expr ? 1 : 0); } // 被小偷抓走的那一個一定先救
+  function rank(q) { return (q.captive || q.cgH /* 關在籠子裡的那一個（cage.js） */ ? 0 : EASY[q.kd] || 4) + ((q.it.card && q.it.card.tot) || 8) / 40 + (q.it.expr ? 1 : 0); } // 被小偷抓走的那一個一定先救
   G.pick = function (bad) {
     if (bad.length <= MAX || G.cur.esGo) return bad; var l = bad.slice().sort(function (a, b) { return rank(a) - rank(b); }); l.slice(MAX).forEach(function (q) { q.rest = true; });
     return l.slice(0, MAX).sort(function (a, b) { return a.i - b.i; });
@@ -79,7 +79,8 @@
 
   /* 寫錯的一起出場：「幫幫我們！」→ 三個走到前面，其他人蓋棉被 */
   G.on('call', async function (o) {
-    if (G.cur.esGo) { G.cur.esGo = 0; o.btn.click(); return; } if (G.cur.score < 60) G.bar('救援隊出動！', true); /* 分數已經寫在考卷上了，不用一直掛著 */ var go = o.bad, zz = rests(), all = go.concat(zz).sort(function (a, b) { return a.i - b.i; }); if (all.length < 3) return;
+    if (G.cur.esGo) { G.cur.esGo = 0; o.btn.click(); return; } if (G.cur.score < 60) G.bar('救援隊出動！', true); /* 分數已經寫在考卷上了，不用一直掛著 */ var go = o.bad, zz = rests(), all = go.concat(zz).sort(function (a, b) { return a.i - b.i; }), c0 = G.cur; if (all.length < 3) return;
+    if (!F.calm) { await F.wait(950); if (G.cur !== c0) return; if (!o.btn.isConnected || G.phase !== 'fix') { zz.forEach(tuck); return; } } /* 分數先看清楚。這時候就按了「去救」的，不用再演一次 */
     var s = scene('esCall'), g = grid(s, all.length, 0.6, 0.6, 170), M = {}, i, b = o.btn; b.addEventListener('click', s.off);
     all.forEach(function (q, i) { var a = g.at(i), m = M[q.i] = s.put('<i>' + sick(q, i % 2 ? 'wave' : '') + '</i>', a[0], a[1], g.z, q.it.boxes[0].k === 'num' ? 'esNum' : ''); m.style.setProperty('--d', -i * 0.13 + 's'); m.classList.add('esHop'); G.anim(m.firstChild, [{ transform: 'translateY(' + s.H * 0.6 + 'px) scale(.6)' }, { transform: 'translateY(-26px) scale(1.08)', offset: 0.75 }, { transform: 'none' }], { duration: 380, delay: i * 55, fill: 'backwards', easing: 'ease-out' }); setTimeout(function () { if (!s.gone()) F.snd('squeak'); }, i * 55 + 200); });
     zz.forEach(tuck); await wait(260); if (s.gone()) return; s.say('幫幫我們！'); F.snd('wake'); F.shake($('h2', s.el), 8);

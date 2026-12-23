@@ -160,7 +160,7 @@
         },
         down: function (p, id) { var b = document.elementsFromPoint(p.cx, p.cy).map(function (e) { return e.closest && e.closest('.sk'); }).filter(Boolean)[0]; if (!b || b._k.off) return; var k = p.k = b._k; k.id = id; k.vx = k.vy = 0; k.t = p.t; b.style.zIndex = z++; b.classList.add('up'); F.snd('squeak'); },
         move: function (p, q, id) { var k = l.filter(function (x) { return x.id === id && !x.off; })[0]; if (!k) return; var dt = Math.max(8, p.t - k.t), dx = p.x - q.x, dy = p.y - q.y; k.t = p.t; k.vx = k.vx * 0.5 + dx / dt * 0.5; k.vy = k.vy * 0.5 + dy / dt * 0.5; k.x += dx; k.y += dy; put(k, k.a + clamp(k.vx * 22, -50, 50)); },
-        up: function (p, d, tp) { var k = d.p.k; if (!k) return; k.id = null; k.e.classList.remove('up'); var c = F.at(k.e); if (tp) return fling(k, (c[0] - p.cx) || 1, c[1] - p.cy - 60); if (p.t - k.t > 90) k.vx = k.vy = 0; if (Math.hypot(k.vx, k.vy) > 0.25) fling(k, k.vx, k.vy); else if (Math.hypot(k.x, k.y) > 90) fling(k, k.x, k.y); else { F.snd('squeak'); put(k, k.a); G.anim(k.e.firstChild, [{ transform: 'scale(1.1,.85)' }, { transform: 'scale(.94,1.08)' }, { transform: 'none' }], { duration: 260 }); } },
+        up: function (p, d, tp) { var k = d.p.k; if (!k) return; k.id = null; k.e.classList.remove('up'); var c = F.at(k.e); if (tp) return fling(k, (c[0] - p.cx) || 1, c[1] - p.cy - 60); if (p.t - k.t > 90) k.vx = k.vy = 0; if (Math.hypot(k.vx, k.vy) > 0.25) fling(k, k.vx, k.vy); else if (Math.hypot(k.x, k.y) > 55 /* 拖一點點也甩得掉 */) fling(k, k.x, k.y); else { F.snd('squeak'); put(k, k.a); G.anim(k.e.firstChild, [{ transform: 'scale(1.1,.85)' }, { transform: 'scale(.94,1.08)' }, { transform: 'none' }], { duration: 260 }); } },
         end: function (fast) { if (fast) l.forEach(function (k) { if (!k.off) fling(k, k.a < 0 ? -1 : 1, -0.6); }); return F.wait(fast && !F.calm ? 260 : 0); }
       };
     },
@@ -278,23 +278,32 @@
   /* =================================================================
      中途：伸一隻手進來
      ================================================================= */
-  /* 找一塊空的地方：不能碰到還沒寫完的題目，也盡量不蓋到寫好的字 */
+  /* 筆停下來多久了 */
+  var pen = 0, press = false; ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function (e) { if (n === 'pointermove' && !e.buttons) return; if (n !== 'pointermove') press = n === 'pointerdown'; pen = Date.now(); }, { passive: true, capture: true }); });
+  function still(ms) { return !press && Date.now() - pen > ms; }
+  function begun() { return press || G.sh.q.some(function (q) { return q.pads.some(function (p) { return !p.empty(); }); }); } // 已經動筆了
+  /* 找一塊空的地方：不能碰到任何一格，也不能碰到還沒寫完的題目 */
   function place(w, h) {
     var z = G.$('.zoomer:not(.bye) .pn'); if (z) { var zt = z.getBoundingClientRect().top - h - 14; return zt > 50 ? { y: zt, left: false } : null; } // 手機放大寫：從板子上面伸出來
-    var f = G.$('.foot').getBoundingClientRect().top - h - 8, t = G.$('.bar').getBoundingClientRect().bottom + 8, L = G.sh.q.map(function (q) { var r = q.el.getBoundingClientRect(); return { a: r.left - 8, b: r.right + 8, c: r.top - 18, d: r.bottom + 40, no: !q.pads.every(function (p) { return !p.empty(); }) }; }), best = null, y, s;
+    var f = G.$('.foot').getBoundingClientRect().top - h - 8, t = G.$('.bar').getBoundingClientRect().bottom + 8, L = G.sh.q.map(function (q) { var r = q.el.getBoundingClientRect(); return { a: r.left - 8, b: r.right + 8, c: r.top - 18, d: r.bottom + 40, no: !q.pads.every(function (p) { return !p.empty(); }) }; }).concat(G.$$('.sheet .box').map(function (b) { var r = b.getBoundingClientRect(); return { a: r.left - 6, b: r.right + 6, c: r.top - 10, d: r.bottom + 10, no: true }; })), best = null, y, s;
     for (y = t; y <= f; y += 16) for (s = 0; s < 2; s++) { var x = s ? 0 : innerWidth - w, bad = false, c = Math.abs(y - innerHeight * 0.42) / 6 + s * 8; L.forEach(function (r) { if (r.a < x + w && r.b > x && r.c < y + h && r.d > y) { if (r.no) bad = true; c += 60; } }); if (!bad && (!best || c < best.c)) best = { c: c, y: y, left: !!s }; }
     return best;
   }
   function peep(M, t, mood) { G.$$('.nosy').forEach(function (x) { x.remove(); }); var b = G.el('<div class="nosy' + (G.$('.zoomer') ? ' zz1' : '') + '"><span>' + t + '</span><i>' + Mon.svg(M.b, mood, { crown: true }) + '</i></div>'); document.body.appendChild(b); setTimeout(function () { b.classList.add('bye'); setTimeout(function () { b.remove(); }, 260); }, 1700); }
-  function mid(M) {
+  var due = 0;
+  function mid(M) { // 等筆停下來才伸手；一直在寫，這一張就算了
+    if (due) return; var me = G.cur, n = 0; due = setInterval(function () { if (G.cur !== me || G.phase !== 'write' || ++n > 50) { clearInterval(due); due = 0; return; } if (!still(900) || G.$('.pnBg,.cgCur')) return; clearInterval(due); due = 0; reach(M); }, 250);
+  }
+  function reach(M) {
     var small = innerWidth < 600, w = small ? 190 : 280, h = w * 0.42, at = place(w, h); if (!at) return; note('m'); G.$$('.nosy').forEach(function (x) { x.remove(); }); var me = G.cur, over = false;
     var e = G.el('<button type="button" class="prkA' + (at.left ? ' l' : '') + '" aria-label="拍掉頭目的手" style="top:' + at.y + 'px;width:' + w + 'px;height:' + h + 'px"><span class="am">' + arm(Mon.color(M.b), M.k) + '</span></button>'), a = e.firstChild, d = at.left ? -1 : 1; if (G.$('.zoomer')) e.classList.add('zz1'); G.$('#app').appendChild(e); F.snd('wake');
     function T(x, r) { return 'translateX(' + x * d + '%) rotate(' + (r || 0) + 'deg)'; } G.anim(e, [{ transform: T(100) }, { transform: T(58), offset: 0.12 }, { transform: T(66), offset: 0.2 }, { transform: T(0, -3), offset: 0.34 }, { transform: T(6, 5), offset: 0.48 }, { transform: T(0, -4), offset: 0.62 }, { transform: T(5, 4), offset: 0.76 }, { transform: T(0, -2), offset: 0.9 }, { transform: T(8) }], { duration: 3000, easing: 'ease-in-out' });
     function away(hit) {
-      if (over) return; over = true; clearTimeout(tm); window.removeEventListener('scroll', sc); e.style.pointerEvents = 'none'; if (!e.isConnected || G.cur !== me || G.phase !== 'write') { e.remove(); return; } e.getAnimations().forEach(function (x) { x.cancel(); });
+      if (over) return; over = true; clearTimeout(tm); window.removeEventListener('scroll', sc); document.removeEventListener('pointerdown', busy, true); e.style.pointerEvents = 'none'; if (!e.isConnected || G.cur !== me || G.phase !== 'write') { e.remove(); return; } e.getAnimations().forEach(function (x) { x.cancel(); });
       if (hit) { var c = F.at(e), q = G.$('.pp', e), bx = e.getBoundingClientRect(), sd = G.el('<i class="prkSd" style="left:' + bx.left + 'px;top:' + bx.top + 'px;width:' + bx.width + 'px;height:' + bx.height + 'px"></i>'); /* 連拍兩下，第二下不要畫進底下寫好的格子 */ document.body.appendChild(sd); sd.onpointerdown = function (v) { v.preventDefault(); }; setTimeout(function () { sd.remove(); }, 700); F.snd('hit'); F.snd('splat'); pow('啪！', c[0] - d * w * 0.1, c[1] - 14, small ? 50 : 74, '#fff', 520); F.burst(c[0], c[1], { n: 14, spread: 130, colors: ['#ffd23e', '#fff', '#ff7f6a'] }); a.classList.add('red'); G.anim(q, [{ transform: 'none', opacity: 1 }, { transform: 'translate(-60px,-90px) rotate(-260deg)', opacity: 1, offset: 0.5 }, { transform: 'translate(-110px,160px) rotate(-520deg)', opacity: 0 }], { duration: 620 }).then(function () { q.remove(); }); peep(M, '好痛！', 'scared'); } else F.snd('swish');
       G.anim(e, hit ? [{ transform: T(0) + ' scale(1.05,.6)' }, { transform: T(4, 10) + ' scale(1.1)', offset: 0.35 }, { transform: T(125, -8) }] : [{ transform: T(4) }, { transform: T(-4), offset: 0.3 }, { transform: T(125) }], { duration: hit ? 420 : 320, easing: 'ease-in' }).then(function () { e.remove(); });
     }
+    function busy(v) { if (!e.contains(v.target)) away(false); } document.addEventListener('pointerdown', busy, true); // 孩子又開始寫了：馬上縮回去
     function sc() { if (!G.$('.zoomer')) away(false); } window.addEventListener('scroll', sc, { passive: true }); e.addEventListener('pointerdown', function (x) { x.preventDefault(); away(true); }); e.onclick = function () { away(true); }; var tm = setTimeout(function () { away(false); }, 3000);
   }
 
@@ -320,7 +329,7 @@
 
   /* ---------- 接上去 ---------- */
   G.on('write', function (x) {
-    var M = { b: G.boss(G.today), k: kind(), s: G.cur.seed }, q = quiet, r = rec(); quiet = false; now = null; if (dark) dark.off(); off = G.cur.kind === 'big' || !!G.$('.bigcv'); if (off) { note('o'); note('m'); return; } if (KEEP[M.k]) KEEP[M.k](M); if (q) note('o'); if (r.o) { if (LIT[M.k]) LIT[M.k](M); } else open(M);
+    var M = { b: G.boss(G.today), k: kind(), s: G.cur.seed }, q = quiet, r = rec(); quiet = false; now = null; if (dark) dark.off(); off = G.cur.kind === 'big' || !!G.$('.bigcv'); if (off) { note('o'); note('m'); return; } if (KEEP[M.k]) KEEP[M.k](M); if (q || begun()) note('o'); if (r.o) { if (LIT[M.k]) LIT[M.k](M); } else open(M);
   });
   G.on('wrote', function (x) {
     if (off) return; if (dark && dark.check) dark.check(true); var sh = G.sh, s = sh.paper.secs, n = s.filter(lampOn).length, d = sh.q.filter(sh.done).length, k = sh.q.length; /* 只有一大題的考卷：寫到一半的時候 */ if ((s.length > 1 ? n >= Math.min(2, s.length - 1) && n < s.length : d >= k / 2 && d < k) && !rec().m) mid({ b: G.boss(G.today), k: kind() });
