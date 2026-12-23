@@ -1,0 +1,14 @@
+/* 老實的小卡（honest.js）。class 都是 hn 開頭 */
+.hnTop { margin: 8px 0 10px; border: 3px solid var(--out); border-radius: 14px; overflow: hidden; background: #fff; }
+.hnG { border-color: #2f9a63; } .hnY { border-color: #e0a100; }
+.hnA { display: flex; align-items: center; gap: 14px; padding: 9px 14px; } .hnG .hnA { background: #e6f8eb; } .hnY .hnA { background: #fff6d2; } .hnL { flex: none; width: 58px; } .hnA > p { flex: 1; margin: 0; font-size: 23px; line-height: 1.4; font-weight: 800; }
+.hnA > p span { display: inline-block; } .hnP { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; max-width: 216px; } .hnP i { width: 66px; height: 54px; border: 2.5px solid #cdbb86; border-radius: 6px; background: #fff; } .hnP i svg { width: 100%; height: 100%; } .hnP small { width: 100%; text-align: center; font-size: 14px; color: #6d5a3a; }
+.hnS { display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-top: 2px solid rgba(42, 27, 61, .16); } .hnS > b { flex: none; width: 58px; text-align: center; font-size: 16px; line-height: 1.25; color: #1f6b4a; } .hnS p { margin: 0; font: 700 25px/1.45 var(--kai); }
+.hnGo { margin-top: 18px; min-width: 240px; } .tnFront { gap: 0; }
+/* 還不熟：數學 */
+.hnM { flex: 1 1 100%; margin: 2px 0; border-left: 6px solid #5fd3a6; padding: 1px 0 1px 11px; } .hnK { font-size: 19px; margin-right: 10px; } .hnW { color: #a04a12; font-size: 17px; } .hnE { margin: 2px 0 0; font-size: 16.5px; line-height: 1.45; } .hnE q { quotes: none; } .hnE em { color: #5d5670; }
+.hnQ { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 6px 0 0; padding: 5px 10px; background: #eef8f2; border-radius: 8px; font-size: 18px; line-height: 1.4; } .hnQ b { font-size: 15px; color: #1f6b4a; } .hnQ span { font-weight: 800; } .hnQ em { color: #5d5670; font-size: 16px; margin-left: auto; }
+@media (max-width: 599px) {
+  .hnA { flex-wrap: wrap; gap: 6px 10px; padding: 8px 10px; } .hnL { width: 46px; } .hnA > p { flex: 1 1 200px; font-size: 20px; } .hnP { max-width: none; width: 100%; } .hnP i { width: 74px; height: 56px; } .hnP small { width: auto; align-self: center; } .hnS { gap: 9px; padding: 8px 10px; } .hnS > b { width: 46px; font-size: 15px; } .hnS p { font-size: 21px; }
+}
+@media (min-width: 960px) and (max-height: 859px) { .hnTop { display: flex; } .hnA { flex: 1.15; } .hnS { flex: 1; border-top: 0; border-left: 2px solid rgba(42, 27, 61, .16); } .hnA > p { font-size: 20px; } .hnS p { font-size: 22px; } .hnP i { width: 56px; height: 46px; } }

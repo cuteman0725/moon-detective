@@ -2,7 +2,7 @@
    全家罐：四年級和一年級各自做完一天，就往同一個罐子加一格；裝滿換爸媽設定的全家獎勵。
    - 兩個孩子年級不同，所以是「一起裝滿」，不是互相比。
    - 只讀紀錄、不寫紀錄：
-       四年級：studyReviewV1 的 days[天].fin（今天的複習做完的日子）
+       四年級：studyReviewV1 的 days[天].fin（今天的複習做完的日子）或 days[天].pa（認真寫完一張字怪考卷的日子），一天最多一格
        一年級：g1:days（g1.js 記的「哪幾天有做完活動」）
    - 設定由爸媽在「今天的複習」的設定裡填，存在 studyReviewV1 的 jar = { goal 幾格, name 獎勵, d0 從哪一天開始算 }。
      沒有設定就不顯示。
@@ -20,7 +20,7 @@
     var J = st && st.jar;
     if (!J || GOALS.indexOf(J.goal) < 0 || typeof J.d0 !== 'number') return null;
     var a = 0, b = 0, k, m;
-    for (k in (st.days || {})) if (+k >= J.d0 && st.days[k] && st.days[k].fin) a++;
+    for (k in (st.days || {})) if (+k >= J.d0 && st.days[k] && (st.days[k].fin || st.days[k].pa)) a++;
     var g1 = read('g1:days');
     if (g1 && typeof g1 === 'object') for (k in g1) { m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k); if (m && g1[k] && dayNum(new Date(+m[1], +m[2] - 1, +m[3])) >= J.d0) b++; }
     return { goal: J.goal, name: String(J.name || '').slice(0, 20), a: a, b: b, n: Math.min(J.goal, a + b), full: a + b >= J.goal };

@@ -80,7 +80,7 @@ nav.tabs button span{font-size:24px;line-height:1}nav.tabs button.on{background:
 .cdet{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}
 .bigc{font-family:"BiauKai","DFKai-SB","TW-Kai","Kaiti TC",KaiTi,serif;font-size:96px;line-height:1;width:130px;height:130px;display:flex;align-items:center;justify-content:center;border:3px solid #ff6b9a;border-radius:12px;position:relative;
  background-image:linear-gradient(#ffd0df,#ffd0df),linear-gradient(#ffd0df,#ffd0df);background-size:100% 2px,2px 100%;background-position:center;background-repeat:no-repeat;flex:0 0 130px}
-.zy{writing-mode:vertical-rl;font-size:18px;font-weight:800;color:#b0154a;letter-spacing:2px}
+.zy{width:1.4em;font-size:19px;font-weight:800;color:#b0154a;line-height:1.12;text-align:center;word-break:break-all;line-break:anywhere}
 .cinfo{flex:1;min-width:200px;font-size:17px;line-height:1.8}
 .chip{display:inline-block;background:#e6f0ff;border-radius:999px;padding:3px 12px;margin:2px 4px 2px 0;font-weight:700}
 .chip.id{background:#fff1d6}
@@ -184,7 +184,7 @@ a.ext{color:#1d4ed8;font-weight:800}
   </div>
   <div class="card">
     <h3>🖌️ 描寫板</h3>
-    <p class="small">用手指照著淡淡的字描一描。筆順可以按上面的「看筆順動畫」到教育部筆順學習網看。</p>
+    <p class="small">照著淡淡的字描一描，按「寫好了」會幫你看像不像。想看筆順，按「看筆順」就會寫給你看。</p>
     <div class="padwrap" id="padWrap"><div class="ghost" id="ghost">困</div><canvas id="pad" width="520" height="520"></canvas></div>
     <div class="btns cen"><button class="btn gray small" id="padClear">🧽 擦掉</button><button class="btn green" id="padDone">✅ 寫好了</button></div>
     <div class="fb" id="padFb"></div>
@@ -678,5 +678,6 @@ $("resetBtn").addEventListener("click",function(){if(!confirm("確定要清除�
 renderScore();
 })();
 </script>
+<script src="../../handwriting/trace.js"></script><!-- 描寫板：看寫得像不像 -->
 </body>
 </html>

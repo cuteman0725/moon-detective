@@ -95,8 +95,8 @@ button.g1m-th{cursor:pointer;touch-action:manipulation;border-radius:12px}
 .g1m-key.g1m-span2{grid-column:span 2}
 .g1m-keys-digit{grid-template-columns:repeat(6,1fr)}
 .g1m-keys-op{grid-template-columns:repeat(2,minmax(0,140px));justify-content:center;gap:16px}
-@media (min-width:700px){.g1m-keys{gap:8px}.g1m-keys-pick{grid-template-columns:repeat(11,1fr)}.g1m-key.g1m-span2{grid-column:span 1}}
-.g1m-key{-webkit-appearance:none;appearance:none;min-width:0;min-height:64px;padding:0;border-radius:16px;border:4px solid var(--g1-line);background:#fff;color:var(--g1-ink);
+@media (min-width:700px){.g1m-keys{gap:8px}.g1m-keys-pick{grid-template-columns:repeat(6,1fr)} /* 0～10 排成兩排，手指才不會按到隔壁 */}
+.g1m-key{-webkit-appearance:none;appearance:none;min-width:0;min-height:74px;padding:0;border-radius:16px;border:4px solid var(--g1-line);background:#fff;color:var(--g1-ink);
   font-family:inherit;font-size:1.35em;font-weight:900;line-height:1;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .g1m-key:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.12);background:#fff8dc;border-color:var(--g1-sun)}
 .g1m-key.g1m-key-back{background:#eef1f5;border-color:#c9ced8}

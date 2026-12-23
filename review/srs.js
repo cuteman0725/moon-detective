@@ -216,15 +216,19 @@
   function isMonster(st, card) { var r = st.cards[card.id]; return !!(r && r.res === 'fail'); }
   function finish(st, d) { d = d === undefined ? dayNum() : d; dayRec(st, d).fin = true; save(st); }
 
-  /* 連續天數：中間休息一天不會斷 */
+  /* 今天寫完一張字怪考卷（paper/，大部分空白或亂塗的不算）：也算有來。只影響連續天數，不影響星星和排程 */
+  function paper(st, d) { dayRec(st, d === undefined ? dayNum() : d).pa = 1; save(st); }
+  function came(r) { return !!(r && (r.fin || r.pa)); }
+
+  /* 連續天數：做完每日複習，或寫完一張字怪考卷，都算一天；中間休息一天不會斷 */
   function streak(st, d) {
     d = d === undefined ? dayNum() : d;
     var n = 0, miss = 0, x = d, first = Infinity;
-    Object.keys(st.days).forEach(function (k) { if (st.days[k].fin && +k < first) first = +k; });
+    Object.keys(st.days).forEach(function (k) { if (came(st.days[k]) && +k < first) first = +k; });
     if (first === Infinity) return 0;
-    if (!(st.days[x] && st.days[x].fin)) x--; // 今天還沒做不算斷
+    if (!came(st.days[x])) x--; // 今天還沒做不算斷
     for (; x >= first; x--) {
-      if (st.days[x] && st.days[x].fin) { n++; miss = 0; }
+      if (came(st.days[x])) { n++; miss = 0; }
       else if (++miss >= 2) break;
     }
     return n;
@@ -240,5 +244,5 @@
   }
   function minutes(n) { return Math.max(1, Math.round(n * 25 / 60)); }
 
-  root.SRS = { HANDS: HANDS, guess: guess, gradeTower: gradeTower, tw: tw, STAR_BOSS: STAR_BOSS, STAR_FINAL: STAR_FINAL, stars: stars, rw: rw, pinHash: pinHash, STAR_DAY: STAR_DAY, STAR_BEAT: STAR_BEAT, monsters: monsters, isMonster: isMonster, KEY: KEY, INTERVAL: INTERVAL, MASTER_BOX: MASTER_BOX, dayNum: dayNum, load: load, save: save, plan: plan, extra: extra, grade: grade, finish: finish, streak: streak, stats: stats, minutes: minutes, shuffle: shuffle, interleave: interleave, blank: blank, unitOn: unitOn, setUnit: setUnit };
+  root.SRS = { HANDS: HANDS, guess: guess, gradeTower: gradeTower, tw: tw, STAR_BOSS: STAR_BOSS, STAR_FINAL: STAR_FINAL, stars: stars, rw: rw, pinHash: pinHash, STAR_DAY: STAR_DAY, STAR_BEAT: STAR_BEAT, monsters: monsters, isMonster: isMonster, KEY: KEY, INTERVAL: INTERVAL, MASTER_BOX: MASTER_BOX, dayNum: dayNum, load: load, save: save, plan: plan, extra: extra, grade: grade, finish: finish, paper: paper, streak: streak, stats: stats, minutes: minutes, shuffle: shuffle, interleave: interleave, blank: blank, unitOn: unitOn, setUnit: setUnit };
 })(typeof window !== 'undefined' ? window : this);

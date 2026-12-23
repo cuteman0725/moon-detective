@@ -378,7 +378,7 @@ var T = G1.T = {
   erase: "🧽 擦(ㄘㄚ)掉(ㄉㄧㄠˋ)",
   wrote: "✅ 寫(ㄒㄧㄝˇ)好(ㄏㄠˇ)了(˙ㄌㄜ)",
   seeOrder: "🎬 看(ㄎㄢˋ)筆(ㄅㄧˇ)順(ㄕㄨㄣˋ)",
-  notSame: "和(ㄏㄢˋ)淡(ㄉㄢˋ)淡(ㄉㄢˋ)的(˙ㄉㄜ)字(ㄗˋ)不(ㄅㄨˋ)一(ㄧˊ)樣(ㄧㄤˋ)喔(˙ㄛ)。擦(ㄘㄚ)掉(ㄉㄧㄠˋ)，再(ㄗㄞˋ)描(ㄇㄧㄠˊ)一(ㄧˊ)次(ㄘˋ)。",
+  notSame: "和(ㄏㄢˋ)淡(ㄉㄢˋ)淡(ㄉㄢˋ)的(˙ㄉㄜ)字(ㄗˋ)不(ㄅㄨˋ)一(ㄧˊ)樣(ㄧㄤˋ)喔(˙ㄛ)。再(ㄗㄞˋ)描(ㄇㄧㄠˊ)一(ㄧˊ)次(ㄘˋ)！",
   missOne: "快(ㄎㄨㄞˋ)好(ㄏㄠˇ)了(˙ㄌㄜ)！紅(ㄏㄨㄥˊ)色(ㄙㄜˋ)的(˙ㄉㄜ)那(ㄋㄚˋ)一(ㄧˋ)筆(ㄅㄧˇ)，有(ㄧㄡˇ)沒(ㄇㄟˊ)有(ㄧㄡˇ)寫(ㄒㄧㄝˇ)到(ㄉㄠˋ)？",
   askAdult: "沒(ㄇㄟˊ)關(ㄍㄨㄢ)係(ㄒㄧˋ)，請(ㄑㄧㄥˇ)大(ㄉㄚˋ)人(ㄖㄣˊ)陪(ㄆㄟˊ)你(ㄋㄧˇ)看(ㄎㄢˋ)一(ㄧˊ)看(ㄎㄢˋ)，再(ㄗㄞˋ)慢(ㄇㄢˋ)慢(ㄇㄢˋ)描(ㄇㄧㄠˊ)。",
   tryMem: "🙈 不(ㄅㄨˊ)看(ㄎㄢˋ)，自(ㄗˋ)己(ㄐㄧˇ)寫(ㄒㄧㄝˇ)",
@@ -394,6 +394,7 @@ var T = G1.T = {
   strokesN: "<b>{n}</b> 畫(ㄏㄨㄚˋ)",
   words: "語(ㄩˇ)詞(ㄘˊ)",
   sayIt: "🔊 念(ㄋㄧㄢˋ)一(ㄧˊ)念(ㄋㄧㄢˋ)",
+  goWrite: "✏️ 寫(ㄒㄧㄝˇ)一(ㄧˋ)寫(ㄒㄧㄝˇ)",
   traceTitle: "✏️ 描(ㄇㄧㄠˊ)一(ㄧˋ)描(ㄇㄧㄠˊ)，寫(ㄒㄧㄝˇ)一(ㄧˋ)寫(ㄒㄧㄝˇ)",
   pageStars: "這(ㄓㄜˋ)一(ㄧˊ)頁(ㄧㄝˋ)的(˙ㄉㄜ)星(ㄒㄧㄥ)星(˙ㄒㄧㄥ)",
   allStars: "一(ㄧ)年(ㄋㄧㄢˊ)級(ㄐㄧˊ)全(ㄑㄩㄢˊ)部(ㄅㄨˋ)的(˙ㄉㄜ)星(ㄒㄧㄥ)星(˙ㄒㄧㄥ)",
@@ -450,9 +451,10 @@ function loadHW() {
   function js(f) { return new Promise(function (ok, no) { var s = doc.createElement("script"); s.src = HW_DIR + f; s.onload = ok; s.onerror = no; doc.head.appendChild(s); }); }
   return hwLoad || (hwLoad = js("hw.js").then(function () { return js("hw-g1.js"); }).then(function () { return root.HW; }, function () { return null; }));
 }
+G1.loadHW = loadHW;   /* 上面的小草地（buddy.js）和手寫數字（math/ink.js）也要用，只載入一次 */
 G1.pad = function (host, opt) {
   host = $(host); opt = opt || {};
-  var ch = opt.char || "", want = opt.want || ch, ink = 0, S = [], finger = null, last = null, penAt = 0, palmAt = 0, minInk = opt.minInk || 200, hw = null, fails = 0, warned = false, hidden = false, GHOST = "#d5e9e1";
+  var ch = opt.char || "", want = opt.want || ch, ink = 0, S = [], finger = null, last = null, penAt = 0, palmAt = 0, minInk = opt.minInk || 200, hw = null, fails = 0, warned = false, hidden = false, stale = false, GHOST = "#d5e9e1";
   host.innerHTML = '<div class="g1-pad"><div class="g1-pad-box"><div class="g1-pad-ghost" data-nozy aria-hidden="true"></div>' +
     '<canvas width="600" height="600" role="img" aria-label="描寫板"></canvas></div>' +
     '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-gray g1-pad-clear">' + G1.zy(T.erase) + "</button>" +
@@ -470,10 +472,10 @@ G1.pad = function (host, opt) {
   function load() {
     var c = want; loadHW().then(function (h) { hw = h; if (h && RE_HAN.test(c)) return h.loadStd(c); }).then(function () { if (c === want && std()) drawGhost(); });
   }
-  function show(on) { hidden = !on; box.classList.toggle("g1-mem", hidden); }
+  function show(on) { hidden = !on; box.classList.toggle("g1-mem", hidden); doc.body.setAttribute("data-g1mem", hidden ? want : ""); /* 不看著寫的時候，草地上剛好有這個字就先蓋起來（buddy.js） */ }
   function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
   function pen() { ctx.strokeStyle = ctx.fillStyle = "#2b2d42"; ctx.lineWidth = 26; ctx.lineCap = "round"; ctx.lineJoin = "round"; }
-  function clear() { if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); ink = 0; S = []; warned = false; G1.fb(fb, ""); }
+  function clear() { if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); ink = 0; S = []; warned = stale = false; G1.fb(fb, ""); }
   function redraw() {
     ctx.clearRect(0, 0, cv.width, cv.height); pen();
     S.forEach(function (s) { ctx.beginPath(); ctx.arc(s[0][0] * 6, s[0][1] * 6, 13, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); s.forEach(function (p, i) { ctx[i ? "lineTo" : "moveTo"](p[0] * 6, p[1] * 6); }); ctx.stroke(); });
@@ -483,6 +485,7 @@ G1.pad = function (host, opt) {
     if (!ctx || (touch && (now - penAt < 8000 || Math.max(e.width || 0, e.height || 0) > 90))) return;   /* 正在用觸控筆，或是碰到的面積很大：那是手掌，不算 */
     if (e.pointerType === "pen") { penAt = now; if (palmAt && now - palmAt < 1500) { S.pop(); finger = null; redraw(); } palmAt = 0; }   /* 手掌常常比筆尖先碰到：剛剛那一下拿掉 */
     if (finger !== null) return;                               /* 已經有一根手指在寫，另一根手指碰到不算 */
+    if (stale) { stale = false; ctx.clearRect(0, 0, cv.width, cv.height); ink = 0; S = []; }   /* 剛剛被退回來的，下一筆落下就自動擦掉，不會和舊的線疊在一起 */
     palmAt = touch ? now : 0; finger = e.pointerId; last = pos(e); S.push([[last.x / 6, last.y / 6]]);
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     pen(); ctx.beginPath(); ctx.arc(last.x, last.y, 13, 0, Math.PI * 2); ctx.fill(); ink += 6;   /* 點一下也有一個點（寫「丶」用） */
@@ -533,7 +536,7 @@ G1.pad = function (host, opt) {
         warned = true; G1.beep(false); show(true); hw.order(ghost, want, { back: GHOST, hi: r.miss, only: true, speed: 0.7 }); G1.fb(fb, "info", T.missOne); G1.say(T.missOne); return;
       }
       if (r.v !== "other" && !r.poor) return pass();
-      fails++; G1.beep(false); var msg = fails >= 3 ? T.askAdult : hidden ? T.memNo : T.notSame, mem = hidden;
+      fails++; stale = true; G1.beep(false); var msg = fails >= 3 ? T.askAdult : hidden ? T.memNo : T.notSame, mem = hidden;
       show(true); if (fails >= 3 && std()) hw.order(ghost, want, { back: GHOST, color: "#2a9d8f", speed: 0.8 }); else drawGhost();
       G1.fb(fb, "try", msg); G1.say(msg); if (mem) memBtn();
     });
@@ -922,11 +925,12 @@ G1.charCards = function (cfg) {
       '<div class="g1-row"><span class="g1-lab">' + G1.zy(T.strokes) + "</span><span>" + G1.zy(fill(T.strokesN, { n: ch.tot })) + "</span></div>" +
       '<div class="g1-row"><span class="g1-lab">' + G1.zy(T.words) + '</span><span class="g1-chips">' +
       ch.words.map(function (w) { return '<button type="button" class="g1-chip" data-say="' + G1.esc(G1.plain(w)) + '">' + G1.zy(w) + "</button>"; }).join("") + "</span></div>" +
-      '<div class="g1-btns"><button type="button" class="g1-btn g1-org" data-say="' + G1.esc(sayAll) + '">' + G1.zy(T.sayIt) + "</button></div>" +
+      '<div class="g1-btns"><button type="button" class="g1-btn g1-org" data-say="' + G1.esc(sayAll) + '">' + G1.zy(T.sayIt) + "</button>" + (cfg.pad ? '<button type="button" class="g1-btn g1-topad">' + G1.zy(T.goWrite) + "</button>" : "") + "</div>" +
       "</div></div>" +
       (ch.tip ? '<div class="g1-tip g1-sayrow"><div>💡 ' + G1.zy(ch.tip) + "</div>" + G1.sayBtn(ch.tip) + "</div>" : "") +
       (ch.note ? '<p class="g1-adult">' + ch.note + "</p>" : "") +
       (cfg.strokeLink === false ? "" : '<p class="g1-adult">筆順資料：<a href="' + STROKE_URL + encodeURIComponent(ch.c) + '" target="_blank" rel="noopener">中華民國教育部《國字標準字體筆順學習網》</a>（按描寫板下面的「看筆順」就會播）</p>');
+    var to = card.querySelector(".g1-topad"); if (to) to.addEventListener("click", function () { var b = $(cfg.pad).querySelector(".g1-pad-box") || $(cfg.pad), bar = doc.querySelector(".bdYard") || doc.querySelector(".g1-top"), top = b.getBoundingClientRect().top + root.pageYOffset - (bar ? bar.getBoundingClientRect().bottom : 0) - 12; root.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); });   /* 描寫板在下面，按了就到 */
     if (pad) pad.setChar(ch.c);
     drawGrid();
     if (cfg.onChange) cfg.onChange(ch);

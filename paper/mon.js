@@ -1,7 +1,8 @@
 /* =====================================================================
    字怪（SVG 角色）：長相由「被吃掉的字」決定，不是隨機的
      Mon.of(題目, 第幾格)   → 牠是誰 { key, n:名字, ch:字, bs:部首, tot:筆畫, f:哪一族, sz:大小, h:長相種子, belly:肚子裡的字 }
-     Mon.svg(牠, 表情, { belly:'字', band:1～2, crown:true, still:true, cls })  → SVG 字串
+     Mon.svg(牠, 表情, { belly:'字', band:1～2, crown:true, wear:1～4, still:true, cls })  → SVG 字串
+       wear：徒弟的打扮 1 綁布條、2 戴眼鏡、3 眼鏡加夾在耳朵上的鉛筆、4 畢業帽（字怪自己帶著 wear 也可以：boss.wear）。帶著 deco（SVG）、tf（transform）＝今天的打扮（spice.js 用）
      Mon.mood(元素, 表情)   換表情（身體不重畫）
      Mon.mask(牠, 種子)      → 蒙面的樣子（改錯字、選字、填充：長相會洩漏部首，所以交卷前都蒙面）
      Mon.jar(牠, 表情, opt) → 裝在瓶子裡
@@ -153,12 +154,23 @@
   M.crown = '<g class="mcrown"><path d="M34 14L30 -14L46 -2L60 -20L74 -2L90 -14L86 14Z" fill="#ffd23e" stroke="' + INK + '" stroke-width="4.5" stroke-linejoin="round"/><path d="M36 8L84 8" stroke="#e59a12" stroke-width="5"/><circle cx="60" cy="-1" r="4.5" fill="#ff4f6d" stroke="' + INK + '" stroke-width="2.6"/></g>';
   function bandaid(x, y, r, k) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + (k || 1) + ')"><rect x="-17" y="-7" width="34" height="14" rx="7" fill="#ffdcb0" stroke="' + INK + '" stroke-width="3"/><rect x="-6" y="-7" width="12" height="14" fill="#f3b77e"/><circle cx="-2" cy="-2" r="1.2" fill="' + INK + '"/><circle cx="3" cy="2.5" r="1.2" fill="' + INK + '"/></g>'; }
 
+  /* 徒弟的打扮（teach.js）：每來上一次課多一樣 */
+  M.wear = function (s, n) {
+    var hy = s.f === 'house' ? 5 : 0, ey = 54 + hy, d = 16 + s.h % 3, r = 14 + (s.h >>> 3) % 3, E = s.f === 'eye' ? [[60, 50, 24]] : s.h % 7 === 3 && s.f !== 'house' ? [[38, ey + 2, 12], [60, ey - 8, 13], [82, ey + 2, 12]] : [[60 - d, ey, r], [60 + d, ey, r]], h = '', a = E[0], z = E[E.length - 1];
+    if (n === 1) h += p('M98 37L116 27M99 39L118 41', 0, INK, 9) + p('M98 37L116 27M99 39L118 41', 0, '#fff', 4.4) + p('M22 39C42 27 78 27 99 38', 0, INK, 14) + p('M22 39C42 27 78 27 99 38', 0, '#fff', 8) + c(60, 30.5, 4.6, '#e8372c');
+    if (n >= 2) h += p('M' + (a[0] - a[2]) + ' ' + a[1] + 'L' + (a[0] - a[2] - 8) + ' ' + (a[1] - 5) + 'M' + (z[0] + z[2]) + ' ' + z[1] + 'L' + (z[0] + z[2] + 8) + ' ' + (z[1] - 5) + (E.length > 1 ? 'M' + (a[0] + a[2] - 1) + ' ' + (a[1] - 2) + 'Q60 ' + (a[1] - 8) + ' ' + (z[0] - z[2] + 1) + ' ' + (z[1] - 2) : ''), 0, INK, 4.4) + E.map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" fill="rgba(190,230,255,.26)" stroke="' + INK + '" stroke-width="4.6"/>' + p('M' + (q[0] - q[2] * 0.5) + ' ' + (q[1] - q[2] * 0.35) + 'l' + q[2] * 0.36 + ' ' + -q[2] * 0.3, 0, '#fff', 3); }).join('');
+    if (n === 3) h += '<g transform="translate(93 27) rotate(28)">' + p('M-5 -27L5 -27L5 10L0 21L-5 10Z', '#ffc93c', INK, 3.6) + p('M-5 -27L5 -27L5 -19L-5 -19Z', '#ff8fa8', INK, 3) + p('M-1.5 17L0 21L1.5 17Z', INK) + '</g>';
+    if (n >= 4) h += p('M34 14L34 30C48 38 72 38 86 30L86 14Z', '#2f3f78', INK, 4.4) + p('M60 -14L110 5L60 24L10 5Z', '#3f56a6', INK, 4.6) + '<g class="mtas">' + p('M60 5L100 10L100 30', 0, INK, 6.5) + p('M60 5L100 10L100 30', 0, '#ffd23e', 3) + p('M95 29L105 29L107 43L93 43Z', '#ffd23e', INK, 3.2) + '</g>' + c(60, 5, 3.4, '#ffd23e', INK, 2.4);
+    return '<g class="mwear">' + h + '</g>';
+  };
+
   M.svg = function (s, m, o) {
+    if (s.draw) return s.draw(m || 'idle', o || {}); // 自己會畫自己的（被綁住的隊員、大魔王）
     o = o || {}; m = m || 'idle'; var F = s.col ? Object.assign({}, FAM[s.f], { b: s.col }) : FAM[s.f], q = parts(s), z = s.sz || 1, b = o.belly == null ? s.belly || '' : o.belly, n = b.length, fs = n <= 1 ? 27 : n === 2 ? 22 : n === 3 ? 18 : 14, shoes = s.f === 'walk', hb = s.f === 'heart' ? -9 : 0;
     var feet = shoes ? p('M26 112C26 102 44 100 48 108L52 112C52 118 26 118 26 112ZM68 112C68 102 86 100 90 108L94 112C94 118 68 118 68 112Z', '#ff5c4d', INK, 3.6) + p('M28 115L50 115M70 115L92 115', 0, '#fff', 2.6) : el(42, 110, 11, 6.5, F.d, INK, 3.6) + el(78, 110, 11, 6.5, F.d, INK, 3.6);
     var arms = p('M17 76C7 78 4 88 9 93', 0, INK, 11) + p('M17 76C7 78 4 88 9 93', 0, F.b, 4.6) + p('M103 76C113 78 116 88 111 93', 0, INK, 11) + p('M103 76C113 78 116 88 111 93', 0, F.b, 4.6);
     var spots = s.h % 5 === 1 && s.f !== 'silk' ? c(88, 40, 4.5, F.d, 0, 0, ' opacity=".35"') + c(97, 53, 3, F.d, 0, 0, ' opacity=".35"') + c(27, 45, 3.6, F.d, 0, 0, ' opacity=".35"') : '';
-    return '<svg class="mon m-' + m + (o.still ? ' still' : '') + (o.cls ? ' ' + o.cls : '') + '" viewBox="-6 -24 132 146" style="--d:-' + (s.h % 40) / 10 + 's" data-m="' + m + '" aria-hidden="true"><g transform="translate(60 116) scale(' + z.toFixed(3) + ') translate(-60 -116)"><g class="mb">' + arms + feet + q.back + p(BODY[s.body || F.body], F.b, INK, 4.6) + p('M30 50C33 40 40 34 48 32', 0, '#fff', 6, ' opacity=".5"') + spots + (b ? el(60, 91 + hb, 27, 14.5, F.l, F.d, 2.2, ' class="mbelly"') + '<text class="mbt" x="60" y="' + (91 + hb + fs * 0.35).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" fill="' + INK + '">' + b + '</text>' : el(60, 92 + hb, 23, 11, F.l, 0, 0, ' opacity=".55"')) + q.top + '<g class="mf" data-s="' + s.f + ',' + s.h + ',' + (s.col || '') + '">' + face(s, m) + '</g>' + (o.band ? bandaid(84, 36, 32) + (o.band > 1 ? bandaid(32, 84, -28, 0.9) : '') : '') + (o.crown ? '<g transform="translate(0 ' + (s.f === 'house' ? -6 : s.f === 'fire' || s.f === 'grass' ? 12 : 8) + ')">' + M.crown + '</g>' : '') + '</g></g></svg>';
+    return '<svg class="mon m-' + m + (o.still ? ' still' : '') + (o.cls ? ' ' + o.cls : '') + '" viewBox="-6 -24 132 146" style="--d:-' + (s.h % 40) / 10 + 's" data-m="' + m + '" aria-hidden="true"><g transform="translate(60 116) scale(' + z.toFixed(3) + ') translate(-60 -116)' + (s.tf ? ' ' + s.tf : '') /* 今天倒著站、縮水 */ + '"><g class="mb">' + arms + feet + q.back + p(BODY[s.body || F.body], F.b, INK, 4.6) + p('M30 50C33 40 40 34 48 32', 0, '#fff', 6, ' opacity=".5"') + spots + (b ? el(60, 91 + hb, 27, 14.5, F.l, F.d, 2.2, ' class="mbelly"') + '<text class="mbt" x="60" y="' + (91 + hb + fs * 0.35).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" fill="' + INK + '">' + b + '</text>' : el(60, 92 + hb, 23, 11, F.l, 0, 0, ' opacity=".55"')) + q.top + '<g class="mf" data-s="' + s.f + ',' + s.h + ',' + (s.col || '') + '">' + face(s, m) + '</g>' + (o.band ? bandaid(84, 36, 32) + (o.band > 1 ? bandaid(32, 84, -28, 0.9) : '') : '') + (o.wear || o.wear !== 0 && s.wear ? M.wear(s, o.wear || s.wear) : '') + (s.deco ? '<g class="mdeco">' + s.deco + '</g>' : '') /* 頭目今天的打扮（spice.js），皇冠也畫在裡面 */ + (o.crown && !s.deco && !((o.wear || s.wear) >= 4) ? '<g transform="translate(0 ' + (s.f === 'house' ? -6 : s.f === 'fire' || s.f === 'grass' ? 12 : 8) + ')">' + M.crown + '</g>' : '') + '</g></g></svg>';
   };
   M.mood = function (e, m) {
     var v = e && (e.matches && e.matches('svg.mon') ? e : e.querySelector('svg.mon')); if (!v || v.getAttribute('data-m') === m) return; var f = v.querySelector('.mf'), a = f.getAttribute('data-s').split(',');

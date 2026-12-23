@@ -50,6 +50,7 @@ var T = G1M.T = {
   ans: "答(ㄉㄚˊ)：",
   ok: "✅ 好(ㄏㄠˇ)了(˙ㄌㄜ)",
   calc: "算(ㄙㄨㄢˋ)算(ㄙㄨㄢˋ)看(ㄎㄢˋ)！",
+  redo: "剛(ㄍㄤ)剛(ㄍㄤ)寫(ㄒㄧㄝˇ)錯(ㄘㄨㄛˋ)的(˙ㄉㄜ)，再(ㄗㄞˋ)來(ㄌㄞˊ)一(ㄧˊ)次(ㄘˋ)！",
   readAs: "讀(ㄉㄨˊ)作(ㄗㄨㄛˋ)",
   demo: "用(ㄩㄥˋ)花(ㄏㄨㄚ)片(ㄆㄧㄢˋ)排(ㄆㄞˊ)排(ㄆㄞˊ)看(ㄎㄢˋ)：",
   change: "🔄 換(ㄏㄨㄢˋ)一(ㄧˋ)題(ㄊㄧˊ)"
@@ -398,6 +399,7 @@ G1M.keypad = function (host, opt) {
        ans: { pre: "剩(ㄕㄥˋ)下(ㄒㄧㄚˋ)", unit: "顆(ㄎㄜ)蘋(ㄆㄧㄥˊ)果(ㄍㄨㄛˇ)" } }
                                             ← 有 ans 就多一行「答：剩下 □ 顆蘋果」（文字題用；unit 一定要有量詞）
    設定： { max: 10（鍵盤最大的數）, auto: true／false（填滿就自動對答案；預設：只有一個空格而且是 0～10 的鍵盤才會）,
+           ink: true（用手寫，不用鍵盤；頁面要載入 ink.js，最大到 10）,
            onDone: function (對不對, { val: 孩子填的, expect: 正確的 }) {} }
    玩法：亮起來的格子是現在要填的；按數字就填進去，自動跳到下一格；點別的格子可以回去改；都填好了按「好了」。
         加法兩個加數都自己填的時候，3＋4 寫成 4＋3 也算對。
@@ -410,7 +412,7 @@ G1M.fill = function (host, item, opt) {
   var order = ["a", "op", "b", "c"].filter(function (k) { return blanks.indexOf(k) >= 0; });
   if (item.ans) order.push("ans");
   var c = G1M.calc(item), expect = { a: item.a, op: item.op, b: item.b, c: c, ans: c };
-  var val = {}, cur = 0, locked = false, kp;
+  var val = {}, cur = 0, locked = false, kp, inks = {};
   var auto = opt.auto != null ? !!opt.auto : (order.length === 1 && max <= 10);
   function has(k) { return order.indexOf(k) >= 0; }
   function tok(k) {
@@ -440,13 +442,17 @@ G1M.fill = function (host, item, opt) {
     for (j = 1; j <= n; j++) if (val[order[(cur + j) % n]] == null) { select((cur + j) % n); return; }
     if (auto) check();                 /* 都填好了 */
   }
-  function put(v) {
+  function put(v, ink) {
     if (locked) return;
-    val[order[cur]] = v; show(order[cur]);
+    val[order[cur]] = v; box(order[cur]).classList.remove("ikI"); show(order[cur]);
+    inks[order[cur]] = ink; if (ink) root.G1Ink.show(box(order[cur]), ink);   /* 格子裡放他自己寫的字 */
     okBtn.disabled = !allFilled();
     advance();
   }
-  kp = G1M.keypad(host.querySelector(".g1m-keyhost"), {
+  /* ink: true 就用手寫的大格子（ink.js），用法和鍵盤一樣 */
+  kp = (opt.ink && root.G1Ink && root.G1Buddy && max <= 10 ? root.G1Ink.pad : G1M.keypad)(host.querySelector(".g1m-keyhost"), {
+    full: allFilled,
+    first: function () { var k = order[cur]; return item.op === "+" && has("a") && has("b") && (k === "a" || k === "b") ? [expect.a, expect.b] : k === "op" ? [] : [expect[k]]; },
     max: max,
     onPick: put,
     onOp: put,
@@ -469,7 +475,8 @@ G1M.fill = function (host, item, opt) {
     order.forEach(function (k) {
       var b = box(k), good = val[k] === e[k];
       b.classList.remove("cur"); b.classList.add(good ? "ok" : "try"); b.disabled = true;
-      if (!good) { ok = false; b.textContent = k === "op" ? SYM[e[k]] : e[k]; }
+      if (!good) { ok = false; b.classList.remove("ikI"); b.textContent = k === "op" ? SYM[e[k]] : e[k]; if (inks[k]) root.G1Ink.was(b, inks[k]); }
+      else if (inks[k]) root.G1Ink.stand(b, inks[k]);   /* 寫對的站起來 */
     });
     kp.hide();
     okBtn.classList.add("g1-hidden");
@@ -514,16 +521,17 @@ G1M.eqShow = function (q) {
      say:  🔊 念的字。不寫：有 q 就念 q；沒有 q 就念算式（「三加四等於多少？」）
      tip:  答完以後的說明（有注音），可以不寫
      demo: false＝答錯不要示範；或給一段 HTML 當示範。不寫就用花片示範（G1M.demo）
-   設定： { page: G1.page(…), id: "calc"（紀錄用的活動代號）, max: 10, q: 每一題共用的題目字,
+   設定： { page: G1.page(…), id: "calc"（紀錄用的活動代號）, max: 10, ink: true（用手寫）, q: 每一題共用的題目字,
            intro: "開始前的說明（有注音）"（有 intro 才會先出現「開始」按鈕）, autoSay: true（每一題自動念題目；要搭配 intro）,
            bonus: 1（做完再加幾顆星）, onDone: function (答對, 總題數) {} }
-   規則：答對一題 1 顆星；答錯不扣分，馬上顯示正確的算式、念出來，並用花片示範。 */
+   規則：答對一題 1 顆星；答錯不扣分，馬上顯示正確的算式、念出來，並用花片示範。
+         一輪做完，答錯的（最多 3 題）再來一次，全部看過一遍再寫才記得住；紀錄（對幾題）算第一次的。 */
 G1M.drill = function (host, items, opt) {
   host = $(host); opt = opt || {};
-  var page = opt.page, list = [], i = 0, right = 0;
+  var page = opt.page, list = [], i = 0, right = 0, first = null;   /* first：第一輪的成績 [對幾題, 共幾題]，有值就是在做「再來一次」 */
   function begin() {
     var src = typeof items === "function" ? items() : items;
-    list = src.map(function (s) { return { src: s, ok: null }; }); i = 0; right = 0;
+    list = src.map(function (s) { return { src: s, ok: null }; }); i = 0; right = 0; first = null;
     draw();
   }
   function intro() {
@@ -542,10 +550,10 @@ G1M.drill = function (host, items, opt) {
     h += '<div class="g1-qrow"><div class="g1-qt">' + zy(q) + '</div><button type="button" class="g1-say g1m-qsay" aria-label="念題目">🔊</button></div>' +
       '<div class="g1m-fillhost"></div><div class="g1-fb" aria-live="polite"></div><div class="g1m-demohost"></div>' +
       '<div class="g1-btns g1-cen"><button type="button" class="g1-btn g1-org g1-next g1-hidden">' + zy(i < list.length - 1 ? G1.T.next : G1.T.seeResult) + "</button></div>";
-    host.innerHTML = h;
+    host.innerHTML = (first ? '<div class="g1-tip g1m-center">🔁 ' + zy(T.redo) + "</div>" : "") + h;
     host.querySelector(".g1m-qsay").addEventListener("click", function () { G1.say(sayText(s)); });
     host.querySelector(".g1-next").addEventListener("click", function () { i++; if (i < list.length) draw(); else finish(); });
-    G1M.fill(host.querySelector(".g1m-fillhost"), s, { max: opt.max, auto: opt.auto, onDone: answered });
+    G1M.fill(host.querySelector(".g1m-fillhost"), s, { max: opt.max, auto: opt.auto, ink: opt.ink, onDone: answered });
     if (opt.autoSay || s.autoSay) G1.say(sayText(s));
   }
   function answered(ok, info) {
@@ -571,10 +579,13 @@ G1M.drill = function (host, items, opt) {
     G1M.reveal(host.querySelector(".g1-next"));
   }
   function finish() {
-    var bonus = opt.bonus == null ? 1 : opt.bonus;
-    if (page) { page.addStars(bonus, host); if (opt.id) page.finish(opt.id, right, list.length); }
-    G1.finishPanel(host, right, list.length, right + bonus, begin);
-    if (opt.onDone) opt.onDone(right, list.length);
+    var bonus = opt.bonus == null ? 1 : opt.bonus, bad = list.filter(function (x) { return !x.ok; }).slice(0, 3), n = list.length, all = right;
+    if (first) { n = first[1]; all += first[0]; right = first[0]; }
+    else if (bad.length && opt.redo !== false) { first = [right, n]; list = bad.map(function (x) { return { src: x.src, ok: null }; }); i = 0; right = 0; draw(); G1.say(T.redo); return; }
+    first = null;
+    if (page) { page.addStars(bonus, host); if (opt.id) page.finish(opt.id, right, n); }
+    G1.finishPanel(host, right, n, all + bonus, begin);
+    if (opt.onDone) opt.onDone(right, n);
   }
   if (opt.intro) intro(); else begin();
   return { restart: opt.intro ? intro : begin };

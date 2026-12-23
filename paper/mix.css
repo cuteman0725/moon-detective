@@ -1,0 +1,15 @@
+/* 樣子（mix.js）。class 都是 mx 開頭 */
+.mxT { max-width: 800px; margin: 0 auto 18px; background: #fffdf4; border: 4px solid var(--out); border-radius: 18px; box-shadow: 0 9px 0 #181130; padding: 12px 14px 12px; color: var(--out); }
+.mxT h3 { margin: 0 0 8px; font-size: 24px; } .mxT h3 small { font-size: 16px; font-weight: 700; margin-left: 12px; color: #6a6480; }
+.mxT > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mxT button { display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 6px 10px; background: #fff; border: 2.5px solid var(--out); border-radius: 12px; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.mxT button b { font-size: 20px; flex: 1 1 auto; } .mxN { font-size: 25px; font-weight: 900; color: #c02626; white-space: nowrap; } .mxT button small { font-size: 14px; white-space: nowrap; color: #6a6480; } .mxT button i { font-style: normal; font-size: 26px; line-height: 1; }
+.mxT p { margin: 8px 2px 0; font-size: 17px; font-weight: 700; color: #1c6b45; }
+.mxW { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 8px; } .mxW small { font-size: 16px; }
+.mxI { display: inline-flex; gap: 4px; } .mxI i { width: 52px; height: 52px; background: #fff; border: 1.5px solid #8d8798; border-radius: 3px; } .mxI svg { width: 100%; height: 100%; }
+.mxA { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 4px 0; font-size: 19px; } .mxA button { min-height: 46px; min-width: 64px; padding: 4px 14px; font: inherit; font-weight: 800; border: 2.5px solid var(--out); border-radius: 10px; background: #fff; color: var(--out); cursor: pointer; } .mxA .mxY { background: #ffd23e; }
+@media (max-width: 599px) { .mxT { padding: 10px 8px; } .mxT > div { grid-template-columns: 1fr; } .mxT h3 { font-size: 21px; } .mxT h3 small { display: block; margin: 2px 0 0; } .mxT button small { display: none; } }
+@media (min-width: 600px) { .rdW.r-see .minus { right: -34px; top: -10px; bottom: auto; } }
+.pick h4.s-na { background: #9ed3f5; } .pick h4.s-so { background: #ffd873; } /* 選考卷那一張多了自然、社會 */
+@media (min-width: 600px) { .pick .kc { flex-basis: calc(16.6% - 8px); } .q-sel > .no { float: left; margin-right: 6px; } .q-sel > .txt { display: flow-root; } } /* 國語 6 種排一行；選項一律從括號右邊開始，不會有的靠左、有的靠右 */
+.mxA .mxI { flex-wrap: wrap; } .mxA .mxI i:nth-child(3) { margin-left: 12px; } /* 前兩格是考卷上寫的，後兩格是訂正寫的 */

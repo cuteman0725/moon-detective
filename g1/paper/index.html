@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8fd6ff">
+<title>✍️ 寫字考卷｜一年級學習樂園</title>
+<!-- 寫字考卷：孩子自己寫的字，寫對了會長出手腳站起來，把小字怪打飛。
+     流程在 app.js，外觀在 style.css，生字在 data.js（從 lesson1～6 抄來的）。
+     兩種考卷在 kinds.js，數字擂台在 ring.js，三格小漫畫在 comic.js，
+     寫注音（戴帽子）在 zhu.js，大題牌子、拉近拉遠在 steps.js，格子大小、減法自己劃掉、寫一半休息在 hand.js，給大人看的在 tell.js（各有自己的 .css，檔案開頭寫了怎麼玩、存了什麼）。
+     角色、招式、聲音、格子用四年級「字怪考卷」的檔案（../../paper/），批改用 ../../handwriting/，都不要複製過來。 -->
+<link rel="stylesheet" href="../g1.css">
+<link rel="stylesheet" href="../../paper/crew.css">
+<link rel="stylesheet" href="../../paper/mon.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="kinds.css">
+<link rel="stylesheet" href="ring.css">
+<link rel="stylesheet" href="comic.css">
+<link rel="stylesheet" href="steps.css">
+<link rel="stylesheet" href="zhu.css">
+<link rel="stylesheet" href="tell.css">
+<link rel="stylesheet" href="hand.css">
+</head>
+<body class="g1 gp">
+<div id="sky" aria-hidden="true">
+  <i class="sun"></i><i class="cloud a"></i><i class="cloud b"></i><i class="cloud c"></i>
+  <svg class="hill" viewBox="0 0 1000 320" preserveAspectRatio="none"><path fill="#a9e08a" d="M0 150Q190 20 420 120T1000 70V320H0Z"/><path fill="#86cf74" d="M0 230Q260 110 540 200T1000 160V320H0Z"/><path fill="#6dbd63" d="M0 292Q300 224 620 272T1000 250V320H0Z"/></svg>
+</div>
+<main id="app"></main>
+<!-- 手機打橫的時候放不下：請把手機轉成直的（只有圖，不用認字） -->
+<div id="turn" role="img" aria-label="請把手機轉成直的"><svg viewBox="-70 -70 140 140"><path d="M-46 -34A58 58 0 0 1 34 -47M34 -47l-3 -15M34 -47l-15 4" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g class="ph"><rect x="-23" y="-40" width="46" height="80" rx="9" fill="#fff" stroke="#2a1b3d" stroke-width="5"/><circle cx="-8" cy="-6" r="4" fill="#2a1b3d"/><circle cx="8" cy="-6" r="4" fill="#2a1b3d"/><path d="M-8 7Q0 16 8 7" fill="none" stroke="#2a1b3d" stroke-width="4" stroke-linecap="round"/></g></svg></div>
+<script src="../g1.js"></script>
+<script src="../math/math.js"></script>
+<script src="../../handwriting/hw.js"></script>
+<script src="../../handwriting/hw-g1.js"></script>
+<script>window.FX_KEY = 'g1:paper:sound'; /* 開關聲音記在一年級自己的鍵，不要動到四年級的 */</script>
+<script src="../../paper/fx.js"></script>
+<script src="../../paper/pad.js"></script>
+<script src="../../paper/mon.js"></script>
+<script src="../../paper/crew.js"></script>
+<script src="../../paper/moves.js"></script>
+<script src="data.js"></script>
+<script src="state.js"></script>
+<script src="kinds.js"></script>
+<script src="ring.js"></script>
+<script src="comic.js"></script>
+<script src="steps.js"></script>
+<script src="zhu.js"></script>
+<script src="../../paper/glance.js"></script><!-- 給大人看的燈號，和四年級同一份 -->
+<script src="tell.js"></script>
+<script src="hand.js"></script>
+<script src="app.js"></script>
+<script>/* 桌上和寫完那一頁才會重新打開，正在寫就不動 */ window.NEWDAY_KEYS = ['g1:paper']; window.NEWDAY_BUSY = function (nd) { var p = document.documentElement.getAttribute('data-phase'); return p !== 'home' && !(nd && p === 'end'); };</script>
+<script src="../../review/newday.js"></script>
+</body>
+</html>

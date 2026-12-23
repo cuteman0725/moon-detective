@@ -1,0 +1,29 @@
+/* 數字龍（dragon.js） */
+/* 一節一節的龍：錯的那一節掉下來滾，其他節跳著喊 */
+.dgB .sg { transform-box: fill-box; transform-origin: 50% 60%; }
+.dgB .bad { transform: translate(2px, 15px) rotate(42deg) scale(.84); animation: dgFall 1.05s .22s cubic-bezier(.4, 0, .6, 1) both; }
+@keyframes dgFall { 0% { transform: none; } 10% { transform: translateY(-14px) rotate(-10deg); } 28% { transform: translate(3px, 26px) rotate(50deg) scale(1.08, .86); } 36% { transform: translate(8px, 8px) rotate(90deg); } 58% { transform: translate(46px, 24px) rotate(380deg) scale(.86); } 84% { transform: translate(-14px, 24px) rotate(20deg) scale(.84); } 100% { transform: translate(2px, 15px) rotate(42deg) scale(.84); } }
+.dgB .ok { animation: dgShout .2s calc(.9s + var(--i) * .05s) ease-in-out 6 alternate; } @keyframes dgShout { to { transform: translateY(-7px) scale(1.04, 1.07); } }
+.dgB.set .bad, .dgB.set .ok { animation: none; } .dgB.set .bad { animation: dgWob 1.2s ease-in-out infinite alternate; } @keyframes dgWob { from { transform: translate(2px, 15px) rotate(34deg) scale(.84); } to { transform: translate(2px, 15px) rotate(50deg) scale(.84); } }
+.dgB .in { animation: dgIn .42s cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes dgIn { 0% { transform: translateY(-46px) rotate(-24deg) scale(1.15); } 55% { transform: translateY(3px) scale(1.14, .86); } 100% { transform: none; } }
+.cw .dgWing { animation: dgFlap .7s var(--cd, 0s) ease-in-out infinite alternate; } @keyframes dgFlap { to { transform: scaleX(.8) translateY(3px); } } .cw .dgTail { animation: dgWag .8s var(--cd, 0s) ease-in-out infinite alternate; } @keyframes dgWag { from { transform: rotate(-5deg); } to { transform: rotate(8deg); } }
+.cw.rest .dgWing, .cw.rest .dgTail { animation: none; } [data-phase=write] .dgWing, [data-phase=write] .dgTail { animation: none; }
+/* 紅筆 */
+.pen.dgP { z-index: 8; } .pen.dgP path { stroke-width: 4.5; } .pen.dgT path { stroke-width: 3.4; }
+.dgN { position: absolute; top: calc(100% + 7px); transform: translateX(-50%); z-index: 8; white-space: nowrap; color: var(--red); font: 700 21px/1.1 PaperKai, serif; text-shadow: 0 0 3px #fffdf7, 0 0 3px #fffdf7, 0 0 3px #fffdf7, 0 0 3px #fffdf7; pointer-events: none; animation: pop .22s .2s backwards; }
+.q.fixed .dgP, .q.fixed .dgN { display: none; }
+.work .gain.dgHas { top: auto; bottom: 8px; right: 12px; z-index: 4; font: 700 17px/1 PaperKai, serif; color: #1c8a63; background: #effff6; border: 2.5px solid #1c8a63; border-radius: 8px; padding: 5px 8px; transform: rotate(-5deg); animation: pop .2s; }
+.dgDone .work, .dgDone .btns, .dgDone .pr, .dgDone .msg { display: none; }
+/* 直式區 */
+.calc { display: block; } .work.pv { background: repeating-linear-gradient(#fff 0 45px, #ece6d6 45px 46px) 0 22px, #fff; height: 162px; overflow: visible; } .work.pv.tall { height: 254px; } .finger .work.pv { height: 162px; } .finger .work.pv.tall { height: 254px; }
+.pvs { position: absolute; right: 10px; top: 0; bottom: 0; width: min(calc(var(--n) * 50px), calc(100% - 14px)); display: flex; font-style: normal; pointer-events: none; }
+.pvs s { flex: 1 1 0; min-width: 0; text-decoration: none; border-left: 1px solid #d9e4da; position: relative; } .pvs s:last-child { border-right: 1px solid #d9e4da; } .pvs s:nth-last-child(even) { background: rgba(120, 190, 150, .09); } .pvs .dv { border-left-color: transparent; background: none !important; }
+.pvs.bare u { visibility: hidden; } .pvs u { display: block; text-align: center; text-decoration: none; font-size: 14px; line-height: 21px; color: #7d9484; border-bottom: 1px solid #d9e4da; white-space: nowrap; letter-spacing: -1px; } .pvs .dp { border-left: 3px dotted #e58a8a; } .pvs .dp:before { content: '小數點'; position: absolute; left: -2px; bottom: 1px; transform: translateX(-50%); font-size: 11px; line-height: 13px; color: #d97a7a; background: #fff; white-space: nowrap; }
+.pvs.bare .dp { border-left: 1px solid #d9e4da; } .pvs.bare .dp:before { content: none; } .work.pv.pvO { background: #fff; } .pvN { position: absolute; right: 10px; bottom: 5px; font: 600 15px/1.4 var(--kai); color: #6f8f7c; pointer-events: none; } .work.has .pvN, [data-quiet] .pvN, body:not([data-phase=write]) .pvN { display: none; }
+.work.pv em { top: 24px; width: 1.1em; line-height: 1.15; font-size: 15px; left: 5px; }
+@media (min-width: 700px) { .calc { display: flex; align-items: center; gap: 14px; } .calc .work { flex: 1 1 0; min-width: 0; } .q .calc .work + .ansRow { flex: 0 0 auto; margin: 10px 26px 16px 0; display: grid; grid-template-columns: auto auto; align-items: center; gap: 40px 8px; } .calc.two .ansRow .lab { text-align: right; } .calc.two .ansRow .lab:first-child { grid-column: 1 / -1; text-align: left; margin-bottom: -34px; } }
+@media (max-width: 599px) { .dgN { font-size: 18px; } .pvs { right: 4px; } .work.pv.tall { height: 240px; } }
+@media (prefers-reduced-motion: reduce) { .dgB .sg, .dgN { animation: none !important; } }
+.duel .stage .me > svg[data-dg] { transform: scale(1.28); transform-origin: 0 100%; margin-right: 46px; } @media (max-width: 599px) { .duel .stage .me > svg[data-dg] { margin-right: 20px; } }
+/* 直式卷是兩欄、格子窄：直式在上面、答案在下面，不要左右擠 */
+@media (min-width: 700px) { .k-col .calc { display: block; } .k-col .q .calc .work + .ansRow { display: flex; margin: 10px 0 0; gap: 10px; } .k-col .q .calc.two .work + .ansRow { display: grid; grid-template-columns: 76px auto; gap: 12px 10px; } .k-col .calc.two .ansRow .lab:first-child { margin-bottom: -8px; } }

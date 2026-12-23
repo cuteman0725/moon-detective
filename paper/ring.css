@@ -1,0 +1,45 @@
+/* 兩個擂台共用的（ring.js）。class 都是 rg 開頭 */
+/* 打不中：他寫的和提示留在格子旁邊，格子不蓋住、不搬家 */
+.pkNo.rgRe { right: 422px; flex-direction: column; gap: 6px; align-items: stretch; } .rgRe .w { flex: none; height: 62px; font-size: 44px; text-align: center; } .rgRe .h { width: auto; height: auto; flex: 1; min-height: 0; padding: 4px 8px; font-size: 26px; line-height: 1.35; } .rgRe .h b { font-size: 25px; } .rgRe .h p { margin: 0; }
+.rgHow { list-style: none; margin: 0; padding: 0; font-family: system-ui, sans-serif; } .rgHow li { font-variant-numeric: tabular-nums; } .rgHow li:last-child { font-size: 1.15em; } .rgHow em, .rgMs em { font-style: normal; color: #d9480f; } .rgAns .h { background: #dff4e3; }
+.rgPut { margin-right: auto; visibility: hidden; min-height: 44px; padding: 0 18px; font: 800 18px/1 system-ui, sans-serif; color: var(--out); background: #ffe58a; border: 3px solid var(--out); border-radius: 14px; } .rgPut.on { visibility: visible; }
+.rgOk { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); min-width: 170px; min-height: 66px; font: 800 26px/1.2 system-ui, sans-serif; color: var(--out); background: #ffcb3a; border: 4px solid var(--out); border-radius: 18px; box-shadow: 0 5px 0 var(--out); z-index: 5; } .rgOk:active { transform: translate(-50%,-50%) translateY(4px); box-shadow: 0 1px 0 var(--out); }
+/* 題目的樣子 */
+.pkQ .rgAp small, .pkNo .rgAp small { display: block; font-size: .5em; line-height: 1.3; } .rgAp { display: inline-block; } .rgPrev { text-decoration: none; font: 700 .52em/1.1 var(--kai); color: #1f6fd0; border: 3px dashed #1f6fd0; border-radius: 10px; padding: 5px 7px; vertical-align: .12em; margin-right: 4px; } .rgNg { color: #8a8171; text-decoration: line-through; text-decoration-color: #e0312c; text-decoration-thickness: 6px; } .rgM-hide .pkSq { background: #ffe58a; }
+/* 雪球、三隻、汗 */
+.rgBall { position: absolute; right: 7%; bottom: 7%; width: min(30%, 170px); z-index: 5; pointer-events: none; } .rgBall svg, .rgSplat svg { display: block; width: 100%; } .rgSplat { position: absolute; left: -12%; right: -12%; top: -6%; z-index: 6; pointer-events: none; } .rgSplat.rgMid { left: 25%; right: 25%; top: 24%; }
+.rgTrio { position: absolute; inset: 0; z-index: 3; pointer-events: none; } .rgTrio span { position: absolute; bottom: 9%; width: min(27%, 190px, 24vh); margin-left: calc(min(27%, 190px, 24vh) / -2); } .rgTrio i { display: block; } .rgTrio i > * { display: block; width: 100%; } .rgTrio b { display: block; width: max-content; margin: 0 auto 12px; background: #fffdf4; border: 4px solid var(--out); border-radius: 12px; padding: 4px 14px; font: 800 38px/1.15 system-ui, sans-serif; color: var(--out); font-variant-numeric: tabular-nums; } .rgHide .pkB, .rgHide .pkCap { opacity: 0; } .t-mole .rgTrio span { bottom: 4%; }
+.rgSw i { position: absolute; width: 11%; top: 6%; left: 2%; animation: rgDrop .8s ease-in infinite; } .rgSw i:nth-child(2) { left: 86%; animation-delay: .25s; } .rgSw i:nth-child(3) { left: 74%; top: -4%; animation-delay: .5s; } .rgSw svg { display: block; width: 100%; } @keyframes rgDrop { 0% { opacity: 0; transform: translateY(-20%); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(150%); } }
+/* 國語的招式：吃注音、倒立、抄錯字 */
+.zsQ .rgEat { color: #fff; background: #d9480f; border-radius: 6px; font-style: normal; } .rgFlip .zsW { rotate: 180deg; } .rgUp .zsIn { rotate: 180deg; translate: 0 -100%; } .zsQ > em { position: relative; } .rgBad { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 .86em/1 var(--kai); color: #6b6252; text-decoration: none; } .rgBad:after { content: ''; position: absolute; left: 0; right: 0; top: 46%; height: 6px; background: #e0312c; rotate: -35deg; border-radius: 3px; }
+.zsT.rgTt { font-size: clamp(32px, 8.6cqw, 64px); -webkit-text-stroke-width: 11px; top: 16%; } .zsBout .rgSplat.rgMid { z-index: 8; }
+/* 紀錄的小牌子 */
+.rgTop { position: absolute; left: 12px; top: 56px; z-index: 5; background: #fffdf4; border: 3px solid var(--out); border-radius: 10px; padding: 3px 10px; font: 700 18px/1.3 var(--kai); color: var(--out); } .rgTop b { font: 800 24px/1 system-ui, sans-serif; color: #d9480f; }
+/* 破紀錄 */
+.rgPt { position: absolute; left: 14%; right: 14%; bottom: -3%; z-index: 4; } .rgPt i { display: block; } .rgPt svg { display: block; width: 100%; overflow: visible; } .rgPt .rgJn { position: absolute; inset: 0; transform-origin: 50% 100%; } .rgTh { position: absolute; left: 32%; bottom: 22%; width: 36%; z-index: 6; } .rgTh svg { display: block; width: 100%; }
+/* 打完那一頁 */
+.rgSum { gap: 9px; } .pkSum .rgRec, .rgRec { margin: 0; font: 700 29px/1.3 var(--kai); } .rgRec b { font: 800 44px/1 system-ui, sans-serif; color: var(--hot); margin: 0 3px; } .rgRec small { font: 700 19px/1.2 var(--kai); color: #6b6252; margin-left: 14px; } .pkSum .rgRec.rgNew, .rgRec.rgNew { color: #c3261c; }
+.rgMs { box-sizing: border-box; background: #fff1ad; border: 3.5px solid var(--out); border-radius: 14px; padding: 7px 20px 9px; width: fit-content; max-width: 100%; margin: 0 auto; } .rgMs h4 { margin: 0 0 3px; font: 700 20px/1.35 var(--kai); color: #8a4a12; text-align: center; } .rgMs ul { list-style: none; margin: 0; padding: 0; text-align: center; } .rgMs li { font: 700 27px/1.3 system-ui, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; } .rgMs li small { font: 700 .72em/1 var(--kai); } .rgMs li .rgAp small { display: inline; font-size: .72em; } .rgTwo ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 34px; } .rgTwo li { font-size: 23px; }
+.rgNx { display: inline-flex; align-items: center; gap: 7px; font: 700 20px/1.3 var(--kai); color: #4a3a6e; } .rgNx b { color: #d9480f; } .rgIc { width: 28px; height: 28px; flex: none; } .rgBye { font: 700 24px/1.35 var(--kai) !important; color: #4b3fa8; margin: 0; text-align: center; } .rgGo { display: flex; gap: 16px; justify-content: center; }
+/* 睡著了的小卡 */
+.rgZz .pn { max-width: 460px; text-align: center; } .rgZb { width: 190px; margin: 6px auto 0; } .rgZb svg { display: block; width: 100%; overflow: visible; } .rgZz h3 { font: 700 32px/1.3 var(--kai); margin: 8px 0 4px; } .rgZz p { font: 700 21px/1.45 var(--kai); margin: 4px 0; } .rgZr { color: #d9480f; }
+/* 換個玩法的櫃子：六盒，兩盒一排 */
+.rgPicA { left: 8%; bottom: 4%; width: 54%; } .rgPicB { right: 6%; bottom: 26%; width: 44%; rotate: -18deg; }
+@media (max-width: 600px) {
+  /* 手機：提示往上長，蓋到台子的下緣，格子不動 */
+  .pkNo.rgRe { right: 0; top: auto; bottom: 190px; z-index: 9; flex-direction: column; gap: 0; align-items: stretch; } .rgRe .w { width: auto; height: 46px; display: flex; align-items: center; justify-content: center; font-size: 29px; border: 3px solid var(--out); border-bottom: 0; border-radius: 12px 12px 0 0; background: #fff; } .rgRe .h { flex: none; min-height: 88px; font-size: 20px; border-width: 3px; } .rgRe .w + .h { border-radius: 0 0 12px 12px; } .rgRe .h b { font-size: 20px; }
+  .rgPut { font-size: 16px; padding: 0 14px; } .rgOk { font-size: 22px; min-height: 58px; }
+  .rgTop { left: 8px; top: 46px; font-size: 14px; padding: 1px 7px; border-width: 2.5px; } .rgTop b { font-size: 19px; } .rgTrio b { font-size: 25px; padding: 2px 8px; border-width: 3px; margin-bottom: 8px; } .rgSum { gap: 6px; } .pkSum .rgRec, .rgRec { font-size: 22px; } .rgRec b { font-size: 34px; } .rgRec small { font-size: 16px; margin-left: 8px; }
+  .rgMs { padding: 4px 12px 6px; } .rgMs h4 { font-size: 17px; } .rgMs li { font-size: 21px; } .rgTwo ul { column-gap: 16px; } .rgTwo li { font-size: 17px; } .rgNx { font-size: 17px; } .rgBye { font-size: 19px !important; } .rgGo { gap: 10px; } .rgGo .btn { padding: 8px 14px; }
+}
+@media (min-width: 900px) and (max-height: 860px) { .rgTrio span { width: min(20%, 150px); margin-left: -75px; } }
+
+/* 從首頁開打的時候，首頁「拖去坐先發」的示範手指不要跑到擂台的格子上 */
+body:has(.pnch) .camDemo, body:has(.zsBout) .camDemo { display: none; } .pkTip { position: relative; z-index: 2; }
+/* 國語擂台：頭目講話放下面，不要蓋住題目牌子；雪球放左邊，不要蓋住「連」 */
+.zsBout .zsSay { top: auto; bottom: 10px; font-size: 40px; } .zsBout .rgBall { right: auto; left: 6%; }
+@media (max-width: 600px) { .zsBout .zsSay { font-size: 26px; bottom: 6px; } }
+/* 紀錄牌放左下，不要蓋住題目；七個字以上的牌子字小一點，手機才放得下 */
+.zsBout .rgTop { top: auto; bottom: 12px; } .zsBout .rgBall { bottom: 17%; }
+.zsPz.rgLg7 .zsW { font-size: 76px; } .zsPz.rgLg8 .zsW, .zsPz.rgLg9 .zsW { font-size: 68px; } .zsPz.rgLg8 .zy, .zsPz.rgLg9 .zy { font-size: 33px; }
+@media (max-width: 600px) { .zsBout .rgTop { bottom: 8px; } .zsPz.rgLg7 .zsW { font-size: 40px; } .zsPz.rgLg8 .zsW { font-size: 35px; } .zsPz.rgLg9 .zsW { font-size: 31px; } .zsPz[class*=rgLg] .zy { font-size: 18px; } }

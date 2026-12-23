@@ -161,3 +161,11 @@ q { quotes: '「' '」'; white-space: nowrap; } .sheet .txt .box { margin: 5px 1
 
 /* 桌上的信 */
 .who.env svg { overflow: visible; filter: drop-shadow(0 6px 0 rgba(0,0,0,.35)); }
+
+/* 還有字沒救就要走 */
+.stayC { width: 118px; margin: -4px auto 2px; } .stayC svg { display: block; width: 100%; height: auto; } .stayP h3, .stayP p { text-align: center; }
+
+/* 紙被咬掉的地方：只畫紙裡面那一半 */
+.slip .bt { transform: none; border-width: 4px; clip-path: inset(-1px -1px -1px 16px); } .slip .bt.b { clip-path: inset(-1px -1px -1px 19px); } .slip .bt.c { clip-path: inset(-1px -1px -1px 12px); }
+/* 頭目沒有被打倒（一半以上沒寫） */
+.finale.lz .king { right: auto; left: 50%; margin-left: max(-19vw, -150px); width: min(38vw, 300px); }

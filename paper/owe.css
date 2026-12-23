@@ -1,0 +1,13 @@
+/* 去救他們、改考卷接著改、再寫一次給老師看 */
+.owTv { display: inline-block; margin-top: 6px; color: #1f5fbf; }
+.slip .story .owGo { margin-top: 16px; min-height: 66px; }
+.owSh .q .rub { display: none; } /* 改過的考卷：橡皮擦收起來 */
+/* 拆信時醒過來的隊員 */
+.owWk { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 6px 20px; padding: 26px 10px 14px; width: 100%; } .owWk > b { flex: 0 0 100%; text-align: center; font: 700 27px/1.4 var(--kai); color: #2a1b3d; } .owWk small { font-size: 19px; color: #1f5fbf; margin-left: 10px; }
+.owBd { position: relative; width: 170px; height: 160px; } .owBd i { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; font-style: normal; } .owBd svg { height: 100%; max-width: 100%; width: auto; }
+.owMt { position: absolute; right: 22px; bottom: 0; display: flex; } .owMt i { display: block; width: 62px; height: 62px; } .owMt svg { width: 100%; height: 100%; }
+@media (max-width: 600px) { .owBd { width: 130px; height: 122px; } .owWk > b { font-size: 23px; } .owMt { right: 84px; } .owMt i { width: 40px; height: 40px; } }
+/* 小卡：他說老師看錯 */
+.owTr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0; } .owTr > i { flex: none; } .owTr span { font-size: 17px; } .owTr span b { font-size: 21px; } .owTr em { font-style: normal; font-weight: 700; color: #2f7a4f; font-size: 17px; }
+.owTr u { display: flex; gap: 10px; text-decoration: none; } .owTr button { min-height: 46px; padding: 6px 16px; border: 2.5px solid #4f9a78; border-radius: 12px; background: #fff; color: #23262f; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.stTop .owTv { color: var(--lamp); }

@@ -11,7 +11,18 @@
 .vt u { position: absolute; right: 0; top: -9px; font-size: 16px; text-decoration: none; color: #e5383b; font-weight: 700; }
 .vt.div .top { border-top: 3px solid #33384a; margin-left: 40px; } .vt.div .top em { margin-left: -40px; margin-right: 0; border-right: 3px solid #33384a; height: 46px; line-height: 46px; border-radius: 0 0 12px 0; }
 .vt.div .top em { width: 40px; font-size: 29px; } .vt .m { color: #6b6557; } .vt.div [data-l$=m] { border-bottom: 2px solid #33384a; margin-left: 40px; } .vt.div [data-l$=m] em { display: none; }
-.vtAsk { display: flex; flex-direction: column; align-items: center; gap: 6px; } .vtAsk p { margin: 0; font-size: 24px; display: flex; gap: 12px; align-items: baseline; } .vtAsk p span { font-size: 27px; font-weight: 700; }
+.vtAsk { display: flex; flex-direction: column; align-items: center; gap: 6px; } .vtAsk p { margin: 0; font-size: 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; align-items: baseline; } .vtAsk p small { flex: 0 0 100%; text-align: center; font-size: 17px; line-height: 1.3; color: #6b6557; } .vtAsk p span { font-size: 27px; font-weight: 700; }
 .vtAsk .box.big { width: 132px; height: 132px; } .vtAsk .box.big.wide { width: 250px; height: 112px; } .vtAsk .btns { margin: 0; padding: 0; }
 .vtBox .msg { flex: 1 0 100%; text-align: center; min-height: 28px; margin: 0; }
 @media (max-width: 599px) { .vt { --z: 30px; font-size: 27px; padding: 6px 10px 8px 2px; } .vt .r { height: 40px; } .vt b { height: 38px; } .vt em { width: 30px; } .vt.div .top, .vt.div [data-l$=m] { margin-left: 34px; } .vt.div .top em { width: 34px; margin-left: -34px; font-size: 23px; height: 38px; line-height: 38px; } .vt .fixed svg { width: 27px; height: 32px; } .vtBox { gap: 4px 14px; } .vtAsk .box.big { width: 118px; height: 118px; } .vtAsk .box.big.wide { width: 230px; height: 98px; } }
+.vt u { font-size: 20px; right: -3px; top: -12px; z-index: 2; background: #fff; border-radius: 8px; padding: 0 3px; line-height: 20px; } .vt .cut:before { content: ''; position: absolute; left: 14%; right: 14%; top: 50%; border-top: 3px solid #e5383b; transform: rotate(-38deg); }
+.vtHop b { display: block; position: relative; font: 700 30px/34px PaperKai, serif; color: #fff; background: #e5383b; border: 3px solid #2a1b3d; border-radius: 12px; padding: 0 9px; } .vtHop b:after, .vtHop b:before { content: ''; position: absolute; bottom: -10px; width: 3px; height: 9px; background: #2a1b3d; border-radius: 2px; left: 32%; transform: rotate(24deg); } .vtHop b:after { left: 60%; transform: rotate(-24deg); }
+.vtMeat { font: 700 24px/40px PaperKai, serif; color: #7a1f2b; width: 50px; text-align: center; background: radial-gradient(circle at 34% 34%, #ffd3cc 0 18%, #ff9c92 19%); border: 3px solid #2a1b3d; border-radius: 46% 54% 60% 40% / 54% 44% 56% 46%; }
+.vt .r { margin-top: 3px; }
+/* 多寫的那一位（借走以後沒有了） */
+.vt .ex s { color: #e5484d; opacity: .75; }
+/* 除法：拿下來的那一位、三層以上的時候矮一點 */
+.vt .dn { color: #6b6557; } .vt .dn[hidden] { display: flex; visibility: hidden; } .vt .dn.drop { animation: vtDrop .42s cubic-bezier(.3, .9, .4, 1.2) both; } @keyframes vtDrop { from { transform: translateY(-86px); opacity: .2; } }
+.vt.div.tall { font-size: 28px; --z: 34px; } .vt.div.tall .r { height: 41px; margin-top: 2px; } .vt.div.tall b { height: 38px; } .vt.div.tall .top em { height: 38px; line-height: 38px; font-size: 25px; } .vt.div.tall .fixed svg { width: 28px; height: 33px; }
+@media (max-width: 599px) { .vt.div.tall { font-size: 24px; --z: 28px; } .vt.div.tall .r { height: 34px; } .vt.div.tall b { height: 32px; } .vt.div.tall .top em { height: 32px; line-height: 32px; font-size: 21px; } .vt.div.tall .fixed svg { width: 24px; height: 28px; } }
+@media (prefers-reduced-motion: reduce) { .vt .dn.drop { animation: none; } }

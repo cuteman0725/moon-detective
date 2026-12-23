@@ -974,16 +974,16 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
     var d = S.dayNum(), totN = 0, totOk = 0, active = 0, n14 = 0, ok14 = 0, gs14 = 0, ss = S.stats(B, st), master = 0, seen = 0;
     Object.keys(st.days).forEach(function (k) { totN += st.days[k].n || 0; totOk += st.days[k].ok || 0; });
     Object.keys(ss).forEach(function (k) { master += ss[k].master; seen += ss[k].seen; });
-    var cells = '';
+    var cells = '', onlyPaper = false; // 那天沒做複習，可是寫完一張字怪考卷：也算有來
     for (var i = 13; i >= 0; i--) {
-      var x = d - i, r = st.days[x], dt = dateOf(x), cls = r && r.fin ? 'fin' : r && r.n ? 'part' : '';
+      var x = d - i, r = st.days[x], dt = dateOf(x), cls = r && r.fin ? 'fin' : r && (r.n || r.pa) ? 'part' : ''; if (r && r.pa && !r.fin) onlyPaper = true;
       if (r && r.n) { active++; n14 += r.n; ok14 += r.ok || 0; gs14 += r.gs || 0; }
-      cells += '<div class="' + cls + (i === 0 ? ' today' : '') + '" title="' + dt.m + '/' + dt.dd + '"><b>' + (cls === 'fin' ? '✅' : cls === 'part' ? '🟡' : '·') + '</b>' + dt.m + '/' + dt.dd + '<br>週' + dt.wd + '<br>' + (r && r.n ? r.n + ' 張' : '') + '</div>';
+      cells += '<div class="' + cls + (i === 0 ? ' today' : '') + '" title="' + dt.m + '/' + dt.dd + '"><b>' + (cls === 'fin' ? '✅' : r && r.pa ? '📝' : cls === 'part' ? '🟡' : '·') + '</b>' + dt.m + '/' + dt.dd + '<br>週' + dt.wd + '<br>' + (r && r.n ? r.n + ' 張' : '') + '</div>';
     }
     $('pSum').innerHTML = '<div class="tiles"><div><b>' + S.streak(st) + '</b><span>🔥 連續天數</span></div><div><b>' + totN + '</b><span>總共複習（張）</span></div><div><b>' + pctTxt(totOk, totN) + '</b><span>答對率</span></div>'
       + '<div><b>' + seen + '</b><span>學過的卡</span></div><div><b>' + master + '</b><span>記牢了</span></div><div><b>' + (st.beat || 0) + ' / ' + S.monsters(B, st).length + '</b><span>打倒／還在的小怪物</span></div></div>';
     $('pCal').innerHTML = '<p class="lead" style="margin:0">最近 14 天做了 <b>' + active + '</b> 天，共 ' + n14 + ' 張，答對率 <b>' + pctTxt(ok14, n14) + '</b>。' + (gs14 ? '答對的裡面，有 <b>' + gs14 + '</b> 張她說是用猜的（那些卡隔天會再考）。' : '') + '</p>'
-      + '<div class="cal14">' + cells + '</div><p class="small" style="margin:6px 0 0">✅ 做完　🟡 有做、沒做完　· 沒有做</p>';
+      + '<div class="cal14">' + cells + '</div><p class="small" style="margin:6px 0 0">✅ 做完　🟡 有做、沒做完　' + (onlyPaper ? '📝 寫完一張字怪考卷（也算一天）　' : '') + '· 沒有做</p>';
     var rows = unitRows(), weak = weakest(rows), h = '<table class="ptable"><thead><tr><th>單元</th><th class="n">學過</th><th class="n">答對率</th><th class="n">👾</th></tr></thead><tbody>', last = '';
     rows.forEach(function (r) {
       if (r.u.s !== last) {
@@ -2127,5 +2127,7 @@ details.parent summary{font-size:19px;font-weight:800;cursor:pointer;min-height:
   window.addEventListener('hashchange', function () { if (location.hash === '#parent' && !run) { renderParent(); show('vParent'); } });
 })();
 </script>
+<script>/* 正在做題目、爸媽正在看紀錄的時候先不動 */ window.NEWDAY_KEYS = ['studyReviewV1']; window.NEWDAY_BUSY = function () { return document.getElementById('vHome').hidden && document.getElementById('vDone').hidden; };</script>
+<script src="newday.js"></script>
 </body>
 </html>

@@ -34,6 +34,20 @@ footer{text-align:center;color:#888;font-size:14px;margin-top:30px}
 .zone .arr{font-size:26px;transition:transform .2s}.zone[open] .arr{transform:rotate(180deg)}
 .zone .zoneIn{padding:0 10px 2px}
 @media (prefers-reduced-motion:reduce){.zone .arr{transition:none}}
+/* 字怪考卷：最大的一張，今天誰在睡覺直接看得到 */
+.ph{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:center;margin:0 0 18px;padding:18px 20px 20px;border-radius:26px;background:repeating-linear-gradient(transparent 0 38px,rgba(74,120,190,.16) 38px 40px),linear-gradient(135deg,#ffe58f,#ffc9dd);color:#2b2d42;text-decoration:none;border:4px solid #2a1b3d;box-shadow:0 8px 0 #2a1b3d}
+.ph:active{transform:translateY(5px);box-shadow:0 3px 0 #2a1b3d}
+.ph .phM{width:clamp(84px,19vw,150px);height:auto;display:block}
+.ph b{display:block;font-size:clamp(28px,7.4vw,42px);line-height:1.2;letter-spacing:1px}
+.ph #paperSub{display:block;margin-top:4px;font-size:clamp(17px,4.5vw,21px);font-weight:700;line-height:1.45;color:#4a3b52}
+.phZ:not([hidden]){display:flex;align-items:flex-end;gap:8px;margin-top:8px}
+.phZ svg{width:clamp(58px,16.5vw,84px);height:auto;display:block;overflow:visible}
+.phGo{grid-column:1/-1;margin-top:8px;display:flex;align-items:center;justify-content:center;min-height:66px;border:4px solid #2a1b3d;border-radius:20px;background:#ffd23e;box-shadow:0 5px 0 #2a1b3d;font-size:clamp(25px,6.6vw,32px);font-weight:900;letter-spacing:2px}
+.phEnd{margin:-4px 0 16px;text-align:center;font-size:18px;font-weight:700;color:#4a3b52}
+/* 期末考小日曆：釘在考卷卡片下面 */
+.fl:not([hidden]){display:flex;align-items:center;gap:14px;position:relative;margin:-14px 14px 18px;padding:12px 16px 10px 12px;min-height:66px;background:#fffdf4;border:4px solid #2a1b3d;border-radius:0 0 18px 18px;color:#2b2d42;text-decoration:none;font-size:clamp(18px,4.8vw,23px);font-weight:800;line-height:1.35}
+.fl i{flex:0 0 60px;font-style:normal;text-align:center;background:#fff;border:3px solid #2a1b3d;border-top:12px solid #e8372c;border-radius:7px;transform:rotate(-4deg);padding:2px 0 3px}.fl i b{display:block;font-size:27px;line-height:1}.fl i small{display:block;font-size:12px;line-height:1.25}
+.fl span{flex:1;min-width:0}.fl em{display:block;font-style:normal;font-size:16px;color:#b0401f}.fl u{text-decoration:none;font-size:30px;line-height:1}
 </style>
 </head>
 <body>
@@ -46,7 +60,9 @@ footer{text-align:center;color:#888;font-size:14px;margin-top:30px}
 </header>
 <main>
   <!-- 寫考卷 START（入口而已，遊戲在 paper/ 裡面） -->
-  <a href="../paper/" id="paperLink" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#ffe08a,#ffc9dd);color:#2b2d42;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.1);border:3px solid #2a1b3d"><svg viewBox="-6 -4 132 126" width="58" height="56" style="flex:none" aria-hidden="true"><g transform="translate(60 116) scale(0.950) translate(-60 -116)"><g><path d="M17 76C7 78 4 88 9 93" fill="none" stroke="#2a1b3d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 76C7 78 4 88 9 93" fill="none" stroke="#9a7cf0" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M103 76C113 78 116 88 111 93" fill="none" stroke="#2a1b3d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M103 76C113 78 116 88 111 93" fill="none" stroke="#9a7cf0" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="42" cy="110" rx="11" ry="6.5" fill="#5333ad" stroke="#2a1b3d" stroke-width="3.6"/><ellipse cx="78" cy="110" rx="11" ry="6.5" fill="#5333ad" stroke="#2a1b3d" stroke-width="3.6"/><path d="M34 36L22 16M48 28L43 8M72 28L77 8M86 36L98 16" fill="none" stroke="#2a1b3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 24C90 24 107 46 107 74C107 99 88 108 60 108C32 108 13 99 13 74C13 46 30 24 60 24Z" fill="#9a7cf0" stroke="#2a1b3d" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 50C33 40 40 34 48 32" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/><ellipse cx="60" cy="91" rx="27" ry="14.5" fill="#ebe3ff" stroke="#5333ad" stroke-width="2.2"/><text x="60" y="100.5" text-anchor="middle" font-size="27" fill="#2a1b3d">怪</text><g><g><circle cx="60" cy="50" r="20.0" fill="#fff" stroke="#2a1b3d" stroke-width="3.6"/><g><circle cx="60" cy="51" r="10.4" fill="#2a1b3d"/><circle cx="56.4" cy="46.9" r="3.7" fill="#fff"/></g></g><g transform="translate(60 76) scale(1 1) translate(-60 0)"><g><ellipse cx="60" cy="2" rx="9" ry="5" fill="#7c1f3c" stroke="#2a1b3d" stroke-width="3.6"/></g></g></g></g></g></svg><span style="flex:1;min-width:0"><b style="display:block;font-size:clamp(20px,5.4vw,26px)">字怪考卷</b><span id="paperSub" style="font-size:15px;color:#4a3b52">字怪把考卷上的字吃掉了，拿筆寫回去！</span></span><span style="font-size:26px" aria-hidden="true">✍️</span></a>
+  <a href="../paper/" id="paperLink" class="ph"><svg viewBox="-6 -4 132 126" class="phM" aria-hidden="true"><g transform="translate(60 116) scale(0.950) translate(-60 -116)"><g><path d="M17 76C7 78 4 88 9 93" fill="none" stroke="#2a1b3d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 76C7 78 4 88 9 93" fill="none" stroke="#9a7cf0" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M103 76C113 78 116 88 111 93" fill="none" stroke="#2a1b3d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M103 76C113 78 116 88 111 93" fill="none" stroke="#9a7cf0" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="42" cy="110" rx="11" ry="6.5" fill="#5333ad" stroke="#2a1b3d" stroke-width="3.6"/><ellipse cx="78" cy="110" rx="11" ry="6.5" fill="#5333ad" stroke="#2a1b3d" stroke-width="3.6"/><path d="M34 36L22 16M48 28L43 8M72 28L77 8M86 36L98 16" fill="none" stroke="#2a1b3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 24C90 24 107 46 107 74C107 99 88 108 60 108C32 108 13 99 13 74C13 46 30 24 60 24Z" fill="#9a7cf0" stroke="#2a1b3d" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 50C33 40 40 34 48 32" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/><ellipse cx="60" cy="91" rx="27" ry="14.5" fill="#ebe3ff" stroke="#5333ad" stroke-width="2.2"/><text x="60" y="100.5" text-anchor="middle" font-size="27" fill="#2a1b3d">怪</text><g><g><circle cx="60" cy="50" r="20.0" fill="#fff" stroke="#2a1b3d" stroke-width="3.6"/><g><circle cx="60" cy="51" r="10.4" fill="#2a1b3d"/><circle cx="56.4" cy="46.9" r="3.7" fill="#fff"/></g></g><g transform="translate(60 76) scale(1 1) translate(-60 0)"><g><ellipse cx="60" cy="2" rx="9" ry="5" fill="#7c1f3c" stroke="#2a1b3d" stroke-width="3.6"/></g></g></g></g></g></svg><span><b>字怪考卷</b><span id="paperSub">字怪把考卷上的字吃掉了，拿筆寫回去！</span><span class="phZ" id="paperZ" hidden></span></span><span class="phGo" id="paperGo">開打 ✍️</span></a>
+  <a href="../paper/#final" id="finLeaf" class="fl" hidden></a><!-- 設了期末考才有的小日曆，點了直接開今天那一張 -->
+  <p class="phEnd" id="paperEnd">寫完這張，今天就可以收工。</p>
   <!-- 寫考卷 END -->
   <!-- 今天的複習 START -->
   <a href="../review/" id="todayReview" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:16px;border-radius:22px;background:linear-gradient(135deg,#d9cfff,#ffe1f0);color:#2b2d42;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.1);border:3px solid #7b61ff"><span style="font-size:44px;line-height:1">🧠</span><span style="flex:1;min-width:0"><b id="trTitle" style="display:block;font-size:clamp(20px,5.4vw,26px)">今天的複習</b><span id="trSub" style="font-size:15px;color:#555">每天 5～10 分鐘，國語、數學、自然、社會、英語混著練，越練記越牢</span></span><span id="trGo" style="font-size:16px;font-weight:800;background:#7b61ff;color:#fff;border-radius:999px;padding:8px 14px;white-space:nowrap">開始 ➜</span></a>
@@ -76,8 +92,8 @@ footer{text-align:center;color:#888;font-size:14px;margin-top:30px}
 <script>
 /* 新增科目：在這個陣列加一筆就好（href 留空 = 即將推出） */
 var SUBJECTS = [
-  { name: "自然", icon: "🔬", color: "#4d96ff", bg: "#e6f0ff", href: "../nature/", desc: "轉轉月相轉盤、觀察月相的祕密，再到水邊認識水生植物和動物，還能打造自己的池塘、玩翻牌配對，跟著闖關地圖集滿偵探卡！還有物質變化實驗室：做巧克力和紫色高麗菜實驗，看溫度、酸鹼怎麼讓物質改變！第四單元有聲光實驗室：看振動怎麼產生聲音、聲音怎麼傳播，光怎麼直線前進和反射，還能轉萬花筒！", count: 9 },
-  { name: "社會", icon: "🗺️", color: "#2a9d8f", bg: "#d8f3dc", href: "../social/", desc: "地圖、五大地形、氣候、家鄉的人口，還有多元文化（飲食、服飾、語言）和節慶禮俗！期末的探究與實作，換你當家鄉故事導覽員！", count: 9 },
+  { name: "自然", icon: "🔬", color: "#4d96ff", bg: "#e6f0ff", href: "../nature/", desc: "月相、水生家族、物質變化，還有聲光實驗室！", count: 9 },
+  { name: "社會", icon: "🗺️", color: "#2a9d8f", bg: "#d8f3dc", href: "../social/", desc: "地圖、地形、氣候、人口，還有各族群的文化和節慶！", count: 9 },
   { name: "數學", icon: "🔢", color: "#ff9f1c", bg: "#fff1d6", href: "../math/", desc: "一億以內的大數、乘法和除法直式、量角器和旋轉角、公里、三角形，還有小數、四則計算、分數和統計圖！", count: 10 },
   { name: "國語", icon: "📖", color: "#ff6b9a", bg: "#ffe6ef", href: "../chinese/", desc: "南一版：第 1～12 課 (含第八課「四季的頭髮」完整版 🍃、第九課「阿白觀察記」🐦、第十課「老鼠嫁女兒」🐭、第十一課「豆粥婆婆」🥣、第十二課「戴斗笠的地藏」⛩️)，練習生字、語詞、句型和修辭，還有改錯字練習，以及語文天地三・四（遊記、安排段落、讀故事和說故事）🌳！", count: 14 },
   { name: "英語", icon: "🔤", color: "#9b5de5", bg: "#f3e8ff", href: "../english/", desc: "康軒 Wonder World 3：Unit 1 The Big Wind（天氣）、Unit 2 Going Back Home（時間）、Unit 3 Be Honest（文具）、Unit 4 Earthquake Drill（位置），單字、句型、Magic e 發音、課本韻文、聽力和拼字遊戲，還有 Review 1 期中複習、Review 2 複習和 Let's Write 寫作、Halloween 萬聖節！", count: 7 }
@@ -91,6 +107,7 @@ document.getElementById("subjects").innerHTML = SUBJECTS.map(function (s) {
 }).join("");
 </script>
 <script src="../review/srs.js"></script>
+<script src="../review/newday.js"></script>
 <script src="../review/pal.js"></script>
 <script src="../review/bank.js"></script>
 <script>
@@ -106,15 +123,43 @@ document.getElementById("subjects").innerHTML = SUBJECTS.map(function (s) {
     t.textContent = "今天的複習：" + p.queue.length + " 張"; s.textContent = "大約 " + SRS.minutes(p.queue.length) + " 分鐘" + (mon ? "・👾 " + mon + " 隻小怪物在等你" : "") + (n ? "・🔥 連續 " + n + " 天" : "");
   }
 })();
-/* 字怪考卷：考卷寫到一半、有字怪要回來報仇，就寫在卡片上（只讀 paper/ 的紀錄 paperV1，不寫） */
+/* 字怪考卷：今天的事直接寫在卡片上（只讀 paper/ 的紀錄 paperV1，不寫）
+   交了、還沒改完 → 看幾分　寫到一半 → 接著寫　還有人關在考卷上（hist 的 lk，見 paper/owe.js）→ 去救他們　今天寫過了 → 再寫一張　有期末考計畫 → 今天那一張
+   有隊員睡著了 → 去叫醒他們（網址帶著 #cn，進去就是有他們的那一張）　字怪要回來報仇、第一次玩 → 開打。埋在時光膠囊裡的不算睡著
+   睡著的只露出注音：國字就是考卷的答案，不能先給他看到 */
 (function () {
-  var s = document.getElementById("paperSub"); if (!s || !window.SRS) return;
+  var s = document.getElementById("paperSub"), go = document.getElementById("paperGo"), z = document.getElementById("paperZ"); if (!s || !window.SRS) return;
+  function bed(zy, c) {
+    return '<svg viewBox="0 0 92 80" aria-hidden="true"><g stroke="#2a1b3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 64V42C14 20 28 10 46 10S78 20 78 42V64Z" fill="#fffdf4"/><path d="M29 34q5 5 11 0M52 34q5 5 11 0" fill="none"/><path d="M5 50q20-9 41 0t41 0V71q0 5-5 5H10q-5 0-5-5Z" fill="' + c + '"/></g><text x="46" y="70" text-anchor="middle" font-size="18" font-weight="800" fill="#2a1b3d">' + zy + '</text><text x="76" y="14" font-size="17" font-weight="800" fill="#6d5f86">z</text></svg>';
+  }
   try {
-    var p = JSON.parse(localStorage.getItem("paperV1") || "{}"), d = SRS.dayNum(), last = (p.hist || []).filter(function (h) { return h.d === d; }).pop();
+    var p = JSON.parse(localStorage.getItem("paperV1") || "{}"), st = SRS.load(), d = SRS.dayNum(), hist = p.hist || [], last = hist.filter(function (h) { return h.d === d; }).pop(), team = (p.crew || {}).team || {}, by = {};
     var rev = ((p.mon || {}).rev || []).filter(function (r) { return r.d < d; }).length;
-    if (p.draft && p.draft.d === d) s.textContent = "考卷寫到一半，字怪還抱著字不放！";
-    else if (rev) s.textContent = (rev > 5 ? "好幾" : rev + " ") + "隻字怪貼著 OK 繃，回來找你了！";
-    else if (last) s.textContent = "今天考了 " + (last.now || last.score) + " 分，字怪都在瓶子裡了。";
+    (window.REVIEW_BANK ? REVIEW_BANK.cards : []).forEach(function (c) { if (c.type === "write" && c.zy) by[c.id] = c.zy; });
+    var cap = (p.capsule || {}).list || [], link = document.getElementById("paperLink"), N = { cn: "國語", ma: "數學", na: "自然", so: "社會" }, e = p.exam || {}, f = e.on && e.fin, pl = f && f.pl && f.d > d ? (f.pl[d] || []).filter(function (x) { return ((f.log || {})[d] || []).indexOf(x[0]) < 0; }) : [],
+      own = hist.filter(function (h) { return h.d === d && h.lk !== undefined && h.pk; }).pop(),
+      nap = Object.keys(team).map(function (k) { return team[k]; }).filter(function (o) { var r = o && st.cards[o.id]; return r && r.due <= d && o.last !== d && !cap.some(function (b) { return b.id === o.id || b.tk === o.k; }); }).sort(function (a, b) { return b.last - a.last || b.lv - a.lv; }) /* 順序和考卷桌上一樣，看到的才會是同一個 */, beds = nap.filter(function (o) { return by[o.id]; });
+    if (p.draft && p.draft.x && p.draft.x.hd && d - p.draft.d < 8) { s.textContent = "考卷已經交了，還沒看到分數！"; go.textContent = "看幾分 ✍️"; return; }
+    if (p.draft && p.draft.d === d) { s.textContent = "考卷寫到一半，字怪還抱著字不放！"; go.textContent = "接著寫 ✍️"; return; }
+    if (own) { var w = own.s === "cn" ? "字" : "答案", need = Math.min(own.lk, 3 - Object.keys(((p.papers || {})[own.pk] || {}).fix || {}).length); /* 救滿 3 個就好 */ s.textContent = need > 0 ? N[own.s] + "考卷上，還有 " + own.lk + " 個" + w + "在等你。" : "人都救回來了，就差去打頭目！"; go.textContent = need > 0 ? "去救他們 ✍️" : "去打頭目 ✍️"; return; }
+    if (last && last.lz) { s.textContent = "上一張他沒有走，還在等你！"; go.textContent = "再打一次 ✍️"; return; }
+    if (last) { s.textContent = "今天考了 " + (last.now || last.score) + " 分，字怪都在瓶子裡了。"; go.textContent = "再寫一張 ✍️"; return; }
+    if (pl.length) { s.textContent = "期末考計畫，今天寫" + N[pl[0][0]] + "。"; go.textContent = "開始寫 ✍️"; link.href = "../paper/#final"; return; }
+    if (nap.length) {
+      s.textContent = (nap.length < 5 ? nap.length + " 個" : "") + "隊員睡著了，寫對就會醒來！"; go.textContent = "去叫醒他們 ✍️";
+      var n = innerWidth < 600 ? 3 : 4, /* 有很多個的時候不寫數字，免得看了就累 */ l = beds.slice(0, n), by1 = {}; nap.forEach(function (o) { by1[o.s] = (by1[o.s] || 0) + 1; }); link.href = "../paper/#" + (l.length ? "cn" : Object.keys(by1).sort(function (a, b) { return by1[b] - by1[a]; })[0]); /* 說要去叫醒誰，進去就是那一科 */ if (!l.length) return;
+      z.innerHTML = l.map(function (o, i) { return bed(by[o.id], ["#9fd8ff", "#ffb3c7", "#c6e59a", "#d9c6ff"][i]); }).join(""); z.hidden = false;
+    } else if (rev) s.textContent = (rev > 5 ? "好幾" : rev + " ") + "隻字怪貼著 OK 繃，回來找你了！";
+    else if (hist.length) s.textContent = "新的考卷到了，今天換誰來搗蛋？";
+  } catch (e) {}
+})();
+/* 期末考小日曆（只讀 paperV1：exam.fin.pl 是 paper/desk1.js 存的計畫 { 哪一天: [[科目, 寫多少]] }，沒設期末考、考完了就不出現） */
+(function () {
+  try {
+    var p = JSON.parse(localStorage.getItem("paperV1") || "{}"), d = SRS.dayNum(), e = p.exam || {}, f = e.on && e.fin, box = document.getElementById("finLeaf"), end = document.getElementById("paperEnd"), N = { cn: "國語", ma: "數學", na: "自然", so: "社會" }, n, l, did;
+    if ((p.hist || []).some(function (h) { return h.d === d && !h.lz; })) end.textContent = "今天寫過了，想收工就收工。";
+    if (!f || !f.pl || !(f.d >= d)) return; n = f.d - d; did = (f.log || {})[d] || []; l = (f.pl[d] || []).filter(function (x) { return did.indexOf(x[0]) < 0; });
+    box.innerHTML = "<i><small>" + (n ? "還有" : "就是") + "</small><b>" + (n || "今") + "</b><small>天</small></i><span><em>期末考</em>" + (!n ? "今天考試，加油！" : l.length ? "今天：" + N[l[0][0]] + " " + l[0][1] : "今天的寫好了") + "</span><u>›</u>"; box.hidden = false; if (!n || !l.length) box.href = "../paper/";
   } catch (e) {}
 })();
 /* 夥伴：在「今天的複習」裡選的角色，畫法在 review/pal.js */
