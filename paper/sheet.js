@@ -56,7 +56,10 @@
     function frozen(q) {
       var ink = still.ink[q.i] || [], rt = still.rt[q.i] || [], w = q.el.querySelector('[data-work]'), k = still.work[q.i], r = still.wr && still.wr[q.i] || 0.23; q.pick = still.pick ? still.pick[q.i] : null; q.el.classList.add('marked');
       Array.prototype.forEach.call(q.el.querySelectorAll('.box[data-b]'), function (b) { var i = +b.getAttribute('data-b'); if (ink[i]) S.print(b, ink[i], rt[i], still.col && still.col[q.i] && still.col[q.i][i]); });
-      if (w && k) { w.classList.add('has'); w.insertAdjacentHTML('beforeend', Pad.svg(k, { cls: 'was', color: '#3a3f4b', width: 0.55, box: [100, 100 * r] })); } ring(q);
+      if (w && k) { // 計算區的高度跟著筆跡：寫到哪裡，框就到哪裡
+        var hi = 0; Pad.unpack(k).forEach(function (s) { s.forEach(function (a) { hi = Math.max(hi, a[1]); }); }); hi = Math.max(12, hi + 4); w.classList.add('has'); w.style.height = 'auto'; w.style.aspectRatio = '100 / ' + hi.toFixed(1);
+        w.insertAdjacentHTML('beforeend', Pad.svg(k, { cls: 'was', color: '#3a3f4b', width: 0.55, box: [100, hi] }));
+      } ring(q);
     }
     if (still) { sh.locked = true; d.classList.add('locked', 'old'); }
     sh.q.forEach(function (q) {
@@ -87,7 +90,7 @@
     sh.ring = ring; sh.rub = rub;
     sh.done = function (q) { return q.it.boxes.some(function (b, i) { return !b.isUnit && q.pads[i] && !q.pads[i].empty(); }); };
     /* sh.part＝考卷現在這一面的題目（沒有就是整張） */ sh.blank = function () { return (sh.part || sh.q).filter(function (q) { return !sh.done(q); }); };
-    sh.judge = function (q) { var r = P.judge(q.it, q.pads, q.work); if (q.it.type === 'gai' && r.v === 'ok' && q.pick !== null && q.pick !== q.it.bad) { r.v = 'part'; r.ring = true; } r.max = q.it.pts || 0; r.pts = cut(q, points(q.it, r)); q.res = r; return r; };
+    sh.judge = function (q) { var r = P.judge(q.it, q.pads, q.work); r.boxes.forEach(function (b, i) { if (P.mess(b, q.pads[i])) b.mess = true; }); /* 亂塗的那一格 */ if (q.it.type === 'gai' && r.v === 'ok' && q.pick !== null && q.pick !== q.it.bad) { r.v = 'part'; r.ring = true; } r.max = q.it.pts || 0; r.pts = cut(q, points(q.it, r)); q.res = r; return r; };
     function cut(q, p) { return p && o.less ? Math.max(0, p - o.less(q)) : p; } // 這一題要少拿幾分（看過注音、沒寫直式）
     function points(it, r) { // 應用題：算式、答案、單位分開給分；其他題目全對全拿、半對一半
       var f = it.pts || 0, p; if (!it.expr) return r.v === 'ok' ? f : r.v === 'part' ? Math.floor(f / 2) : 0;

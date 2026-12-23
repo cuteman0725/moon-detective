@@ -135,7 +135,7 @@
     var l = sh.q.filter(function (q) { return U.spec(q.it); }), c = l.filter(function (q) { var p = q.el.parentNode; return !q.it.word && p && p.firstElementChild === q.el; })[0], w = l.filter(function (q) { return q.it.word; })[0]; return (kind === 'big' ? [c, w] : kind === 'word' ? [w || c] : [c || w]).filter(Boolean);
   };
   G.on('write', function (x) {
-    if (x.cur.s !== 'ma') return; var sh = x.sh, o = sh.o, n = 0, old = D.cur && D.cur.k === x.cur.seed ? D.cur.s : {}, told = false; shots = [];
+    if (x.cur.s !== 'ma') return; var sh = x.sh, o = sh.o, n = 0, old = D.cur && D.cur.k === x.cur.seed ? D.cur.s : {}, told = false; shots = []; if (x.cur.kind === 'word' && !D.n) return; /* 還沒射過箭：應用題卷已經有畫圖、螢光筆要認識，箭等下一張數學再出來 */
     U.pick(sh, x.cur.kind).forEach(function (q) { mount(q, U.spec(q.it), !n++); if (old[q.i]) { q.gz.p = old[q.i][0]; q.gz.fuel = !!old[q.i][1]; q.gz.t = 1; put(q); } });
     function wrap(k, f) { var g = o[k]; o[k] = function (q) { if (g) g.apply(null, arguments); if (q.gz && !sh.locked) f.apply(null, arguments); }; }
     wrap('onTouch', function (q) { clearTimeout(q.gz.tm); hush(); }); wrap('onWrite', function (q) { clearTimeout(q.gz.tm); }); wrap('onIdle', function (q) { later(q); }); wrap('onWipe', function (q, i) { if (!i) calm(q); });

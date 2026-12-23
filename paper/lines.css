@@ -1,0 +1,12 @@
+/* 名片上的三個小章、收尾那一句（lines-run.js） */
+.lnRow { margin: 8px 0 12px; text-align: center; } .lnRow > p { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: #6d5f86; } .lnAll > p { color: #c2314c; font-size: 18px; }
+.lnRow > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .lnRow span { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.lnRow i { width: 50px; height: 50px; border: 2.5px dashed #cbbf9f; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 29px/1 PaperKai, serif; }
+.lnRow .lnOn i { border: 3px double #d92b2b; border-width: 5px; color: #d92b2b; background: #fff4ee; transform: rotate(calc(var(--i) * 9deg - 9deg)); } .lnRow small { font: 700 16px/1.35 PaperKai, serif; color: #4b4066; min-height: 22px; overflow-wrap: anywhere; } .lnRow small b { color: #d92b2b; }
+.lnYay { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; padding: 8px 10px; border-radius: 12px; background: #ffe9a8; font-size: 20px; font-weight: 800; color: #2a1b3d; } .lnYay svg { width: 44px; height: 34px; flex: none; }
+@media (max-width: 599px) { .lnYay { font-size: 17px; } .lnYay svg { width: 34px; height: 27px; } .lnRow small { font-size: 14.5px; } }
+/* 生字簿一行：7、8 個字的句子（lines-run.js 加的 class） */
+.kdLb.ln7 { font-size: 25px; letter-spacing: 0; } .kdLb.ln-8 { font-size: 23px; } .kdLb.ln7 u { flex: none; width: 27px; height: 29px; margin: 0 2px; } .kdLb.ln7 small { font-size: 17px; margin: 0 -4px 0 -5px; }
+@media (max-width: 599px) { .kdLb.ln7 { font-size: 24px; } .kdLb.ln-8 { font-size: 22px; } }
+.kdLb.ln7 ~ .kdBk .kdOl { right: auto; left: 50%; top: 4px; height: auto; flex-direction: column; gap: 0; transform: translateX(-50%); } /* 句子長，「上次」移到兩格中間，不蓋到注音 */
+@media (max-width: 599px) { .lnYay { font-size: 16px; gap: 6px; padding: 8px 4px; } .lnYay span { text-wrap: balance; } }

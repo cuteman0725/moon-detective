@@ -55,7 +55,7 @@
     if (card.type === 'write') {
       if (!HW.has(card.c)) return null;
       var tx = card.tx && card.tx.length <= 8 ? card.tx : (card.w || []).slice().sort(function (a, b) { return b.length - a.length; }).filter(function (w) { return w.length <= 6; })[0] || card.tx || card.c;
-      if (tx.indexOf(card.c) < 0) tx = card.c; if (CLEAR[card.c]) tx = CLEAR[card.c]; it.text = tx; it.c = card.c; it.zy = card.zy; it.words = card.w || [];
+      if (tx.indexOf(card.c) < 0) tx = card.c; if (CLEAR[card.c] && !card.ln /* lines.js 換過的句子照用 */) tx = CLEAR[card.c]; it.text = tx; it.c = card.c; it.zy = card.zy; it.words = card.w || [];
       it.type = want === 'yin' ? 'yin' : 'zi'; it.boxes = [];
       if (it.type === 'yin') it.boxes.push({ k: 'zy', want: card.zy }); else tx.split('').forEach(function (c) { if (c === card.c) it.boxes.push({ k: 'han', want: c }); });
       it.ans = it.type === 'yin' ? card.zy : card.c; it.ex = '「' + card.c + '」部首是' + card.bs + '，共 ' + card.tot + ' 畫。'; return it;
@@ -117,12 +117,16 @@
     while (sum !== 100 && all.length && guard++ < 999) { if (all[k].pts + step > 0) { all[k].pts += step; sum += step; } k = (k - 1 + all.length) % all.length; }
     return { s: subj, secs: secs, items: all, total: 100 };
   }
-  /* 填充題的語詞：這一大題的答案，加兩個會搞混的 */
-  function bankOf(items) {
-    var a = items.map(function (x) { return x.ans; }), o = [];
-    items.forEach(function (x) { (x.opts || []).forEach(function (w) { w = plain(w); if (w.length <= 6 && a.indexOf(w) < 0 && o.indexOf(w) < 0) o.push(w); }); });
-    return shuffle(a.concat(shuffle(o).slice(0, 2)));
-  }
+  /* 填充題的語詞：這一大題的答案，加兩個會搞混的。每一種字數至少要有兩個語詞，不然數一數格子就知道答案；字數對不上任何一題的，最後才拿來用。mix＝怎麼洗牌（exam.js 有自己的） */
+  var bankOf = P.bankOf = function (items, mix) {
+    var a = items.map(function (x) { return x.ans; }), o = [], add = [], len = {}, w1; mix = mix || shuffle; a.forEach(function (w) { len[w.length] = 1; });
+    items.forEach(function (x) { (x.opts || []).forEach(function (w) { w = plain(w); if (w.length <= 6 && a.indexOf(w) < 0 && o.indexOf(w) < 0) o.push(w); }); }); o = mix(o);
+    function left(f) { return o.filter(function (w) { return add.indexOf(w) < 0 && f(w); }); }
+    items.forEach(function (x) { var n = x.ans.length, own; if (a.concat(add).filter(function (w) { return w.length === n; }).length > 1) return; own = (x.opts || []).map(plain); own = left(function (w) { return w.length === n && own.indexOf(w) >= 0; })[0] || left(function (w) { return w.length === n; })[0] || near(x, n); if (own) add.push(own); });
+    function near(x, n) { var l = []; B.cards.forEach(function (c) { if (c.u !== x.u || c.id === x.id || c.type !== 'pick') return; var q = B.make(c); (q && q.opts || []).forEach(function (w) { w = plain(w); if (w.length === n && /^[\u4e00-\u9fff]+$/.test(w) && a.indexOf(w) < 0 && add.indexOf(w) < 0 && l.indexOf(w) < 0) l.push(w); }); }); return mix(l)[0]; } /* 自己的選項裡沒有一樣長的：同一個單元別題的選項借一個 */
+    while (add.length < 2) { w1 = left(function (w) { return len[w.length]; })[0] || left(function () { return true; })[0]; if (!w1) break; add.push(w1); }
+    return mix(a.concat(add));
+  };
   /* 整張考卷存成純資料，P.thaw 再變回考卷 */
   var KEEP = ['id', 'type', 'u', 'label', 'text', 'c', 'zy', 'parts', 'bad', 'wrong', 'q', 'opts', 'a', 'word', 'calc', 'unit', 'ans', 'boxes', 'pts'];
   P.freeze = function (paper) { return { s: paper.s, secs: paper.secs.map(function (s) { return { type: s.type, word: s.word, pts: s.pts, bank: s.bank || undefined, items: s.items.map(function (it) { var o = {}; KEEP.forEach(function (k) { if (it[k] !== undefined) o[k] = it[k]; }); if (it.expr) o.expr = 1; return o; }) }; }) }; };
@@ -140,6 +144,13 @@
     tian: ['選字填寫', '選出正確的字，寫在格子裡。'], sel: ['選選看', '把正確的號碼寫在括號裡。'], fill: ['填充題', '從框框裡選出正確的語詞，寫在格子裡。'], lost: ['少了同一個字', '每一題的語詞都少了同一個字。沒有注音，想想看是誰，寫在格子裡。'], num: ['算算看', '算出答案，寫在格子裡。'], word: ['應用題', '算式、答案、單位都要寫。']
   };
   P.NO = '一二三四五六七八九十'.split('');
+
+  /* 亂塗。zig＝同一筆來回塗（真的數字、注音、國字，一筆最多急轉彎兩三次）；mess＝這一格看不出是什麼字（不是只寫一半），或來回塗。醜的字、寫成別的字都不算 */
+  P.zig = function (s) {
+    var HW = root.HW, b = HW.bbox([s]), d = Math.max(4, Math.max(b[2] - b[0], b[3] - b[1]) * 0.12), l = [s[0]], n = 0, i, a, c, k; s.forEach(function (p) { a = l[l.length - 1]; if (Math.sqrt((p[0] - a[0]) * (p[0] - a[0]) + (p[1] - a[1]) * (p[1] - a[1])) >= d) l.push(p); });
+    for (i = 2; i < l.length; i++) { a = [l[i - 1][0] - l[i - 2][0], l[i - 1][1] - l[i - 2][1]]; c = [l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]]; k = (a[0] * c[0] + a[1] * c[1]) / (Math.sqrt((a[0] * a[0] + a[1] * a[1]) * (c[0] * c[0] + c[1] * c[1])) || 1); if (k < -0.35) n++; } return n >= 5;
+  };
+  P.mess = function (r, pad) { return !!r && r.v !== 'ok' && r.v !== 'blank' && (r.v === 'unsure' && !!r.poor && !r.part || !!pad && pad.strokes().some(P.zig)); };
 
   /* 批改一題：pads 是這一題每個格子的 Pad。回傳 { v, boxes }
      v：'ok' 對、'part' 答案對，可是單位或算式不對（noUnit 沒寫單位、noExpr 沒寫算式）、'wrong' 錯（算式對的話 r.x.ok 是 true，有算式的分數；只列了一步 r.x.v 是 'step'，給一半）、'almost' 少一筆（問孩子）、'unsure' 看不清楚（問孩子）、'blank' 沒寫 */
@@ -183,7 +194,9 @@
 
   /* ---------- 標準字形（教育部筆順）：先載入，才能說少了哪一筆、才能播筆順 ---------- */
   var got = {}; P.BASE = HW.base; // 筆順檔放在 handwriting/strokes/
-  P.loadStd = function (chars) {
+  P.LIKE = '上丟交人以仰伍住值偶入典初制即反右合告和嘗圓在墨士姿婆嫁存季家尺嶼左幅平度式引張彷彿得念情戴戶拂拆指挑振挺敢散族既明晴曲朗未末枝栗桶棄民氣水汽波淺清渡渴滑漫濃煮獲瓣痛的目直眾睛矯祈福穫算管簇精紅素索繼續缸羞者與舉航船芒茫蓮行覺訪護豐象貪貼載轎辦辨辮辯農迎返通週遇過郎閉開隻雷電震靠面頑領餐驕骨麵黏點'; // 形近字裡，strokes/ 有檔案的那些
+  P.loadStd = function (chars, one) {
+    if (!one && HW.twin) setTimeout(function () { var l = []; chars.forEach(function (c) { (HW.twin(c) || '').split('').forEach(function (x) { if (P.LIKE.indexOf(x) >= 0 && !got[x]) l.push(x); }); }); if (l.length) P.loadStd(l, true); }, 400); // 很像的字也載進來（不用等）：清楚寫成「睛」，才說得出是「睛」，不會只說「多了一筆」
     return Promise.all(chars.filter(function (c, i) { return han1(c) && chars.indexOf(c) === i; }).map(function (c) {
       if (got[c]) return got[c];
       return (got[c] = fetch(P.BASE + 'strokes/' + encodeURIComponent(c) + '.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) { HW.addStd(c, j.medians); P.STD[c] = j; } return j; }).catch(function () { return null; }));

@@ -72,10 +72,10 @@
     wait('star', function () { return $('.stTray .ts') && (D.seen.circle || !sees()); }, function () { return !!$('.stStk.on'); }, star);
   });
   ['grade', 'home'].forEach(function (k) { G.on(k, off); });
-  /* 訂正的拼圖：第一次出現，手把一塊拖上去（拖哪一塊都一樣，放到一半就收回來，不說是哪一塊） */
+  /* 訂正的拼圖：第一次出現，手從盤子把一塊空白的方塊拖上去（不能拿真的選項：會被當成答案） */
   new MutationObserver(function (l) {
     if (D.seen.build || G.phase !== 'fix') return; l.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType !== 1 || !n.classList.contains('k-build')) return; var t = Date.now(); setTimeout(function () {
-      var b = $$('.spT button', n), p = $('.spP', n), a, z; if (!n.isConnected || !p || !b.length || touched > t || D.seen.build) return; b = b[b.length - 1]; a = ctr(b.getBoundingClientRect()); z = ctr(p.getBoundingClientRect()); run('build', [a, [a[0] + (z[0] - a[0]) * 0.5, a[1] + (z[1] - a[1]) * 0.5 - 24], [a[0] + (z[0] - a[0]) * 0.8, a[1] + (z[1] - a[1]) * 0.8 - 10], a], { ms: 1700, ride: b.innerHTML }); }, 800); }); });
+      var b = $$('.spT button', n), p = $('.spP', n), a, z; if (!n.isConnected || !p || !b.length || touched > t || D.seen.build) return; a = ctr($('.spT', n).getBoundingClientRect()); z = ctr(p.getBoundingClientRect()); run('build', [a, [a[0] + (z[0] - a[0]) * 0.5, a[1] + (z[1] - a[1]) * 0.5 - 24], z, [z[0], z[1] + 1]], { ms: 1700, ride: '<i class="mmBk"></i>' }); }, 800); }); });
   }).observe(document.body, { childList: true, subtree: true });
 
   /* ---------- 3 用拖的：拼圖、飛鏢拖上去放開也算 ---------- */

@@ -4,6 +4,7 @@
       要考的字沒有印在同一張考卷的別的地方
    2. 題庫裡每一張卡要寫的國字，都有字形和筆順檔（沒抽到的卡也看）
    3. 寫對的字會判對，空白、亂畫、寫成別的字不會過
+   4. 同一個字換的句子（lines.js）、國語月考的短文、排順序、造詞、照樣造句（read-data.js）：答案、選項、句子的號碼都對得上
    有問題會列出來，並且用非 0 結束。 */
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var ROOT = path.join(__dirname, '..'), PAPER = path.join(ROOT, 'paper'), HAND = path.join(ROOT, 'handwriting');
@@ -15,7 +16,7 @@ var ls = {}, win = { addEventListener: function () {} };
 win.localStorage = { getItem: function (k) { return k in ls ? ls[k] : null; }, setItem: function (k, v) { ls[k] = String(v); }, removeItem: function (k) { delete ls[k]; } };
 win.document = { createElement: function () { return { style: {}, getContext: function () { return null; } }; }, addEventListener: function () {}, querySelector: function () { return null; } }; win.navigator = {};
 var ctx = vm.createContext({ window: win, document: win.document, localStorage: win.localStorage, navigator: {}, console: console, setTimeout: setTimeout, clearTimeout: clearTimeout, fetch: function () { return Promise.reject(); } });
-[path.join(ROOT, 'review/srs.js'), path.join(ROOT, 'review/bank.js'), path.join(HAND, 'hw.js'), path.join(HAND, 'hw-data.js'), path.join(PAPER, 'paper.js')].forEach(function (f) {
+[path.join(ROOT, 'review/srs.js'), path.join(ROOT, 'review/bank.js'), path.join(HAND, 'hw.js'), path.join(HAND, 'hw-data.js'), path.join(PAPER, 'paper.js'), path.join(PAPER, 'twins.js'), path.join(PAPER, 'lines.js'), path.join(PAPER, 'read-data.js')].forEach(function (f) {
   vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }); Object.keys(win).forEach(function (k) { if (!(k in ctx)) ctx[k] = win[k]; });
 });
 var P = win.Paper, SRS = win.SRS, HW = win.HW, BANK = win.REVIEW_BANK;
@@ -74,6 +75,24 @@ console.log('寫對沒過 ' + no + '、寫別的字過關 ' + leak + '、亂畫�
 /* 數字和注音 */
 function sym(c) { return HW.SYM[c] ? HW.SYM[c][0].split('|').map(function (t) { return t.trim().split(/\s+/).map(function (q) { return q.split(',').map(Number); }); }) : null; }
 wants.filter(function (x) { return x[0] === 'dig'; }).slice(0, 40).forEach(function (x) { var r = HW.check(sym(x[1]), x[1]), w = HW.check(sym(x[1] === '1' ? '2' : '1'), x[1]); if (r.v !== 'ok') bad('寫 ' + x[1] + ' 沒有判對'); if (w.v === 'ok') bad('寫錯號碼卻過了'); });
+
+/* 換句子考：lines.js 自己的檢查要是空的 */
+var lb = win.Lines.check(); lb.forEach(function (x) { bad('換的句子（paper/lines.js）：' + x); });
+/* 國語月考的大題 */
+var D = win.ReadData, ids2 = {}; function one(id) { if (ids2[id]) bad('read-data.js 的 id 重複：' + id); ids2[id] = 1; }
+D.TEXT.forEach(function (t) {
+  one(t.id); var n = t.b.reduce(function (a, b) { return a + (b.p || b.l || b.t).length; }, 0);
+  t.q.forEach(function (q, i) {
+    var me = '短文「' + t.t + '」第 ' + (i + 1) + ' 題'; if (q.o.length !== 4 || q.o.some(function (o, k) { return !o || q.o.indexOf(o) !== k; })) bad(me + ' 要有四個不一樣的選項');
+    if (!(q.a >= 1 && q.a <= 4)) bad(me + ' 的答案不是 1～4'); if (!q.ev.length || q.ev.some(function (e) { return !(e >= 0 && e < n); })) bad(me + '「答案在哪一句」的號碼不對'); if (!q.w) bad(me + ' 沒有訂正時要說的話');
+  });
+});
+D.SORT.forEach(function (s) { one(s.id); if (s.o.slice().sort().join() !== s.s.map(function (x, i) { return i + 1; }).join()) bad('排順序「' + s.t + '」印的順序少了或重複'); if (s.o.every(function (x, i) { return x === i + 1; })) bad('排順序「' + s.t + '」沒有打亂'); });
+Object.keys(D.WORD).forEach(function (c) { D.WORD[c].forEach(function (w, i) { if (w.length !== 2 || w.indexOf(c) < 0) bad('造詞「' + c + '」的詞庫有「' + w + '」'); if (D.WORD[c].indexOf(w) !== i) bad('造詞「' + c + '」的「' + w + '」重複'); }); });
+D.MAKE.forEach(function (m) { one(m.id); m.k.forEach(function (k) { if (m.e.indexOf(k) < 0) bad('照樣造句「' + m.m + '」的例句沒有用到「' + k + '」'); }); });
+/* 很像的字：批改的時候要一起載入標準筆順，才說得出寫成哪一個 */
+P.LIKE.split('').forEach(function (c) { if (!fs.existsSync(path.join(HAND, 'strokes', c + '.json'))) bad('Paper.LIKE 的「' + c + '」沒有筆順檔'); });
+console.log('短文 ' + D.TEXT.length + ' 篇、排順序 ' + D.SORT.length + ' 組、造詞 ' + Object.keys(D.WORD).length + ' 個字、照樣造句 ' + D.MAKE.length + ' 種；換句子考 ' + Object.keys(win.Lines.WRITE).length + ' 個字');
 
 if (problems.length) { console.log('\n有 ' + problems.length + ' 個問題：'); problems.slice(0, 30).forEach(function (p) { console.log('  ✗ ' + p); }); process.exit(1); }
 console.log('✓ 考卷檢查通過');

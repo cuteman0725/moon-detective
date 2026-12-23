@@ -28,14 +28,15 @@
     if (op === '×') { if (b.length > 2 || a.length < b.length) return null; } else if (op === '÷') { if (b.length > 2 || w.length !== 2) return null; } else if (w.length !== 1) return null;
     return { op: op, a: a, b: b, ans: w[0], rem: w[1] };
   };
-  /* 有沒有真的列：筆畫夠多（至少兩行、把題目的數字抄一次的量），或認得出題目裡的數字。字很醜也算，所以先看有沒有寫夠多 */
+  /* 有沒有真的列：至少兩行，而且認得出題目裡的數字（字很醜也算；一行裡數字和除號連在一起也算）。
+     以前只看筆畫夠不夠多，亂塗、只抄一個數也算有寫 */
   V.shown = function (q) {
-    var w = q && q.work, st = w ? w.strokes().filter(function (s) { return s.length; }) : [], n = st.length, nums, need, H, y, rows, ok, HW = root.HW; if (n < 3) return false; if (q._shown && q._shown[0] === n) return q._shown[1];
-    nums = plain(q.it.q).match(/\d+(?:\.\d+)?/g) || []; need = nums.slice(0, 2).join('').replace(/\./g, '').length + 1; // 兩個數字各抄一次，再加一條線
-    y = st.map(function (s) { var b = HW.bbox([s]); return { h: b[3] - b[1], y: (b[1] + b[3]) / 2 }; }); H = y.map(function (o) { return o.h; }).sort(function (a, b) { return b - a; })[Math.floor(n * 0.3)] || 1; y = y.map(function (o) { return o.y; }).sort(function (a, b) { return a - b; });
-    rows = y.reduce(function (r, v, i) { return r + (i && v - y[i - 1] > H * 0.55 ? 1 : 0); }, 1); ok = rows > 1 && n >= Math.min(need, 9);
-    if (!ok) ok = HW.lines(st).some(function (l) { return nums.some(function (z) { return z.length > 1 && HW.check(l, z, { fast: true }).v === 'ok'; }); });
-    q._shown = [n, ok]; return ok;
+    var w = q && q.work, HW = root.HW, st = w ? w.strokes().filter(function (s) { return s.length; }) : [], n = st.length, key, nums, seen = [], rows = [], all, hit = 0, two = 0, fine = 0, ok; if (n < 3) return false;
+    key = st.reduce(function (a, s) { return (a * 31 + s.length * 7 + Math.round(s[0][0] * 3 + s[0][1] * 5)) % 1000003; }, n); if (q._shown && q._shown[0] === key) return q._shown[1]; // 同樣的筆畫不用再看一次
+    st = st.filter(function (s) { return !root.Paper.zig(s); }); all = st.length < 3 ? [] : HW.lines(st); nums = (plain(q.it.q).match(/\d+(?:\.\d+)?/g) || []).slice(0, 2);
+    all.forEach(function (l) { if (l.some(function (s) { return seen.indexOf(s) >= 0; })) return; seen = seen.concat(l); var r = HW.readNumber(l), d = r.t.replace(/[1.]/g, '').length; rows.push(r.t); if (r.t && r.min > 0.6 && r.s / r.t.length > 0.1) fine += d; }); // fine：看得清楚的數字有幾個（1 不算，一撇就是 1）
+    nums.forEach(function (z) { if (rows.some(function (t) { return z.length > 1 && t.indexOf(z) >= 0; }) || all.some(function (l) { return HW.check(l, z, { fast: true }).v === 'ok'; })) { hit++; if (z.length > 1) two++; } });
+    ok = hit > 1 || two > 0 && rows.length > 1 || rows.length > 1 && fine >= Math.max(3, Math.ceil(nums.join('').replace(/\./g, '').length * 0.6)); q._shown = [key, ok]; return ok;
   };
   /* 對齊小數點：[整數和小數接在一起的字串, 小數幾位]，後面補 0 */
   function al(x, d) { var p = x.split('.'), f = p[1] || ''; while (f.length < d) f += '0'; return p[0] + f; }
@@ -49,6 +50,7 @@
       if (v.op === '＋') { s = a + b + c; o.sub = i < n ? (x === undefined ? '' : a) + (x !== undefined && y !== undefined ? ' ＋ ' : '') + (y === undefined ? '' : b) + (c && (x === undefined || y === undefined) ? ' ＋ 進來的 1' : '') : ''; o.full = s > 9 ? String(s) : ''; o.hint = (o.sub ? o.sub + (c && o.sub.indexOf('進來') < 0 ? ' ＋ 進來的 1' : '') : '前面進來的 1') + (s > 9 ? ' ＝ ' + s + '，寫 ' + s % 10 + '，進 1' : o.sub ? ' ＝ ' + s : '，直接寫下來'); o.d = s % 10; o.up = s > 9 ? 1 : 0; o.tip = c ? '別忘了，後面有進 1。' : '再加一次看看。'; }
       else if (v.op === '×') { s = a * b + c; o.full = s > 9 ? String(s) : ''; o.sub = i < n ? a + ' × ' + b : ''; o.hint = i < n ? a + ' × ' + b + (c ? ' ＋ 進來的 ' + c : '') + ' ＝ ' + s + (s > 9 ? '，寫 ' + s % 10 + (i < n - 1 ? '，進 ' + Math.floor(s / 10) : '，' + Math.floor(s / 10) + ' 寫在前一格') : '') : '進來的 ' + c + '，直接寫下來'; o.d = s % 10; o.up = Math.floor(s / 10); o.tip = c ? '別忘了，後面進來 ' + c + '。' : '再想一次九九乘法。'; }
       else { var z = a - c, t = z < b ? z + 10 : z; o.sub = y === undefined ? a + (c ? ' － 借走的 1' : '') : a + ' － ' + b; o.hint = (c ? (a ? a + ' 被借走 1，剩 ' + (a - 1) : '0 被借走 1，先跟前面借，變成 9') : '') + (z < b && (a || !c) ? (c ? '；' : '') + (c ? a - 1 : a) + ' 不夠減 ' + b + '，跟前面借 1，變 ' + t : '') + (c || z < b ? '。' : '') + t + ' － ' + b + ' ＝ ' + (t - b); o.d = t - b; o.up = z < b ? 1 : 0; o.tip = c && z < b ? '後面借走了 1，而且這一位也不夠減，要再跟前面借。' : c ? '後面借走了 1，這一位要少 1。' : z < b ? '不夠減，要先跟前面借 1。' : '再減一次看看。'; }
+      if (i && i < n && y !== undefined && x !== undefined) o.nb = v.op === '－' ? '後面有沒有跟它借 1？' : v.op === '×' ? '後面有沒有進位過來？' : '後面有沒有進 1 過來？'; // 不能只寫「9 － 0」，好像沒有借走過。每一位都問，所以不會洩漏答案
       o.name = i < d ? DEC[d - 1 - i] : INT[i - d]; o.c = i; out.push(o); c = o.up;
     }
     return { d: d, A: A, B: B, cols: out };
@@ -64,8 +66,9 @@
       o.steps.forEach(function (s) { s.wide = true; }); return o;
     }
     var k = columns(v), R = al(ok, k.d), W = as && /^[\d.]+$/.test(as) ? al(as, k.d) : ''; if (W && dl(as) > k.d) W = ''; o.d = k.d; o.rows = [['', k.A, '', dl(v.a)], [v.op, k.B, '', dl(v.b)], ['', R, 'ans', k.d]]; o.cols = k.cols; o.as = W && Math.abs(W.length - R.length) < 2 ? W : '';
-    for (i = 0; i < R.length; i++) { var c = k.cols[i]; if (!c) break; if (o.as && o.as[o.as.length - 1 - i] === R[R.length - 1 - i]) continue; o.wrong.push(i); o.steps.push({ ask: c.name, sub: c.sub, want: R[R.length - 1 - i], hint: c.hint, tip: c.tip, full: c.full, up: c.up, at: 2, c: i }); }
-    if (o.as && !o.steps.length) { o.as = ''; o.steps = []; o.wrong = []; for (i = 0; i < R.length; i++) { o.wrong.push(i); o.steps.push({ ask: k.cols[i].name, sub: k.cols[i].sub, want: R[R.length - 1 - i], hint: k.cols[i].hint, tip: k.cols[i].tip, full: k.cols[i].full, up: k.cols[i].up, at: 2, c: i }); } } // 位數多寫了或小數點放錯
+    for (i = 0; i < R.length; i++) { var c = k.cols[i]; if (!c) break; if (o.as && o.as[o.as.length - 1 - i] === R[R.length - 1 - i]) continue; o.wrong.push(i); o.steps.push({ ask: c.name, sub: c.sub, want: R[R.length - 1 - i], hint: c.hint, tip: c.tip, full: c.full, up: c.up, nb: c.nb, at: 2, c: i }); }
+    if (o.as && !o.steps.length) { o.as = ''; o.steps = []; o.wrong = []; for (i = 0; i < R.length; i++) { o.wrong.push(i); o.steps.push({ ask: k.cols[i].name, sub: k.cols[i].sub, want: R[R.length - 1 - i], hint: k.cols[i].hint, tip: k.cols[i].tip, full: k.cols[i].full, up: k.cols[i].up, nb: k.cols[i].nb, at: 2, c: i }); } } // 位數多寫了或小數點放錯
+    o.more = o.as && o.as.length > R.length; // 前面多寫了一位（7.59 ＋ 2.15 寫成 10.74）
     return o;
   };
   function divide(v, as, o) {
@@ -83,7 +86,7 @@
 
   /* ---------- 畫直式 ---------- */
   function draw(v, o) {
-    if (o.div) return drawDiv(v, o); var w = Math.max.apply(null, o.rows.map(function (r) { return r[1].length; })), dot = o.d ? w - o.d - 1 : -1, h = '';
+    if (o.div) return drawDiv(v, o); var w = Math.max.apply(null, o.rows.map(function (r) { return r[1].length; }).concat(o.as ? o.as.length : 0)), dot = o.d ? w - o.d - 1 : -1, h = '';
     o.rows.forEach(function (r, y) {
       var t = r[1], ans = r[2] === 'ans', mid = r[2] === 'mid', cells = ''; if (y === 2) h += '<i class="ln"></i>'; if (ans && y === 4) h += '<i class="ln"></i>';
       for (var x = 0; x < w; x++) { var c = w - 1 - x, ch = t[t.length - 1 - c], g = '', cl = ''; if (ch !== undefined) { var pad0 = !ans && r[3] !== undefined && c < o.d - r[3]; if (ans || mid) { if (ans && o.as) { var mine = o.as[o.as.length - 1 - c]; g = o.wrong.indexOf(c) < 0 ? ch : mine === undefined ? '' : '<s>' + mine + '</s>'; cl = o.wrong.indexOf(c) < 0 ? 'ok' : 'no'; } else cl = 'no'; } else { g = ch; if (pad0) cl = 'z'; } } else if (ans && o.as && o.as[o.as.length - 1 - c] !== undefined) { g = '<s>' + o.as[o.as.length - 1 - c] + '</s>'; cl = 'ex'; } cells += '<b class="' + cl + (x === dot ? ' dot' : '') + '" data-y="' + y + '" data-c="' + c + '">' + g + '</b>'; }
@@ -101,8 +104,8 @@
 
   /* ---------- 動手：一次亮一格，寫對就飛進去 ---------- */
   V.play = function (body, it, res, done) {
-    var v = V.parse(it), as = res && res.boxes && res.boxes[0] ? res.boxes[0].v === 'ok' ? it.boxes[0].want : res.boxes[0].as || '' : '', o = V.steps(v, as), i = 0, tries = 0, bads = 0, late = 0, pad = null, over = false, qx = body.querySelector('.qx'), yes = body.querySelector('.yes'), why = body.querySelector('.why'); if (!o.steps.length) return false;
-    var one = o.as && o.wrong.length && o.wrong.length < 4 && o.wrong.length < v.ans.replace('.', '').length; if (why && one) why.innerHTML = '<b>' + o.wrong.slice().reverse().map(function (c) { return o.cols[c].name; }).join('、') + '</b>不對，其他都對了。只要重算' + (o.wrong.length > 1 ? '這幾位' : '這一位') + '！'; else if (why && !o.div) why.innerHTML = o.steps[0].wide ? '一層一層算，每一層都對，答案就對。' : '從右邊開始，一位一位再算一次。'; else if (why && o.div) why.innerHTML = as === v.ans ? '<b>商都對了</b>，只有餘數不對。只要再算最後一步！' : o.lines[0].done ? '前面都對，從這一步再算一次。' : '一步一步來：商幾 → 剩多少 → 拿下一位。';
+    var v = V.parse(it), as = res && res.boxes && res.boxes[0] && !res.boxes[0].mess ? res.boxes[0].v === 'ok' ? it.boxes[0].want : res.boxes[0].as || '' : '', o = V.steps(v, as), i = 0, tries = 0, bads = 0, late = 0, pad = null, over = false, qx = body.querySelector('.qx'), yes = body.querySelector('.yes'), why = body.querySelector('.why'); if (!o.steps.length) return false;
+    var one = o.as && o.wrong.length && o.wrong.length < 4 && o.wrong.length < v.ans.replace('.', '').length; if (why && one) why.innerHTML = (o.more ? '最前面多寫了一位。' : '') + '<b>' + o.wrong.slice().reverse().map(function (c) { return o.cols[c].name; }).join('、') + '</b>不對' + (o.more ? '，' : '，其他都對了。只要') + '重算' + (o.wrong.length > 1 ? '這幾位' : '這一位') + '！'; else if (why && !o.div) why.innerHTML = o.steps[0].wide ? '一層一層算，每一層都對，答案就對。' : '從右邊開始，一位一位再算一次。'; else if (why && o.div) why.innerHTML = as === v.ans ? '<b>商都對了</b>，只有餘數不對。只要再算最後一步！' : o.lines[0].done ? '前面都對，從這一步再算一次。' : '一步一步來：商幾 → 剩多少 → 拿下一位。';
     if (qx) qx.style.display = 'none'; yes.style.display = 'none'; var box = document.createElement('div'); box.className = 'vtBox'; box.innerHTML = draw(v, o) + '<div class="vtAsk"><p></p><div class="box big num"></div><div class="btns"><button type="button" class="clr">擦掉</button></div></div><p class="msg" aria-live="polite"></p>'; body.insertBefore(box, yes.parentNode); var ask = box.querySelector('.vtAsk p'), cell = box.querySelector('.box.big'), msg = box.querySelector('.msg'), clr = box.querySelector('.clr');
     function tell(k, x) { if (V.on) V.on(k, Object.assign({ v: v, o: o, it: it, res: res, body: body }, x)); }
     /* 進位、借位：c＝哪一位送出去的 */
@@ -117,8 +120,8 @@
     function spots(s) { if (o.div) return s.k === 'q' ? [box.querySelector('[data-k="q' + s.L.n + '"]')] : [].slice.call(box.querySelectorAll('[data-k^="r' + s.L.n + '-"]')); if (s.wide) return [].slice.call(box.querySelectorAll('[data-y="' + s.at + '"].no')); return [box.querySelector('[data-y="2"][data-c="' + s.c + '"]')]; }
     function hot(s, on) { [].forEach.call(box.querySelectorAll('.hot'), function (x) { x.classList.remove('hot'); }); if (!on) return; spots(s).forEach(function (x) { if (x) x.classList.add('hot'); }); if (!o.div && !s.wide) [0, 1].forEach(function (y) { var x = box.querySelector('[data-y="' + y + '"][data-c="' + (y && v.op === '×' ? 0 : s.c) + '"]'); if (x) x.classList.add('hot'); }); }
     function next() {
-      if (i >= o.steps.length) { over = true; hot(null, false); if (F) F.snd('up'); setTimeout(function () { if (body.isConnected && done) done(); }, F && F.calm ? 200 : 560); return; } tries = 0; bads = 0; late = 0; var s = o.steps[i]; hot(s, true); if (o.div && s.k === 'r') { var m = box.querySelector('[data-l="' + s.L.n + 'm"]'), r = box.querySelector('[data-l="' + s.L.n + 'r"]'); if (m) m.hidden = false; if (r) r.hidden = false; }
-      ask.innerHTML = '<b>' + s.ask + '</b>' + (s.sub ? '<span>' + s.sub + '</span>' : ''); msg.textContent = ''; cell.classList.toggle('wide', s.want.length > 2); mk(s);
+      if (i >= o.steps.length) { over = true; hot(null, false); [].forEach.call(box.querySelectorAll('.ex'), function (x) { x.innerHTML = ''; }); if (F) F.snd('up'); setTimeout(function () { if (body.isConnected && done) done(); }, F && F.calm ? 200 : 560); return; } tries = 0; bads = 0; late = 0; var s = o.steps[i]; hot(s, true); if (o.div && s.k === 'r') { var m = box.querySelector('[data-l="' + s.L.n + 'm"]'), r = box.querySelector('[data-l="' + s.L.n + 'r"]'); if (m) m.hidden = false; if (r) r.hidden = false; }
+      ask.innerHTML = '<b>' + s.ask + '</b>' + (s.sub ? '<span>' + s.sub + '</span>' : '') + (s.nb ? '<small>' + s.nb + '</small>' : ''); msg.textContent = ''; cell.classList.toggle('wide', s.want.length > 2); mk(s);
     }
     function mk(s) {
       cell.innerHTML = ''; pad = Pad.make(cell, { want: s.want, k: 'num', big: true, idle: s.want.length > 2 ? 900 : 480, label: '直式的格子', onStroke: function () { if (F) F.snd('write'); }, onIdle: function () { look(s, false); } });

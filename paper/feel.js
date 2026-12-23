@@ -4,7 +4,7 @@
      沙沙聲  跟著筆的快慢走，筆一離開紙就停（要用 fx.js 的 FX.ctx、FX.out）
      擦      點橡皮擦：筆畫從最後一筆往回收、掉橡皮屑；按住橡皮擦：一筆一筆退，放開就停（按鈕在 sheet.js 的 rub）
      寫好    停筆以後，字自己動一下（伸懶腰、抖一抖、跳、歪頭、踮腳），加一個越來越高的音；不管寫對寫錯都一樣
-     下一格  寫好以後下一格亮起來，看不到才捲過去。手一碰到螢幕、或自己捲過，馬上不捲
+     下一格  寫好以後下一格亮起來，看不到才捲過去。手一碰到螢幕、或自己捲過，馬上不捲。字還沒寫完就停下來想的，等他（app.js 的 half）
      按鈕    按下去凹、有「喀」一聲，放開彈一下；手指滑出按鈕一點點也算按到
      圈      改錯字的句子可以真的用手指圈（圈得歪、沒圈滿都可以）
      讓開    開始寫字，擋在格子上面的泡泡、頭目馬上讓開
@@ -147,7 +147,7 @@
     var c = G.cur, n = 0; if (!c || c.flRest || !G.sh || G.sh.locked) return; G.sh.q.forEach(function (q) { q.pads.forEach(function (p) { if (!p.empty()) n++; }); }); if (n < 6 || G.sh.blank().length < 2) return; c.flRest = 1;
     setTimeout(function () { var f = D.querySelector('.fcap'); if (G.cur !== c || G.phase !== 'write' || !f || !G.cheer) return; G.cheer('甩一甩手，再寫！', ['wave', 'happy']); if (!F.calm) F.shake(f, 7); }, 1300);
   });
-  G.on('wrote', function (x) { wake([x.p.el, x.q.zb]); if (x.q.zb) { $$('.zoomer .go').forEach(function (b) { b.classList.add('flGo'); }); return; } clearTimeout(litT); litT = setTimeout(function () { light(x.q, x.i, true); }, 420); });
+  G.on('wrote', function (x) { wake([x.p.el, x.q.zb]); if (x.q.zb) { $$('.zoomer .go').forEach(function (b) { b.classList.add('flGo'); }); return; } clearTimeout(litT); litT = setTimeout(function () { light(x.q, x.i, true); }, x.p.o.k === 'num' ? 1900 : x.p.o.k === 'zy' ? 1300 : 420); }); /* 答案常常要算一位寫一位、注音常常停下來想聲調：多等一下再帶去下一格 */
   G.on('write', function () { nth = 0; dark(); (function wait(n) { litT = setTimeout(function () { if (G.phase !== 'write') return; if (D.querySelector('.prk, .bigcv, .pnBg')) return n < 200 ? wait(n + 1) : null; if (!lit) light(null, 0, false); }, 500); })(0); });
   function wr(on) { D.documentElement.classList.toggle('flW', on); } G.on('write', function () { wr(true); }); G.on('grade', function () { wr(false); dark(); }); G.on('home', function () { wr(false); dark(); });
 

@@ -29,7 +29,7 @@
     for (i = 1; i < g.length; i++) { var a = g[i - 1].b, z = g[i].b; if (a[2] > (z[0] + z[2]) / 2 || z[0] < (a[0] + a[2]) / 2) return null; } return { g: g, dot: dot };
   };
   D.info = function (q, r) {
-    if (r._dg !== undefined) return r._dg; r._dg = null; var b = q.it.boxes[0], x = r.boxes[0], as, want, A, W, s, bad = [], ok, i; if (!b || b.k !== 'num' || x.v !== 'other' || !x.as || !(V.parse(q.it) || q.it.calc && !q.it.word || r.x && r.x.ok) || !q.pads[0]) return null;
+    if (r._dg !== undefined) return r._dg; r._dg = null; var b = q.it.boxes[0], x = r.boxes[0], as, want, A, W, s, bad = [], ok, i; if (!b || b.k !== 'num' || x.v !== 'other' || !x.as || x.mess || !(V.parse(q.it) || q.it.calc && !q.it.word || r.x && r.x.ok) || !q.pads[0]) return null;
     as = String(x.as); want = String(b.want); if (as.replace('.', '') === want.replace('.', '')) return (r._dg = { dot: true, name: '小數點', g: [], bad: [] }); A = as.split('.'); W = want.split('.'); if (A[0].length !== W[0].length || (A[1] || '').length !== (W[1] || '').length) return null;
     A = A.join(''); W = W.join(''); for (i = 0; i < A.length; i++) if (A[i] !== W[i]) bad.push(i); ok = A.length - bad.length; if (!ok || bad.length > 2 && ok < bad.length) return null; s = D.split(q.pads[0].strokes(), as); if (!s) return null;
     return (r._dg = { g: s.g, bad: bad, name: bad.map(function (k) { return V.place(as.split('.')[0].length - 1 - k); }).slice(0, 2).join('、') + (bad.length > 2 ? '…' : '') });

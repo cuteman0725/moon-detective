@@ -67,7 +67,7 @@
 
   /* 整個畫面的舞台：站在考卷前面，下面那一條（按鈕）還在 */
   function scene(cls) {
-    $$('.esAll').forEach(function (x) { x.remove(); }); $$('.bub').forEach(function (x) { x.remove(); }); F.layer().innerHTML = ''; var f = $('.foot'), e = el('<div class="esAll ' + cls + '"><i class="esRay"></i><i class="esFl"></i><h2></h2></div>'), me = G.cur; e.style.top = $('.bar').offsetHeight + 'px'; e.style.bottom = (f ? f.offsetHeight : 0) + 'px'; document.body.appendChild(e); document.documentElement.classList.add('noScroll');
+    $$('.esAll').forEach(function (x) { x.remove(); }); $$('.bub,.cgSign').forEach(function (x) { x.remove(); }); F.layer().innerHTML = ''; var f = $('.foot'), e = el('<div class="esAll ' + cls + '"><i class="esRay"></i><i class="esFl"></i><h2></h2></div>'), me = G.cur; e.style.top = $('.bar').offsetHeight + 'px'; e.style.bottom = (f ? f.offsetHeight : 0) + 'px'; document.body.appendChild(e); document.documentElement.classList.add('noScroll');
     var s = { el: e, W: e.clientWidth, H: e.clientHeight, gone: function () { return !e.isConnected || G.cur !== me; } };
     s.off = function () { e.remove(); if (!$('.pnBg')) document.documentElement.classList.remove('noScroll'); };
     s.say = function (t) { var h = $('h2', e); h.innerHTML = t; G.anim(h, [{ transform: 'translateX(-50%) rotate(-3deg) scale(1.9)', opacity: 0 }, { transform: 'translateX(-50%) rotate(-3deg) scale(.94)', opacity: 1 }, { transform: 'translateX(-50%) rotate(-3deg)' }], { duration: 260, easing: 'ease-out' }); };

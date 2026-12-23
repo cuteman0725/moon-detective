@@ -161,7 +161,7 @@
   /* ---------- 開打 ---------- */
   var last = null;
   G.on('ready', async function (x) {
-    var cur = G.cur, sh = G.sh, s = cur.s, l, pal; if (last === cur || !(s === 'ma' || s === 'cn')) return; if (cur.power == null && x && x.perfect) cur.power = true; /* 沒有出合體密碼的日子：滿分就是完全體（code.js 出過的話，聽它的） */ pal = s === 'ma' && root.Trap && Trap.pal ? Trap.pal() : ''; l = s === 'ma' ? sums(sh, pal) : words(sh); if (!l.length) return; last = cur;
+    var cur = G.cur, sh = G.sh, s = cur.s, l, pal; if (G.lazy && G.lazy() /* 大部分沒寫：頭目不走，也不開擂台 */ || last === cur || !(s === 'ma' || s === 'cn')) return; if (s === 'cn' && root.Slash) { last = cur; if (cur.power == null && x && x.perfect) cur.power = true; return root.Slash.fin(cur, sh); } /* 國語改成一筆一招（slash.js） */ if (cur.power == null && x && x.perfect) cur.power = true; /* 沒有出合體密碼的日子：滿分就是完全體（code.js 出過的話，聽它的） */ pal = s === 'ma' && root.Trap && Trap.pal ? Trap.pal() : ''; l = s === 'ma' ? sums(sh, pal) : words(sh); if (!l.length) return; last = cur;
     if (s === 'cn') Paper.loadStd && Paper.loadStd(l.filter(function (q) { return q.k === 'han'; }).map(function (q) { return q.want; }));
     await F.wait(F.calm ? 20 : 90); if (G.cur !== cur || G.phase === 'home') return; $$('.lvup,.bub,.mvn').forEach(function (z) { z.remove(); }); await fight(l, s, cur, pal);
   });
@@ -313,7 +313,7 @@
 
   /* ---------- 預告下一場的場地：收尾的「明天」和首頁各一行 ---------- */
   var SHAPE = { box: ['0 0 120 110', 'M8 44H34V82H8ZM30 38C30 14 54 6 78 8C104 10 114 30 112 54C110 84 92 98 64 97C44 97 30 92 30 76Z'], snow: ['0 0 100 110', 'M50 4C66 4 76 16 74 30C72 38 70 42 66 45C84 52 94 66 92 80C90 98 72 106 50 106S10 98 8 80C6 66 16 52 34 45C24 38 24 28 26 20C30 10 40 4 50 4Z'], mole: ['0 0 120 100', 'M4 84C4 70 20 62 34 62C32 30 40 8 60 8S88 30 86 62C100 62 116 70 116 84C116 96 90 98 60 98S4 96 4 84Z'], pin: ['0 0 100 100', 'M50 4A46 46 0 1 1 49 4Z'], step: ['0 0 110 100', 'M4 98V76H28V58H52V40H76V22H106V98ZM22 6A16 16 0 1 0 40 26A18 18 0 0 1 22 6Z'] };
-  function next(tag) { var T = U.next(), z = SHAPE[T.id]; return el('<' + tag + ' class="pkNext"><i>' + svg(z[0], pa(z[1], '#0f0a22')) + '</i>下一場擂台：<b>' + T.n + '</b></' + tag + '>'); }
+  function next(tag) { var T = U.next(), z = SHAPE[T.id]; return el('<' + tag + ' class="pkNext"><i>' + svg(z[0], pa(z[1], '#0f0a22')) + '</i>'+ /* 國語是一筆一招，這裡說的是數學那一場 */ '數學擂台：<b>' + T.n + '</b></' + tag + '>'); }
   var tom = G.tomorrow; G.tomorrow = function () { return '<div class="pkTo">' + next('span').outerHTML + (root.Trap && Trap.next ? Trap.next() : '') + '</div>' + (tom ? tom.call(G) : ''); }; // 和還在外面的那一隻排成一行
   G.on('end', function () { document.body.classList.remove('pkKO'); });
   G.on('home', function (x) { document.body.classList.remove('pkKO'); var s = x.app && $('.slip', x.app); if (s && data().n) s.appendChild(next('span')); });

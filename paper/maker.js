@@ -49,7 +49,7 @@
   /* ---------- 題目：同一個種子，出來的數字和選項都一樣 ---------- */
   function seeded(seed, f) { var r0 = Math.random, s = seed >>> 0; Math.random = function () { s = (s + 0x6D2B79F5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; try { return f(); } finally { Math.random = r0; } }
   /* f 有 2＝Master 出的難題（黑考卷那幾種），要請 Master.item 照同一個種子再出一次；沒有 Master 就當作沒有這一題 */
-  function item(id, t, sd, f) { var it, c; if (f & 2) { try { it = window.Master && Master.item ? seeded(sd, function () { return Master.item(id, t); }) : null; } catch (e) { it = null; } if (it) it.cjH = 3; return it; } c = G.bankCard(id); return c && seeded(sd, function () { return P.item(c, t); }); }
+  function item(id, t, sd, f, ln /* 第幾句 */) { var it, c; if (f & 2) { try { it = window.Master && Master.item ? seeded(sd, function () { return Master.item(id, t); }) : null; } catch (e) { it = null; } if (it) it.cjH = 3; return it; } c = G.bankCard(id); return c && seeded(sd, function () { return P.item(c, t, ln); }); }
   /* 三根辣椒的難題：Master.hard(科目, 幾題) 有給就混進紙片。每一題是 { id 卡片 id, t 題型 }；種子在這裡給，再考一次的時候題目才會一樣 */
   function hard(s) { var l = []; try { l = window.Master && Master.hard ? Master.hard(s, 3) || [] : []; } catch (e) { l = []; } return l.map(function (h) { h.sd = Math.floor(Math.random() * 1e9) + 1; h.it = item(h.id, h.t, h.sd, 2); return h; }).filter(function (h) { return h.it && h.it.boxes && h.it.type === h.t; }); }
   function secN(k) { return P.SEC[k] ? P.SEC[k][0] : '難題'; }
@@ -267,13 +267,13 @@
   }
   function seenAt(o) { return o.h.length ? o.h[o.h.length - 1][0] : o.d; }
   function pack(k) { // 教務處的題目排進同一種大題裡；那一種沒有，就多一大題
-    var l = k.ord.map(function (z) { var a = k.on.filter(function (x) { return key(x.t, x.w) === z; }); return { t: a[0].t, w: a[0].w, i: a.map(function (x) { return x.ms ? [x.id, x.p, x.sd, 2] : [x.id, x.p, x.sd]; }) }; });
-    k.off.forEach(function (x) { var s = l.filter(function (z) { return z.t === x.t && z.w === x.w; })[0]; if (!s) l.push(s = { t: x.t, w: x.w, i: [] }); s.i.push([x.id, x.p, x.sd, 1]); }); return { k: k.no, s: k.s, t: k.t, ti: k.ti, d: G.today, hot: spice(k.on.concat(k.off)), l: l, h: [] };
+    var l = k.ord.map(function (z) { var a = k.on.filter(function (x) { return key(x.t, x.w) === z; }); return { t: a[0].t, w: a[0].w, i: a.map(function (x) { return x.ms ? [x.id, x.p, x.sd, 2] : [x.id, x.p, x.sd, 0, x.it.ln /* 第幾句，再考同一張也一樣 */]; }) }; });
+    k.off.forEach(function (x) { var s = l.filter(function (z) { return z.t === x.t && z.w === x.w; })[0]; if (!s) l.push(s = { t: x.t, w: x.w, i: [] }); s.i.push([x.id, x.p, x.sd, 1, x.it.ln]); }); return { k: k.no, s: k.s, t: k.t, ti: k.ti, d: G.today, hot: spice(k.on.concat(k.off)), l: l, h: [] };
   }
 
   /* ---------- 考自己：接在 app.js 的 start 裡 ---------- */
   function make(o) {
-    var all = [], secs = o.l.map(function (s) { var a = s.i.map(function (x) { var it = item(x[0], s.t, x[2], x[3]); if (!it || it.type !== s.t) return null; it.pts = x[1]; it.off = !!(x[3] & 1); all.push(it); return it; }).filter(Boolean); return { type: s.t, items: a, pts: a[0] && a[0].pts, word: s.w, bank: null }; }).filter(function (s) { return s.items.length; });
+    var all = [], secs = o.l.map(function (s) { var a = s.i.map(function (x) { var it = item(x[0], s.t, x[2], x[3], x[4] || 0 /* 以前出的考卷是原本那一句 */); if (!it || it.type !== s.t) return null; it.pts = x[1]; it.off = !!(x[3] & 1); all.push(it); return it; }).filter(Boolean); return { type: s.t, items: a, pts: a[0] && a[0].pts, word: s.w, bank: null }; }).filter(function (s) { return s.items.length; });
     var d = 100 - all.reduce(function (a, x) { return a + x.pts; }, 0), i = 0; while (d > 0 && all.length) { all[i++ % all.length].pts++; d--; } return { s: o.s, secs: secs, items: all, total: 100, seed: o.k }; // 題庫少了一張卡，也還是 100 分
   }
   function look(o) { return { cls: 'k-mine', title: '<span class="cjTi">' + named(o) + '</span>', sub: '分數自己配，' + HOT[o.hot] + CHILI.repeat(o.hot) }; }

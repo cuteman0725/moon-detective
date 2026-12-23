@@ -25,7 +25,7 @@
   K.list = function () { return store.hist.filter(function (h) { return h.pk; }); };
   K.open = function (d) { return d ? d.res.map(function (r, i) { return i; }).filter(function (i) { return d.res[i].v !== 'ok' && !d.woke[i]; }) : []; };
   K.lost = function (d, i) { var r = d.res[i], n = r.max - r.pts; return r.v === 'ok' || d.woke[i] ? 0 : d.fix[i] ? n - Math.ceil(n / 2) : n; };
-  K.sum = function (d) { return d.res.reduce(function (a, r, i) { return a + r.max - K.lost(d, i); }, 0); };
+  K.sum = function (d) { return d.res.reduce(function (a, r, i) { return a + r.max - K.lost(d, i); }, 0) + (window.Read ? Read.sum(d) : 0) /* 短文那幾大題的分數 */; };
   K.where = function (d, i) { return Math.max(0, d.res[i].boxes.findIndex(function (b) { return b.v !== 'ok'; })); };
   K.day = function (d) { var x = new Date(d * 864e5); return (x.getUTCMonth() + 1) + ' 月 ' + x.getUTCDate() + ' 日'; };
 
@@ -57,6 +57,7 @@
       if (live.indexOf(i) >= 0) { b.insertAdjacentHTML('beforeend', K.mark(0)); q.el.classList.add('live'); q.bx = b; return; } if (d.woke[i]) { b.insertAdjacentHTML('beforeend', K.mark(1)); q.el.classList.add('woke'); q.bx = b; return; }
       sh.mark(q, r, { quiet: true }); if (d.fix[i]) { q.el.classList.add('fixed'); q.bx = b; $$('.p-circle,.p-half', q.el).forEach(function (c) { c.classList.add('soft'); }); b.insertAdjacentHTML('beforeend', S.pen('tick', { style: 'right:-14px;bottom:-12px;width:40px;height:40px' })); }
     });
+    if (window.Read) Read.still(sh, d); if (window.Quiet) Quiet.still(sh, h); /* 短文那幾大題、安靜考用了幾分鐘也印出來 */
     if (d.best >= 0 && sh.q[d.best]) sh.praise(sh.q[d.best], true); if (h.ez) { /* 前一晚那 5 題不打分數 */ } else if (h.now && h.now !== h.score) sh.rescore(h.score, h.now, '#d92b2b'); else sh.setScore(h.score); if (kd.done) kd.done(sh, live); if (d.seal != null) sh.el.appendChild(el('<div class="ySeal">' + K.seal(d.seal) + '</div>')); if (G.buried) sh.q.forEach(function (q) { if (G.buried(q.el.textContent + q.it.boxes.map(function (b) { return b.k === 'han' ? b.want : ''; }).join(''))) q.el.classList.add('cpHid'); }); /* 舊考卷上，還埋著的字那一題先用土蓋住 */ return sh;
   };
   /* 縮小放進一個框框裡：W 是考卷畫多寬。回傳 { sh, k 縮小幾倍, H 縮小以後多高 } */

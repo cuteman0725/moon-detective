@@ -496,7 +496,7 @@
   }
   /* 記進每日複習：沒看答案就寫對才記「會」；看過答案的只在今天本來就要複習時記 hard（和時光膠囊一樣）。今天考卷上剛錯過的，不會因為這裡寫對就變成會了 */
   function note(q, r1) {
-    var st = G.st, d = G.today, cd = G.bankCard(q.id), r = st.cards[q.id], it; if (!cd || q.k === 'num') return; it = Paper.item(cd, q.ty); if (it && r1.sr !== 'miss' && !(r1.sr === 'hint' && r && r.due > d)) { Paper.record(st, it, r1.sr === 'ok' ? 'ok' : 'hard', false, d); SRS.save(st); } if (r1.sr === 'ok') Sheet.store.addInk(q.id, d, r1.s);
+    var st = G.st, d = G.today, cd = G.bankCard(q.id), r = st.cards[q.id], it; if (!cd || q.k === 'num') return; it = Paper.item(cd, q.ty); if (window.Lines && it) Lines.same(it, q.tx); /* 剛剛默寫的是哪一句 */ if (it && r1.sr !== 'miss' && !(r1.sr === 'hint' && r && r.due > d)) { Paper.record(st, it, r1.sr === 'ok' ? 'ok' : 'hard', false, d); SRS.save(st); } if (r1.sr === 'ok') Sheet.store.addInk(q.id, d, r1.s);
   }
 
   /* ================= 我的特別篇 =================
@@ -571,7 +571,7 @@
   function fit(e) { var q = e.q, l; if (!q || e.s !== undefined || !G.buried || !(G.buried(q.id) || q.k !== 'num' && G.buried(q.c))) return; l = (e.r || []).filter(function (z) { return CARD[z.c] && !G.buried(z.id) && !G.buried(z.c); })[0]; e.q = l ? { id: CARD[l.c].id, ty: 'zi', c: l.c, k: 'han', zy: CARD[l.c].zy, pk: kin(CARD[l.c].bs), tx: Paper.item(CARD[l.c], 'zi').text } : null; G.save(); }
   /* 收尾的時候拿到一集：一天一集（全部演完就換成一篇特別篇）。記住今天誰當主角、哪個字要來幫忙、小偷晚上抓了誰 */
   function grant() {
-    if (S.d === G.today || !G.cur) return false; var J = G.cur.joined || [], seen = {}, fix = [], up = [], nw = [], ok = [], e, R = saved(), q = quiz(R), N = G.night && G.night.v; J.forEach(function (m) { if (!m.o || seen[m.o.k]) return; seen[m.o.k] = 1; if (q && q.k !== 'num' && (m.o.ch || '').indexOf(q.c) >= 0) return; (m.o.hurt === G.today ? fix : m.fresh ? nw : m.to > m.from ? up : ok).push(m.o); });
+    if (S.d === G.today || !G.cur || G.lazy && G.lazy()) return false; /* 一半以上沒寫的那張，不演 */ var J = G.cur.joined || [], seen = {}, fix = [], up = [], nw = [], ok = [], e, R = saved(), q = quiz(R), N = G.night && G.night.v; J.forEach(function (m) { if (!m.o || seen[m.o.k]) return; seen[m.o.k] = 1; if (q && q.k !== 'num' && (m.o.ch || '').indexOf(q.c) >= 0) return; (m.o.hurt === G.today ? fix : m.fresh ? nw : m.to > m.from ? up : ok).push(m.o); });
     function han(l) { return l.slice().sort(function (a, b) { return (b.kd === 'han' && !b.words) - (a.kd === 'han' && !a.words) || b.lv - a.lv; }); } var l = [].concat(han(fix), han(up), han(nw), han(ok)), h = l[0]; e = { d: G.today, h: h ? h.k : '', m: l[1] ? l[1].k : '', w: G.cur.perfect ? 'gold' : !h ? 'ok' : fix.indexOf(h) >= 0 ? 'fix' : up.indexOf(h) >= 0 ? 'up' : nw.indexOf(h) >= 0 ? 'new' : 'ok' };
     if (q) e.q = q; if (R.length) e.r = R.slice(0, 6).map(function (z) { return { id: z.id, c: z.c, zy: z.zy, i0: z.i0, i1: z.i1 }; });
     if (N && !N.seen && N.d === G.today) { e.nt = { t: N.t, tag: N.tag, d: N.d }; N.seen = true; } else if (N && N.d < G.today) N.p = G.today; // 今晚的小偷畫在漫畫裡，不要看完又演一次大動畫（state 和演過一樣）

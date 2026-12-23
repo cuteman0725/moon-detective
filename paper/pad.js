@@ -6,7 +6,7 @@
      p.clear() p.undo() p.lock(true) p.empty() p.count()
      p.save()        存成短短的字串（一個字大約 100 個字元），p.load(字串) 再畫回來
      Pad.svg(字串或筆畫, { size, color, width, cls })  把孩子的筆跡變成 SVG（可以放大、上色、做動畫）
-   手掌誤觸：看到觸控筆以後，手指碰到就不理（手掌比筆尖先碰到的那一下也會拿掉）；兩根手指同時碰，只認第一根；用手指寫時，比平常大很多的一片（手掌）不算。
+   手掌誤觸：看到觸控筆以後，手指碰到就不理（手掌比筆尖先碰到的那一下也會拿掉）；兩個地方同時碰，只認先碰到的；可是先碰到的那個沒有動、後來的比較小或比較上面，先碰到的就是手掌，換成後來的這個；用手指寫時，比平常大很多的一片（手掌）不算。
      Pad.seen.touch / Pad.seen.pen   這次打開以後，看過手指／觸控筆（Sheet.make 用來決定格子要不要放大）
    ===================================================================== */
 (function (root) {
@@ -23,20 +23,26 @@
     cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none';
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
     el.appendChild(cv); me.g = cv.getContext('2d'); me.fit();
-    var cur = null, id = null, timer = null;
+    var cur = null, id = null, timer = null, seen = 0 /* 上一次有動靜 */, hand = [0, 0, 0] /* 先碰到的在哪裡、多大 */;
+    /* 用手指寫：手掌先碰到、還沒動，手指才下來 → 拿掉手掌那一下，改認手指（回傳 true）。手指本來就在寫，手掌後來才放下去的不理 */
+    function swap(e) {
+      if (e.pointerType !== 'touch' || !cur.touch || e.pointerId === id) return false; var a = cur[0], z = Math.max(e.width || 0, e.height || 0), go = cur.some(function (p) { return Math.abs(p[0] - a[0]) + Math.abs(p[1] - a[1]) > 12; }), size = hand[2] > 3 && z > 3 ? hand[2] / z : 1; if (go || !(size > 1.5 || size > 0.67 && e.clientY < hand[1] - 14)) return false;
+      me.S = me.S.filter(function (s) { return s !== cur; }); cur = null; id = null; if (me.snap) me.snap = null; me.draw(); return true;
+    }
     function far(p) { return !o.over && (p[0] < me.w * -0.06 || p[0] > me.w * 1.06 || p[1] < me.h * -0.06 || p[1] > me.h * 1.06); } // 手滑出格子：外面那一段不算（over: true 的例外，像拜師的打勾可以畫到外面）
     var rc = null, rt = 0; function rect() { var t = now(); if (!rc || t - rt > 200) { rc = cv.getBoundingClientRect(); rt = t; } return rc; } /* 寫一筆的時候格子不會動：每 0.2 秒量一次就好，慢的平板才跟得上 */
     function at(e) { var r = rect(); if (o.turn) return [(r.right - e.clientX) / r.width * me.w, (r.bottom - e.clientY) / r.height * me.h, now()]; /* 坐對面的那一半轉了 180 度 */ return [(e.clientX - r.left) / r.width * me.w, (e.clientY - r.top) / r.height * me.h, now()]; }
     cv.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'pen' && !me.locked) { if (now() - penAt > 8000) live.forEach(function (p) { p.palmOff(); }); penAt = now(); } // 手掌常常比筆尖先碰到：剛剛那一下拿掉
-      if (me.locked || cur || (e.button || 0) > 0) return;
+      if (cur && now() - seen > 1500) up({ pointerId: id }); // 提筆的事件沒有收到（切走、手滑出去）：先收掉，不然後面都寫不進去
+      if (me.locked || cur && !swap(e) || (e.button || 0) > 0) return;
       if (e.pointerType === 'touch' && now() - penAt < 8000 || palm(e)) return; // 用筆的時候，手掌碰到不算
-      e.preventDefault(); id = e.pointerId; try { cv.setPointerCapture(id); } catch (x) {}
+      e.preventDefault(); id = e.pointerId; seen = now(); hand = [e.clientX, e.clientY, Math.max(e.width || 0, e.height || 0)]; try { cv.setPointerCapture(id); } catch (x) {}
       clearTimeout(timer); rc = null; cur = [at(e)]; cur.touch = e.pointerType === 'touch'; if (!me.S.length && !o.ink && !o.pen && root.Pens) { me.pen = root.Pens.cur(); if (me.pen === 'p') me.pen = ''; } if (!me.S.length && o.onStart) o.onStart(me); if (me.penReady) me.penReady(); /* 下筆以前先拍一張（feel.js） */ me.S.push(cur); me.dot(cur[0]); if (me.penDown) me.penDown(cur); if (me.pen) root.Pens.down(me, cur);
       if (o.onDown) o.onDown(me, cur);
     });
     cv.addEventListener('pointermove', function (e) {
-      if (!cur || e.pointerId !== id) return; if (e.pointerType === 'pen') penAt = now();
+      if (!cur || e.pointerId !== id) return; seen = now(); if (e.pointerType === 'pen') penAt = now();
       var l = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!l.length) l = [e];
       l.forEach(function (x) { var p = at(x), q = cur[cur.length - 1]; if (far(p) || Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) < 1.2) return; cur.push(p); me.seg(cur, cur.length - 1); }); if (me.pen) root.Pens.move(me, cur); if (me.penMove) me.penMove(cur); /* 沙沙聲跟著快慢 */
       if (o.onMove) o.onMove(me, cur);

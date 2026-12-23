@@ -1,0 +1,65 @@
+/* =====================================================================
+   短文、排順序、造詞、照樣造句的樣子（read.js）。全部用 rd 開頭
+     .rdS 一個大題　.rdT 短文的框　.rdSn 一句（點了畫線）　.rdQ 一小題　.rdOp 選項　.rdBr 括號　.rdLn 橫線　.rdWm 小書蟲　.rdFx 訂正的板子
+   ===================================================================== */
+.rdS { position: relative; clear: both; }
+.rdS h2 { padding-right: 96px; }
+.rdWm { position: absolute; right: 4px; top: -14px; height: 54px; pointer-events: none; z-index: 3; }
+.rdWorm { display: block; height: 54px; overflow: visible; transform-origin: 80% 90%; }
+.w-nap .sg { animation: rdBreath 2.6s ease-in-out infinite; animation-delay: calc(var(--d) * .12s); transform-box: fill-box; transform-origin: 50% 100%; }
+.w-up .sg, .w-yum .sg { animation: rdWalk .5s ease-in-out infinite; animation-delay: calc(var(--d) * -.08s); }
+.w-sad .hd { transform: translateY(5px) rotate(4deg); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes rdBreath { 50% { transform: scaleY(1.08); } }
+@keyframes rdWalk { 50% { transform: translateY(-4px); } }
+.rdIt { margin-top: 8px; }
+.rdT { font-size: 24px; line-height: 1.95; border: 2px solid #5c5647; outline: 1px solid #5c5647; outline-offset: 3px; border-radius: 3px; padding: 12px 22px 14px; margin: 6px 4px 14px; background: #fffef9; }
+.rdT h3 { font-size: 26px; text-align: center; margin: 0 0 4px; font-weight: 700; line-height: 1.5; }
+.rdT p { margin: 0; text-indent: 2em; text-align: justify; } .rdT p.ln { text-indent: 0; text-align: left; }
+.rdT[data-k='一封信'] p.ln:last-child { text-align: right; }
+.rdT table { border-collapse: collapse; margin: 8px auto 10px; line-height: 1.5; } .rdT th, .rdT td { border: 1.5px solid #8d8570; padding: 5px 20px; text-align: center; font-weight: 400; } .rdT th { background: #f4eedd; font-weight: 700; }
+.rdSn { cursor: pointer; border-radius: 4px; -webkit-tap-highlight-color: transparent; }
+span.rdSn.ul { text-decoration: underline wavy #5a7fb5 2px; text-underline-offset: 7px; } tr.rdSn.ul td { background: #e6eefb; }
+.rdQ { position: relative; }
+.rd-text .rdQ { display: flex; gap: 18px; align-items: flex-start; padding: 10px 6px 12px; border-bottom: 1px dashed #ddd5c4; }
+.rd-text .rdQ .box { flex: none; margin-top: 4px; }
+.rdB { flex: 1; min-width: 0; font-size: 24px; line-height: 1.5; } .rdB p { margin: 0; } .rdB .no, .rdW .no { font-weight: 400; margin-right: 6px; } .rdB em { font-style: normal; font-weight: 700; text-emphasis: dot; -webkit-text-emphasis: dot; text-emphasis-position: under right; -webkit-text-emphasis-position: under; }
+.rdOp { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: 23px; line-height: 1.45; } .rdOp.one { grid-template-columns: 1fr; } .rdOp li { padding-left: 1.35em; text-indent: -1.35em; border-radius: 8px; } .rdOp b { font-weight: 400; display: inline-block; width: 1.35em; text-indent: 0; }
+.rdRow { display: flex; align-items: center; gap: 14px; padding: 6px 4px; border-bottom: 1px dashed #ddd5c4; font-size: 24px; line-height: 1.5; }
+.rdBr { flex: none; display: flex; align-items: center; font-size: 46px; line-height: 1; } .rdBr:before { content: '（'; margin-left: -20px; } .rdBr:after { content: '）'; margin-right: -20px; } .rdBr .box { margin: 0 2px; }
+.rdWs { display: flex; flex-wrap: wrap; gap: 26px 30px; padding: 8px 4px 18px; }
+.rdW { display: flex; align-items: center; } .rdC { font-size: 46px; line-height: 1; font-weight: 400; margin-right: 12px; } .rdW .no { font-size: 24px; }
+.rdPr { position: relative; display: inline-flex; } .rdPr .box + .box { margin-left: -1.8px; }
+.rdPt { margin: 4px 0; font-size: 27px; } .rdPt b { font-weight: 700; border: 1.6px solid #5c5647; border-radius: 6px; padding: 2px 14px; background: #fffef9; }
+.rdEx { margin: 8px 0; font-size: 24px; line-height: 1.6; } .rdEx i { font-style: normal; font-size: 18px; border: 1.4px solid #8d8570; border-radius: 50%; display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; margin-right: 10px; } .rdEx u { text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: #c9a24a; }
+.rdLn { position: relative; height: 192px; background: repeating-linear-gradient(#fffef9 0 61px, #a9a08a 61px 63px, #fffef9 63px 64px); touch-action: none; }
+.rdLn .rub { position: absolute; right: 2px; top: -36px; width: 44px; height: 34px; border: 0; background: none; padding: 0; opacity: 0; pointer-events: none; } .rdLn.has .rub, .rdLn.undo .rub { opacity: 1; pointer-events: auto; }
+.rdCk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; font-size: 20px; } .rdCk button { font: inherit; color: inherit; border: 0; background: none; padding: 6px 4px; min-height: 44px; display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.rdCk i { width: 26px; height: 26px; border: 2px solid #5c5647; border-radius: 4px; background: #fff; position: relative; flex: none; } .rdCk .on i:after { content: ''; position: absolute; left: 6px; top: -7px; width: 11px; height: 22px; border: solid #1f6fb5; border-width: 0 4px 4px 0; transform: rotate(40deg); border-radius: 2px; }
+/* 紅筆 */
+.rdSee { position: absolute; right: 4px; bottom: -20px; font-size: 19px; line-height: 1.3; color: var(--red); border: 2px solid var(--red); border-radius: 6px; padding: 0 8px; transform: rotate(-4deg); background: rgba(255,255,255,.88); z-index: 5; } .rdM .rdSee { bottom: auto; top: 6px; right: 12px; }
+.rdWhy { position: absolute; left: 34px; top: calc(100% + 2px); font-size: 18px; line-height: 1.25; color: var(--red); white-space: nowrap; } .rdM .rdWhy { position: static; display: block; white-space: normal; }
+.rdQ .minus { right: 2px; bottom: 0; } .rdW .minus { right: -26px; bottom: -24px; } .rdQ .minus em { font-style: normal; color: #2563c9; margin-left: 6px; } .rdQ.fixed .minus.got { color: #e3a5a5; } .rdW.fixed .rdWhy { opacity: .4; }
+.rdS .marked .rub { display: none; }
+/* 訂正的板子 */
+.rdFx .pn { max-width: 760px; } .rdHd { display: flex; align-items: flex-end; justify-content: center; gap: 12px; } .rdHd h3 { margin: 0; }
+.rdQq { font-size: 23px; line-height: 1.5; margin: 8px 0; text-align: center; } .rdQq em { font-style: normal; font-weight: 700; color: #b3401f; }
+.rdHunt { font-size: 22px; line-height: 1.8; padding: 8px 16px 10px; text-align: left; } .rdHunt .rdSn { transition: background-color .25s, opacity .25s; } .rdHunt .dim { opacity: .4; }
+.rdHunt span.hit, .rdHunt tr.hit td { background: #ffe680; box-shadow: 0 0 0 3px #ffe680; opacity: 1; } .rdHunt tr.hit td { box-shadow: none; }
+.rdEv { text-align: left; font-size: 21px; line-height: 1.6; margin: 10px 0; padding: 8px 14px; background: #fff6cf; border-left: 6px solid #ffd23e; border-radius: 6px; } .rdEv span { display: block; }
+.rdRe { display: flex; gap: 20px; align-items: center; text-align: left; } .rdRe .box { flex: none; } .rdFx .rdOp .hit { background: #ffe680; }
+.rdFx .box.big.dig { width: 150px; height: 150px; } .rdFx .rdSort { text-align: left; padding: 0 18px; } .rdFx .rdRow { font-size: 21px; } .rdGv { font-size: 40px; line-height: 64px; color: #8a8371; display: block; text-align: center; } .rdFx .box.given { display: block; } .rdTip { color: #b3401f; margin-right: 8px; }
+.rdWl { display: flex; justify-content: center; gap: 30px; font-size: 58px; line-height: 1.4; margin: 8px 0 14px; flex-wrap: wrap; } .rdWl b { font-weight: 400; } .rdFx .rdBig { display: flex; justify-content: center; margin: 14px 0; }
+.rdFx .rdLn { text-align: left; margin-top: 10px; } .rdFx .rdPt, .rdFx .rdEx { text-align: left; }
+.finger .sheet .rdW .box.han { width: 112px; height: 112px; }
+@media (max-width: 599px) {
+  .rdS h2 { padding-right: 0; } .rdWm { top: -30px; height: 34px; } .rdWm .rdWorm { height: 34px; width: auto !important; }
+  .rdT { font-size: 20px; line-height: 1.85; padding: 8px 12px 10px; margin: 6px 4px 12px; } .rdT h3 { font-size: 22px; } .rdT th, .rdT td { padding: 4px 7px; font-size: 17.5px; white-space: nowrap; }
+  .rd-text .rdQ { gap: 10px; padding: 10px 0 12px; } .rdB { font-size: 20px; } .rdOp { font-size: 19.5px; grid-template-columns: 1fr; gap: 3px; }
+  .rdRow { font-size: 19px; gap: 6px; padding: 6px 0; } .rdBr { font-size: 38px; } .rdBr:before { margin-left: -22px; } .rdBr:after { margin-right: -18px; } .finger .sheet .rdSort .box.dig { width: 72px; height: 72px; }
+  .rdWs { gap: 30px 0; flex-direction: column; } .rdC { font-size: 42px; margin-right: 10px; } .rdW .minus { right: 4px; bottom: 8px; } .finger .sheet .rdW .box.han { width: 104px; height: 104px; } .rdSee { right: 0; bottom: -22px; }
+  .rdPt { font-size: 23px; } .rdEx { font-size: 20px; } .rdLn { height: 224px; background: repeating-linear-gradient(#fffef9 0 53px, #a9a08a 53px 55px, #fffef9 55px 56px); } .rdCk { font-size: 18px; gap: 0 8px; } .rdCk > span { width: 100%; }
+  .rdFx .rdHunt { font-size: 19px; line-height: 1.75; padding: 6px 10px 8px; } .rdQq { font-size: 20px; } .rdEv { font-size: 18.5px; } .rdRe { gap: 12px; } .rdFx .box.big.dig { width: 110px; height: 110px; } .rdFx .rdSort { padding: 0 8px; } .rdFx .rdRow { font-size: 18px; } .rdWl { font-size: 44px; gap: 18px; } .rdFx .box.big.mini.han { width: 138px; height: 138px; }
+}
+.rdFx .rdQq, .rdFx .rdT, .rdFx .rdEv, .rdFx .rdRe, .rdFx .rdRow, .rdFx .rdWl, .rdFx .rdPt, .rdFx .rdEx { font-family: 'PaperKai', 'BiauKai', serif; } .rdFx .rdRe p { text-align: left; }
+.rdS .rdSort .rdRow { gap: 48px; } .rdS .rdSort .box .rub { top: 17px; right: -72px; } /* 橡皮擦放在括號右邊，不然會蓋到上一格 */
+@media (max-width: 599px) { .rdS .rdSort .rdRow { gap: 38px; } .rdS .rdSort .box .rub { right: -62px; } }

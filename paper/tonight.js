@@ -148,6 +148,7 @@ var TnWhy = window.TnWhy = (function () {
       x.no.push(o = { id: id, s: G.cur.s, c: bw.k === 'han' ? bw.want : c, k: bw.k, e: q.kd || 'knot', as: bx.v === 'other' && bx.as || '', ink: bx.v === 'blank' ? '' : q.pads[at] ? q.pads[at].save() : '', t: bw.k === 'num' || bw.k === 'dig' || !c ? plain(it.q || it.label).slice(0, 60) : '', lb: it.label || '', a: bw.k === 'zy' ? bw.want : '', un: it.unit || '', n: q.rev ? q.rev.n + 1 : 1, w: wordOf(c), y: W ? W.zy : it.zy || '' });
       if (num) { o.wa = mb.map(function (b) { return String(b.want); }); o.al = said(q, r); o.bx = mb.map(function (b) { return [b.pre || '', b.unit || (b === mb[0] ? it.unit || '' : '')]; }); if (mb.length > 1) o.ik = mb.map(function (b) { var p = q.pads[it.boxes.indexOf(b)]; return p && !p.empty() ? p.save() : ''; }); if (it.expr) o.ex = it.expr.wants[0]; }
     });
+    if (window.Honest) Honest.note(x.p[x.p.length - 1], sh, x); /* 花了多久、幾格亂塗、交卷幾分 */
     G.save();
   }
   (G.hooks.score = G.hooks.score || []).unshift(note); // 排最前面：分數有時候由別的外掛演（回傳 true 後面就不會被叫到）
@@ -167,7 +168,7 @@ var TnWhy = window.TnWhy = (function () {
     if (n.k !== 'num' || n.e === 'unit' || n.e === 'noexpr') return wrong(n.e, n.as, n.un); var M = math(n);
     if (n.e === 'blank' || !M.a) return wrong(n.e === 'knot' ? '' : n.e, n.as, n.un) + (M.a ? '（應該是' + gapN(M.a) + '）' : ''); return (M.s ? '寫成' + gapN(M.s) + '<em>（應該是' + gapN(M.a) + '）</em>' : '<em>應該是' + gapN(M.a) + '</em>') + (M.w ? '<u>' + M.w.t + '</u>' : '');
   }
-  function list(x) { return x.no.slice().sort(function (a, b) { return b.n - a.n || (b.k === 'num' && !!math(b).w) - (a.k === 'num' && !!math(a).w); }); }
+  function list(x) { return x.no.filter(function (n) { return !n.sc; }) /* 亂塗的不算不熟，不知道他會不會 */.sort(function (a, b) { return b.n - a.n || (b.k === 'num' && !!math(b).w) - (a.k === 'num' && !!math(a).w); }); }
   function q1(s) { return '「' + s + '」'; }
   function inWord(w, c) { return w ? '「' + w.replace(c, '<b>' + c + '</b>') + '」的' + c : q1('<b>' + c + '</b>'); }
   function sumOf(x, k) { return x.p.reduce(function (a, p) { return a + (p[k] || 0); }, 0); }
@@ -180,7 +181,7 @@ var TnWhy = window.TnWhy = (function () {
   function gameOf(x) { var n = list(x)[0], l = []; if (isMa(x)) l.push('math'); if (palms(x).length) l.push('palm'); if (l.length > 1 && !(n && n.s === 'ma')) l.reverse(); return l; }
   function isMa(x) { return x.no.some(function (n) { return n.s === 'ma'; }) || x.p.some(function (p) { return p.s === 'ma' || /數學/.test(p.n); }); }
   function todo(x) { // 回傳 { t 做什麼 }
-    var n = list(x)[0], g = x.got[0], nv = sumOf(x, 'nv'), q, a, b;
+    var n = list(x)[0], g = x.got[0], nv = sumOf(x, 'nv'), q, a, b, hn = window.Honest && Honest.todo(x); if (hn) return { t: hn }; /* 黃燈的日子，陪他開始就好 */
     if (n && n.k === 'han' && n.c) { if (n.e !== 'other' || !n.as) return { t: say(x, palmDo(n.c)) }; a = inWord(n.w, n.c); b = inWord(wordOf(n.as), n.as); return { t: say(x, ['吃飯時問他：' + a + '，和' + b + '，<b>差在哪裡？</b>', '你把「<b>' + n.c + '</b>」和「<b>' + n.as + '</b>」寫在紙上，請他<b>圈出不一樣的地方</b>。', '請他教你一個方法，以後<b>不會把「' + n.c + '」寫成「' + n.as + '」</b>。', '輪流造詞：你說有「<b>' + n.as + '</b>」的，他說有「<b>' + n.c + '</b>」的，<b>看誰先想不出來</b>。']) }; }
     if (n && n.k === 'zy') { q = '「<b>' + (n.w || n.c) + '</b>」'; return { t: say(x, ['請他念' + q + '給你聽，再問：「' + n.c + '是<b>第幾聲</b>？」', '你故意把' + q + '念錯聲調，看他<b>抓不抓得到</b>。', '兩個人用手比' + q + '的聲調：<b>平平的、往上、轉彎，還是往下？</b>', '用' + q + '說一句好笑的話，再請他說出「' + n.c + '」的<b>注音</b>。']) }; }
     if (n && (n.s === 'na' || n.s === 'so')) { q = '<q>' + n.t + '</q>'; return { t: say(x, ['請他當老師，用一句話教你：' + q, '你故意答錯，看他怎麼教你：' + q, '請他畫一張小圖，畫給你看：' + q, '睡覺前問他一次，再換他問你：' + q]) }; }
@@ -198,14 +199,16 @@ var TnWhy = window.TnWhy = (function () {
     if (x.h.length) return { t: say(x, palmDo(x.h[x.h.length - 1])) }; return null;
   }
   function praise(x) {
-    var g = x.got.filter(function (z) { return z.ak && z.k !== 'num'; })[0] || x.got[0], c, ok = sumOf(x, 'ok'), l, gap = g && g.ad ? '隔了 ' + (x.d - g.ad) + ' 天' : '過了好幾天';
+    var g = x.got.filter(function (z) { return z.ak && z.k !== 'num'; })[0] || x.got[0], c, ok = sumOf(x, 'ok'), l, H = window.Honest, hn = H && H.say(x), gap = g && g.ad ? '隔了 ' + (x.d - g.ad) + ' 天' : '過了好幾天';
+    if (hn) return hn; /* 黃燈就說「我陪你」，不誇沒有做到的事 */
     if (g && g.k !== 'num') {
-      c = '「' + g.c + '」'; l = g.ak === 'few' ? [c + '上次少一筆，今天你每一筆都有寫到。', c + '少的那一筆，你今天自己補回來了。', '我看到' + c + '了，上次漏一筆，這次一筆都沒漏。', c + '你今天寫得很完整，上次還少一筆呢。'] : g.ak === 'many' ? [c + '上次多一筆，今天你有看清楚再寫。', c + '多出來的那一筆，今天不見了。', '我發現' + c + '你今天一筆都沒有多。', c + '上次多一筆，這次剛剛好。']
+      c = '「' + g.c + '」'; l = g.ak === 'few' ? [c + '上次少一筆，今天你每一筆都有寫到。', c + '少的那一筆，你今天自己補回來了。', '我看到' + c + '了，上次漏一筆，這次一筆都沒漏。', c + '你今天寫得很完整，上次還少一筆呢。'] : g.ak === 'many' ? [c + '上次多一筆，今天一筆都沒有多。', c + '多出來的那一筆，今天不見了。', '我發現' + c + '你今天筆畫剛剛好。', c + '上次多一筆，這次剛剛好。']
         : g.ak === 'other' && g.as ? [c + '上次寫成「' + g.as + '」，今天你自己分出來了。', '「' + g.as + '」和' + c + '很像，今天你沒有被騙。', c + '和「' + g.as + '」，你現在分得清楚了。', '上次寫「' + g.as + '」，今天寫' + c + '，你是怎麼想起來的？'] : [c + '以前卡住過，你沒有跳過它，今天寫出來了。', c + '你' + gap + '還記得，我看到了。', '以前' + c + '很難，今天你第一次就寫對。', c + '這個字，現在是你的了。']; return say(x, l);
     }
     if (g) return say(x, ['這種題目上次算錯，你今天又算一次，就算對了。', '上次卡住的那一種，今天你自己算出來了。', '我看到你把上次錯的那種題目算對了。', '同一種題目，' + gap + '你就會了，怎麼想到的？']);
+    if (x.fx && H && H.left(x)) return say(x, ['我看到你訂正了 ' + x.fx + ' 題，是自己改的。', '寫錯的有 ' + x.fx + ' 題，你自己改好了。', '你改好了 ' + x.fx + ' 題，怎麼發現哪裡不對的？', '訂正好的那 ' + x.fx + ' 題，教我一題好不好？']); /* 還有沒訂正的，只說做到的 */
     if (x.fx) { c = x.fx > 1 ? ' ' + x.fx + ' 題' : '那一題'; return say(x, ['寫錯的' + c + '，你有回頭看哪裡不對，再自己寫一次。', '錯了沒有躲開，你把' + c + '改好了。', '我看到你訂正了' + c + '，是自己改的。', '改' + c + '比寫新的還難，你做到了。']); }
-    if (x.p.length && !sumOf(x, 'bl') && !sumOf(x, 'nv')) return say(x, ['你每一題都寫完才交卷，沒有跳過。', '整張都有寫，一題都沒有空著。', '你從第一題寫到最後一題，沒有放棄。', '難的題目你也有試，沒有留白。']);
+    if (x.p.length && !sumOf(x, 'bl') && !sumOf(x, 'nv') && (!H || H.full(x))) return say(x, ['你每一題都寫完才交卷，沒有跳過。', '整張都有寫，一題都沒有空著。', '你從第一題寫到最後一題，全部寫滿。', '今天的考卷，你一格都沒有留白。']);
     if (ok) return say(x, ['今天有 ' + ok + ' 題，你第一次就寫對。', ok + ' 題一次就對，我有看到。', '你今天自己交了一張考卷，有 ' + ok + ' 題一次就對。', '第一次就對的有 ' + ok + ' 題，你最喜歡哪一題？']); return '';
   }
   function date(d) { var t = new Date(d * 864e5); return [t.getUTCMonth() + 1, t.getUTCDate(), '日一二三四五六'[t.getUTCDay()]]; }
@@ -239,9 +242,9 @@ var TnWhy = window.TnWhy = (function () {
   function hero(x) { var ids = x.got.concat(x.no).map(function (n) { return n.id; }), l = G.team().filter(function (o) { return ids.indexOf(o.id) >= 0 && o.kd === 'han'; }); return l[0] || null; }
   function runner(x, o) { var m = x && hero(x); return m ? G.spr(m, o) : G.capSvg(o); }
   function front() {
-    var x = T.days[T.days.length - 1]; if (!x) return card(0); var e = layer('tnFront', '<button type="button" class="tnBig" aria-label="拆開紙條"><span class="tnNote">' + FOLD + '<b>給爸媽</b></span><span class="tnRun">' + runner(x, { mood: 'happy', cls: 'walk' }) + '</span></button><p class="tnSay">把平板拿給爸媽，<br>請他們拆開！</p><button type="button" class="tnX" aria-label="關掉">✕</button>'), b = $('.tnBig', e), busy = false;
+    var x = T.days[T.days.length - 1]; if (!x) return card(0); var e = layer('tnFront', '<button type="button" class="tnBig" aria-label="給爸媽的紙條"><span class="tnNote">' + FOLD + '<b>給爸媽</b></span><span class="tnRun">' + runner(x, { mood: 'happy', cls: 'walk' }) + '</span></button><p class="tnSay">把平板拿給爸媽，<br>請他們按下面！</p><button type="button" class="btn big hnGo">給大人看 ›</button><button type="button" class="tnX" aria-label="關掉">✕</button>'), b = $('.tnBig', e), busy = false;
     F.snd('boing'); G.anim(b, [{ transform: 'translateX(-70vw) rotate(-10deg)' }, { transform: 'translateX(4vw) rotate(5deg)', offset: 0.8 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' }).then(function () { var r = $('.tnRun', e); if (r) r.innerHTML = runner(x, { mood: 'happy', cls: 'cheer' }); });
-    $('.tnX', e).onclick = shut; b.onclick = async function () { if (busy) return; busy = true; F.snd('peel'); var n = $('.tnNote', e), a = F.at(n); F.burst(a[0], a[1], { n: 12, colors: ['#fffdf4', '#e8372c', '#ffd23e'], spread: 140 }); await G.anim(n, [{ transform: 'none' }, { transform: 'scale(1.08,.92)', offset: 0.3 }, { transform: 'scale(1.3,1.5)', opacity: 0 }], { duration: 300 }); if (open === e) card(0, true); };
+    $('.tnX', e).onclick = shut; b.onclick = function () { if (busy) return; F.snd('boing'); hop($('.tnNote', e)); F.bump($('.hnGo', e), 1.15); }; /* 信自己不會開，要按「給大人看」 */ $('.hnGo', e).onclick = async function () { if (busy) return; busy = true; F.snd('peel'); var n = $('.tnNote', e), a = F.at(n); F.burst(a[0], a[1], { n: 12, colors: ['#fffdf4', '#e8372c', '#ffd23e'], spread: 140 }); await G.anim(n, [{ transform: 'none' }, { transform: 'scale(1.08,.92)', offset: 0.3 }, { transform: 'scale(1.3,1.5)', opacity: 0 }], { duration: 300 }); if (open === e) card(0, true); };
   }
 
   /* ---------- 聯絡簿小卡（大人看的） ---------- */
@@ -250,7 +253,8 @@ var TnWhy = window.TnWhy = (function () {
     var st = s ? Pad.unpack(s) : [], b, w, h; if (!st.length) return ''; b = HW.bbox(st); w = b[2] - b[0] + 12; h = Math.max(b[3] - b[1] + 12, w * .3); return '<svg viewBox="' + [(b[0] - 6).toFixed(1), ((b[1] + b[3]) / 2 - h / 2).toFixed(1), w.toFixed(1), h.toFixed(1)].join(' ') + '" aria-hidden="true"><g fill="none" stroke="' + (c || '#23262f') + '" stroke-width="' + Math.max(2, h * .07).toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round">' + st.map(function (x) { return '<path d="' + Pad.path(x) + '"/>'; }).join('') + '</g></svg>'; }
   function row(t, h, cls) { return h ? '<div class="tnR ' + (cls || '') + '"><b class="tnL">' + t + '</b><div class="tnC">' + h + '</div></div>' : ''; }
   function gots(l) { return '<div class="tnGs">' + l.map(function (g, i) { return '<button type="button" class="tnG' + (g.k === 'num' ? ' tnGn' : '') + '" data-g="' + i + '" aria-label="重寫一次給我看"><span class="tnBA"><i class="tnOld">' + (g.a ? (g.k === 'num' ? wide : ink)(g.a, '#8d8798') : '<em>？</em>') + '</i><u>→</u><i class="tnNew">' + (g.k === 'num' ? wide : ink)(g.b) + '</i></span><small>' + (g.k === 'num' ? '<b>' + g.c + '</b> ' : '') + (g.a ? md(g.ad) + (g.ak ? ' ' + wrong(g.ak, g.as) : '') : '以前錯過') + '</small></button>'; }).join('') + '</div>'; }
-  function nots(m) {
+  function nots(m, d) {
+    if (window.Honest && m.k === 'num' && m.s === 'ma') { var mw = math(m).w; return Honest.math(m, d, mw ? mw.t : m.e === 'unit' || m.e === 'noexpr' || m.e === 'blank' ? wrong(m.e, m.as, m.un) : '', '<q>' + (m.t.length > 40 ? m.t.slice(0, 38) + '…' : m.t) + '</q>' + (m.e === 'unit' || m.e === 'noexpr' || m.e === 'blank' ? '' : '　' + wrongOf(m).replace(/<u>.*<\/u>/, ''))); } /* 數學寫清楚是哪一種題 */
     var han = m.k === 'han' || m.k === 'zy', num = m.k === 'num', two = num && m.ik && !math(m).s; // 兩格都看不清楚：兩格的筆跡都放
     return '<div class="tnN' + (han ? '' : ' tnWd') + '">' + (two ? m.ik.map(function (s) { return '<i class="tnBad tnNu">' + (wide(s, '#d8432b') || '<em>空白</em>') + '</i>'; }).join('') : (!m.ink && m.as ? '' : '<i class="tnBad' + (num ? ' tnNu' : '') + '">' + ((num ? wide : ink)(m.ink, '#d8432b') || '<em>空白</em>') + '</i>')) + (han ? '<i class="tnStd' + (m.k === 'zy' ? ' tnZy' : '') + '">' + (m.k === 'zy' ? P.zyHTML(m.a) : m.c) + '</i>' : '') + '<small>' + (han ? '' : '<q>' + (m.t.length > 26 ? m.lb || m.t.slice(0, 24) + '…' : m.t) + '</q>') + '<b>' + (m.k === 'zy' ? q1(m.c) : '') + wrongOf(m) + '</b></small></div>';
   }
@@ -260,13 +264,13 @@ var TnWhy = window.TnWhy = (function () {
   function games(x, cls) { return gameOf(x).map(function (k) { return '<button type="button" class="tnGo ' + (cls || '') + '" data-t="' + k + '">' + (k === 'palm' ? HAND(.5) : EYE) + '<span>' + (k === 'palm' ? '手心寫字' : '抓錯小老師') + '<small>1 分鐘</small></span></button>'; }).join(''); }
   function news() { try { return window.Print && Print.news ? Print.news() : null; } catch (e) { return null; } }
   function card(back, fresh) {
-    var n = T.days.length, x = T.days[n - 1 - back], h, t, W, td, pr, re, e, no, nv, sg, kr = !back && T.kr && (!T.kr.see || T.kr.see === G.today || T.kr.d === G.today) ? T.kr : null, pn = news();
+    var n = T.days.length, x = T.days[n - 1 - back], h, t, W, td, pr, re, e, no, nv, nf, sg, hd, kr = !back && T.kr && (!T.kr.see || T.kr.see === G.today || T.kr.d === G.today) ? T.kr : null, pn = news();
     if (!x) h = which(null, 0) + (kr ? '<div class="tnRs">' + row('孩子<br>寫給你', mail(kr), 'tnKr') + '</div>' : '<p class="tnNil">寫完第一張考卷，<br>這裡就會有今天的小卡。</p>'); else {
-      t = date(x.d); td = todo(x); pr = praise(x); re = x.re; no = list(x); nv = x.got.length && no.length ? ' tnDuo' : ''; sg = pr && (re || !back) ? ' tnDuo' : ''; // 平板橫拿：兩格都有才並排，只有一格就整列
-      h = which(x, back) + '<p class="tnSum">' + x.p.slice(-2).map(function (p) { return '<span>' + p.n + '：' + p.q + ' 題，<b>' + p.ok + '</b> 題第一次就寫對' + (p.bl ? '，<b class="tnNv">' + p.bl + ' 題沒寫</b>' : '') + (p.nv ? '，<b class="tnNv">' + p.nv + ' 題沒寫直式</b>' : '') + '</span>'; }).join('') + '</p><div class="tnRs">'
+      t = date(x.d); td = todo(x); pr = praise(x); re = x.re; no = list(x); nv = x.got.length && no.length ? ' tnDuo' : ''; hd = window.Honest ? Honest.head(x, pr) : ''; if (hd) pr = ''; /* 燈號和「說一句」放最上面 */ sg = pr && (re || !back) ? ' tnDuo' : ''; // 平板橫拿：兩格都有才並排，只有一格就整列
+      h = which(x, back) + hd + '<p class="tnSum">' + x.p.slice(-2).map(function (p) { return '<span>' + p.n + (window.Honest ? Honest.more(x, p) : '') + '：' + p.q + ' 題，<b>' + p.ok + '</b> 題第一次就寫對' + (p.bl ? '，<b class="tnNv">' + p.bl + ' 題沒寫</b>' : '') + (p.nv ? '，<b class="tnNv">' + p.nv + ' 題沒寫直式</b>' : '') + '</span>'; }).join('') + '</p><div class="tnRs">'
         + row('孩子<br>寫給你', kr ? mail(kr) : '', 'tnKr')
         + row('隔一天<br>還記得', x.got.length ? gots(x.got.slice(0, 3)) + '<p class="tnMo">按一下，鉛筆重寫給你看' + (x.got.length > 3 ? '。還有 ' + (x.got.length - 3) + ' 個也是' : '') + '</p>' : '', 'tnOk' + nv)
-        + row('還不熟', no.length ? '<div class="tnNs">' + no.slice(0, 3).map(nots).join('') + '</div>' + (x.fx ? '<p class="tnMo">' + (x.fx >= no.length ? '都訂正好了' : '訂正好 ' + x.fx + ' 個') + '，過幾天會自己再出現，不用多寫。</p>' : '') : '', 'tnNo' + nv)
+        + row('還不熟', no.length ? '<div class="tnNs">' + (window.Honest ? Honest.pick(no) : no.slice(0, 3)).map(function (m) { return nots(m, x.d); }).join('') + '</div>' + ((nf = no.filter(function (m) { return m.f; }).length) /* 一天寫兩張的時候，只算這一格裡的 */ ? '<p class="tnMo">' + (nf >= no.length ? '都訂正好了' : '訂正好 ' + nf + ' 個') + '，過幾天會自己再出現，不用多寫。</p>' : '') : '', 'tnNo' + nv)
         + row('今晚<br>一件事', td ? '<p class="tnDo">' + td.t + '</p><div class="tnGm">' + games(x) + '</div>' : '', 'tnTd')
         + row('說一句', pr ? '<p class="tnPr">「' + pr.replace(/「/g, '『').replace(/」/g, '』') + '」</p>' : '', 'tnPz' + sg)
         + row('簽章', re && (re.see || back) ? mail(re) + (re.see ? '<p class="tnMo">他收到了</p>' : '') : re ? '<div class="tnSl">' + FOLD + '<span>封好了，明天一打開<br>隊長就送到。</span><button type="button" data-t="reply">拿回來改</button></div>' : back ? '' : '<button type="button" class="tnSg" data-t="reply"><i>✎</i><span>寫一句、畫一個給他<small>明天一打開，隊長就送到</small></span></button>', 'tnSi' + sg) + '</div>';

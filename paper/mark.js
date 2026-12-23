@@ -166,8 +166,9 @@
       (box.draft.m[q.i] || []).forEach(function (i) { if (m.tk[i]) { m.on[i] = 1; m.tk[i].e.classList.add('hl'); } }); m.kw.forEach(function (w) { w.hit = whole(m, w); }); ends(m); balls(m, true); wet(m, true); m.said = askOn(m); wire(m); m.tray.classList.toggle('new', !n && !box.n);
       G.$('.mkPen', m.tray).onclick = function () { F.snd('boing'); m.tray.classList.add('new'); clearTimeout(m.tt); m.tt = setTimeout(function () { m.tray.classList.remove('new'); }, 4000); sweep(m); }; G.$('.mkWipe', m.tray).onclick = function () { wipe(m); }; if (!n && !box.n) demo(m);
     });
-    var h = G.$('h2', x.sh.paper.secs[l[0].sec].el); if (h) { var b = el('<button type="button" class="mkBox" aria-label="關鍵詞寶盒">' + chest(false) + '<b></b></button>'); h.appendChild(b); b.onclick = function () { M.open(); }; cnt(); }
+    var h = G.$('h2', x.sh.paper.secs[l[0].sec].el); lay = function () { if (!h || !h.isConnected || G.$('.mkBox', h)) return; var b = el('<button type="button" class="mkBox" aria-label="關鍵詞寶盒">' + chest(false) + '<b></b></button>'); h.appendChild(b); b.onclick = function () { M.open(); }; cnt(); }; if (found()) lay();
   });
+  var lay = null; // 把寶盒放到大題旁邊：還沒收過關鍵詞的孩子，畫到第一個才出現
   function keep(m) { box.draft.m[m.q.i] = Object.keys(m.on).map(Number); if (G.sh.o.onChange) G.sh.o.onChange(m.q); G.save(); } // onChange：考卷的草稿一起存，只畫了重點就離開也還在
   function ends(m) { m.tk.forEach(function (x, i) { var a = m.on[i], p = m.on[i - 1] && m.tk[i - 1].blk === x.blk, n = m.on[i + 1] && m.tk[i + 1].blk === x.blk; x.e.classList.toggle('h0', !!a && !p); x.e.classList.toggle('h1', !!a && !n); }); }
   function askOn(m) { if (!m.ask) return false; var n = 0, i; for (i = m.ask[0]; i <= m.ask[1]; i++) if (m.on[i]) n++; return n >= Math.max(3, (m.ask[1] - m.ask[0]) * 0.45); }
@@ -254,7 +255,7 @@
   /* 畫到關鍵詞：當場跳一下；今天第一次，變成小怪跳進寶盒 */
   function fire(m, w) {
     var k = w.k, o = box.box[k[0]], fresh = !o; if (!m.el.isConnected || !G.sh || G.sh.locked) return; hop(m.tk.slice(w.a, w.b + 1), 12, 320); w.hit = true; if (o && o.last === G.today) { F.snd('boing'); return; }
-    if (!o) o = box.box[k[0]] = { d: G.today, n: 0, q: [] }; o.last = G.today; o.n++; o.q = [[G.today, brief(m)]].concat(o.q).slice(0, 3); G.save(); m.fly = Date.now(); stow(k, m.tk[w.a].e, w.t, fresh);
+    if (!o) o = box.box[k[0]] = { d: G.today, n: 0, q: [] }; o.last = G.today; o.n++; o.q = [[G.today, brief(m)]].concat(o.q).slice(0, 3); G.save(); m.fly = Date.now(); if (lay) lay(); stow(k, m.tk[w.a].e, w.t, fresh);
   }
   function brief(m) { var t = '', b = null; m.tk.forEach(function (x) { if (x.blk && x.blk.closest('table')) return; if (b && b !== x.blk) t += ' '; b = x.blk; t += x.num ? ' ' + x.t + ' ' : x.t; }); return t.replace(/^看[^：]*：/, '').trim().slice(0, 90); }
   function stow(k, from, t, fresh) {
