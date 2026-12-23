@@ -1,26 +1,29 @@
 /* =====================================================================
    考卷輪流換樣子（照順序，不抽）：寫過的天數是雙數寫國字考卷，單數寫算數考卷。順序在 state.js 的 G1P.kind（桌上誰在睡覺也看它）。
-     zi 國字考卷  米白色的紙、紅色標題。舊的字、新的字、一兩題算式
-     su 算數考卷  淺藍色的格子紙、藍色標題，分四大題：
+     zi 國語考卷  米白色的紙、紅色標題。一、寫國字（舊的字、新的字）　二、寫注音（zhu.js，一兩題）
+     su 算數和國字考卷  淺藍色的格子紙、藍色標題，分四大題（上次注音寫錯的，會多一題寫注音）：
           一、數一數    看圖寫數字
           二、寫算式    看圖寫 □＋□＝□，一格寫一個數字。左右兩邊反過來寫也算對（看 swap）
           三、算一算    和國字考卷的算式一樣，算錯過的先考
           四、寫國字    三格：在睡覺的朋友（最多兩個），再加還沒寫過的字
    題目 q 多了：t＝'cnt'（數一數）或 'eq'（寫算式），p＝第幾格（0、1、2），w＝這一格的答案。沒有 t 的就是原來的算式。
    只有 10 以內的加法，數的東西最多 10 個。數一數寫錯的記在 redo（多一個 n:1），下次的算數考卷先考。
-   app.js 呼叫：compose 出題、say 念什麼、ask 題目那一塊、sheet 整張考卷、fit 縮到剛好一頁、swap 左右反過來。樣子在 kinds.css。
+   app.js 呼叫：compose 出題、sec 這一格是哪一大題、say 念什麼、ask 題目那一塊、sheet 整張考卷、fit 縮到剛好一頁、swap 左右反過來。樣子在 kinds.css。
    ===================================================================== */
 (function (root) {
   'use strict';
   var K = {}, D = document, INK = '#2a1b3d';
   var T = {
-    zi: '國(ㄍㄨㄛˊ)字(ㄗˋ)考(ㄎㄠˇ)卷(ㄐㄩㄢˋ)', su: '算(ㄙㄨㄢˋ)數(ㄕㄨˋ)考(ㄎㄠˇ)卷(ㄐㄩㄢˋ)',
+    zi: '國(ㄍㄨㄛˊ)語(ㄩˇ)考(ㄎㄠˇ)卷(ㄐㄩㄢˋ)', su: '算(ㄙㄨㄢˋ)數(ㄕㄨˋ)、國(ㄍㄨㄛˊ)字(ㄗˋ)考(ㄎㄠˇ)卷(ㄐㄩㄢˋ)', /* 標題要和裡面考的一樣 */ zhu: '寫(ㄒㄧㄝˇ)注(ㄓㄨˋ)音(ㄧㄣ)',
     cnt: '數(ㄕㄨˇ)一(ㄧˋ)數(ㄕㄨˇ)', eq: '寫(ㄒㄧㄝˇ)算(ㄙㄨㄢˋ)式(ㄕˋ)', sum: '算(ㄙㄨㄢˋ)一(ㄧˊ)算(ㄙㄨㄢˋ)', old: '寫(ㄒㄧㄝˇ)國(ㄍㄨㄛˊ)字(ㄗˋ)',
-    n: ['一(ㄧ)、', '二(ㄦˋ)、', '三(ㄙㄢ)、', '四(ㄙˋ)、'],
+    n: ['一(ㄧ)、', '二(ㄦˋ)、', '三(ㄙㄢ)、', '四(ㄙˋ)、', '五(ㄨˇ)、'],
     /* 下面這幾句只有念，不會出現在畫面上（考的字不能先看到） */
     c0: '數(ㄕㄨˇ)一(ㄧˋ)數(ㄕㄨˇ)，有(ㄧㄡˇ)幾(ㄐㄧˇ)個(˙ㄍㄜ)？', e0: '左(ㄗㄨㄛˇ)邊(ㄅㄧㄢ)有(ㄧㄡˇ)幾(ㄐㄧˇ)個(˙ㄍㄜ)？', e1: '右(ㄧㄡˋ)邊(ㄅㄧㄢ)有(ㄧㄡˇ)幾(ㄐㄧˇ)個(˙ㄍㄜ)？', e2: '一(ㄧˊ)共(ㄍㄨㄥˋ)有(ㄧㄡˇ)幾(ㄐㄧˇ)個(˙ㄍㄜ)？'
   };
   K.name = function (k) { return T[k || 'zi']; };
+  /* 這一格是哪一大題（國字：考過的、新的都是「寫國字」） */
+  function key(q) { return q.t || (q.k === 'math' ? 'sum' : q.k === 'zhu' ? 'zhu' : 'old'); }
+  K.sec = function (dr, q) { var l = []; dr.qs.some(function (x) { if (l.indexOf(key(x)) < 0) l.push(key(x)); return x === q; }); return T.n[l.indexOf(key(q))] + T[key(q)]; };
   function pa(d, f, w, s) { return '<path d="' + d + '" fill="' + (f || 'none') + '" stroke="' + (s || INK) + '" stroke-width="' + (w || 4) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
   /* 標題旁邊的插圖：國字是鉛筆和會笑的田字格（格子裡不能畫得像字，會變成先看到答案），算數是蘋果和會笑的加號 */
   var ART = {
@@ -44,16 +47,15 @@
   /* 整張考卷：cell(q, i, 上面那一行) 是 app.js 做的一格。每一格的順序和 dr.qs 一樣 */
   K.sheet = function (dr, cell, group, icons) {
     var kd = dr.kd || 'zi', h = '<div class="ph"><i>' + ART[kd] + '</i><b>' + G1.zy(T[kd]) + '</b></div>', last = '', no = 0, sec = '', open = false, i, q, k;
-    if (kd === 'zi') return h + '<div class="secs">' + dr.qs.map(function (q, i) { return cell(q, i); }).join('') + '</div>';
     for (i = 0; i < dr.qs.length; i++) {
-      q = dr.qs[i]; k = q.t || (q.k === 'math' ? 'sum' : 'old'); if (k !== last) { h += (open ? '</div></div>' : '') + '<div class="sec s-' + k + '"><div class="sh">' + G1.zy(T.n[no++] + T[k]) + '</div><div class="sb">'; open = true; last = k; }
+      q = dr.qs[i]; k = key(q); if (k !== last) { h += (open ? '</div></div>' : '') + '<div class="sec s-' + k + '"><div class="sh">' + G1.zy(T.n[no++] + T[k]) + '</div><div class="sb">'; open = true; last = k; }
       if (k === 'eq') { if (!q.p) h += '<div class="eqp"><span>' + group(q.m.a, icons[q.e], 0) + '</span><span class="g2">' + group(q.m.b, icons[q.e], 0) + '</span></div><div class="er">'; h += cell(q, i, '') + (q.p < 2 ? '<b class="sg">' + (q.p ? '＝' : '＋') + '</b>' : '</div>'); }
       else h += cell(q, i, k === 'cnt' ? group(q.m.c, icons[q.e], 0) : null);
     } return h + '</div></div>';
   };
   /* 縮到剛好一頁：格子從大到小試 */
   K.fit = function (s, foot) {
-    var p = s.querySelector('.paper'), er = s.querySelector('.er'), zs = s.querySelectorAll('.s-old .pc'), small = innerWidth < 600, z = small ? 104 : 170, H = innerHeight - (small ? 66 : 72) - (foot || (small ? 100 : 134)) - 20; p.style.setProperty('--sw', Math.min(innerWidth - (small ? 16 : 40), innerWidth > innerHeight ? 1120 : 780) + 'px');
+    var p = s.querySelector('.paper'), er = s.querySelector('.er'), zi = p.classList.contains('k-zi'), zs = zi ? [] : s.querySelectorAll('.s-old .pc'), small = innerWidth < 600, z = zi ? (small ? 132 : 230) : small ? 104 : 170, H = innerHeight - (small ? 66 : 72) - (foot || (small ? 100 : 134)) - 20; p.style.setProperty('--sw', Math.min(innerWidth - (small ? 16 : 40), innerWidth > innerHeight ? 1120 : 780) + 'px');
     do { p.style.setProperty('--pc', z + 'px'); z -= 4; } while (z > 44 && (p.offsetHeight > H || p.scrollWidth > p.clientWidth + 2 || er && er.scrollWidth > er.clientWidth || zs.length && zs[zs.length - 1].offsetTop > zs[0].offsetTop + 2 /* 國字要排在同一行 */));
   };
   /* 看圖寫算式，左右兩邊反過來寫也對：2＋3 寫成 3＋2，就把前兩格的答案對調 */

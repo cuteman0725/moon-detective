@@ -1,7 +1,8 @@
 /* =====================================================================
    數字擂台：寫一個答案，出一拳。救完字以後、大怪王沒來的那幾天玩一小段（50 秒左右）。
      畫面     小字怪站在擂台上，頭上五顆星。下面只有一題、一個很大的格子。
-     寫對     寫完 0.4 秒，隊長或今天寫的朋友就跳出去揍一拳，拳套上是孩子自己寫的數字；小字怪頭上的星星掉一顆，飛進那一題的小卡片。
+     出拳     停筆以後拳頭慢慢握緊 2 秒才打；還在寫就等他，寫錯可以擦掉重寫，點拳頭馬上打（steps.js 的 fist）
+     寫對     隊長或今天寫的朋友就跳出去揍一拳，拳套上是孩子自己寫的數字；小字怪頭上的星星掉一顆，飛進那一題的小卡片。
               五拳一拳比一拳誇張：直拳 → 打到轉圈 → 打到天上再掉下來 → 大家一起連打 → 大家推著大拳頭，慢動作打飛
      寫錯     小字怪閃開、吐舌頭，題目變成一顆一顆可以點的東西（減法會先被小字怪吃掉幾個），自己點、點一個念一個數字，數完再寫一次。
               不會輸、沒有倒數、不說「錯了」。又寫錯就再數一次、描一次，一定打得到
@@ -142,16 +143,14 @@
       await w(busy).catch(function (x) { throw x; }); await punch(n, r.ink, m, up, s0);
     }
     function clean() { $$('canvas', cell).forEach(function (c) { c.remove(); }); }
-    /* 寫一格：對了馬上出拳；還不像，多等一下（可能還沒寫完，像 10 才寫了 1） */
+    /* 寫一格：不搶拍。停筆以後拳頭握緊 2 秒才看，還在寫就重新等 */
     function write(want) {
       return new Promise(function (res) {
-        var late = null, pad; clean(); rub.classList.remove('off');
-        function end(r) { clearTimeout(late); pad.lock(); rub.classList.add('off'); r.ink = pad.save(true); res(r); }
-        pad = K.newPad(cell, want, { idle: 400, onDown: function () { clearTimeout(late); }, onStroke: function () { F.snd('write'); }, onIdle: function (p) {
-          if (p.locked) return; var r = K.judge(p.strokes(), want); if (r.v === 'ok') return end(r);
-          clearTimeout(late); late = setTimeout(function () { if (w.on() && !p.locked && !p.empty()) end(K.judge(p.strokes(), want)); }, want.length > 1 && p.count() < 2 ? 1500 : 900);
-        } });
-        rub.onclick = function () { if (pad.locked) return; clearTimeout(late); F.snd('swish'); pad.clear(); };
+        var pad, fist; clean(); rub.classList.remove('off');
+        function end(r) { fist.end(); pad.lock(); rub.classList.add('off'); r.ink = pad.save(true); res(r); }
+        pad = K.newPad(cell, want, { idle: 300, onDown: function () { fist.off(); }, onStroke: function () { F.snd('write'); }, onIdle: function (p) { if (!p.locked) fist.on(); }, onClear: function () { fist.hide(); } });
+        fist = root.G1Step.fist($('.rq', s), glove(1), function () { if (w.on() && !pad.locked && !pad.empty()) end(K.judge(pad.strokes(), want)); });
+        rub.onclick = function () { if (pad.locked) return; F.snd('swish'); pad.clear(); };
       });
     }
     /* 出拳 */

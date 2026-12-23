@@ -6,7 +6,7 @@
                       不到 2 個就拿最久沒寫的補（算數考卷那天有 1 個就好，其他格留給還沒寫過的字）。今天的考卷一定全部都會考到，寫對就醒來
      G1P.epNo(st, t)  今天還沒看的是第幾集小漫畫（0 開始；今天看過了、或是全部看完了就是 -1），G1P.epName(n) 是「第幾集」，
                       G1P.SOON[n] 是那一集的小圖（在桌上和一年級首頁就看得到，所以圖裡不能有國字）
-     G1P.kind(st)     下一張考卷是哪一種：zi 國字、su 算數，輪流（看 kinds.js）。算數考卷只有三格國字，那天最多兩個在睡覺
+     G1P.kind(st)     下一張考卷是哪一種：zi 國語、su 算數，輪流（看 kinds.js）。算數考卷只有三格國字，那天最多兩個在睡覺（上次寫錯、偷看過的有三個就考三個）
      G1P.asleep(st, t)  現在畫面上誰在睡覺：今天寫完就都醒著；寫到一半的時候，是那一張考卷裡還沒改到的 */
 var G1P = {
   CAPD: [0, 2, 4, 7, 11, 16],
@@ -15,10 +15,12 @@ var G1P = {
   capLv: function (n) { return G1P.CAPD.filter(function (x) { return n >= x; }).length; },
   kind: function (st) { return G1P.days(st) % 2 ? 'su' : 'zi'; },
   due: function (st, t) {
-    var most = G1P.kind(st) === 'su' ? 2 : 5, all = Object.keys(st.team || {}).map(function (k) { return st.team[k]; }).filter(function (o) { return o && !o.num && o.ink; }), now, more;
-    now = all.filter(function (o) { return o.due <= t; }).sort(function (a, b) { return (b.hurt || 0) - (a.hurt || 0) || a.b - b.b || a.due - b.due; }).slice(0, most);
+    var su = G1P.kind(st) === 'su', most = su ? 2 : 5, all = Object.keys(st.team || {}).map(function (k) { return st.team[k]; }).filter(function (o) { return o && !o.num && o.ink; }), now, more;
+    /* 算數那天只考兩個，偷看過的（pk）和寫錯的（hurt）要排前面，才不會隔天沒考到 */
+    function bad(o) { return o.hurt || o.pk ? 1 : 0; } now = all.filter(function (o) { return o.due <= t; }); if (su && now.filter(bad).length > 2) most = 3;
+    now = now.sort(function (a, b) { return bad(b) - bad(a) || a.b - b.b || a.due - b.due; }).slice(0, most);
     more = all.filter(function (o) { return now.indexOf(o) < 0 && o.last < t; }).sort(function (a, b) { return a.last - b.last || a.b - b.b; });
-    while (now.length < (most === 2 ? 1 : 2) && more.length) now.push(more.shift());
+    while (now.length < (su ? 1 : 2) && more.length) now.push(more.shift());
     return now;
   },
   asleep: function (st, t) {
