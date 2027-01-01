@@ -63,11 +63,13 @@
                           newday.js：平板沒關網頁、隔天再打開（或按「上一頁」回來）時，把頁面重新打開；只讀紀錄
                           裡面還有「考卷魔王塔」：照單元卷、隨堂卷的題型自己出題的闖關（考卷本身不放上網站）
                           拖曳／手寫判定流程圖：review/index.md
+                          數學 GEN 卡片 type 登記（固定種子、雙題型穩定）：review/bank.md
                           最新更新 (2026-11-10)：新增氣/棄形近字、英語 half past、數學角度題型（量角器、分類、拖曳籃子）
 /review-1031/ /mistakes/  考卷錯題複習
 /vault/                   錯題封印寶箱（唯讀顯示 studyReviewV1 與 mistakesV1 的精熟與小怪物狀態，視覺化成長紀錄）
 /docs/learning-design.md  學習設計說明（給爸媽和 Grok，改網站前先看）
 /tests/                   自動檢查（題庫、檔案、用瀏覽器開每一頁）；每個 PR 由 .github/workflows/check.yml 自動跑
+                          題庫 type 穩定性檢查說明：tests/check-bank.md
 /AGENTS.md                給所有 AI 工具的共用規則（CLAUDE.md 只是指過來）
 ```
 
