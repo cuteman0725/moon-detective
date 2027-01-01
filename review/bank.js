@@ -28,9 +28,9 @@
     { k: 'cn9', s: 'cn', name: '第 9 課 阿白觀察記', href: 'chinese/lesson9-birding/' },
     // 第 10 課：2026/12/04 的作業已經在寫第 10 課的生字，拿掉 later（2026/12/10）
     { k: 'cn10', s: 'cn', name: '第 10 課 老鼠嫁女兒', href: 'chinese/lesson10-mouse-wedding/' },
-    // 第 11、12 課學校還沒教：標 later，預設不出題，教到時爸媽在「給爸媽」打勾
-    { k: 'cn11', s: 'cn', name: '第 11 課 豆粥婆婆', href: 'chinese/lesson11-porridge-grandma/', later: true },
-    { k: 'cn12', s: 'cn', name: '第 12 課 戴斗笠的地藏', href: 'chinese/lesson12-jizo-hats/', later: true },
+    // 第 11、12 課：2027/01/01 爸媽說學期的課都教到最後了，拿掉 later（預設出題；不想出可以在「給爸媽」關掉）
+    { k: 'cn11', s: 'cn', name: '第 11 課 豆粥婆婆', href: 'chinese/lesson11-porridge-grandma/' },
+    { k: 'cn12', s: 'cn', name: '第 12 課 戴斗笠的地藏', href: 'chinese/lesson12-jizo-hats/' },
     { k: 'cnq', s: 'cn', name: '考卷錯題（第 5～8 課）', href: 'review/' },
     { k: 'cnq2', s: 'cn', name: '評量錯題（第 7～9 課）', href: 'review/' },
     { k: 'cnq3', s: 'cn', name: '作業和小考錯題（12 月）', href: 'review/' },
@@ -43,8 +43,8 @@
     // later：學校還沒教的單元，預設關掉，爸媽在「給爸媽」打勾才出題
     { k: 'ma7', s: 'ma', name: '小數', href: 'math/decimals/' }, // 2026/12/01 的評量她已經寫完第 7 單元，拿掉 later
     { k: 'ma8', s: 'ma', name: '整數四則計算', href: 'math/mixed-ops/' }, // 2026/12/01～12/09 的習作和活動單都在寫四則計算，拿掉 later（2026/12/10）
-    { k: 'ma9', s: 'ma', name: '分數', href: 'math/fractions/', later: true },
-    { k: 'ma10', s: 'ma', name: '統計圖', href: 'math/charts/', later: true },
+    { k: 'ma9', s: 'ma', name: '分數', href: 'math/fractions/' }, // 2027/01/01 爸媽說學期的課都教到最後了，拿掉 later
+    { k: 'ma10', s: 'ma', name: '統計圖', href: 'math/charts/' }, // 同上（2027/01/01）
     { k: 'na1', s: 'na', name: '第一單元 閃亮的天空', href: 'nature/moon-detective/#lesson1' },
     { k: 'na2', s: 'na', name: '第二單元 水域環境', href: 'nature/moon-detective/#lesson2' },
     { k: 'na3', s: 'na', name: '第三單元 物質變變變', href: 'nature/matter-changes/' },
@@ -56,13 +56,13 @@
     { k: 'so4', s: 'so', name: '千變萬化的氣候', href: 'social/climate/' },
     { k: 'so5', s: 'so', name: '家鄉的人口組成', href: 'social/population/' },
     { k: 'so6', s: 'so', name: '人口變化與發展', href: 'social/population-change/' },
-    // 第四單元（so7～so9）和 5-1（so10）：2026/12/08～12/09 的作業和考卷已經寫到，拿掉 later（2026/12/10）。so11 以後還沒教。
+    // 第四單元（so7～so9）和 5-1（so10）：2026/12/08～12/09 的作業和考卷已經寫到，拿掉 later（2026/12/10）。5-2、5-3（so11、so12）：2027/01/01 爸媽說學期的課都教到最後了，拿掉 later。探究與實作（so13）還沒確認，先留著 later。
     { k: 'so7', s: 'so', name: '家鄉的多元飲食文化', href: 'social/multicultural/' },
     { k: 'so8', s: 'so', name: '家鄉的多元服飾', href: 'social/multicultural/' },
     { k: 'so9', s: 'so', name: '家鄉的多元語言與命名', href: 'social/multicultural/' },
     { k: 'so10', s: 'so', name: '家鄉的傳統節慶', href: 'social/festivals/' },
-    { k: 'so11', s: 'so', name: '家鄉的現代節日', href: 'social/festivals/', later: true },
-    { k: 'so12', s: 'so', name: '家鄉的生命禮俗', href: 'social/festivals/', later: true },
+    { k: 'so11', s: 'so', name: '家鄉的現代節日', href: 'social/festivals/' },
+    { k: 'so12', s: 'so', name: '家鄉的生命禮俗', href: 'social/festivals/' },
     { k: 'so13', s: 'so', name: '家鄉故事導覽員（探究與實作）', href: 'social/hometown-stories/', later: true },
     { k: 'en1', s: 'en', name: 'Unit 1 The Big Wind', href: 'english/lesson1-big-wind/' },
     { k: 'en2', s: 'en', name: 'Unit 2 Going Back Home', href: 'english/lesson2-going-back-home/' },
@@ -3221,7 +3221,7 @@
     ["so6","造成國人平均壽命延長、老年人口比例提高的原因是什麼？",["教育程度提高、婦女就業增加","工作機會變多、交通變得便利","醫療技術進步、衛生環境改善","養育費用提高、生育意願降低"],2,"課本：醫療技術進步、衛生環境改善使平均壽命延長，加上少子化，提高了老年人口的比例。"],
     ["so6","出生人數降低，會讓家鄉的哪一種人口減少？",["勞動人口","老年人口","退休人口","外國旅客"],0,"課本：出生人數降低，家鄉的勞動人口會減少，部分學校也會面臨併校或廢校。"],
     ["so6","長者維持充足的體力和精神，再次就業或參與學習，課本用哪一句話來形容？",["多子多孫多福氣","兩個孩子恰恰好","活到老、學到老","家有一老，如有一寶"],2,"課本：隨著健康促進生活的推展，長者能再次就業或參與學習，不僅貢獻專業，也能「活到老、學到老」。"],
-    // 第四單元 家鄉的多元文化、第五單元 家鄉的節慶與禮俗（翰林 4上，學校還沒教，單元標 later）
+    // 第四單元 家鄉的多元文化、第五單元 家鄉的節慶與禮俗（翰林 4上；2027/01/01 起都預設出題）
     ['so7', '客家族群常用什麼來當沾醬？', ['魚露', '桔醬', '甜辣醬', '咖哩醬'], 1, '課本介紹：客家族群會使用桔醬來當沾醬。'],
     ['so7', '「炒粄條」是課本介紹的哪一個族群的米製品？', ['客家族群', '閩南族群', '原住民族', '越南新住民'], 0, '課本舉例：客家族群的炒粄條。'],
     ['so7', '「竹筒飯」是課本介紹的哪一個族群的米製品？', ['客家族群', '閩南族群', '越南新住民', '原住民族'], 3, '課本舉例：原住民族的竹筒飯。'],
