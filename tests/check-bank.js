@@ -173,6 +173,19 @@ if (BASE) {
   }
 }
 
+/* 載入時決定的題型必須穩定：有的 GEN 有時回 pick、有時回 num，若用當下亂數抽一次當 type，
+   每次打開網站卡片類型會不一樣，字怪考卷出題池跟著變，自動檢查會誤判「跳到分數」和看完不一致。 */
+var B2 = null;
+try { B2 = load(path.join(ROOT, 'review/bank.js')); } catch (e) { B2 = null; }
+if (B2) {
+  var byId2 = {}; B2.cards.forEach(function (c) { byId2[c.id] = c; });
+  B.cards.forEach(function (c) {
+    var o = byId2[c.id];
+    if (!o) bad('卡片 ' + c.id, '再載入一次題庫時這張卡不見了');
+    else if (o.type !== c.type) bad('卡片 ' + c.id, '載入兩次題型不一樣（' + c.type + ' → ' + o.type + '）。登記 type 時不要靠當下的 Math.random');
+  });
+}
+
 var per = {}; B.cards.forEach(function (c) { per[c.s] = (per[c.s] || 0) + 1; });
 var sum = Object.keys(B.subjects).map(function (s) { return B.subjects[s].name + ' ' + (per[s] || 0); }).join('、');
 console.log('題庫共 ' + B.cards.length + ' 張卡（' + sum + '），出題函式各跑 ' + RUNS + ' 次' + cmp);

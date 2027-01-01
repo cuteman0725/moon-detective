@@ -2763,6 +2763,27 @@
   });
 
   // 數學：一型一張卡
+  /* 有的 GEN 同一支會出選擇題或填空（例：barHoriz、twoSeries）。載入時若只抽一次 g().kind 當 type，
+     每次打開網站卡片類型會變，字怪考卷的出題池跟著變。這裡用固定種子多試幾次：能出填空就登記 num，否則用看到的 kind。 */
+  function genCardType(name) {
+    var g = GEN[name], r0 = Math.random, s = 2166136261, i, q, kind = null, hasNum = false;
+    for (i = 0; i < name.length; i++) s = Math.imul(s ^ name.charCodeAt(i), 16777619) >>> 0;
+    Math.random = function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = Math.imul(t ^ (t >>> 7), 61 | t) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    try {
+      for (i = 0; i < 16; i++) {
+        q = g();
+        if (!q) continue;
+        if (q.fields && q.fields.length) hasNum = true;
+        else if (q.kind === 'pick' || q.kind === 'spot' || q.kind === 'drag') kind = q.kind;
+      }
+    } finally { Math.random = r0; }
+    return hasNum ? 'num' : (kind || 'num');
+  }
   [['ma1', 'place', '數字表示多少'], ['ma1', 'write', '大數寫成數字'], ['ma1', 'addsub', '大數加減'], ['ma1', 'seq', '依序加 1000、10000'], ['ma1', 'compose', '幾個萬、幾個千合起來'], ['ma1', 'wan', '用「萬」當單位'],
    ['ma2', 'mul41', '四位數 × 一位數'], ['ma2', 'mul22', '一、二位數 × 二位數'], ['ma2', 'mul32', '三位數 × 二位數'], ['ma2', 'mul42', '四位數 × 二位數'], ['ma2', 'quick', '補 0 快算'],
    ['ma3', 'angle', '角度計算'], ['ma3', 'protractor', '量角器內外圈'], ['ma3', 'angleKind', '角度分類'], ['ma3', 'clockDir', '順時針與逆時針'],
@@ -2793,7 +2814,7 @@
    ['ma10', 'waveMark', '省略符號 ≈'], ['ma10', 'barFinish', '長條圖少寫了什麼'],
    // 找錯小偵探：看小明的算法，點出第一個錯的那一步
    ['ma6', 'spotEqui', '找錯：畫正三角形'], ['ma1', 'spotBig', '找錯：大數寫成數字'], ['ma2', 'spotMul', '找錯：乘法直式'], ['ma3', 'spotAngle', '找錯：平角計算'], ['ma5', 'spotKm', '找錯：公里換公尺'], ['ma7', 'spotDecAdd', '找錯：小數加法'], ['ma7', 'spotDecSub', '找錯：小數減法補 0'], ['ma8', 'spotOrd', '找錯：遞等式'], ['ma9', 'spotFrac', '找錯：分數'], ['ma10', 'spotChart', '找錯：讀統計圖']
-  ].forEach(function (x) { var g = GEN[x[1]]; cards.push({ id: 'ma:' + x[1], s: 'ma', u: x[0], type: g().kind || 'num', gen: x[1], label: x[2] }); });
+  ].forEach(function (x) { cards.push({ id: 'ma:' + x[1], s: 'ma', u: x[0], type: genCardType(x[1]), gen: x[1], label: x[2] }); });
 
   // 自然：課本重點（先想再選）。n＝卡片 id 的後半；a＝正確答案；w＝其他選項
   function N(u, n, q, a, w, ex) { cards.push({ id: 'na:' + n, s: 'na', u: u, type: 'pick', q: q, a: a, w: w, ex: ex || '' }); }
